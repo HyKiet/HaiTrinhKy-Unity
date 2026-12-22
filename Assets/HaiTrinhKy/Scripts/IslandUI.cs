@@ -1,0 +1,199 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace HTK
+{
+    /// <summary>Toàn bộ giao diện 2D của 1B. Hình thức nằm ở UI/Island.uss, chữ nằm ở Data/ch1b.json.</summary>
+    [RequireComponent(typeof(UIDocument))]
+    public class IslandUI : MonoBehaviour
+    {
+        public StyleSheet style;
+        public Texture2D faceCalm, faceProud, faceWorried, gull;
+        VisualElement root, tags, toasts, modal, gullBox; Label quest, questStep, tide, hint, keys;
+        readonly Dictionary<SpotMarker, Label> tagOf = new();
+        VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; Action talkNext;
+        float hintUntil;
+
+        static T El<T>(VisualElement parent, string cls, string text = null) where T : VisualElement, new()
+        {
+            var e = new T(); foreach (var c in cls.Split(' ')) e.AddToClassList(c);
+            if (text != null && e is TextElement t) t.text = text;
+            parent?.Add(e); return e;
+        }
+        static Label L(VisualElement p, string cls, string text) { var l = El<Label>(p, cls + " wrap", text); l.enableRichText = true; return l; }
+        /// <summary>Nút tự viết: không nhận tiêu điểm bàn phím, để phím Cách không bấm nhầm nút khi đang nện vồ</summary>
+        static Button Btn(VisualElement p, string cls, string text, Action a)
+        {
+            var b = new Button(a) { text = text, focusable = false }; b.ClearClassList(); foreach (var c in cls.Split(' ')) b.AddToClassList(c); p.Add(b); return b;
+        }
+        static VisualElement Img(VisualElement p, string cls, Texture2D t) { var e = El<VisualElement>(p, cls); e.style.backgroundImage = new StyleBackground(t); return e; }
+
+        void OnEnable()
+        {
+            var doc = GetComponent<UIDocument>().rootVisualElement; doc.Clear(); doc.styleSheets.Add(style); doc.pickingMode = PickingMode.Ignore;
+            root = El<VisualElement>(doc, "root"); root.pickingMode = PickingMode.Ignore;
+            tags = El<VisualElement>(root, "tags"); tags.pickingMode = PickingMode.Ignore;
+            var q = El<VisualElement>(root, "paper quest"); questStep = L(q, "quest-step b", ""); quest = L(q, "quest-text b", "");
+            tide = L(root, "paper tide b hide", "");
+            keys = L(root, "paper keys", "<b>W A S D</b> hoặc nhấp chuột: đi\n<b>Chuột phải</b>: xoay máy   <b>E</b>: làm việc\n<b>H</b>: gợi ý   <b>M</b>: tắt tiếng");
+            toasts = El<VisualElement>(root, "toasts"); toasts.pickingMode = PickingMode.Ignore;
+            gullBox = El<VisualElement>(root, "gull hide"); Img(gullBox, "gull-img", gull); hint = L(gullBox, "paper gull-text", "");
+            modal = El<VisualElement>(root, "tags"); modal.pickingMode = PickingMode.Ignore;
+        }
+        static void Show(VisualElement e, bool on) => e.EnableInClassList("hide", !on);
+        public bool HasModal => modal.childCount > 0;
+        public void HideKeys() => Show(keys, false);
+        public void HudVisible(bool on) { Show(quest.parent, on); Show(tags, on); if (!on) { Show(tide, false); Show(gullBox, false); HideKeys(); } }
+        public void ClearModal() { modal.Clear(); needle = null; talkText = null; talkNext = null; }
+
+        /// <summary>Con trỏ có đang ở trên bảng nào không (tọa độ màn hình, gốc dưới trái)</summary>
+        public bool Over(Vector2 screen)
+        {
+            var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
+            return root.panel.Pick(p) != null;
+        }
+        public void Quest(string text, int step) { quest.text = text; questStep.text = $"{step}/7"; }
+        public void Tide(float left, bool on)
+        {
+            Show(tide, on); if (!on) return;
+            int s = Mathf.CeilToInt(left); tide.text = $"Nước dâng sau {s / 60}:{s % 60:00}"; tide.EnableInClassList("warn", s <= 30);
+        }
+        public void Toast(string text)
+        {
+            while (toasts.childCount > 1) toasts.RemoveAt(0);
+            var l = L(toasts, "toast", text); l.pickingMode = PickingMode.Ignore; l.schedule.Execute(() => l.RemoveFromHierarchy()).StartingIn(4500);
+        }
+        public void Hint(string text) { hint.text = text; Show(gullBox, true); hintUntil = Time.time + 9; }
+        public void HideHint() => Show(gullBox, false);
+
+        /// <summary>Nhãn đi theo mũi tên: việc chính luôn hiện, việc khác chỉ hiện khi lại gần</summary>
+        public void Tags(List<SpotMarker> spots, SpotMarker near, Camera cam, Vector3 player, bool visible)
+        {
+            foreach (var gone in tagOf.Keys.Where(k => !k || !spots.Contains(k)).ToList()) { tagOf[gone].RemoveFromHierarchy(); tagOf.Remove(gone); }
+            foreach (var s in spots)
+            {
+                if (!tagOf.TryGetValue(s, out var l)) { l = L(tags, "tag b", ""); l.pickingMode = PickingMode.Ignore; tagOf[s] = l; }
+                var top = s.transform.position + Vector3.up * (s.transform.localScale.y * 1.35f); var v = cam.WorldToViewportPoint(top);
+                bool on = visible && v.z > 0 && v.x > .02f && v.x < .98f && v.y > .02f && v.y < .98f && (s == near || s.primary || Vector3.Distance(player, s.foot) < 9);
+                Show(l, on); if (!on) continue;
+                l.text = s == near ? "E  ·  " + s.label : s.label; l.EnableInClassList("tag-near", s == near);
+                var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, top, cam); l.style.left = p.x; l.style.top = p.y;
+            }
+        }
+
+        // ---------- Khung thoại ----------
+        public void Talk(string text, string expr, Action next)
+        {
+            ClearModal();
+            var t = El<VisualElement>(modal, "talk"); Img(t, "face", expr == "proud" ? faceProud : expr == "worried" ? faceWorried : faceCalm);
+            var box = El<VisualElement>(t, "paper talk-box"); L(box, "talk-name lora", "Cai thuyền"); talkText = L(box, "talk-text", ""); L(box, "talk-next", "Phím Cách hoặc nhấp để tiếp");
+            talkFull = text; talkAt = Time.unscaledTime; talkNext = next; t.RegisterCallback<ClickEvent>(_ => TalkNext());
+        }
+        public bool Talking => talkNext != null;
+        /// <summary>Lần đầu: hiện hết câu. Lần sau: sang câu kế.</summary>
+        public void TalkNext()
+        {
+            if (talkNext == null) return;
+            if (talkText.text.Length < talkFull.Length) { talkAt = -999; return; }
+            var n = talkNext; ClearModal(); n();
+        }
+
+        // ---------- Trang ghi chép ----------
+        public void Note(IslandContent.Note n, Action record)
+        {
+            ClearModal();
+            var p = El<VisualElement>(modal, "sheet note"); L(p, "kicker b", "Ghi chép"); L(p, "title lora", n.title); L(p, "source", n.source); L(p, "note-text", n.text);
+            Btn(El<VisualElement>(p, "end"), "btn b", "Ghi vào Sổ Hải Trình", () => { ClearModal(); record(); });
+        }
+
+        // ---------- Khắc chữ ----------
+        public void Inscription(IslandContent c, IslandState st, Action<string> sfx, Action done)
+        {
+            var picked = Enumerable.Repeat(-1, c.blanks.Length).ToArray(); int active = 0; List<(int b, string why)> wrong = new(); bool carved = false;
+            void Draw()
+            {
+                ClearModal();
+                var p = El<VisualElement>(El<VisualElement>(modal, "dim"), "sheet panel");
+                L(p, "kicker b", "Khắc chữ lên cọc mốc"); L(p, "title lora", carved ? "Dòng chữ đã khắc xong" : "Chọn chữ cho từng ô trống, rồi khắc lên cọc");
+                var wood = El<VisualElement>(p, "wood");
+                foreach (var part in c.parts)
+                {
+                    int b = string.IsNullOrEmpty(part.blank) ? -1 : Array.FindIndex(c.blanks, x => x.id == part.blank);
+                    if (b < 0) { foreach (var w in part.text.Split(' ', StringSplitOptions.RemoveEmptyEntries)) L(wood, "word serif", w); continue; }
+                    var s = Btn(wood, "slot lora" + (b == active && !carved ? " slot-on" : ""), picked[b] < 0 ? "…" : c.blanks[b].options[picked[b]].text, () => { if (carved) return; active = b; Draw(); });
+                }
+                if (carved) { Finished(p); return; }
+                L(p, "note-text", $"Ô đang chọn cần ghi rõ <b>{c.blanks[active].meaning}</b>:").style.marginTop = 18;
+                var row = El<VisualElement>(p, "row"); var opts = c.blanks[active].options;
+                for (int k = 0; k < opts.Length; k++)
+                {
+                    int i = (k + active + 1) % opts.Length;
+                    Btn(row, "chip b" + (picked[active] == i ? " chip-on" : ""), opts[i].text, () =>
+                    {
+                        sfx("paper"); picked[active] = i; wrong.Clear(); int e = Array.IndexOf(picked, -1); if (e >= 0) active = e; Draw();
+                    });
+                }
+                foreach (var (b, why) in wrong) L(p, "why", $"<b>Ô {c.blanks[b].meaning} chưa ổn.</b> {why}");
+                Btn(El<VisualElement>(p, "end"), "btn b", "Khắc lên cọc", () =>
+                {
+                    var bad = st.Carve(c.blanks, picked); wrong = bad.Select(b => (b, c.blanks[b].options[picked[b]].why)).ToList();
+                    if (bad.Count == 0) { sfx("stamp"); carved = true; } else { sfx("bad"); foreach (var b in bad) picked[b] = -1; active = bad[0]; }
+                    Draw();
+                }).SetEnabled(picked.All(x => x >= 0));
+            }
+            void Finished(VisualElement p)
+            {
+                L(p, "source", "Nguyên văn chữ Hán, đọc theo âm Hán Việt:").style.marginTop = 16;
+                L(p, "note-text serif", "\"Minh Mạng thập thất niên Bính Thân, thủy quân chánh đội trưởng suất đội Phạm Hữu Nhật, phụng mệnh vãng Hoàng Sa tương độ chí thử.\"");
+                var row = El<VisualElement>(p, "row"); row.style.marginTop = 14; row.style.flexWrap = Wrap.NoWrap; row.style.alignItems = Align.Stretch;
+                for (int b = 0; b < picked.Length; b++) L(row, "proof", $"<b>{c.blanks[b].options[picked[b]].text}</b>\nchứng minh {c.blanks[b].meaning}");
+                L(p, "note-text", "Ba thứ này gộp lại cho thấy cọc mốc là <b>hành động của nhà nước</b>, không phải việc riêng của ai. Đó là điều làm nên một dấu mốc chủ quyền.").style.marginTop = 14;
+                Btn(El<VisualElement>(p, "end"), "btn b", "Mang cọc ra bờ đông", () => { ClearModal(); done(); });
+            }
+            Draw();
+        }
+
+        // ---------- Đóng cọc ----------
+        public void Hammer(int slot, float zone, Action strike, Action cancel)
+        {
+            ClearModal();
+            var p = El<VisualElement>(modal, "paper hammer"); var top = El<VisualElement>(p, "hammer-top");
+            L(top, "lora talk-name", $"Đóng cọc số {slot}"); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
+            var bar = El<VisualElement>(p, "bar"); var z = El<VisualElement>(bar, "zone"); z.style.left = Length.Percent((.5f - zone / 2) * 100); z.style.width = Length.Percent(zone * 100);
+            needle = El<VisualElement>(bar, "needle");
+            var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấn phím Cách khi kim vào vùng xanh.").style.flexGrow = 1;
+            Btn(end, "btn btn-soft", "Để sau", cancel); Btn(end, "btn b", "Nện vồ", strike);
+        }
+        public void HammerTick(float pos, float depth) { if (needle == null) return; needle.style.left = Length.Percent(pos * 100); sink.text = $"Lún {Mathf.RoundToInt(depth * 100)}%"; }
+        public void HammerHit(bool good) { if (needle == null) return; hitMsg.text = good ? "Chuẩn!" : "Lệch tay"; hitMsg.EnableInClassList("good", good); hitMsg.EnableInClassList("warn", !good); }
+
+        // ---------- Tàu buôn, rời đảo ----------
+        public void Caption(string text) { ClearModal(); if (text != null) L(modal, "caption serif", text).pickingMode = PickingMode.Ignore; }
+        public void Aground(IslandContent.Card c, Action back)
+        {
+            ClearModal(); var p = El<VisualElement>(modal, "sheet aground"); Img(p, "face", faceWorried);
+            var b = El<VisualElement>(p, ""); b.style.flexShrink = 1; b.style.marginLeft = 30; L(b, "kicker b", "Hậu quả"); L(b, "title lora", c.title); L(b, "note-text", c.text);
+            Btn(El<VisualElement>(b, "end"), "btn b", "Quay lại trồng cây", () => { ClearModal(); back(); });
+        }
+        public void Ending(string[] lines, IslandContent.Card c, Action again)
+        {
+            ClearModal(); var n = El<VisualElement>(modal, "night"); n.style.opacity = 0; float t0 = Time.time;
+            n.schedule.Execute(() => n.style.opacity = Mathf.Clamp01((Time.time - t0) / 1.2f)).Every(16).Until(() => Time.time - t0 > 1.3f);
+            for (int i = 0; i < lines.Length; i++) { var s = lines[i]; n.schedule.Execute(() => L(n, "night-line serif", s)).StartingIn(600 + 1700 * i); }
+            n.schedule.Execute(() =>
+            {
+                var p = El<VisualElement>(n, "sheet panel"); p.style.marginTop = 24; L(p, "title lora", c.title); L(p, "note-text", c.text);
+                Btn(El<VisualElement>(p, "end"), "btn b", "Chơi lại từ đầu", again);
+            }).StartingIn(600 + 1700 * lines.Length + 600);
+        }
+
+        void Update()
+        {
+            if (talkText != null) talkText.text = talkFull[..Mathf.Clamp((int)((Time.unscaledTime - talkAt) * 55), 0, talkFull.Length)];
+            if (Time.time > hintUntil) HideHint();
+        }
+    }
+}

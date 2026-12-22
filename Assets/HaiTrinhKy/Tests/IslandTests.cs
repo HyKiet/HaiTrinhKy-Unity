@@ -1,0 +1,61 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+namespace HTK.Tests
+{
+    public class IslandTests
+    {
+        static IslandContent Content() => IslandContent.Load(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/ch1b.json"));
+        static IslandState CoreDone()
+        {
+            var s = new IslandState(4); s.ReceiveOrder(); s.Record("mieu"); s.Record("bia"); s.FinishInscription();
+            for (int i = 1; i <= 10; i++) { Assert.IsTrue(s.StartHammer(i)); Assert.IsFalse(s.Hit(true)); Assert.IsFalse(s.Hit(true)); Assert.IsTrue(s.Hit(true)); }
+            return s;
+        }
+        [Test] public void NothingBeforeOrder()
+        {
+            var s = new IslandState(4);
+            Assert.IsFalse(s.Place("mieu")); Assert.IsFalse(s.PlantTree(1)); Assert.IsFalse(s.StartHammer(1));
+            Assert.AreEqual(IslandState.Leave.NotReady, s.TryLeave());
+        }
+        [Test] public void MissingTreesRunsShipAgroundThenCanBeFixed()
+        {
+            var s = CoreDone();
+            Assert.AreEqual(IslandState.Leave.Aground, s.TryLeave());
+            for (int i = 1; i <= 4; i++) Assert.IsTrue(s.PlantTree(i));
+            Assert.IsFalse(s.PlantTree(5));
+            Assert.IsTrue(s.AllDone); Assert.AreEqual(IslandState.Leave.Safe, s.TryLeave());
+        }
+        [Test] public void BadHitsSinkHalfAsMuch()
+        {
+            var s = new IslandState(4); s.ReceiveOrder(); s.FinishInscription(); s.StartHammer(3);
+            for (int i = 0; i < 5; i++) Assert.IsFalse(s.Hit(false));
+            Assert.IsTrue(s.Hit(false)); Assert.IsTrue(s.Planted.Contains(3));
+        }
+        [Test] public void ContentIsComplete()
+        {
+            var c = Content();
+            Assert.AreEqual(10, c.StakeSlots().Length);
+            Assert.AreEqual(3, c.blanks.Length);
+            foreach (var b in c.blanks) { Assert.AreEqual(1, b.options.Count(o => o.ok)); foreach (var o in b.options.Where(o => !o.ok)) Assert.IsNotEmpty(o.why); }
+            foreach (var id in new[] { "open", "order1", "order2", "order3", "done" }) Assert.LessOrEqual(c.LineOf(id).text.Split(' ').Length, 40);
+            foreach (var id in new[] { "trai", "khac", "mieu", "bia" }) Assert.IsNotNull(c.NoteOf(id));
+        }
+        [Test] public void CarveReportsWrongBlanks()
+        {
+            var c = Content(); var s = new IslandState(4);
+            var right = c.blanks.Select(b => System.Array.FindIndex(b.options, o => o.ok)).ToArray();
+            Assert.IsEmpty(s.Carve(c.blanks, right));
+            right[1] = (right[1] + 1) % 3;
+            CollectionAssert.AreEqual(new[] { 1 }, s.Carve(c.blanks, right));
+        }
+        [Test] public void StakesStandOnLand()
+        {
+            var c = Content();
+            foreach (var m in c.StakeSlots()) Assert.Greater(c.height.Sample(m.Pos.x, m.Pos.z), 0f, m.id);
+            Assert.Less(c.height.Sample(130, 100), -2f);
+        }
+    }
+}

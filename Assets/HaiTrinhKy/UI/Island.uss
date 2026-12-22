@@ -1,0 +1,72 @@
+/* Màu theo HTK-Dinh-huong-my-thuat: giấy #FCF4E4, mực #302C32, son #94382B, biển #244B52, nắng #F4CB92 */
+.root { flex-grow: 1; color: #302C32; font-size: 24px; -unity-font-definition: url("../Fonts/BeVietnamPro-Regular.ttf"); }
+.b { -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); }
+.lora { -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); }
+.serif { -unity-font-definition: url("../Fonts/Lora-Regular.ttf"); }
+.hide { display: none; }
+.wrap { white-space: normal; }
+.paper { background-image: url("KhungThoai.png"); -unity-slice-left: 26; -unity-slice-right: 26; -unity-slice-top: 26; -unity-slice-bottom: 26; -unity-slice-scale: 1px; padding: 26px 34px; }
+.sheet { background-image: url("KhungBang.png"); -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 34; -unity-slice-bottom: 34; -unity-slice-scale: 1px; padding: 48px 56px; }
+
+.quest { position: absolute; left: 36px; top: 30px; max-width: 860px; padding: 16px 28px; flex-direction: row; align-items: center; }
+.quest-step { font-size: 20px; color: #94382B; margin-right: 18px; }
+.quest-text { font-size: 25px; flex-shrink: 1; }
+.tide { position: absolute; top: 30px; align-self: center; padding: 12px 28px; font-size: 24px; }
+.warn { color: #94382B; }
+.keys { position: absolute; right: 36px; top: 30px; padding: 20px 30px; font-size: 19px; }
+
+.tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.tag { position: absolute; translate: -50% -100%; background-color: rgba(34,39,51,0.84); color: #FCF4E4; padding: 6px 16px; border-radius: 8px; font-size: 21px; border-width: 1px; border-color: rgba(244,203,146,0.55); }
+.tag-near { background-color: #94382B; border-color: #F4CB92; font-size: 23px; }
+
+.toasts { position: absolute; top: 118px; align-self: center; align-items: center; }
+.toast { background-color: rgba(34,39,51,0.9); color: #FCF4E4; padding: 12px 28px; border-radius: 10px; margin-bottom: 8px; max-width: 900px; font-size: 23px; }
+
+.talk { position: absolute; bottom: 34px; align-self: center; width: 1180px; flex-direction: row; align-items: flex-end; }
+.face { width: 230px; height: 230px; margin-right: -14px; flex-shrink: 0; }
+.talk-box { flex-grow: 1; flex-shrink: 1; min-height: 176px; padding: 26px 40px 22px 40px; }
+.talk-name { font-size: 25px; color: #94382B; margin-bottom: 6px; }
+.talk-text { font-size: 27px; }
+.talk-next { font-size: 19px; color: rgba(48,44,50,0.65); align-self: flex-end; margin-top: 8px; }
+
+.dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(20,22,30,0.5); align-items: center; justify-content: center; }
+.panel { width: 1040px; }
+.kicker { font-size: 20px; color: #94382B; }
+.title { font-size: 36px; margin-top: 4px; margin-bottom: 16px; }
+.wood { background-image: url("Go.png"); background-color: #B58552; border-width: 5px; border-color: #5A3B22; border-radius: 10px; padding: 24px 30px; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.word { font-size: 28px; color: #FCE9C4; margin: 5px 7px 5px 0; padding: 0; }
+.slot { font-size: 27px; color: #2A1A0C; background-color: rgba(243,226,194,0.85); border-width: 2px; border-color: #2A1A0C; border-radius: 6px; padding: 5px 16px; margin: 4px 7px 4px 0; min-width: 150px; -unity-text-align: middle-center; }
+.slot-on { border-color: #94382B; background-color: #FFF3D5; border-width: 3px; }
+.row { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.end { flex-direction: row; justify-content: flex-end; align-items: center; margin-top: 22px; }
+.chip { font-size: 24px; color: #302C32; background-color: #FFFDF6; border-width: 2px; border-color: rgba(48,44,50,0.35); border-radius: 8px; padding: 10px 22px; margin: 6px 12px 6px 0; }
+.chip:hover { border-color: #94382B; }
+.chip-on { background-color: #94382B; color: #FCF4E4; border-color: #94382B; }
+.why { background-color: rgba(148,56,43,0.1); border-radius: 6px; padding: 12px 18px; margin-top: 10px; font-size: 22px; }
+.proof { flex-grow: 1; flex-basis: 0; background-color: rgba(36,75,82,0.1); border-radius: 8px; padding: 12px; margin-right: 10px; -unity-text-align: upper-center; font-size: 21px; }
+.btn { font-size: 25px; color: #FCF4E4; background-color: #94382B; border-width: 0; border-radius: 8px; padding: 13px 32px; margin: 0 0 0 14px; }
+.btn:hover { background-color: #AC4636; }
+.btn:active { scale: 0.96; }
+.btn:disabled { opacity: 0.4; }
+.btn-soft { background-color: transparent; color: #302C32; border-width: 2px; border-color: rgba(48,44,50,0.4); }
+.btn-soft:hover { background-color: rgba(48,44,50,0.08); }
+
+.note { position: absolute; right: 60px; top: 150px; width: 640px; }
+.note-text { font-size: 25px; margin-top: 4px; }
+.source { font-size: 20px; color: #244B52; margin-bottom: 12px; }
+.seal { position: absolute; right: 44px; top: 34px; width: 76px; height: 76px; background-image: url("Trien.png"); rotate: 8deg; }
+
+.hammer { position: absolute; bottom: 40px; align-self: center; width: 860px; }
+.hammer-top { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.bar { height: 34px; background-color: #244B52; border-radius: 8px; overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; background-color: #5FB98A; }
+.needle { position: absolute; top: 0; bottom: 0; width: 7px; margin-left: -3px; background-color: #FFF4CA; }
+.good { color: #2C7A52; }
+
+.caption { position: absolute; bottom: 60px; align-self: center; background-color: rgba(34,39,51,0.78); color: #FCF4E4; border-radius: 10px; padding: 14px 32px; font-size: 27px; max-width: 1250px; }
+.aground { position: absolute; bottom: 36px; align-self: center; width: 1120px; flex-direction: row; align-items: center; }
+.night { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #222733; align-items: center; justify-content: center; }
+.night-line { color: #FCF4E4; font-size: 36px; margin-bottom: 14px; }
+.gull { position: absolute; left: 36px; bottom: 34px; flex-direction: row; align-items: flex-end; max-width: 660px; }
+.gull-img { width: 116px; height: 116px; flex-shrink: 0; }
+.gull-text { font-size: 22px; padding: 18px 28px; flex-shrink: 1; }

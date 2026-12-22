@@ -1,0 +1,1 @@
+{ "name": "HTK.Editor", "rootNamespace": "HTK.EditorTools", "references": ["HTK.Runtime","Unity.RenderPipelines.Universal.Runtime","Unity.RenderPipelines.Core.Runtime"], "includePlatforms": ["Editor"] }

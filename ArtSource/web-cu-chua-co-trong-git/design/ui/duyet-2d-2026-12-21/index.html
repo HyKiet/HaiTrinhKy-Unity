@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hải Trình Ký · Phòng duyệt giao diện 2D</title>
+    <link rel="stylesheet" href="mau.css" />
+    <script defer src="du-lieu.js"></script>
+    <script defer src="mau.js"></script>
+  </head>
+  <body>
+    <header class="pagebar wrap">
+      <div><span class="wind" aria-hidden="true">✥</span> Hải Trình Ký <i>/</i> <span>Phòng duyệt 2D</span></div>
+      <a href="#kiem-ke">Mục lục 53 nhóm <span aria-hidden="true">↓</span></a>
+    </header>
+    <main>
+      <div class="wrap" id="mau">
+        <nav id="choices" aria-label="Chọn bản phác"></nav>
+        <div id="visor">
+          <div id="stage"></div>
+          <img id="original" alt="Ảnh giao diện đang chạy" hidden />
+        </div>
+        <div id="tools">
+          <div class="switch">
+            <button id="new" aria-pressed="true">Bản đề xuất</button><button id="old" aria-pressed="false">Hiện tại</button>
+          </div>
+          <span id="guide"></span>
+          <button id="reset">↺ Xem lại</button><button id="full">Toàn màn hình</button>
+        </div>
+        <p class="fine">
+          Bản phác tương tác · Phím 1–4 chọn mẫu, phím C đổi bản. Trạng thái và thời gian chỉ để xem bố cục. Thoại và thẻ dựa trên bản
+          4cfeb7b. Các thẻ và tư liệu minh họa đang chờ duyệt.
+        </p>
+      </div>
+      <section class="wrap" id="kiem-ke">
+        <div class="headline">
+          <h1>Phần 2D trong game</h1>
+          <span>6 màn &nbsp; / &nbsp; 24 hoạt động &nbsp; / &nbsp; 140 ảnh</span>
+        </div>
+        <div class="filters">
+          <label
+            >Phạm vi
+            <select id="area"></select></label
+          ><label
+            >Lớp hiển thị
+            <select id="layer"></select></label
+          ><input id="find" type="search" aria-label="Tìm theo tên hoặc tệp" placeholder="Tìm theo tên hoặc tệp…" /><output
+            id="count"
+          ></output>
+        </div>
+        <div id="inventory"></div>
+      </section>
+    </main>
+    <dialog id="zoom">
+      <div class="viewerbar">
+        <button id="previous" aria-label="Ảnh trước">←</button>
+        <p id="caption"></p>
+        <button id="next" aria-label="Ảnh tiếp theo">→</button><button id="exit">Đóng</button>
+      </div>
+      <img alt="" id="still" />
+    </dialog>
+  </body>
+</html>

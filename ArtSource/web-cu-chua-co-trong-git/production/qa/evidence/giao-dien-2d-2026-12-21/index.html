@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hải Trình Ký · Đối chiếu giao diện 2D</title>
+<style>
+  * {box-sizing:border-box}
+  body {margin:0; color:#ffe3ae; background:#191410; font:16px/1.4 system-ui,sans-serif}
+  main {max-width:1500px; margin:auto; padding:12px 3vw; height:100dvh; display:grid; gap:12px; grid-template-rows:auto 1fr auto}
+  header,footer,nav {display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+  header,footer {justify-content:space-between}
+  h1 {margin:0; font:600 24px/1.3 Georgia,serif}
+  select,button {font:inherit; cursor:pointer; min-height:44px; padding:6px 12px; color:inherit; border:1px solid #ac8558; border-radius:3px; background:#291e17}
+  select {flex:1; min-width:0; max-width:100%}
+  button:hover,button[aria-pressed=true] {background:#f5dfb7; color:#27150c}
+  :focus-visible {outline:3px solid #73cbc9; outline-offset:2px}
+  #view {display:grid; place-items:center; min-height:0; min-width:0; position:relative; background:#100d0a; border:1px solid #644934}
+  #view img {position:absolute; width:100%; height:100%; object-fit:contain; cursor:pointer}
+  #note {color:#e4d5bf}
+  output {font-variant-numeric:tabular-nums}
+  @media(max-width:900px){h1{font-size:20px} select{flex-basis:100%} #note{display:none} footer{justify-content:center}}
+</style>
+<main>
+  <header>
+    <h1>Hải Trình Ký</h1>
+    <select aria-label="Ảnh theo màn" id="shot">
+      <optgroup label="Vào game">
+        <option value="001-bia.webp">001 · Bìa, menu mới · Bản tự do chưa có tiến độ</option>
+        <option value="002-man-vao-game.webp">002 · Bìa, menu mới · Bản có mã thử PLAYTEST1</option>
+        <option value="003-cai-dat.webp">003 · Cài đặt nhanh · Năm điều khiển tại bìa</option>
+        <option value="004-nhap-ma.webp">004 · Mã người chơi · Ô mã trống</option>
+        <option value="005-ma-sai.webp">005 · Mã người chơi · Lỗi định dạng</option>
+        <option value="006-chon-nhan-vat.webp">006 · Hồ sơ · Ba nhân vật và tùy chọn Thư thả</option>
+        <option value="007-ho-so-ma.webp">007 · Hồ sơ · Hồ sơ có mã, không có Thư thả</option>
+        <option value="008-choi-tiep.webp">008 · Tiếp tục và xác nhận xóa · Hồ sơ đang dở</option>
+        <option value="009-choi-lai.webp">009 · Tiếp tục và xác nhận xóa · Xác nhận trước khi xóa, chưa xóa</option>
+        <option value="010-lat-bia.webp">010 · Chuyển cảnh · Ánh sáng từ bìa</option>
+        <option value="011-chuyen-canh.webp">011 · Chuyển cảnh · Tên màn trước khi vào</option>
+      </optgroup>
+      <optgroup label="Thành phần xuyên suốt">
+        <option value="012-nhat-ky-intro.webp">012 · Trang nhật ký · Bìa sổ</option>
+        <option value="013-nhat-ky-ch1.webp">013 · Trang nhật ký · Trang 1</option>
+        <option value="014-nhat-ky-ch2.webp">014 · Trang nhật ký · Trang 2</option>
+        <option value="015-nhat-ky-ch3.webp">015 · Trang nhật ký · Trang 3</option>
+        <option value="016-nhat-ky-ch4.webp">016 · Trang nhật ký · Trang 4</option>
+        <option value="017-nhat-ky-outro.webp">017 · Trang nhật ký · Trang cuối</option>
+        <option value="018-tap-xoay.webp">018 · Dòng nhiệm vụ và nút Sổ · Nhắc việc và bốn thao tác tập chơi</option>
+        <option value="019-tpp-tu-do.webp">019 · Dòng nhiệm vụ và nút Sổ · HUD đi tự do, danh sách thu gọn</option>
+        <option value="020-thoai-mo-dau.webp">020 · Khung thoại, chân dung, lời Sổ · Thực tập sinh đeo kính</option>
+        <option value="021-thoai-nu.webp">021 · Khung thoại, chân dung, lời Sổ · Thực tập sinh tóc buộc cao</option>
+        <option value="022-loi-so.webp">022 · Khung thoại, chân dung, lời Sổ · Biểu tượng người kể là cuốn sổ</option>
+        <option value="023-hai-au-1.webp">023 · Hải âu và hỗ trợ · Gợi ý cấp 1</option>
+        <option value="024-hai-au-2.webp">024 · Hải âu và hỗ trợ · Gợi ý cấp 2</option>
+        <option value="025-tu-ho-tro.webp">025 · Hải âu và hỗ trợ · Nút nhờ hải âu sau nhiều lần sai</option>
+        <option value="026-thuong-the.webp">026 · Phần thưởng · Nhận thẻ 1 và EXP</option>
+        <option value="027-ghi-xong.webp">027 · Phần thưởng · Ghi chép kèm thông báo</option>
+        <option value="028-so-khoa.webp">028 · Sổ, khóa, trang, huy hiệu và lưới thẻ · Sổ chưa mở thẻ</option>
+        <option value="029-so-trang-1.webp">029 · Sổ, khóa, trang, huy hiệu và lưới thẻ · Hai số sáng và bốn thẻ</option>
+        <option value="030-so-du-the.webp">030 · Sổ, khóa, trang, huy hiệu và lưới thẻ · Mẫu đủ 18 thẻ</option>
+        <option value="031-so-cuoi.webp">031 · Sổ, khóa, trang, huy hiệu và lưới thẻ · Cả hai trang đã cuộn xuống</option>
+        <option value="032-the-tu-do.webp">032 · Chi tiết thẻ và xuất ảnh · Thẻ 1 có nút lưu</option>
+        <option value="033-the-ghichu.webp">033 · Chi tiết thẻ và xuất ảnh · Thẻ 2 có dấu ghi chú</option>
+        <option value="034-the-ma.webp">034 · Chi tiết thẻ và xuất ảnh · Thẻ 1 ẩn chia sẻ trong lượt có mã</option>
+        <option value="035-xuat-the-2.webp">035 · Chi tiết thẻ và xuất ảnh · Bản xem trước của hàm vẽ thẻ 2</option>
+        <option value="036-so-cai-dat.webp">036 · Cài đặt trong Sổ · Chơi tự do</option>
+        <option value="037-co-chu-lon.webp">037 · Cài đặt trong Sổ · Cỡ Rất lớn</option>
+        <option value="038-so-hai-trinh.webp">038 · Cài đặt trong Sổ · Lượt có mã</option>
+        <option value="039-chon-1bc.webp">039 · Chọn việc trước · Chọn 1B hoặc 1C</option>
+        <option value="040-chon-4bd.webp">040 · Chọn việc trước · Chọn 4B hoặc 4D</option>
+        <option value="041-xong-mo-dau.webp">041 · Kết màn · Sang chương đầu</option>
+        <option value="042-xong-chuong-1.webp">042 · Kết màn · Mở Trang 1</option>
+        <option value="043-xong-chuong-2.webp">043 · Kết màn · Mở Trang 2</option>
+        <option value="044-xong-chuong-3.webp">044 · Kết màn · Mở Trang 3</option>
+        <option value="045-xong-chuong-4.webp">045 · Kết màn · Mở Trang 4</option>
+      </optgroup>
+      <optgroup label="Mở đầu">
+        <option value="046-tu-kinh.webp">046 · Đèn pin và tủ kính · Chưa tìm được số</option>
+        <option value="047-soi-den.webp">047 · Đèn pin và tủ kính · Rê chuột lên tủ thứ ba, Sổ hiện số 1838</option>
+        <option value="048-la-ban.webp">048 · La bàn đồng · Trước khi đặt</option>
+        <option value="049-la-ban-sai.webp">049 · La bàn đồng · Phản hồi chọn sai</option>
+        <option value="050-la-ban-mo.webp">050 · La bàn đồng · Đủ ba mảnh</option>
+        <option value="051-sa-ban-dang-len.webp">051 · Làm quen sa bàn · Mặt bàn bắt đầu tách</option>
+        <option value="052-sa-ban-tu-do.webp">052 · Làm quen sa bàn · Bảng kiểm trước khi thao tác</option>
+      </optgroup>
+      <optgroup label="Chương 1">
+        <option value="053-ghep-hai-do.webp">053 · Ghép hải đồ · Ba mảnh và ô nhận</option>
+        <option value="054-ghep-sai.webp">054 · Ghép hải đồ · Đường lệch, dấu sai và lời giải thích</option>
+        <option value="055-chon-luong.webp">055 · Lái thuyền và tiếp tế · Đã dò độ sâu</option>
+        <option value="056-thuyen-mac-can.webp">056 · Lái thuyền và tiếp tế · Mắc cạn, cho lùi</option>
+        <option value="057-tiep-te.webp">057 · Lái thuyền và tiếp tế · Quyết định ghé cồn cát</option>
+        <option value="058-ghi-chep.webp">058 · Ghi chép phương Tây · Ghép hai trang ghi chép</option>
+        <option value="059-dao-tpp.webp">059 · Dẫn đường, hướng dẫn và danh sách · Góc mặc định có thoại</option>
+        <option value="060-tpp-danh-sach.webp">060 · Dẫn đường, hướng dẫn và danh sách · Mở danh sách ở góc mặc định</option>
+        <option value="061-can-canh-1b.webp">061 · Dẫn đường, hướng dẫn và danh sách · Hướng dẫn camera 3/4</option>
+        <option value="062-danh-sach.webp">062 · Dẫn đường, hướng dẫn và danh sách · Đồng hồ nước dâng và việc đã xong</option>
+        <option value="063-dat-mieu.webp">063 · Ghi chép tại chỗ · Trang ghi chép hiện vật</option>
+        <option value="064-khac-coc.webp">064 · Khắc cọc · Chọn ô năm</option>
+        <option value="065-khac-sai.webp">065 · Khắc cọc · Sai một ô</option>
+        <option value="066-khac-xong.webp">066 · Khắc cọc · Hoàn thành và đọc giải thích</option>
+        <option value="067-dong-coc.webp">067 · Đóng cọc · Bảng nện vồ lần đầu</option>
+        <option value="068-hau-qua.webp">068 · Hậu quả và rời đảo · Chưa đủ cây</option>
+        <option value="069-tau-tranh-ran.webp">069 · Hậu quả và rời đảo · Tàu tránh được rạn</option>
+        <option value="070-roi-dao.webp">070 · Hậu quả và rời đảo · Thẻ trước khi trở về</option>
+        <option value="071-do-ran.webp">071 · Đo rạn · Trước lần chấm đầu</option>
+        <option value="072-do-truot.webp">072 · Đo rạn · Chấm trượt và chân dung</option>
+        <option value="073-toan-do.webp">073 · Toàn đồ · Ba nhãn trên bàn</option>
+      </optgroup>
+      <optgroup label="Chương 2">
+        <option value="074-chuong-2-ky-thuat-vien.webp">074 · Ghim năm, dựng trạm · Lời dẫn Kỹ thuật viên</option>
+        <option value="075-ghim-moc.webp">075 · Ghim năm, dựng trạm · Bảng năm và mảnh</option>
+        <option value="076-ghim-sai.webp">076 · Ghim năm, dựng trạm · Ghim nhầm, xem các mảnh còn lại</option>
+        <option value="077-dem-bao-mat-cat.webp">077 · Máy phát và điện đài · Bản tin 1 và mặt cắt</option>
+        <option value="078-dem-bao-tau-vao-cho-tru.webp">078 · Máy phát và điện đài · Bản tin 2</option>
+        <option value="079-bao-sai.webp">079 · Máy phát và điện đài · Tra sai mã</option>
+        <option value="080-ban-tin-cuoi.webp">080 · Máy phát và điện đài · Đã phát đủ ba bản tin</option>
+        <option value="081-xep-hop.webp">081 · Đóng hộp · Hộp trống</option>
+        <option value="082-chon-do.webp">082 · Đóng hộp · Đang chọn đèn</option>
+        <option value="083-hop-chong-nuoc.webp">083 · Đóng hộp · Bốn món chiếm năm ô</option>
+        <option value="084-khoi-phuc.webp">084 · Khôi phục trạm · Lời kể trước phiên đối đáp</option>
+        <option value="085-tin-don.webp">085 · Bác tin đồn · Bộ giấy tờ đã xếp</option>
+        <option value="086-tin-don-dung.webp">086 · Bác tin đồn · Phản bác có căn cứ</option>
+        <option value="087-thieu-giay.webp">087 · Bác tin đồn · Không có giấy phù hợp</option>
+        <option value="088-ke-lai.webp">088 · Bác tin đồn · Lựa chọn yếu</option>
+        <option value="089-ch2-handover.webp">089 · Phim bàn giao · Câu đầu</option>
+        <option value="090-cuoi-ch2-handover.webp">090 · Phim bàn giao · Dấu bàn giao</option>
+      </optgroup>
+      <optgroup label="Chương 3">
+        <option value="091-chuong-3-chuyen-vien.webp">091 · Băng chuyền và kính lúp · Lời dẫn Văn khố</option>
+        <option value="092-bang-chuyen.webp">092 · Băng chuyền và kính lúp · Công văn chưa soi</option>
+        <option value="093-soi-giay.webp">093 · Băng chuyền và kính lúp · Rê kính trên giấy</option>
+        <option value="094-loai-nham.webp">094 · Đóng dấu và đổi nhịp · Loại nhầm giấy</option>
+        <option value="095-chuyen-nhip.webp">095 · Đóng dấu và đổi nhịp · Chờ bắt đầu nhịp hai</option>
+        <option value="096-nhip-2.webp">096 · Đóng dấu và đổi nhịp · Đợt nhanh</option>
+        <option value="097-dau-conveyor.webp">097 · Đóng dấu và đổi nhịp · Dấu trên giấy</option>
+        <option value="098-dung-bia-can-canh.webp">098 · Bia, bệ và hồ sơ lọt lưới · Nhãn bia và bệ</option>
+        <option value="099-sua-ho-so.webp">099 · Bia, bệ và hồ sơ lọt lưới · Chọn lý do sai</option>
+        <option value="100-dat-dau.webp">100 · Bia, bệ và hồ sơ lọt lưới · Đã đặt bia, chờ con dấu</option>
+        <option value="101-nen-bia.webp">101 · Bia, bệ và hồ sơ lọt lưới · Nện bia ba lần</option>
+        <option value="102-ho-so-1961.webp">102 · Hồ sơ và lớp bản đồ · Bảng luật mới</option>
+        <option value="103-dau-records.webp">103 · Hồ sơ và lớp bản đồ · Công văn sau đóng dấu</option>
+        <option value="104-chong-lop.webp">104 · Hồ sơ và lớp bản đồ · Ba lớp đã về cùng vị trí</option>
+        <option value="105-ch3-april1975.webp">105 · Phim tháng 4 · Phụ đề trên sa bàn</option>
+        <option value="106-cuoi-ch3-april1975.webp">106 · Phim tháng 4 · Hết phim</option>
+        <option value="107-tuong-niem-1974.webp">107 · Tưởng niệm 1974 · Khi chuyển từ phim</option>
+        <option value="108-kiem-tra-ch3.webp">108 · Tưởng niệm 1974 · Kiểm tra “Bỏ qua” và phần thưởng</option>
+      </optgroup>
+      <optgroup label="Chương 4">
+        <option value="109-chuong-4-khao-sat-vien.webp">109 · Bản tin · Vai Khảo sát viên</option>
+        <option value="110-ch4-bulletin.webp">110 · Bản tin · Bản tin đang chạy</option>
+        <option value="111-cuoi-ch4-bulletin.webp">111 · Bản tin · Kết thúc bản tin</option>
+        <option value="112-tuong-niem-1988.webp">112 · Tưởng niệm 1988 · Vừa chuyển từ bản tin</option>
+        <option value="113-kiem-tra-ch4.webp">113 · Tưởng niệm 1988 · Kiểm tra vùng nhận chuột của “Bỏ qua”</option>
+        <option value="114-dao-xanh-can-canh.webp">114 · Phủ xanh và bàn số hóa · Các vòng sáng trên đảo</option>
+        <option value="115-quet-vo-tau.webp">115 · Phủ xanh và bàn số hóa · Kính quét và nút xoay</option>
+        <option value="116-sac-bang.webp">116 · Phủ xanh và bàn số hóa · Bảy cuộn chưa mở</option>
+        <option value="117-mo-cuon.webp">117 · Phủ xanh và bàn số hóa · Đã mở ba cuộn</option>
+        <option value="118-tha-phao.webp">118 · Thả phao và ứng phó giông · Chỉ dẫn vùng đầu</option>
+        <option value="119-phao-sai.webp">119 · Thả phao và ứng phó giông · Thả trượt</option>
+        <option value="120-giong-loc.webp">120 · Thả phao và ứng phó giông · Hai phương án khi có giông</option>
+        <option value="121-moc-phap-ly.webp">121 · Mốc pháp lý · Năm ô cần ghép</option>
+        <option value="122-dien-dan.webp">122 · Diễn đàn Luật Biển · Mở vòng 1 khi còn thông báo nhận thẻ</option>
+        <option value="123-vong-dau.webp">123 · Diễn đàn Luật Biển · Không còn thưởng</option>
+        <option value="124-lua-chon-sai.webp">124 · Diễn đàn Luật Biển · Lời giải thích đầy đủ</option>
+        <option value="125-dien-dan-lon.webp">125 · Diễn đàn Luật Biển · Cỡ Rất lớn</option>
+        <option value="126-dien-dan-sai.webp">126 · Diễn đàn Luật Biển · Chọn sai, thẻ bị đánh dấu</option>
+        <option value="127-het-gio.webp">127 · Diễn đàn Luật Biển · Hết giờ ở vòng 2, hải âu xuất hiện bên cạnh các thẻ</option>
+        <option value="128-dien-dan-bac-bo.webp">128 · Diễn đàn Luật Biển · Bác bỏ thành công</option>
+      </optgroup>
+      <optgroup label="Màn kết">
+        <option value="129-thanh-truot.webp">129 · Thanh trượt thời gian · Đầu thanh</option>
+        <option value="130-ket-thanh-truot-cuoi.webp">130 · Thanh trượt thời gian · Đã tới năm cuối</option>
+        <option value="131-the-can-cuoc.webp">131 · Thẻ Căn Cước Hải Trình · Mẫu đã mở 18 thẻ, mã QA20</option>
+        <option value="132-cam-ket-tu-do.webp">132 · Cam kết · Chơi tự do</option>
+        <option value="133-cam-ket-ma.webp">133 · Cam kết · Chơi có mã</option>
+        <option value="134-ket-tu-do.webp">134 · Cảm ơn và đồng bộ · Hai mục tùy chọn</option>
+        <option value="135-ket-ma.webp">135 · Cảm ơn và đồng bộ · Thông báo lưu cục bộ</option>
+        <option value="136-kho.webp">136 · Kho Tư Liệu Thật · Kệ tư liệu</option>
+        <option value="137-giam-dinh.webp">137 · Góc Giám Định Sử Học · Lựa chọn</option>
+        <option value="138-giam-dinh-sai.webp">138 · Góc Giám Định Sử Học · Giải thích khi sai</option>
+        <option value="139-giam-dinh-dung.webp">139 · Góc Giám Định Sử Học · Giải thích khi đúng</option>
+        <option value="140-diem-giam-dinh.webp">140 · Góc Giám Định Sử Học · Điểm cuối bộ tám thẻ</option>
+      </optgroup>
+    </select>
+    <nav aria-label="Bản giao diện">
+      <button id="before">Trước · 20/12</button>
+      <button id="after">Sau · 21/12</button>
+    </nav>
+  </header>
+  <div id="view"><img id="preview" alt=""></div>
+  <footer>
+    <nav aria-label="Chuyển ảnh">
+      <button id="prev" aria-label="Ảnh trước">←</button>
+      <output id="counter" aria-live="polite"></output>
+      <button id="next" aria-label="Ảnh kế">→</button>
+    </nav>
+    <span id="note">Nhấn C hoặc bấm ảnh để đổi bản</span>
+    <nav aria-label="Xem nhanh">
+      <button data-pick="20">Tủ kính</button>
+      <button data-pick="48">La bàn</button>
+      <button data-pick="91">Văn khố</button>
+      <button data-pick="123">Diễn đàn</button>
+    </nav>
+  </footer>
+</main>
+<script>
+  const el = id => document.getElementById(id)
+  const menu = el('shot')
+  let current = true
+  function show(i, after = current) {
+    menu.selectedIndex = (i + menu.length) % menu.length
+    current = after
+    const item = menu.selectedOptions[0]
+    el('preview').src = (after ? 'sau/' : '../giao-dien-2d-2026-12-20/sau/') + item.value
+    el('preview').alt = (after ? 'Sau · ' : 'Trước · ') + item.text
+    el('counter').textContent = item.parentElement.label + ' · ' + (menu.selectedIndex + 1) + ' / ' + menu.length
+    el('before').setAttribute('aria-pressed', String(!after))
+    el('after').setAttribute('aria-pressed', String(after))
+    history.replaceState(null, '', '#' + (menu.selectedIndex + 1))
+  }
+  menu.onchange = () => show(menu.selectedIndex)
+  el('prev').onclick = () => show(menu.selectedIndex - 1)
+  el('next').onclick = () => show(menu.selectedIndex + 1)
+  el('preview').onclick = () => show(menu.selectedIndex, !current)
+  el('before').onclick = () => show(menu.selectedIndex, false)
+  el('after').onclick = () => show(menu.selectedIndex, true)
+  for (const b of document.querySelectorAll('[data-pick]')) b.onclick = () => show(Number(b.dataset.pick) - 1, true)
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.target === menu) return
+    if (event.key === 'ArrowRight') el('next').click()
+    if (event.key === 'ArrowLeft') el('prev').click()
+    if (event.key.toLowerCase() === 'c') el('preview').click()
+  })
+  show((parseInt(location.hash.slice(1), 10) || 20) - 1)
+</script>
+</html>

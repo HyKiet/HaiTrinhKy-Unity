@@ -1,0 +1,32 @@
+# Unity tự sinh ra, mở project là có lại
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+*.csproj
+*.sln
+*.slnx
+*.pidb
+*.booproj
+crashlytics-build.properties
+
+# Bản build và ảnh chụp thử
+/[Bb]uild/
+/[Bb]uilds/
+/Screenshots/
+*.apk
+*.aab
+*.unitypackage
+
+# Blender tự lưu dự phòng
+*.blend[0-9]*
+
+# Bí mật và rác hệ điều hành
+.env
+.env.*
+.DS_Store
+Thumbs.db
+__pycache__/

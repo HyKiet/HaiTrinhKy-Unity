@@ -186,7 +186,7 @@ namespace HTK
             n.schedule.Execute(() =>
             {
                 var p = El<VisualElement>(n, "sheet panel"); p.style.marginTop = 24; L(p, "title lora", c.title); L(p, "note-text", c.text);
-                Btn(El<VisualElement>(p, "end"), "btn b", "Chơi lại từ đầu", again);
+                Btn(El<VisualElement>(p, "end"), "btn b", CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu", again);
             }).StartingIn(600 + 1700 * lines.Length + 600);
         }
 

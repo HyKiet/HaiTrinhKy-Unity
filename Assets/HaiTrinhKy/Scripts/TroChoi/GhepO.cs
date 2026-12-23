@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace HTK
+{
+    /// <summary>
+    /// Ghép thẻ vào ô (hải đồ, Toàn đồ 1838, bảng ghim theo năm): kéo thẻ thả vào ô, hoặc bấm thẻ rồi bấm ô.
+    /// Dữ liệu là một câu đố trong noi-dung.json: items, slots (accepts, x, y theo %), why.
+    /// </summary>
+    public class GhepO
+    {
+        public enum Kieu { Hang, HaiDo, ToanDo }
+        class The { public string id, nhan; public VisualElement e; public string o; }
+        class O { public string id, nhan, nhanDung; public VisualElement e; public Label chu; public The co; }
+        readonly HoatDong h; readonly VisualElement cha, ban; readonly List<The> the = new(); readonly List<O> o = new(); readonly J cau; readonly string loi; readonly Kieu kieu; readonly Action<string> dung; readonly Action xong; The chon; Label huongDan, dem; (The t, Vector2 tu, bool keo, int id)? keo; VisualElement duong; Vector2 tu, den; float duongLuc = -9; bool duongDung, sang;
+        /// <summary>Tiền tố của mã lỗi trong nhật ký, ví dụ "map" thành map:cu-lao-re</summary>
+        readonly string ma; public int SoSai { get; private set; }
+        /// <summary>Hải âu chỉ chỗ: ô trống kế tiếp và thẻ của nó sáng lên</summary>
+        public bool Sang { get => sang; set { sang = value; Ve(); } }
+
+        public GhepO(HoatDong h, VisualElement cha, J cau, Kieu kieu, string ma, string loi, Action xong, Action<string> dung = null)
+        {
+            this.h = h; this.cha = cha; this.cau = cau; this.kieu = kieu; this.ma = ma; this.loi = loi; this.xong = xong; this.dung = dung; var goc = U.O(cha, "ghep ghep-" + kieu.ToString().ToLower());
+            ban = U.O(goc, kieu == Kieu.Hang ? "ghep-hang" : "ghep-ban"); if (kieu == Kieu.HaiDo) { ban.generateVisualContent += BanDo.VeChepTay; U.L(ban, "chu-chep-tay lora", "Hải đồ chép tay"); } if (kieu == Kieu.ToanDo) { ban.generateVisualContent += BanDo.Ve1838; BanDo.Chu1838(ban); }
+            duong = U.O(ban, "phu-ve"); duong.pickingMode = PickingMode.Ignore; duong.generateVisualContent += VeDuong; duong.schedule.Execute(duong.MarkDirtyRepaint).Every(60);
+            foreach (var s in cau["slots"])
+            {
+                var x = new O { id = s["id"].S, nhan = s["label"].S, nhanDung = s["accepts"].S }; var bao = ban; if (kieu == Kieu.Hang) { bao = U.O(ban, "ghep-cot"); U.L(bao, "ghep-nam lora", x.nhan); }
+                x.e = U.O(bao, "ghep-o"); x.chu = U.L(x.e, "ghep-o-chu b", kieu == Kieu.Hang ? "" : "?"); x.chu.pickingMode = PickingMode.Ignore; if (kieu != Kieu.Hang) { x.e.style.left = Length.Percent(s["x"].F); x.e.style.top = Length.Percent(s["y"].F); } x.e.RegisterCallback<ClickEvent>(_ => { if (chon != null) Dat(chon, x); }); o.Add(x);
+            }
+            var khay = U.O(goc, "ghep-khay"); if (kieu == Kieu.ToanDo) { U.L(khay, "son lora giua-chu", h.g is null ? "" : ND.Chu["map1838"]["legend"].S); U.L(khay, "tua lora giua-chu", "Ghép địa danh"); dem = U.L(khay, "nho giua-chu", ""); }
+            var hang = U.O(khay, kieu == Kieu.ToanDo ? "" : "hang giua boc"); foreach (var i in cau["items"])
+            {
+                var t = new The { id = i["id"].S, nhan = i["label"].S }; t.e = U.O(hang, "ghep-the"); U.L(t.e, "ghep-the-chu lora", t.nhan).pickingMode = PickingMode.Ignore; if (i["sub"].S != "") U.L(t.e, "nho mo", i["sub"].S).pickingMode = PickingMode.Ignore; the.Add(t);
+                t.e.RegisterCallback<PointerDownEvent>(e => { if (t.o != null || keo != null) return; keo = (t, e.position, false, e.pointerId); t.e.CapturePointer(e.pointerId); e.StopPropagation(); });
+                t.e.RegisterCallback<PointerMoveEvent>(e => { if (keo is not { } k || k.t != t || k.id != e.pointerId) return; var d = (Vector2)e.position - k.tu; if (!k.keo && d.magnitude < 6) return; if (!k.keo) { keo = (t, k.tu, true, k.id); chon = t; t.e.BringToFront(); Ve(); } t.e.AddToClassList("dang-keo"); t.e.style.translate = new Translate(d.x, d.y); });
+                t.e.RegisterCallback<PointerUpEvent>(e => Tha(t, e.position, e.pointerId)); t.e.RegisterCallback<PointerCaptureOutEvent>(_ => { if (keo?.t == t) { keo = null; VeCho(t); } });
+            }
+            if (kieu != Kieu.Hang) huongDan = U.L(khay, "nho giua-chu", ""); Ve();
+        }
+        void VeCho(The t) { t.e.RemoveFromClassList("dang-keo"); t.e.style.translate = new Translate(0, 0); }
+        void Tha(The t, Vector2 p, int pid)
+        {
+            if (keo is not { } k || k.t != t) return; keo = null; if (t.e.HasPointerCapture(pid)) t.e.ReleasePointer(pid); VeCho(t);
+            if (!k.keo) { chon = chon == t ? null : t; h.g.am.Sfx("click"); Ve(); return; } var x = o.FirstOrDefault(x => x.e.worldBound.Contains(p)); if (x != null) Dat(t, x); else { chon = null; Ve(); }
+        }
+        void Dat(The t, O x)
+        {
+            if (x.co != null || t.o != null) return; chon = null; var tuyen = ND.G["ch1Voyage"]["OLD_MAP_ROUTE"]; bool coDuong = kieu == Kieu.HaiDo && tuyen["item"].S == t.id;
+            if (coDuong) { var r = ban.contentRect; tu = new(r.width * tuyen["from"]["x"].F / 100, r.height * tuyen["from"]["y"].F / 100); den = new(x.e.layout.center.x + x.e.resolvedStyle.translate.x, x.e.layout.center.y + x.e.resolvedStyle.translate.y); duongLuc = Time.unscaledTime; duongDung = x.nhanDung == t.id; }
+            if (x.nhanDung != t.id) { SoSai++; h.g.am.Sfx("bad"); h.Sai($"{ma}:{t.id}"); U.Rung(x.e); h.BaoSai(cha, cau["why"][t.id].S is { Length: > 0 } w ? w : loi, kieu != Kieu.ToanDo); Ve(); return; }
+            h.g.am.Sfx("stamp"); t.o = x.id; x.co = t; x.chu.text = kieu == Kieu.Hang ? "✓ " + t.nhan : t.nhan; x.e.AddToClassList("ghep-xong"); U.Hien(t.e, false); h.BaoSai(cha, null); Ve(); dung?.Invoke(x.id);
+            if (o.All(a => a.co != null)) h.g.Hen(kieu == Kieu.ToanDo ? 1.25f : .7f, () => { if (h.g.Hd == h) xong(); });
+        }
+        void Ve()
+        {
+            var ke = sang ? o.FirstOrDefault(x => x.co == null) : null; foreach (var x in o) { x.e.EnableInClassList("ghep-sang", x == ke); x.e.EnableInClassList("ghep-cho", chon != null && x.co == null); } foreach (var t in the) { t.e.EnableInClassList("chon", t == chon); t.e.EnableInClassList("ghep-sang", ke != null && ke.nhanDung == t.id); }
+            int n = o.Count(x => x.co != null); if (dem != null) dem.text = $"Đã đặt {n} / {o.Count} nhãn"; if (huongDan == null) return;
+            huongDan.text = kieu == Kieu.ToanDo ? n == o.Count ? "Đủ hai địa danh. Toàn đồ đã hoàn thành." : chon != null ? "Chọn ô tương ứng trên bản đồ." : "Kéo nhãn vào ô, hoặc bấm nhãn rồi bấm ô. Có một nhãn thừa." : chon == null ? "Kéo nhãn vào ô, hoặc bấm nhãn rồi bấm ô trên bản đồ." : "Chọn ô tương ứng trên bản đồ.";
+        }
+        void VeDuong(MeshGenerationContext c)
+        {
+            float t = Time.unscaledTime - duongLuc; if (t < 0 || !duongDung && t > 2.4f || duongLuc < 0) return; float a = duongDung ? .85f : 1 - t / 2.4f; Net.Dut(c.painter2D, tu, Vector2.Lerp(tu, den, Mathf.Clamp01(t / .8f)), Web.Mau(duongDung ? "#302C32" : "#b3261e", a), 4);
+        }
+        /// <summary>Đáp án: cặp (thẻ, ô), dùng cho bot chơi thử và hải âu</summary>
+        public void DatDung() { var x = o.FirstOrDefault(x => x.co == null); if (x != null) Dat(the.First(t => t.id == x.nhanDung), x); }
+    }
+}

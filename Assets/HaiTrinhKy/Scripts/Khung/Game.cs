@@ -1,0 +1,158 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace HTK
+{
+    /// <summary>
+    /// Điều phối cả game: màn hình vào game, trang nhật ký, từng hoạt động, trang cuối màn. Chạy trước các script khác để nội dung có sẵn.
+    /// Các trang ở Game.Trang.cs, băng nhiệm vụ và hải âu ở Game.Hud.cs, cuốn sổ và cài đặt ở Game.So.cs.
+    /// </summary>
+    [DefaultExecutionOrder(-100), RequireComponent(typeof(UIDocument))]
+    public partial class Game : MonoBehaviour
+    {
+        public TextAsset noiDung, chuChuong; public StyleSheet kieu; public SanKhau sanKhau; public GameAudio am;
+        /// <summary>Ảnh trong UI/Web và đường dẫn của từng ảnh (không đuôi), do GameBuilder điền</summary>
+        public Texture2D[] anh; public string[] anhTen;
+
+        [NonSerialized] public TienDo td; public HoatDong Hd { get; private set; } public HopThoai Thoai { get; private set; }
+        public VisualElement LopViec { get; private set; }
+        VisualElement goc, nen, lopSan, lopHud, lopThoai, lopTrang, lopSo, che; NhatKy nk; readonly Dictionary<string, Texture2D> kho = new(); PanelSettings bang;
+        readonly List<(float luc, Action a)> hen = new(); float gio, guiLuc = 20; Coroutine dangVao; bool choi; float moLuc;
+        /// <summary>Cuốn sổ hoặc cài đặt đang mở: game đứng yên</summary>
+        public bool Dung => lopSo.childCount > 0;
+        public bool DangVao => dangVao != null;
+
+        public Texture2D Anh(string ten) => ten != null && kho.TryGetValue(ten, out var t) ? t : null;
+        /// <summary>Chân dung khung thoại của một nhân vật; thiếu vẻ mặt thì dùng mặt bình thường</summary>
+        public Texture2D AnhMat(string nguoi, string ve)
+        {
+            string Kieu(string s) => string.Concat(s.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
+            var ds = nguoi == "intern" ? new[] { $"chan-dung/gio-{td.avatar}", $"ban-than/intern-{td.avatar}" } : new[] { "ban-than/" + Kieu(nguoi), "chan-dung/" + Kieu(nguoi) }; if (nguoi == "caiThuyen") Array.Reverse(ds);
+            foreach (var v in new[] { ve, "calm" }) foreach (var d in ds) if (Anh(d + "-" + v) is { } t) return t; return null;
+        }
+
+        void Awake()
+        {
+            ND.Nap(noiDung.text, chuChuong.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
+            td = PhienChoi.Mo(); sanKhau.am = am; sanKhau.DaXong = id => td.xong.Contains(id);
+            nk = new NhatKy(PhienChoi.ThuMuc, PhienChoi.ThuMucThu != null ? null : Path.Combine(Application.streamingAssetsPath, "supabase.json"));
+        }
+        void Start()
+        {
+            // Bản sao riêng của bảng hiển thị: đổi cỡ chữ không ghi vào asset
+            var doc = GetComponent<UIDocument>(); bang = Instantiate(doc.panelSettings); doc.panelSettings = bang;
+            goc = doc.rootVisualElement; goc.Clear(); goc.styleSheets.Add(kieu); goc.pickingMode = PickingMode.Ignore; var r = U.O(goc, "root"); r.pickingMode = PickingMode.Ignore;
+            VisualElement Lop(string lop) { var e = U.O(r, "lop " + lop); e.pickingMode = PickingMode.Ignore; return e; }
+            nen = Lop("nen"); lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopSo = Lop("lop-so"); che = Lop("che");
+            Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
+            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.Mo(San.Ban, "intro"); Nen(null);
+            if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); } else MoTieuDe();
+        }
+        void OnDestroy() { CaiDat.Doi -= ApDungCaiDat; if (bang) Destroy(bang); }
+        void OnApplicationQuit() { if (choi) nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "quit")); nk.Cat(); }
+        void OnApplicationPause(bool p) { if (p) nk?.Cat(); }
+        void ApDungCaiDat()
+        {
+            CaiDat.ApDung(sanKhau.may.Cam); am.nenVolume = .55f * CaiDat.Nhac; am.Volume(CaiDat.HieuUng, CaiDat.Giong); bang.referenceResolution = Vector2Int.RoundToInt(new Vector2(1920, 1080) / CaiDat.CoChu);
+        }
+        void NoiTienDo() { td.Ghi = nk.Ghi; td.Thuong += KhiThuong; }
+        void DoiNguoi(string ma) { td.Thuong -= KhiThuong; td = PhienChoi.Mo(ma); NoiTienDo(); }
+        public void Luu() { PhienChoi.Luu(td); nk.Cat(); }
+        public void Hen(float giay, Action a) => hen.Add((gio + giay, a));
+
+        /// <summary>Ảnh nền kín màn hình (bàn làm việc, trang sổ); null thì thấy cảnh 3D</summary>
+        void Nen(string ten) { U.Hien(nen, ten != null); if (Anh(ten) is { } t) nen.style.backgroundImage = new StyleBackground(t); }
+        static string NenMan(string man) => "boi-canh/" + man switch { "ch1" => "khoang-tau", "ch2" => "tram-bao", "ch4" => "dien-dan", "outro" => "binh-minh", _ => "ban-doc" };
+
+        // ---------- Dòng chảy ----------
+        void VaoGame()
+        {
+            choi = true; moLuc = Time.realtimeSinceStartup; nk.Ghi("session_start", null, NhatKy.ThongTinMay(td)); SangMan();
+        }
+        void VaoLai1B()
+        {
+            choi = true; const string id = "ch1.markers"; td.BatDau(id); td.tuLuc = CauNoi.TuLuc; for (int i = 0; i < CauNoi.SoLoi; i++) td.Sai(id, "1b"); td.Xong(id); Luu(); sanKhau.Mo(San.SaBan, "ch1"); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan("dao-hoang-sa", false); SangMan();
+        }
+        /// <summary>Đi tiếp theo tiến độ: đọc nhật ký, làm hoạt động kế, chọn việc, hay lật trang cuối màn</summary>
+        void SangMan()
+        {
+            RoiViec(); lopTrang.Clear(); var m = td.man; am.Nen("nen_" + ND.G["audio"]["SCENE_AMBIENCE"][m].S);
+            if (!td.daDocNhatKy.Contains(m)) { MoNhatKy(m); return; }
+            var c = td.LamDuoc(); if (c.Count == 0) { if (ND.ManKe(m) == null) MoKetGame(); else MoCuoiMan(m); } else if (c.Count == 1) VaoViec(c[0]); else MoChonViec(c);
+        }
+        void RoiViec() { if (dangVao != null) { StopCoroutine(dangVao); dangVao = null; che.style.opacity = 0; } Hd?.Roi(); Hd = null; Thoai.Xoa(); hen.Clear(); LopViec.Clear(); nghi = 0; mucGoiY = 0; sanKhau.anNhan = false; }
+        void VaoViec(string id) { RoiViec(); lopTrang.Clear(); dangVao = StartCoroutine(VaoViecCo(id)); }
+
+        IEnumerator Toi(bool toi)
+        {
+            float a = che.resolvedStyle.opacity, b = toi ? 1 : 0; for (float t = 0; t < 1; t += Time.unscaledDeltaTime / .42f) { che.style.opacity = Mathf.Lerp(a, b, t); yield return null; } che.style.opacity = b;
+        }
+        IEnumerator VaoViecCo(string id)
+        {
+            var def = ND.HoatDong(id); var man = ND.ManCua(id); bool dauMan = !td.xong.Any(x => ND.ManCua(x) == man); td.BatDau(id); Luu();
+            if (def["kind"].S == "optional") { yield return Toi(true); sanKhau.Mo(San.Ban, man); Nen(null); MoTuongNiem(id); yield return Toi(false); dangVao = null; yield break; }
+            var h = id == "ch1.markers" ? null : TaoHoatDong(id); if (h != null) { h.g = this; h.def = def; }
+            var tieu = def["focus"].S; bool lien = false;
+            void SaBan(bool luot) { if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, man); luot = false; } else sanKhau.Mo(San.SaBan, man); Nen(null); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(tieu, luot); }
+            if (h == null || h.CanCanh)
+            {
+                // Lướt trên sa bàn tới hòn đảo trước, rồi mới vào cận cảnh
+                if (sanKhau.Dang != San.SaBan) { yield return Toi(true); SaBan(false); yield return Toi(false); } else SaBan(true); yield return new WaitForSeconds(1.3f);
+            }
+            if (h == null)
+            {
+                yield return Toi(true); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.TuLuc = td.tuLuc; dangVao = null; SceneManager.LoadScene(CauNoi.Canh1B); yield break;
+            }
+            lien = h.San == San.SaBan && sanKhau.Dang == San.SaBan; if (!lien) yield return Toi(true);
+            if (h.San == San.SaBan) SaBan(lien); else { sanKhau.Mo(h.San, h.Khi); Nen(h.San == San.Ban ? h.NenAnh ?? NenMan(man) : null); }
+            if (h.San == San.HaiTrinh || h.San == San.Ban && id == "ch1.voyage") am.Nen("nen_sea");
+            Hd = h; h.Vao(); dangVao = null; if (!lien) dangSang = StartCoroutine(Toi(false));
+            if (ND.DanThoai(id) && !h.CanCanh) Hen(h.San == San.SaBan ? 1.2f : .5f, () => { if (Hd == h) Thoai.Noi(ND.LoiVao(def, dauMan)); });
+        }
+        Coroutine dangSang;
+        /// <summary>Đổi cảnh giữa chừng một hoạt động (từ bàn hải đồ sang ghe): tối dần, đổi, sáng lại</summary>
+        public void DoiCanh(San s, string khi, string nenAnh, Action giua) { if (dangSang != null) StopCoroutine(dangSang); dangSang = StartCoroutine(Co()); IEnumerator Co() { yield return Toi(true); sanKhau.Mo(s, khi); Nen(nenAnh); giua(); yield return Toi(false); } }
+
+        public void XongViec(HoatDong h, float chinhXac, bool nhoGiup)
+        {
+            if (Hd != h) return; td.Xong(h.id, chinhXac, nhoGiup); Luu(); SangMan();
+        }
+        /// <summary>Chỗ duy nhất nối id hoạt động với mã của nó</summary>
+        static HoatDong TaoHoatDong(string id) => id switch
+        {
+            "intro.flashlight" => new DenPin(), "intro.compass" => new LaBanDong(), "intro.sandtable" => new XemSaBan(),
+            "ch1.voyage" => new HaiTrinh(), "ch1.reef" => new DoRan(), "ch1.map1838" => new ToanDo1838(),
+            "ch2.station" => new TramKhiTuong(), "ch2.storm" => new DemBao(), "ch2.archiveBox" => new HopHoSo(), "ch2.handover" => new BanGiao(),
+            "ch3.conveyor" => new BangChuyen(), "ch3.stele1956" => new DungBia(), "ch3.records" => new HoSo6173(), "ch3.april1975" => new ThangTu1975(),
+            "ch4.bulletin" => new BanTinBien(), "ch4.legalChart" => new HaiDoPhapLy(), "ch4.greenIsland" => new DaoXanh(), "ch4.forum" => new DienDan(),
+            "outro.timeline" => new ThanhThoiGian(), "outro.summary" => new CanCuoc(), "outro.pledge" => new CamKet(),
+            _ => throw new ArgumentException("Chưa có hoạt động " + id)
+        };
+
+        void Update()
+        {
+            PhimTat(); float dt = Mathf.Min(Time.deltaTime, .1f); LopViec.EnableInClassList("dang-noi", Thoai.Dang); LopViec.pickingMode = PickingMode.Ignore;
+            if (!Dung)
+            {
+                Thoai.Khung(); gio += dt; for (int i = 0; i < hen.Count; i++) if (hen[i].luc <= gio) { var a = hen[i].a; hen.RemoveAt(i--); a(); if (i >= hen.Count) break; }
+                if (Hd != null && !DangVao && !Thoai.Dang) Hd.Khung(dt);
+            }
+            Hd?.Ve(dt); KhungHud(); if ((guiLuc -= Time.unscaledDeltaTime) < 0) { guiLuc = 20; StartCoroutine(nk.Gui()); }
+        }
+        void PhimTat()
+        {
+            var k = Keyboard.current; if (k == null || goc.panel?.focusController.focusedElement is TextField or TextElement) return;
+            if (k.tabKey.wasPressedThisFrame && choi) { if (Dung) DongSo(); else MoSo(); return; }
+            if (k.escapeKey.wasPressedThisFrame && Dung) { DongSo(); return; }
+            if (Dung) return; bool cach = k.spaceKey.wasPressedThisFrame, vao = k.enterKey.wasPressedThisFrame;
+            if ((cach || vao) && Thoai.Dang) { Thoai.Tiep(); return; } if (cach && Hd != null && !DangVao) Hd.PhimCach();
+        }
+    }
+}

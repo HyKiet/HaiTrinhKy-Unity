@@ -1,0 +1,125 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace HTK
+{
+    /// <summary>4A: bản tin 1982–1994</summary>
+    public class BanTinBien : HoatDong { PhuDe p; public override bool DungGoiY => true; public override void Vao() => p = new PhuDe(this, Nhom("ch4", "BULLETIN_CAPTIONS").Select(x => x.S).ToList(), 3.6f, null, null, () => Xong()); public override void Khung(float dt) => p.Khung(dt); public void Bot() => p.Bot(); }
+
+    /// <summary>4B: thả phao cho bốn vùng biển, xử lý giông, rồi gắn năm mốc pháp lý</summary>
+    public class HaiDoPhapLy : HoatDong
+    {
+        static readonly int[] Dai = { 0, 1, 3, 4 }, SangToi = { 0, 1, 2, 4, 5 }; static J Vung => ND.G["ch4"]["SEA_ZONES"]; int k, truot; bool giong, choGiong; GhepO ghep; VisualElement b; public override bool DungGoiY => giong;
+        public override void Vao() { sk.hienVung = true; sk.BamBien = Tha; Ve(); }
+        void Ve() { sk.vungSang = SangToi[k]; sk.vungNhay = k < 4 ? Dai[k] : -1; b = Bang(); if (k >= 4) { U.L(b, "b xanh", "✓ Đủ bốn vùng biển"); return; } U.L(b, "", $"Thả phao cho vùng: <b>{Vung[k]["label"].S}</b> ({Vung[k]["note"].S})"); U.L(b, "nho", "Bấm lên dải nước đang nhấp nháy trên sa bàn." + (nhoGiup ? " Hải âu đã khoanh vùng sáng giúp bạn." : "")); U.Thanh(b, $"Vùng {k}/4", k / 4f); }
+        void Tha(float x, float z)
+        {
+            if (g.Thoai.Dang || giong || k >= 4) return; int v = HinhBien.Vung(x, z); if (v != Dai[k]) { Sfx("miss"); truot++; Sai($"zone:{Vung[k]["id"].S}:got{v}"); BaoSai(b, Loi); return; }
+            Sfx("pop"); sk.DatPhao(x, z, "#ffd36b"); k++; Ve(); if (k == 2 && !choGiong) { giong = choGiong = true; Hen(.6f, Giong); } if (k == 4) { sk.BamBien = null; Hen(.9f, Moc); }
+        }
+        void Giong()
+        {
+            Sfx("thunder"); var s = Nhom("ch4", "SQUALL"); b = Bang(); U.L(b, "tua lora", s["title"].S); U.L(b, "", s["text"].S); var h = U.O(b, "hang boc"); foreach (var o in s["options"]) U.Nut(h, "nut", o["label"].S, () => { if (!o["ok"].B) { Sfx("bad"); Sai("squall:ignore"); BaoSai(b, o["why"].S); return; } QuaGiong(); });
+        }
+        void QuaGiong() { Sfx("ok"); giong = false; g.Bao(Nhom("ch4", "SQUALL")["done"].S); Ve(); }
+        void Moc() { b = Bang("bang-rong"); U.L(b, "tua lora", Chu["legal"]["title"].S); ghep = new GhepO(this, b, Nhom("ch4", "LEGAL_MILESTONES"), GhepO.Kieu.Hang, "milestone", Chu["legal"]["fail"].S, () => Noi("legalChartDone", () => Xong(4f / (4 + truot)))); }
+        public override void DoiGoiY(int muc) { if (ghep != null) ghep.Sang = muc == 2 || nhoGiup; } public override bool GiupDuoc => !giong; public override void Giup() { nhoGiup = true; if (ghep != null) { ghep.Sang = true; return; } Ve(); }
+        public void Bot() { if (giong) { if (b.Q<Button>() != null) QuaGiong(); return; } if (ghep != null) { ghep.DatDung(); return; } if (k < 4) { var x = Enumerable.Range(0, 300).Select(i => -2 + i * .02f).Where(x => HinhBien.Vung(x, .5f) == Dai[k]).ToList(); Tha(x[x.Count / 2], .5f); } }
+    }
+
+    /// <summary>4C: phủ xanh đảo, quét vỏ tàu ĐNa 90152 thành bản số, xem bảy sắc bằng</summary>
+    public class DaoXanh : CanhCan
+    {
+        class Cho3 { public string id, viec, vat; public Vector3 p; public float r, cao, hien; public bool co; }
+        protected override float Phuong => .45f; public override San San => San.DaoXanh; public override string Khi => "ngay"; static J D => ND.G["ch4"]; readonly List<Cho3> cho = new(); bool nhinXa, ban, quetXong, het, vaoXong; int sac; Vector3 nBan, nNgam; bool daNgam; VisualElement b; QuetTau quet; Label tien; VisualElement ruot; readonly List<(MeshRenderer r, float luc)> song = new();
+        public override bool DungGoiY => het || nhinXa || !vaoXong;
+        public override void Vao()
+        {
+            var c = sk.daoXanh; void Them(string id, string viec, string vat, float r, float cao) { var t = c[vat]; cho.Add(new Cho3 { id = id, viec = viec, vat = vat, p = Cho(t), r = r, cao = cao }); t.localScale = Vector3.one * 1e-4f; t.gameObject.SetActive(false); }
+            Them("vuon-rau", "vuon-rau", "DX_-14_2", 3.4f, 3.6f); Them("tuabin", "tuabin", "DX_1_-14", 2, 4.5f); Them("tuabin-2", "tuabin", "DX_11_-10", 2, 4.5f); Them("bang-vuong-1", "bang-vuong", "DX_-2_8", 1.6f, 3.6f); Them("bang-vuong-2", "bang-vuong", "DX_4_12", 1.6f, 3.6f); Them("bang-vuong-3", "bang-vuong", "DX_-8_12", 1.6f, 3.6f);
+            foreach (var v in new[] { "DX_1_-14__canh", "DX_11_-10__canh" }) { c[v].localScale = Vector3.one * 1e-4f; c[v].gameObject.SetActive(false); } nBan = Cho(c["DX_9_4"]); nNgam = Cho(c["DX_-12_24"]); VaoCan(new(2, 2, 1), 58, .95f, 12, 140); Xep(); Hen(2.4f, () => Noi(ND.LoiVao(def, false), () => vaoXong = true));
+        }
+        bool DaoXong => daNgam && cho.All(x => x.co); static string Nhan(string v) => D["ISLAND_TASKS"].First(x => x["id"].S == v)["label"].S;
+        void Xep()
+        {
+            Buoc = het ? "Đảo đã xanh thêm một mảng" : !DaoXong ? "Lắp vườn rau, dựng tuabin, trồng bàng vuông, nhìn ra nhà giàn DK1" : !ban ? "Tới bàn số hóa để quét vỏ tàu và xem sắc bằng" : !quetXong ? "Xoay vỏ tàu cho tia laser quét đủ mọi mặt" : "Mở đủ bảy cuộn sắc bằng";
+            string Dem(string v) { var l = cho.Where(x => x.viec == v).ToList(); return l.Count > 1 ? $" {l.Count(x => x.co)}/{l.Count}" : ""; } bool Du(string v) => v == "dk1" ? daNgam : v == "quet-tau" ? quetXong : v == "sac-bang" ? sac >= D["DECREE_COUNT"].I : cho.Where(x => x.viec == v).All(x => x.co); Viec = ban ? null : D["ISLAND_TASKS"].Select(x => (x["label"].S + Dem(x["id"].S), Du(x["id"].S))).ToList();
+            var ds = new List<Diem>(); bool ban_ = nhinXa || ban; var cay = cho.FirstOrDefault(x => x.viec == "bang-vuong" && !x.co); foreach (var x in cho.Where(x => !x.co)) ds.Add(new Diem { id = x.id, nhan = (x.viec == "vuon-rau" ? "▦  " : x.viec == "tuabin" ? "✣  " : "♣  ") + Nhan(x.viec), cho = x.p, r = x.r, cao = x.cao, chinh = true, mau = Web.Mau(x.viec == "bang-vuong" ? "#8fdc7a" : "#ffd36b"), anNhan = ban_ || x.viec == "bang-vuong" && x != cay, lam = () => Dat(x) });
+            if (!daNgam) ds.Add(new Diem { id = "dk1", nhan = "◉  " + Nhan("dk1"), cho = nNgam, r = 1.6f, cao = 3.4f, chinh = true, anNhan = ban_, lam = Ngam }); if (DaoXong && !ban && !het) ds.Add(new Diem { id = "desk", nhan = "Bàn số hóa", cho = nBan, r = 3, cao = 4.6f, chinh = true, anNhan = nhinXa, lam = MoBan }); sk.XepDiem(ds);
+        }
+        void Ke(string viec) { Sfx("ok"); Noi(new Cau("khaoSatVien", "proud", D["ISLAND_TASKS"].First(x => x["id"].S == viec)["line"].S)); }
+        void Dat(Cho3 x)
+        {
+            if (x.co || g.Thoai.Dang) return; x.co = true; Sfx("pop"); foreach (var v in new[] { x.vat, x.vat + "__canh" }) if (sk.daoXanh[v] is { } t && t) t.gameObject.SetActive(true); var s = Hinh.Tao("Xanh", Hinh.Vong(.86f), sk.vatMo, Web.Mau("#a8f08a", .8f), sk.Tam); s.transform.position = Web.T3(x.p) + Vector3.up * .4f; song.Add((s, Time.time)); Xep(); if (cho.Where(y => y.viec == x.viec).All(y => y.co)) Ke(x.viec);
+        }
+        void Ngam() { if (daNgam || g.Thoai.Dang) return; daNgam = nhinXa = true; Sfx("click"); Xep(); Nhin(new(-80, 8, 47.8f), 80); Ke("dk1"); Hen(7, () => { nhinXa = false; if (ban) return; VeNha(); Xep(); }); }
+        void MoBan()
+        {
+            if (ban) return; ban = true; Sfx("click"); Nhin(nBan + Phai * 6 + Vector3.up, 22); Xep(); b = Bang("bang-cao", true); U.L(b, "", Chu["green"]["scan"].S); quet = new QuetTau(b); (tien, ruot) = U.Thanh(b, "Đã quét 0%", 0); var h = U.O(b, "hang giua"); U.Nut(h, "nut nut-nhe", "⟲ Xoay trái", () => quet.Xoay(-1)); U.Nut(h, "nut nut-nhe", "Xoay phải ⟳", () => quet.Xoay(1));
+        }
+        void MoSacBang()
+        {
+            b = Bang("bang-cao", true); U.L(b, "", Chu["green"]["decrees"].S); var dem = U.L(b, "b", ""); var h = U.O(b, "hang boc"); int n = D["DECREE_COUNT"].I; void Dem() => dem.text = $"Đã mở {sac}/{n} cuộn"; Dem();
+            // Mặt chữ của bảy sắc bằng để trống tới khi có ảnh và lời dịch đã duyệt: TODO(su)
+            for (int i = 0; i < n; i++) { int k = i; var e = U.O(h, "sac-bang"); U.L(e, "nho b giua-chu", "Sắc bằng " + (i + 1)); e.RegisterCallback<ClickEvent>(_ => { if (e.ClassListContains("sac-mo")) return; e.AddToClassList("sac-mo"); Sfx("paper"); sac++; Dem(); if (sac >= n) Hen(.9f, Ket); }); }
+        }
+        void Ket() { if (het) return; het = true; Lop.Clear(); VeNha(); Xep(); Sfx("ok"); var l = new List<Cau> { new("khaoSatVien", "proud", D["ISLAND_TASKS"].First(x => x["id"].S == "sac-bang")["line"].S) }; l.AddRange(ND.Nhip("greenIslandDone")); Noi(l, () => Xong()); }
+        public override void Khung(float dt) { if (quet == null || quetXong) return; quet.Khung(dt); tien.text = $"Đã quét {Mathf.RoundToInt(quet.Tien * 100)}%"; ruot.style.width = Length.Percent(quet.Tien * 100); if (quet.Tien < 1) return; quetXong = true; Xep(); Ke("quet-tau"); MoSacBang(); }
+        public override void Ve(float dt)
+        {
+            foreach (var x in cho) if (x.co) { x.hien = Mathf.Min(1, x.hien + dt * 1.8f); float u = x.hien - 1, s = 1 + 2.7f * u * u * u + 1.7f * u * u; foreach (var v in new[] { x.vat, x.vat + "__canh" }) if (sk.daoXanh[v] is { } t && t) { t.localScale = Vector3.one * Mathf.Max(s, 1e-3f); if (v.EndsWith("__canh")) t.Rotate(Vector3.forward, -100 * dt, Space.Self); } }
+            for (int i = song.Count - 1; i >= 0; i--) { float u = (Time.time - song[i].luc) / 1.8f; if (u > 1 || !song[i].r) { if (song[i].r) UnityEngine.Object.Destroy(song[i].r.gameObject); song.RemoveAt(i); continue; } song[i].r.transform.localScale = Vector3.one * (1 + u * 14); song[i].r.material.SetColor("_BaseColor", Web.Mau("#a8f08a", (1 - u) * .8f)); }
+        }
+        public override J GoiY => D["GREEN_HINTS"][!DaoXong ? "dao" : !ban ? "ban" : !quetXong ? "quet" : "sac"]; public override bool GiupDuoc => vaoXong && !het && !nhinXa; public override void Giup() { nhoGiup = true; if (quet != null && !quetXong) quet.QuetHet(); else Bot(); }
+        public void Bot() { if (!vaoXong || het || nhinXa) return; if (cho.FirstOrDefault(x => !x.co) is { } c) { Dat(c); return; } if (!daNgam) Ngam(); else if (!ban) MoBan(); else if (!quetXong) quet.Xoay(1); else if (sac < D["DECREE_COUNT"].I) { sac = D["DECREE_COUNT"].I; Ket(); } }
+    }
+
+    /// <summary>Khung kính lúp quét vỏ tàu, vẽ bằng Painter2D. Vỏ tàu là khối tạm, không theo bản vẽ hay hiện trạng thật.</summary>
+    public class QuetTau
+    {
+        const float Dai = 6, Luot = 1.4f; static readonly Vector3 Mat = new(0, 3.4f, 10.5f); readonly VisualElement e; readonly (Vector3 p, Vector3 n)[] mau; readonly bool[] da; int dem; float goc = .35f, dich = .35f, t, laser; public float Tien => Mathf.Min(1, dem / (float)mau.Length / .9f); Vector3? keo;
+        static Vector3 Vo(float t, float u) { float nua = 1.15f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * (.18f + .82f * t))), .7f), sau = .95f * (.55f + .45f * Mathf.Sin(Mathf.PI * t)), san = .45f + .5f * t * t * t; return new((t - .5f) * Dai, san - sau * Mathf.Pow(Mathf.Max(0, Mathf.Cos(u)), 1.3f), nua * Mathf.Sin(u)); }
+        static Vector3 Phap(float t, float u) { const float h = 1e-2f; var p = Vo(t, u); var n = Vector3.Cross(Vo(Mathf.Min(1, t + h), u) - Vo(Mathf.Max(0, t - h), u), Vo(t, u + h) - Vo(t, u - h)).normalized; return Vector3.Dot(n, p - new Vector3(p.x, Vo(t, 0).y + .5f, 0)) < 0 ? -n : n; }
+        public QuetTau(VisualElement cha)
+        {
+            mau = Enumerable.Range(0, 41).SelectMany(i => Enumerable.Range(0, 19).Select(k => (t: i / 40f, u: -Mathf.PI / 2 + k / 18f * Mathf.PI))).Select(x => (Vo(x.t, x.u), Phap(x.t, x.u))).Where(x => x.Item2.y >= -.55f).ToArray(); da = new bool[mau.Length]; e = U.O(cha, "quet-tau"); e.generateVisualContent += Ve;
+            e.RegisterCallback<PointerDownEvent>(v => { keo = v.position; e.CapturePointer(v.pointerId); }); e.RegisterCallback<PointerMoveEvent>(v => { if (keo is not { } k) return; float d = (v.position.x - k.x) * .012f; dich += d; goc += d; keo = v.position; }); e.RegisterCallback<PointerUpEvent>(v => { keo = null; e.ReleasePointer(v.pointerId); });
+        }
+        public void Xoay(int huong) => dich += huong * Mathf.PI / 4; public void QuetHet() { Array.Fill(da, true); dem = mau.Length; }
+        static Vector3 Q(Vector3 p, float a) => new(p.x * Mathf.Cos(a) + p.z * Mathf.Sin(a), p.y, -p.x * Mathf.Sin(a) + p.z * Mathf.Cos(a));
+        public void Khung(float dt)
+        {
+            t += dt; goc = Web.Bam(goc, dich, 8, dt); laser = (t % Luot / Luot * 1.1f - .55f) * Dai; for (int i = 0; i < mau.Length; i++) if (!da[i] && Mathf.Abs(mau[i].p.x - laser) <= .2f && Vector3.Dot(Q(mau[i].n, goc), (Mat - Q(mau[i].p, goc)).normalized) >= .25f) { da[i] = true; dem++; } e.MarkDirtyRepaint();
+        }
+        void Ve(MeshGenerationContext c)
+        {
+            var p = c.painter2D; var r = c.visualElement.contentRect; var f = (new Vector3(0, .1f, 0) - Mat).normalized; var ph = Vector3.Cross(f, Vector3.up).normalized; var tr = Vector3.Cross(ph, f); float s = r.height / 2 / Mathf.Tan(19 * Mathf.Deg2Rad);
+            Vector3 Man(Vector3 w) { var d = w - Mat; float z = Vector3.Dot(d, f); return new(r.width / 2 + Vector3.Dot(d, ph) / z * s, r.height / 2 - Vector3.Dot(d, tr) / z * s, z); } void Duong(Vector3 a, Vector3 b, string mau) { p.BeginPath(); p.MoveTo(Man(a)); p.LineTo(Man(b)); p.strokeColor = Web.Mau(mau); p.lineWidth = 1; p.Stroke(); }
+            for (int i = 0; i <= 18; i++) { float x = i * .5f - 4.5f; Duong(new(x, -.75f, -4.5f), new(x, -.75f, 4.5f), "#1b4750"); Duong(new(-4.5f, -.75f, x), new(4.5f, -.75f, x), "#1b4750"); }
+            const int S = 24, K = 12; var o = new List<(float z, Vector3[] v, Color m)>(); var nang = new Vector3(3, 5, 4).normalized; for (int i = 0; i < S; i++) for (int k = 0; k < K; k++) { Vector3 P(int a, int b) => Q(Vo(a / (float)S, -Mathf.PI / 2 + b / (float)K * Mathf.PI), goc); var v = new[] { P(i, k), P(i + 1, k), P(i + 1, k + 1), P(i, k + 1) }; var n = Vector3.Cross(v[2] - v[0], v[3] - v[1]).normalized; if (Vector3.Dot(n, Mat - v[0]) < 0) n = -n; var m = v.Select(Man).ToArray(); o.Add((m.Average(x => x.z), m, Web.Mau(k % 2 == 0 ? "#a8794a" : "#8a6038") * (.5f + .7f * Mathf.Max(0, Vector3.Dot(n, nang))))); }
+            foreach (var (_, v, m) in o.OrderByDescending(x => x.z)) { var mm = m; mm.a = 1; p.BeginPath(); p.MoveTo(v[0]); p.LineTo(v[1]); p.LineTo(v[2]); p.LineTo(v[3]); p.ClosePath(); p.fillColor = p.strokeColor = mm; p.lineWidth = .8f; p.Fill(); p.Stroke(); }
+            p.fillColor = Web.Mau("#3fe0d0"); for (int i = 0; i < mau.Length; i++) if (da[i]) { if (Vector3.Dot(Q(mau[i].n, goc), (Mat - Q(mau[i].p, goc)).normalized) < 0) continue; var m = Man(Q(mau[i].p + mau[i].n * .03f, goc)); p.BeginPath(); p.MoveTo(new(m.x - 2, m.y - 2)); p.LineTo(new(m.x + 2, m.y - 2)); p.LineTo(new(m.x + 2, m.y + 2)); p.LineTo(new(m.x - 2, m.y + 2)); p.ClosePath(); p.Fill(); }
+            var l = new[] { new Vector3(laser, -1.3f, -1.5f), new(laser, 1.3f, -1.5f), new(laser, 1.3f, 1.5f), new(laser, -1.3f, 1.5f) }.Select(x => Man(Q(x, goc))).ToArray(); p.BeginPath(); p.MoveTo(l[0]); foreach (var x in l.Skip(1)) p.LineTo(x); p.ClosePath(); p.fillColor = Web.Mau("#ff3b30", .28f); p.Fill();
+        }
+    }
+
+    /// <summary>4D: phiên đối đáp ở Diễn đàn Luật Biển</summary>
+    public class DienDan : HoatDong
+    {
+        DoiDap dap; Label tin; VisualElement ta, phan; public override void Vao()
+        {
+            Lop.Clear(); sk.hienVung = true; ta = U.O(Lop, "dai-bieu dai-bieu-ta"); phan = U.O(Lop, "dai-bieu dai-bieu-phan"); ta.pickingMode = phan.pickingMode = PickingMode.Ignore; var b = U.O(Lop, "bang bang-duoi bang-dap"); U.Vao(b, "duoi"); tin = U.L(b, "nho giua-chu xanh b", "");
+            var vong = Nhom("ch4Forum", "FORUM_ROUNDS").Select(r => new VongDap { luanDieu = r["claim"].S, traLoi = r["reply"].S, the = r["options"].Select(o => new TheDap { id = o["id"].S, nhan = o["basis"].S == "legal" ? "Căn cứ pháp lý" : "Căn cứ lịch sử", chu = o["text"].S, dung = o["correct"].B, vi = o["why"].S }).ToList() }).ToList(); var ten = ND.Nguoi("phanBien")["name"].S;
+            dap = new DoiDap(this, b, vong, ten, td.thuTha ? 0 : 30, TraLoi, (r, t) => { Sai($"debate:r{r + 1}:{t.id}"); Mat("worried", "calm"); }, r => Sai($"debate:r{r + 1}:timeout"), () => Noi("forumDone", () => Xong())); dap.VaoVong = _ => Mat("calm", "calm"); dap.BatDau();
+        }
+        void Mat(string a, string c) { ta.style.backgroundImage = new StyleBackground(g.Anh("ban-than/khao-sat-vien-" + a)); phan.style.backgroundImage = new StyleBackground(g.Anh("ban-than/phan-bien-" + c)); }
+        void TraLoi(int r, TheDap t)
+        {
+            td.Ghi("debate_answer", id, $"{{\"round\":{r + 1},\"cardChosen\":{J.Viet(t.id)},\"correct\":{(t.dung ? "true" : "false")}}}"); if (!t.dung) return; Mat("proud", "flustered"); sk.vungSang = r + 1; tin.text = $"✦ {Nhom("ch4Forum", "FORUM_ZONES")[r].S} sáng lên trên sa bàn";
+        }
+        public override void Khung(float dt) => dap.Khung(dt); public override void DoiGoiY(int muc) => dap.Sang = muc == 2 || nhoGiup; public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; dap.Sang = true; } public void Bot() { dap.ChonDung(); }
+    }
+}

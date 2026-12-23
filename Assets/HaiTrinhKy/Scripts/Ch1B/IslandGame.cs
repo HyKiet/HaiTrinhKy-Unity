@@ -313,7 +313,11 @@ namespace HTK
             StartCoroutine(Dusk(1)); ui.Caption(Content.safePass); Transform ship = null; var look = new Vector3(-140, 8, -30);
             cam.Shot(() => { if (ship) look = Vector3.Lerp(look, ship.position + Vector3.up * 5, 1 - Mathf.Exp(-3 * Time.deltaTime)); return (new Vector3(-24, 13, 30), look, 34f); });
             yield return Ship(false, s => ship = s);
-            sound.Sfx("paper"); ui.Ending(Content.leaveLines, Content.leaveCard, () => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex));
+            sound.Sfx("paper"); ui.Ending(Content.leaveLines, Content.leaveCard, () =>
+            {
+                if (!CauNoi.TuGame) { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
+                CauNoi.TuGame = false; CauNoi.Xong = true; CauNoi.SoLoi = State.Mistakes; SceneManager.LoadScene(CauNoi.CanhGame);
+            });
         }
     }
 }

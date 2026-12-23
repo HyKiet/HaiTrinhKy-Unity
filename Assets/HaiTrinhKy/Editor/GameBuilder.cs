@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
+using static HTK.EditorTools.IslandBuilder;
+
+namespace HTK.EditorTools
+{
+    /// <summary>
+    /// Dựng cảnh Game (vào game, sa bàn, mọi chương trừ 1B). Menu: Hải Trình Ký > Dựng lại cảnh Game.
+    /// Mỗi nhóm vật là một FBX trong Art/Models/Web; tâm xoay từng vật lấy từ Data/Web/&lt;tên&gt;.vitri.json.
+    /// </summary>
+    public static class GameBuilder
+    {
+        const string Scene = Root + "Scenes/Game.unity";
+        public static readonly string[] CacCanh = { "SaBan", "LaBan", "TramBao", "DungBia", "DaoXanh" };
+
+        [MenuItem("Hải Trình Ký/Dựng lại cảnh Game")]
+        public static void Build()
+        {
+            foreach (var d in new[] { "Art/Materials", "Scenes", "Settings" }) Directory.CreateDirectory(Root + d);
+            Textures(); Models(); Dung(); AssetDatabase.SaveAssets();
+        }
+
+        /// <summary>Đặt FBX rồi gắn mỗi vật vào một nút rỗng ở đúng tâm xoay, để script xoay và dời được</summary>
+        static Canh Canh(string ten, Transform cha)
+        {
+            var goc = new GameObject(ten, typeof(Canh)); goc.transform.SetParent(cha, false); var c = goc.GetComponent<Canh>();
+            var fbx = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Art/Models/Web/{ten}.fbx")); PrefabUtility.UnpackPrefabInstance(fbx, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var con = fbx.GetComponentsInChildren<Transform>().Skip(1).ToDictionary(t => t.name, t => t); var ds = new List<Transform>();
+            foreach (var p in J.Doc(Load<TextAsset>($"Data/Web/{ten}.vitri.json").text)["parts"])
+            {
+                var n = p["ten"].S; var nut = new GameObject(n).transform; nut.SetParent(goc.transform, false); var q = p["quat"];
+                nut.SetLocalPositionAndRotation(Web.T3(p["pos"][0].F, p["pos"][1].F, p["pos"][2].F), new Quaternion(q[0].F, -q[1].F, -q[2].F, q[3].F));
+                foreach (var hau in new[] { "", "__muc" }) if (con.TryGetValue(n + hau, out var v)) { v.SetParent(nut, true); v.name = hau == "" ? "Hinh" : "Vien"; if (hau != "") v.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
+                if (n.StartsWith("LaBan_Manh")) foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Take(1).ToArray(); // bỏ tấm chữ của web, số hiện bằng nhãn
+                if (n == "Cay") foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m.name == "M_MauDinh" ? Mat("M_CayLa", "HTK/Stylized", null) : m).ToArray();
+                ds.Add(nut);
+            }
+            UnityEngine.Object.DestroyImmediate(fbx); c.vat = ds.ToArray(); return c;
+        }
+        static Mesh Luoi(string ten, int n, int m, float w, float d)
+        {
+            var path = Root + $"Art/Models/{ten}.asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old) return old;
+            var v = new List<Vector3>(); var t = new List<int>();
+            for (int j = 0; j <= m; j++) for (int i = 0; i <= n; i++) v.Add(new((i / (float)n - .5f) * w, 0, (j / (float)m - .5f) * d));
+            for (int j = 0; j < m; j++) for (int i = 0; i < n; i++) { int a = j * (n + 1) + i; t.AddRange(new[] { a, a + n + 1, a + 1, a + 1, a + n + 1, a + n + 2 }); }
+            var g = new Mesh { name = ten, indexFormat = IndexFormat.UInt32 }; g.SetVertices(v); g.SetTriangles(t, 0); g.RecalculateNormals(); g.RecalculateBounds(); AssetDatabase.CreateAsset(g, path); return g;
+        }
+        static MeshRenderer Tam(string ten, Transform cha, Mesh m, Material vl) { var g = new GameObject(ten, typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(cha, false); g.GetComponent<MeshFilter>().sharedMesh = m; var r = g.GetComponent<MeshRenderer>(); r.sharedMaterial = vl; r.shadowCastingMode = ShadowCastingMode.Off; return r; }
+
+        [MenuItem("Hải Trình Ký/Dựng lại cảnh Game (không nhập lại FBX và ảnh)")]
+        public static void Dung()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var canh = new GameObject("Canh").transform; var ds = CacCanh.ToDictionary(x => x, x => Canh(x, canh));
+
+            // Biển sa bàn
+            var bien = Tam("Bien", ds["SaBan"].transform, Luoi("LuoiSaBan", 128, 128, 8, 8), Mat("M_SaBanBien", "HTK/SaBanBien", m => { m.SetTexture("_Field", Load<Texture2D>("Art/Textures/T_SaBanBien.png")); m.SetTexture("_Paper", Load<Texture2D>("Art/Textures/T_GiayDo.png")); }));
+            bien.transform.localPosition = Vector3.up * .1f;
+
+            // Hải trình: phao cờ, rạn đá, cồn cát là khuôn để nhân ra
+            var ht = Canh("HaiTrinh", canh);
+            var bht = Tam("BienHaiTrinh", ht.transform, Luoi("LuoiBienHaiTrinh", 200, 300, 1180, 1190), Mat("M_BienHaiTrinh", "HTK/BienHaiTrinh", m => m.SetTexture("_Strokes", Load<Texture2D>("Art/Textures/T_NetSong.png"))));
+            var vom = GameObject.CreatePrimitive(PrimitiveType.Sphere); UnityEngine.Object.DestroyImmediate(vom.GetComponent<Collider>()); vom.name = "VomTroi"; vom.transform.SetParent(ht.transform, false); vom.transform.localScale = Vector3.one * 1480;
+            var vr = vom.GetComponent<MeshRenderer>(); vr.shadowCastingMode = ShadowCastingMode.Off; vr.sharedMaterial = Mat("M_TroiHaiTrinh", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_TroiBien0.png")));
+            var ghe = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("GheBau"), ht.transform); ghe.name = "Ghe";
+
+            // Biển quanh các đảo cận cảnh dùng chung vật liệu biển của 1B
+            var dao = new GameObject("BienDao"); dao.transform.SetParent(canh, false); var bd = Tam("MatBien", dao.transform, Resources.GetBuiltinResource<Mesh>("Plane.fbx"), Mat("M_Bien", "HTK/Water", null)); bd.transform.localScale = new Vector3(340, 1, 340);
+
+            // Nắng, máy quay
+            var sun = new GameObject("MatTroi", typeof(Light)).GetComponent<Light>(); sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.transform.SetParent(canh, false); RenderSettings.sun = sun; RenderSettings.skybox = null;
+            RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogStartDistance = 200; RenderSettings.fogEndDistance = 900;
+            var cam = new GameObject("MayQuay", typeof(Camera), typeof(AudioListener), typeof(MayQuay)) { tag = "MainCamera" }; var c = cam.GetComponent<Camera>(); c.nearClipPlane = .1f; c.farClipPlane = 3500; c.clearFlags = CameraClearFlags.SolidColor;
+            var cd = c.GetUniversalAdditionalCameraData(); cd.renderPostProcessing = true;
+            var prof = Load<VolumeProfile>("Settings/HauKy_Game.asset");
+            if (!prof)
+            {
+                prof = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(prof, Root + "Settings/HauKy_Game.asset");
+                T Add<T>() where T : VolumeComponent { var x = prof.Add<T>(true); x.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(x, prof); return x; }
+                Add<Tonemapping>().mode.value = TonemappingMode.Neutral; var bl = Add<Bloom>(); bl.threshold.value = .95f; bl.intensity.value = .3f; bl.scatter.value = .6f; var vg = Add<Vignette>(); vg.intensity.value = .24f; vg.smoothness.value = .5f; EditorUtility.SetDirty(prof);
+            }
+            var vol = new GameObject("HauKy", typeof(Volume)).GetComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = prof;
+            QualitySettings.renderPipeline = Load<UniversalRenderPipelineAsset>("Settings/HTK_RP.asset");
+
+            // Sân khấu
+            var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.vomTroi = vr; sk.ghe = ghe.transform;
+            sk.troi = Enumerable.Range(0, 3).Select(i => Load<Texture2D>($"Art/Textures/T_TroiBien{i}.png")).ToArray(); sk.haiDangTia = null;
+            sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
+            sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
+
+            // Âm thanh
+            AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
+            var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.voices = Clips("Audio/Voice/Web"); au.sfx = Clips("Audio/Sfx"); au.seaVolume = 0;
+
+            // Điều phối và giao diện
+            var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = Load<PanelSettings>("Settings/GiaoDien.asset"); var game = g.GetComponent<Game>();
+            game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
+            game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
+            game.anhTen = game.anh.Select(t => AssetDatabase.GetAssetPath(t)[(Root + "UI/Web/").Length..^4]).ToArray();
+
+            EditorSceneManager.SaveScene(scene, Scene);
+            var list = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); list.Insert(0, new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = list.ToArray();
+            Debug.Log($"[HTK] Đã dựng {Scene}.");
+        }
+    }
+}

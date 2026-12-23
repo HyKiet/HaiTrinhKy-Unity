@@ -17,12 +17,12 @@ namespace HTK.EditorTools
     /// </summary>
     public static class IslandBuilder
     {
-        const string Root = "Assets/HaiTrinhKy/", Scene = Root + "Scenes/Ch1B_DaoHoangSa.unity";
+        internal const string Root = "Assets/HaiTrinhKy/", Scene = Root + "Scenes/Ch1B_DaoHoangSa.unity";
         [Serializable] class Item { public string m; public float[] p, f, u, s; }
         [Serializable] class Items { public Item[] items; }
         static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
-        static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
-        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+        internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
+        internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu" }, Plants = new() { "CayPhongBa", "CayBangVuong", "CoCat", "MuongBien" };
 
         [MenuItem("Hải Trình Ký/Dựng lại cảnh 1B")]
@@ -32,18 +32,22 @@ namespace HTK.EditorTools
             Textures(); Models(); Scene1B(); AssetDatabase.SaveAssets();
         }
 
-        static void Textures()
+        internal static void Textures()
         {
             foreach (var g in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "Art/Textures", Root + "UI" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(g); if (AssetImporter.GetAtPath(path) is not TextureImporter t || t.userData == "htk") continue;
+                // Ảnh chứa số liệu cho shader (độ sâu, vân giấy, nét sóng), không phải màu
+                bool so = path.Contains("T_SaBanBien") || path.Contains("T_GiayDo") || path.Contains("T_NetSong"); if (so) t.sRGBTexture = false;
+                if (path.Contains("T_SaBanBien")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; }
+                if (path.Contains("T_TroiBien")) t.textureCompression = TextureImporterCompression.CompressedHQ;
                 bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = 4096; t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
                 if (ui) { t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 if (path.Contains("T_Lagoon") || path.Contains("T_May")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 t.SaveAndReimport();
             }
         }
-        static Material Mat(string name, string shader, Action<Material> set)
+        internal static Material Mat(string name, string shader, Action<Material> set)
         {
             var path = Root + $"Art/Materials/{name}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m) return m;
             m = new Material(Shader.Find(shader)); if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0); set?.Invoke(m); m.enableInstancing = true; AssetDatabase.CreateAsset(m, path); return m;
@@ -52,6 +56,11 @@ namespace HTK.EditorTools
         static Material Slot(string model, string slot)
         {
             if (model == "VomTroi") return Mat("M_Troi", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_May.png")));
+            // Vật xuất từ bản web: MUC = viền mực, SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
+            if (slot == "MUC") return model is "SaBan" or "LaBan" ? Mat("M_MucSaBan", "HTK/Muc", m => { m.SetFloat("_PerMeter", .00165f); m.SetFloat("_Min", .0025f); m.SetFloat("_Max", .04f); }) : Mat("M_Muc", "HTK/Muc", null);
+            if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
+            if (slot.StartsWith("S_T_")) return Mat("M_Sang" + slot[4..], "HTK/Sang", m => m.SetTexture("_BaseMap", Load<Texture2D>($"Art/Textures/{slot[2..]}.png")));
+            if (slot.StartsWith("L_T_")) slot = slot[2..];
             if (slot == "VC") return Plants.Contains(model)
                 ? Mat("M_CayLa", "HTK/Stylized", m => { m.SetFloat("_Wind", .07f); m.SetFloat("_WindFrom", .4f); m.SetFloat("_Rim", .1f); })
                 : Mat("M_MauDinh", "HTK/Stylized", null);
@@ -61,7 +70,7 @@ namespace HTK.EditorTools
                 m.SetTexture("_BaseMap", tex); if (slot == "T_Cat") { m.SetFloat("_FlatUp", 1); m.EnableKeyword("_FLATUP"); m.SetFloat("_Rim", 0); }
             });
         }
-        static void Models()
+        internal static void Models()
         {
             foreach (var g in AssetDatabase.FindAssets("t:Model", new[] { Root + "Art/Models" }))
             {
@@ -197,7 +206,7 @@ namespace HTK.EditorTools
             ig.markerSideMaterial = Mat("M_MuiTenPhu", "HTK/Stylized", m => { m.SetColor("_BaseColor", Hex("#FFF1CC")); m.SetColor("_ShadeTint", Hex("#C9BFA8")); });
 
             EditorSceneManager.SaveScene(scene, Scene);
-            var list = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); list.Insert(0, new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = list.ToArray();
+            var list = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); list.Add(new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = list.ToArray();
             Debug.Log($"[HTK] Đã dựng {Scene}: {items.Length} vật.");
         }
 

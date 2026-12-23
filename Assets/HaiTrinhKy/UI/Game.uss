@@ -164,7 +164,8 @@
 .ghep-the.chon { border-color: #f9b64d; -unity-background-image-tint-color: #FFE0A0; }
 .ghep-the.ghep-sang { border-color: #FFB52E; }
 .ghep-the-chu { font-size: 23px; }
-.dang-keo { opacity: 0.9; scale: 1.05; }
+.dang-keo { position: absolute; margin: 0; opacity: 0.95; }
+.dang-nhac { opacity: 0.25; }
 .phu-ve { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .chu-chep-tay { position: absolute; right: 18px; top: 10px; color: #6B4A2B; }
 .chu-ban-do { position: absolute; color: #70402A; font-size: 26px; }
@@ -204,10 +205,16 @@
 .tu-dem { position: absolute; bottom: 5%; align-self: center; color: #ffe5af; font-size: 23px; background-color: #0c232a; border-width: 1px; border-color: #d5a363; padding: 12px 44px; }
 
 /* Lái ghe */
-.lai-so { position: absolute; left: 38px; bottom: 74px; width: 370px; padding: 12px 18px; background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; }
+.lai-so { position: absolute; left: 38px; bottom: 150px; width: 370px; padding: 12px 18px; background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; }
 .lai-so .thanh-khung { flex-grow: 0; margin: 8px 0; }
 .lai-ban { position: absolute; bottom: 32px; align-self: center; flex-direction: row; align-items: center; padding: 12px 18px; background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; }
-.lai-tin { min-width: 330px; -unity-text-align: middle-center; font-size: 26px; }
+.luong-sau { background-image: none; background-color: #d9efcf; border-color: #2C6E4B; color: #1d4a32; }
+.luong-can { background-image: none; background-color: #f5cdbd; border-color: #91291b; color: #7a1d12; }
+.ten-chang { position: absolute; left: 70px; bottom: 170px; flex-direction: row; align-items: center; }
+.ten-chang-la-ban { width: 132px; height: 132px; margin-right: 26px; }
+.ten-chang-nho { font-size: 27px; letter-spacing: 7px; color: #ffd98a; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+.ten-chang-to { font-size: 68px; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); color: #fff4d6; text-shadow: 0 3px 12px rgba(0,0,0,0.65); }
+.lai-tin { min-width: 400px; -unity-text-align: middle-center; font-size: 26px; }
 .lai-nut { background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; color: #ffe8ae; padding: 12px 30px; -unity-background-image-tint-color: #FFFFFF; }
 .lai-phu { position: absolute; right: 24px; bottom: 28px; align-items: flex-end; }
 

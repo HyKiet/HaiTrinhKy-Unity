@@ -87,11 +87,20 @@ namespace HTK.Tests
             foreach (var l in ds) { Assert.AreEqual(1, l.Count(c => c["dung"].B)); foreach (var c in l.Where(c => !c["dung"].B)) Assert.IsNotEmpty(c["vi"].S); }
         }
 
-        static LaiGhe Ghe() { var c = ND.G["ch1Voyage"]; return new LaiGhe(c["LEGS"], c["SAFE_DEPTH"].I); }
-        [Test] public void LaiDungLuongThiQuaBaChangKhongMacCan()
+        static LaiGhe Ghe(int chang = 0) { var c = ND.G["ch1Voyage"]; var g = new LaiGhe(c["LEGS"], c["SAFE_DEPTH"].I, ND.G["haiTrinh"]["chang"]); while (g.chang < chang) { g.pha = LaiGhe.Pha.Cho; g.DiTiep(); } return g; }
+        [Test] public void CaiThuyenLaiQuaBaChangKhongVaCham()
         {
-            var g = Ghe(); g.tuLai = true; for (int i = 0; i < 60 * 400 && g.chang < 3; i++) { g.Buoc(1 / 60f); if (g.pha == LaiGhe.Pha.Cho) { if (g.chang == 2) break; g.DiTiep(); } } Assert.AreEqual(2, g.chang); Assert.AreEqual(LaiGhe.Pha.Cho, g.pha); Assert.AreEqual(0, g.dung);
+            var g = Ghe(); g.tuLai = true; for (int i = 0; i < 60 * 300; i++) { g.Buoc(1 / 60f); if (g.vua == LaiGhe.Vua.Da) Assert.Fail($"va đá ở chặng {g.chang + 1}, x {g.x:F0}, d {g.Tai:F0}"); if (g.pha == LaiGhe.Pha.Cho) { if (g.chang == 2) break; g.DiTiep(); } } Assert.AreEqual(2, g.chang); Assert.AreEqual(LaiGhe.Pha.Cho, g.pha); Assert.AreEqual(0, g.dung); Assert.AreEqual(0, g.mat);
         }
-        [Test] public void KhongLaiThiMacCanVaLuiLai() { var g = Ghe(); g.trai = true; for (int i = 0; i < 60 * 30 && g.pha != LaiGhe.Pha.Lui; i++) g.Buoc(1 / 60f); Assert.AreEqual(LaiGhe.Pha.Lui, g.pha); Assert.AreEqual(1, g.dung); float d = g.d; for (int i = 0; i < 60 * 3; i++) g.Buoc(1 / 60f); Assert.Less(g.d, d); }
+        [Test] public void MoiChangCoDungMotLuongDuSau() { for (int c = 0; c < 3; c++) Assert.AreEqual(1, Ghe(c).Nay.sau.Count(s => s >= ND.G["ch1Voyage"]["SAFE_DEPTH"].I)); }
+        [Test] public void VaoLuongCanThiMacCanLuiLaiVaBietDoSau()
+        {
+            var g = Ghe(); g.x = LaiGhe.XLuong[0]; g.d = LaiGhe.Ran - 8; g.Buoc(1 / 60f); for (int i = 0; i < 60 && g.pha == LaiGhe.Pha.Chay; i++) g.Buoc(1 / 60f); Assert.AreEqual(LaiGhe.Pha.Lui, g.pha); Assert.AreEqual(1, g.dung); Assert.IsTrue(g.biet[0]); for (int i = 0; i < 60 * 3; i++) g.Buoc(1 / 60f); Assert.Less(g.Tai, LaiGhe.Ran); Assert.Greater(g.mat, 0);
+        }
+        [Test] public void DayDoChiDoDuocKhiGanRan()
+        {
+            var g = Ghe(1); g.Do(); for (int i = 0; i < 180; i++) g.Buoc(1 / 60f); Assert.IsFalse(g.biet.Any(b => b)); g.x = LaiGhe.XLuong[0]; g.huong = 0; g.d = g.Dau + LaiGhe.Ran - 50; g.doLuc = 0; g.Do(); for (int i = 0; i < 100; i++) g.Buoc(1 / 60f); Assert.IsTrue(g.biet[0]); Assert.AreEqual(g.Nay.sau[0], g.doSau);
+        }
+        [Test] public void XoayNuocHatGheRaChuKhongGiuLai() { var g = Ghe(1); var o = g.Nay.xoay[0]; g.x = o.x + 6; g.d = g.Dau + o.d; bool hat = false; for (int i = 0; i < 60 * 25 && g.Tai < LaiGhe.Ran - 10; i++) { g.Buoc(1 / 60f); hat |= g.vua == LaiGhe.Vua.Xoay; g.vua = LaiGhe.Vua.Khong; } Assert.IsTrue(hat || g.Tai > o.d + o.r); Assert.Greater(Vector2.Distance(new(g.x, g.Tai), new(o.x, o.d)), o.r * .5f); }
     }
 }

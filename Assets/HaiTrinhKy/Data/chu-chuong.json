@@ -3,7 +3,7 @@
   "voyage": {
     "map": { "title": "Ghép hải đồ chép tay", "hints": ["Bãi Cát Vàng nằm giữa biển, xa bờ nhất.", "Kéo \"Bãi Cát Vàng\" vào ô ngoài khơi."] },
     "records": { "title": "Xếp hai trang ghi chép", "hints": ["Thư trên tàu Amphitrite viết đầu thế kỷ XVIII.", "Amphitrite vào ô 1701–1702, chuyện cắm cờ vào ô 1816."], "fail": "Đọc lại nguồn ghi chép: thư viết trên tàu Amphitrite ra đời trước, chuyện cắm cờ năm 1816 diễn ra sau." },
-    "sail": "Chặng {0}/{1}: lái ghe giữa hai phao cờ đỏ"
+    "sail": "Chặng {0}/{1}: né đá, tìm luồng sâu để qua dải rạn"
   },
   "map1838": { "legend": "SỔ HẢI TRÌNH · 1838" },
   "storm": { "wrong": "Mã sai: tàu nhận được cảnh báo không đúng cấp gió hoặc hướng gió. Tra lại bảng mã.", "done": "✓ Ba bản tin đã phát. Tàu ngoài khơi tìm được chỗ trú." },

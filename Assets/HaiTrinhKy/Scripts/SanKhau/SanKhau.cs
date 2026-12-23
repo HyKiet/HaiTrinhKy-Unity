@@ -23,7 +23,7 @@ namespace HTK
     public partial class SanKhau : MonoBehaviour
     {
         public Canh saBan, laBan, tramBao, dungBia, daoXanh, haiTrinh; public GameObject bienDao; public MayQuay may; public Light nang;
-        public MeshRenderer bien, bienHaiTrinh, vomTroi; public Transform ghe; public Texture2D[] troi; public Material vatSang, vatLieu, vatMo; [NonSerialized] public Transform haiDangTia;
+        public MeshRenderer bien, bienHaiTrinh; public Transform ghe; public GameObject[] doDao; public Material vatSang, vatLieu, vatMo; [NonSerialized] public Transform haiDangTia;
         [NonSerialized] public VisualElement lopNhan;
         [NonSerialized] public GameAudio am;
         public San Dang { get; private set; } = San.Ban;
@@ -103,14 +103,18 @@ namespace HTK
             mua = new GameObject("Mua"); mua.transform.SetParent(transform, false); mua.SetActive(false); muaVl = new Material(vatMo) { enableInstancing = true }; var rng = new System.Random(7); float R() => (float)rng.NextDouble();
             giotCho = Enumerable.Range(0, 700).Select(_ => new Vector3(R() * 9 - 4.5f, R() * 4, R() * 9 - 4.5f)).ToArray(); giot = new Matrix4x4[700];
         }
+        /// <summary>Độ sáng của tia chớp lúc này, 0..1</summary>
+        public float Chop { get; private set; }
+        /// <summary>Bật mưa giông giữa cảnh và làm trời tối đi</summary>
+        public void DatMua(bool co, float sang) { mua.SetActive(co); ambTroi *= sang; ambDat *= sang; ApAmb(0); }
         void VeMua()
         {
-            if (!mua.activeSelf) return; bool dao = Dang == San.TramBao; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co.y *= 1.6f; int n = CaiDat.DoHoa == 0 ? 250 : 700;
+            if (!mua.activeSelf) { Chop = 0; return; } bool dao = Dang is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co.y *= 1.6f; int n = CaiDat.DoHoa == 0 ? 250 : 700;
             for (int i = 0; i < n; i++) { var d = giotCho[i]; giot[i] = Matrix4x4.TRS(tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s, q, co); }
             muaVl.SetColor("_BaseColor", Web.Mau("#b9cbe8", dao ? .3f : .45f)); Graphics.RenderMeshInstanced(new RenderParams(muaVl) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, Hinh.Hop, 0, giot, n);
             if ((chopKe -= Time.deltaTime) < 0) { chopKe = UnityEngine.Random.Range(4f, 10f); chopLuc = Time.time; sam = true; samLuc = Time.time + UnityEngine.Random.Range(.3f, .9f); }
             if (sam && Time.time > samLuc) { sam = false; am.Sfx("thunder", .7f); }
-            float c = Time.time - chopLuc; ApAmb(c is >= 0 and < .5f ? (1 - c / .5f) * 1.1f : 0);
+            Chop = Mathf.Clamp01(1 - (Time.time - chopLuc) / .5f); ApAmb(Chop * 1.1f);
         }
 
         // ---------- Vòng sáng và nhãn giấy ----------

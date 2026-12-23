@@ -5,35 +5,67 @@ using UnityEngine;
 
 namespace HTK
 {
-    /// <summary>Luật lái ghe ba chặng (systems/helm.ts của bản web). Mét; đi tới là d tăng. Thuần luật, test được.</summary>
+    /// <summary>
+    /// Luật lái ghe ba chặng, nhìn từ trên xuống. Ghe tự chạy theo mũi, người chơi bẻ lái, căng thêm buồm và thả dây dò.
+    /// Mỗi chặng: né đá và xoáy nước, rồi tới dải rạn chắn ngang có ba luồng (độ sâu lấy từ LEGS), chỉ một luồng đủ sâu.
+    /// Mét; x sang phải, d đi tới. Thuần luật, test được. Vị trí đá, xoáy, gió ở loi-choi-moi.json (haiTrinh.chang).
+    /// </summary>
     public class LaiGhe
     {
-        public const float Chang = 345, Toc = Chang / 46, Ho = 11; public enum Pha { Chay, Lui, Ngam, Cho }
-        public struct Cua { public float d, x; public int sau, can; }
-        public readonly Cua[] cua; public float x, d, v, qua, moc, doLuc, gio, xaNhat; public int chang, cuaKe, dung, doSau; public Pha pha; public bool trai, phai, tuLai; public readonly List<float> vet = new();
+        public const float Chang = 345, Ran = 250, Bien = 54, NuaLuong = 8; public static readonly float[] XLuong = { -34, 0, 34 };
+        public enum Pha { Chay, Lui, Ngam, Cho }
+        /// <summary>Việc vừa xảy ra trong bước này, để phát tiếng và rung máy</summary>
+        public enum Vua { Khong, Da, Xoay, Can, DoXong, QuaRan }
+        public readonly struct Tron { public readonly float x, d, r; public Tron(J j) { x = j[0].F; d = j[1].F; r = j[2].F; } }
+        public class ChangDuong { public Tron[] da, xoay; public (float x, float d, float w, float l)[] gio; public Vector2[] duong; public int[] sau; public float giat; }
+        public readonly ChangDuong[] chan; readonly int an;
+        public float x, d = 8, huong, toc = 6, qua, doLuc, gio, xaNhat, mat; public int chang, dung, doSau; public Pha pha; public Vua vua; public bool trai, phai, nhanh, tuLai, trongGio;
+        /// <summary>Luồng nào đã dò hoặc đã mắc cạn thì biết độ sâu</summary>
+        public readonly bool[] biet = new bool[3]; Vector2 day, luiTu; float huongLui, xoayLai, nghi; int luongLui; bool daQua;
 
-        public LaiGhe(J chang, int an)
+        public LaiGhe(J legs, int an, J canh)
         {
-            var lech = new[] { new[] { 0f, -12, 7 }, new[] { 3f, 19, 0 }, new[] { -4f, -20, 0 } }; var xa = new[] { 76f, 179, 278 };
-            cua = chang.SelectMany((c, k) => { var l = c["channels"].Select(y => y["depth"].I).ToList(); int s = l.FindIndex(y => y >= an); var can = l.Where(y => y < an).ToList(); return xa.Select((m, i) => new Cua { d = k * Chang + m, x = (s - 1) * 17 + lech[k][i], sau = l[s], can = can[i % 2] }); }).ToArray();
+            this.an = an; chan = legs.Select((l, i) => { var c = canh[i]; return new ChangDuong { da = c["da"].Select(j => new Tron(j)).ToArray(), xoay = c["xoay"].Select(j => new Tron(j)).ToArray(), gio = c["gio"].Select(j => (j[0].F, j[1].F, j[2].F, j[3].F)).ToArray(), duong = c["duong"].Select(j => new Vector2(j[0].F, j[1].F)).ToArray(), giat = c["giat"].F, sau = l["channels"].Select(k => k["depth"].I).ToArray() }; }).ToArray();
         }
-        public void Do() { if (pha != Pha.Chay || doLuc > 0) return; doLuc = 2.5f; doSau = cuaKe < cua.Length && cua[cuaKe].d - d < 65 ? Mathf.Abs(x - cua[cuaKe].x) <= Ho ? cua[cuaKe].sau : cua[cuaKe].can : 16; }
-        public void DiTiep() { if (pha != Pha.Cho) return; chang++; pha = Pha.Chay; trai = phai = false; qua = doLuc = 0; }
-        /// <summary>Lệch so với giữa hai phao kế tiếp; vừa qua cửa thì chưa nhắm cửa sau</summary>
-        public float Lech => cuaKe > 0 && d < cua[cuaKe - 1].d + 7 ? 0 : cuaKe < cua.Length ? cua[cuaKe].x - x : 0;
-        public bool ConCua => cuaKe < cua.Length && cua[cuaKe].d < (chang + 1) * Chang;
+        public ChangDuong Nay => chan[chang]; public float Dau => chang * Chang; public float Tai => d - Dau; public int LuongSau => Array.FindIndex(Nay.sau, s => s >= an); public bool QuaRan => daQua;
+        static int GanLuong(float x) => Enumerable.Range(0, 3).OrderBy(i => Mathf.Abs(XLuong[i] - x)).First();
+        /// <summary>Thả dây dò: gần rạn thì đo luồng gần nhất, xa thì chỉ thấy nước sâu</summary>
+        public void Do() { if (pha == Pha.Chay && doLuc <= 0) { doLuc = 2.4f; doSau = -1; } }
+        public void DiTiep() { if (pha != Pha.Cho) return; chang++; pha = Pha.Chay; qua = doLuc = 0; x = 0; huong = 0; d = Dau + 8; toc = 6; daQua = false; day = default; Array.Clear(biet, 0, 3); }
+
+        void Day(Vector2 v, float matMat, Vua viec) { day = v; mat += matMat; toc = 1.5f; nghi = .7f; vua = viec; }
         public void Buoc(float dt)
         {
-            if (pha == Pha.Cho) return; gio += dt; qua += dt; doLuc = Mathf.Max(0, doLuc - dt); if (pha == Pha.Ngam) { if (qua >= 4) pha = Pha.Cho; return; }
-            if (pha == Pha.Lui) { d = moc - 32 * (1 - Mathf.Cos(Mathf.Min(1, qua / 2.6f) * Mathf.PI)) / 2; if (qua >= 2.6f) { pha = Pha.Chay; qua = 0; } }
-            else
+            if (pha == Pha.Cho) return; gio += dt; qua += dt; nghi -= dt; if (pha == Pha.Ngam) { d += toc * dt * .6f; if (qua >= 3.2f) pha = Pha.Cho; return; }
+            if (doLuc > 0) { float cu = doLuc; doLuc = Mathf.Max(0, doLuc - dt); if (cu > 1.2f && doLuc <= 1.2f) { int k = GanLuong(x); bool gan = !daQua && Ran - Tai < 62; doSau = gan ? Nay.sau[k] : 20; if (gan) biet[k] = true; vua = Vua.DoXong; } }
+            if (pha == Pha.Lui) { float t = Mathf.Clamp01(qua / 2.1f); t = t * t * (3 - 2 * t); x = Mathf.Lerp(luiTu.x, XLuong[luongLui], t); d = Mathf.Lerp(luiTu.y, Dau + Ran - 36, t); huong = Mathf.LerpAngle(huongLui * Mathf.Rad2Deg, 0, t) * Mathf.Deg2Rad; toc = 0; if (qua >= 2.1f) { pha = Pha.Chay; qua = 0; } return; }
+
+            float lai = (phai ? 1 : 0) - (trai ? 1 : 0); if (tuLai) { var m = Dich(); lai = Mathf.Clamp((Mathf.Atan2(m.x - x, m.y - Tai) - huong) * 2.6f, -1, 1); }
+            xoayLai += (lai * 1.25f - xoayLai) * (1 - Mathf.Exp(-dt * 5)); huong = Mathf.Clamp(huong + xoayLai * dt, -2, 2); trongGio = Nay.gio.Any(g => Mathf.Abs(x - g.x) < g.w && Mathf.Abs(Tai - g.d) < g.l);
+            float muon = (doLuc > 0 ? 5 : nhanh ? 14 : 9.5f) + (trongGio ? 5 : 0); toc += (muon - toc) * (1 - Mathf.Exp(-dt * 1.4f)); var v = new Vector2(Mathf.Sin(huong), Mathf.Cos(huong)) * toc + day; day *= Mathf.Exp(-dt * 2.6f); v.x += Nay.giat * Mathf.Sin(gio * .8f);
+            foreach (var o in Nay.xoay)
             {
-                bool coCua = cuaKe < cua.Length; float nham = cuaKe > 0 && d < cua[cuaKe - 1].d + 7 ? x : coCua && cua[cuaKe].d <= (chang + 1) * Chang ? cua[cuaKe].x : 0, lai = tuLai ? Mathf.Clamp((nham - x) * .35f, -1, 1) : (phai ? 1 : 0) - (trai ? 1 : 0);
-                v += (lai * 7.3f - v) * (1 - Mathf.Exp(-dt * 4)); x = Mathf.Clamp(x + v * dt, -30, 30); d += Toc * dt; xaNhat = Mathf.Max(xaNhat, d);
-                if (coCua && d >= cua[cuaKe].d - 6) { if (Mathf.Abs(x - cua[cuaKe].x) > Ho) { pha = Pha.Lui; moc = d; qua = 0; v = 0; dung++; doSau = cua[cuaKe].can; } else cuaKe++; }
-                if (d >= (chang + 1) * Chang) { d = (chang + 1) * Chang; pha = Pha.Ngam; qua = 0; v = 0; }
+                var k = new Vector2(o.x - x, o.d - Tai); float xa = k.magnitude; if (xa > o.r || tuLai) continue; k /= Mathf.Max(xa, .01f); float s = 1 - xa / o.r; v += k * (8.5f * s) + new Vector2(-k.y, k.x) * (9 * s); huong = Mathf.Clamp(huong + 1.1f * s * dt, -2, 2); if (xa < o.r * .24f && nghi <= 0) { Day(-k * 34, 7, Vua.Xoay); v = day; }
             }
-            int k = (int)(d / 3); while (vet.Count <= k) vet.Add(x); vet[k] = x;
+            x += v.x * dt; d += v.y * dt; if (Mathf.Abs(x) > Bien) { x = Mathf.Sign(x) * Bien; huong = Mathf.MoveTowards(huong, 0, dt * 1.5f); } if (Tai < 2) { d = Dau + 2; huong = Mathf.MoveTowards(huong, 0, dt * 2); }
+            // Xét cả thân lẫn mũi ghe, để mũi không lọt vào tảng đá
+            foreach (var o in Nay.da) foreach (float truoc in new[] { 0, 5.5f })
+            {
+                var m = new Vector2(Mathf.Sin(huong), Mathf.Cos(huong)) * truoc; var k = new Vector2(x + m.x - o.x, Tai + m.y - o.d); float xa = k.magnitude, can = o.r + (truoc > 0 ? 1.4f : 2.8f); if (xa >= can) continue;
+                k = xa < .01f ? Vector2.down : k / xa; x += k.x * (can - xa); d += k.y * (can - xa); if (nghi <= 0) Day(k * 13, 5, Vua.Da);
+            }
+            if (!daQua && Tai > Ran - 11)
+            {
+                int k = GanLuong(x); if (Mathf.Abs(x - XLuong[k]) > NuaLuong) { d = Dau + Ran - 11; if (nghi <= 0) Day(new Vector2(0, -14), 5, Vua.Da); }
+                else if (Nay.sau[k] < an && Tai > Ran - 5) { pha = Pha.Lui; qua = 0; luiTu = new(x, d); huongLui = huong; luongLui = k; biet[k] = true; dung++; mat += 8; doSau = Nay.sau[k]; vua = Vua.Can; day = default; return; }
+                else if (Tai > Ran + 6) { daQua = true; vua = Vua.QuaRan; }
+            }
+            xaNhat = Mathf.Max(xaNhat, d); if (Tai >= Chang) { pha = Pha.Ngam; qua = 0; xaNhat = Dau + Chang; }
+        }
+        /// <summary>Điểm Cai thuyền nhắm tới: đường né có sẵn, rồi luồng sâu</summary>
+        Vector2 Dich()
+        {
+            foreach (var p in Nay.duong) if (p.y > Tai + 2) return p; int k = LuongSau; if (Tai < Ran - 24) return new(XLuong[k], Ran - 20); return Tai < Ran + 14 ? new(XLuong[k], Ran + 24) : new(0, Chang + 20);
         }
     }
 

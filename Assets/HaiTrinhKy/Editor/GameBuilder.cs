@@ -68,8 +68,6 @@ namespace HTK.EditorTools
             // Hải trình: phao cờ, rạn đá, cồn cát là khuôn để nhân ra
             var ht = Canh("HaiTrinh", canh);
             var bht = Tam("BienHaiTrinh", ht.transform, Luoi("LuoiBienHaiTrinh", 200, 300, 1180, 1190), Mat("M_BienHaiTrinh", "HTK/BienHaiTrinh", m => m.SetTexture("_Strokes", Load<Texture2D>("Art/Textures/T_NetSong.png"))));
-            var vom = GameObject.CreatePrimitive(PrimitiveType.Sphere); UnityEngine.Object.DestroyImmediate(vom.GetComponent<Collider>()); vom.name = "VomTroi"; vom.transform.SetParent(ht.transform, false); vom.transform.localScale = Vector3.one * 1480;
-            var vr = vom.GetComponent<MeshRenderer>(); vr.shadowCastingMode = ShadowCastingMode.Off; vr.sharedMaterial = Mat("M_TroiHaiTrinh", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_TroiBien0.png")));
             var ghe = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("GheBau"), ht.transform); ghe.name = "Ghe";
 
             // Biển quanh các đảo cận cảnh dùng chung vật liệu biển của 1B
@@ -92,8 +90,8 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.vomTroi = vr; sk.ghe = ghe.transform;
-            sk.troi = Enumerable.Range(0, 3).Select(i => Load<Texture2D>($"Art/Textures/T_TroiBien{i}.png")).ToArray(); sk.haiDangTia = null;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
 

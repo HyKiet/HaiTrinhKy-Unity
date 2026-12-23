@@ -97,13 +97,15 @@ namespace HTK.EditorTools
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
 
+            sk.phong = PhongBuilder.Dung(canh);
+
             // Âm thanh
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
             var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.voices = Clips("Audio/Voice/Web"); au.sfx = Clips("Audio/Sfx"); au.seaVolume = 0;
 
             // Điều phối và giao diện
             var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = Load<PanelSettings>("Settings/GiaoDien.asset"); var game = g.GetComponent<Game>();
-            game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
+            game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.loiChoi = Load<TextAsset>("Data/loi-choi-moi.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
             game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
             game.anhTen = game.anh.Select(t => AssetDatabase.GetAssetPath(t)[(Root + "UI/Web/").Length..^4]).ToArray();
 

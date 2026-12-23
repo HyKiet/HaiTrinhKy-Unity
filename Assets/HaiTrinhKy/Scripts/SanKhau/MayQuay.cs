@@ -15,6 +15,8 @@ namespace HTK
         [NonSerialized] public Vector2 gioiXa = new(2.2f, 15), gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f), gioiPhuong = new(-1e9f, 1e9f);
         /// <summary>Khóa thao tác của người chơi (cảnh phim)</summary>
         [NonSerialized] public bool khoa;
+        /// <summary>Q / E xoay máy quay; tắt ở nơi dùng E để làm việc</summary>
+        [NonSerialized] public bool phimXoay = true;
         /// <summary>Khác null: cảnh tự đặt máy quay, bỏ qua xoay quanh tâm</summary>
         [NonSerialized] public Action<Camera> tuDat;
         public Func<Vector2, bool> TrenGiaoDien = _ => false;
@@ -66,7 +68,7 @@ namespace HTK
             if (khoa) return;
             if (m != null && TrenCanh) { float s = m.scroll.ReadValue().y; if (s != 0) { dXa *= Mathf.Pow(.9f, Mathf.Clamp(s, -3, 3)); toc = 8; } }
             if (kb == null) return;
-            if (kb.qKey.isPressed) dPhuong -= 1.4f * dt; if (kb.eKey.isPressed) dPhuong += 1.4f * dt;
+            if (!phimXoay) return; if (kb.qKey.isPressed) dPhuong -= 1.4f * dt; if (kb.eKey.isPressed) dPhuong += 1.4f * dt;
             float z = (kb.minusKey.isPressed || kb.numpadMinusKey.isPressed ? 1 : 0) - (kb.equalsKey.isPressed || kb.numpadPlusKey.isPressed ? 1 : 0); if (z != 0) { dXa *= Mathf.Exp(z * dt); toc = 8; }
         }
     }

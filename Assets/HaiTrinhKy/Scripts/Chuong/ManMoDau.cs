@@ -6,39 +6,6 @@ using UnityEngine.UIElements;
 
 namespace HTK
 {
-    /// <summary>Mở đầu 1: rê đèn pin qua ba tủ kính tìm ba con số</summary>
-    public class DenPin : HoatDong
-    {
-        static readonly string[] Ten = { "Cọc gỗ", "Trạm khí tượng", "Bản đồ cổ" }; static Texture2D toi;
-        VisualElement den, tay; readonly List<VisualElement> o = new(), quet = new(); readonly HashSet<int> thay = new(); Label dem; float dung; int tro = -1; bool het;
-        public override string NenAnh => "boi-canh/tu-kinh"; public override bool DungGoiY => het;
-        public override void Vao()
-        {
-            Lop.Clear(); Sfx("click"); den = U.O(Lop, "den-pin"); den.pickingMode = PickingMode.Ignore; den.style.backgroundImage = new StyleBackground(Toi()); int i = 0; foreach (var v in Nhom("intro", "VITRINES")) { int k = i++; var e = U.O(Lop, "tu-kinh"); e.style.left = Length.Percent(v["x"].F); var nh = U.O(e, "tu-nhan"); U.L(nh, "tu-so lora", $"0{k + 1}"); U.L(nh, "tu-ten lora", Ten[k]); quet.Add(U.O(nh, "tu-quet")); e.RegisterCallback<ClickEvent>(_ => Lo(k)); o.Add(e); }
-            dem = U.L(Lop, "tu-dem lora", "◆   Đã tìm 0/3 con số   ◆"); dem.pickingMode = PickingMode.Ignore;
-        }
-        /// <summary>Màn tối có một lỗ sáng mềm ở giữa</summary>
-        static Texture2D Toi()
-        {
-            if (toi) return toi; const int n = 256; toi = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var c = new Color[n * n];
-            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float d = Vector2.Distance(new(x, y), new(n / 2f, n / 2f)) / (n / 2f), a = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.05f, .17f, d)); c[y * n + x] = Color.Lerp(new(1, .78f, .42f, .13f), new(.01f, .015f, .04f, .9f), a); } toi.SetPixels(c); toi.Apply(); return toi;
-        }
-        public override void Ve(float dt)
-        {
-            if (Pointer.current == null || den.panel == null) return; var p = Pointer.current.position.ReadValue(); var q = RuntimePanelUtils.ScreenToPanel(den.panel, new(p.x, Screen.height - p.y)); den.style.left = q.x; den.style.top = q.y;
-            int k = o.FindIndex(e => Mathf.Abs(e.worldBound.center.x - q.x) < e.worldBound.width * .6f && q.y < den.panel.visualTree.worldBound.height * .72f); if (k != tro) { tro = k; dung = 0; } for (int i = 0; i < quet.Count; i++) quet[i].style.width = Length.Percent(thay.Contains(i) ? 100 : i == tro ? Mathf.Clamp01(dung * 1000 / Nhom("intro", "REVEAL_MS").F) * 100 : 0);
-        }
-        public override void Khung(float dt) { if (tro >= 0 && !thay.Contains(tro) && (dung += dt) * 1000 > Nhom("intro", "REVEAL_MS").F) Lo(tro); }
-        void Lo(int k)
-        {
-            if (!thay.Add(k)) return; var v = Nhom("intro", "VITRINES")[k]; Sfx("ok"); U.Vao(U.L(o[k], "tu-con-so lora" + (v["id"].S == "tram" ? " tu-tram" : ""), v["number"].S)); dem.text = $"◆   Đã tìm {thay.Count}/3 con số   ◆"; var loi = ND.CacCau(Nhom("narration", "BEATS")["flashlightFound"][v["id"].S]);
-            if (thay.Count < 3) { Noi(loi); return; } het = true; loi.AddRange(ND.Nhip("flashlightDone")); Noi(loi, () => Xong());
-        }
-        public override void DoiGoiY(int muc) { for (int i = 0; i < 3; i++) o[i].EnableInClassList("ghep-sang", muc == 2 && !thay.Contains(i)); }
-        public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; Lo(Enumerable.Range(0, 3).First(i => !thay.Contains(i))); }
-        public void Bot() { if (thay.Count < 3) Lo(Enumerable.Range(0, 3).First(i => !thay.Contains(i))); }
-    }
-
     /// <summary>Mở đầu 2: đặt ba mảnh đồng vào la bàn, sa bàn dâng lên</summary>
     public class LaBanDong : HoatDong
     {

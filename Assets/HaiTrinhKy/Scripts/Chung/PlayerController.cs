@@ -17,6 +17,8 @@ namespace HTK
         [NonSerialized] public bool locked;
         CharacterController cc; Vector3 vel; Vector3? goal; float stop, stuck, goalUntil; Action arrive; readonly System.Collections.Generic.List<Vector3> path = new(); int replans; Vector3? face;
 
+        /// <summary>Độ cao mặt đất; trong nhà không có bản đồ độ cao thì sàn ở 0</summary>
+        float Cao(float x, float z) => ground == null ? 0 : ground.Sample(x, z);
         void Awake() => cc = GetComponent<CharacterController>();
         public bool Walking => goal.HasValue;
         public void GoTo(Vector3 p, float stopAt, Action then = null) { goal = p; stop = stopAt; arrive = then; stuck = 0; replans = 0; goalUntil = Time.time + 40; Plan(); }
@@ -30,7 +32,7 @@ namespace HTK
         /// <summary>Chỗ đứng được: không ngập và không vướng vật cản</summary>
         bool Free(float x, float z)
         {
-            float y = ground.Sample(x, z); if (y < minGround) return false; var p = new Vector3(x, y, z);
+            float y = Cao(x, z); if (y < minGround) return false; var p = new Vector3(x, y, z);
             return !Physics.CheckCapsule(p + Vector3.up * .75f, p + Vector3.up * 1.4f, .36f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         }
         public void Face(Vector3 p) => face = p;
@@ -69,16 +71,16 @@ namespace HTK
             vel = Vector3.Lerp(vel, want, 1 - Mathf.Exp(-12 * dt));
             var step = vel * dt; var p = transform.position;
             // chặn ở mép nước: trượt dọc bờ thay vì đứng khựng
-            if (ground.Sample(p.x + step.x, p.z + step.z) < minGround)
+            if (Cao(p.x + step.x, p.z + step.z) < minGround)
             {
-                if (ground.Sample(p.x + step.x, p.z) >= minGround) step.z = 0;
-                else if (ground.Sample(p.x, p.z + step.z) >= minGround) step.x = 0;
+                if (Cao(p.x + step.x, p.z) >= minGround) step.z = 0;
+                else if (Cao(p.x, p.z + step.z) >= minGround) step.x = 0;
                 else step = Vector3.zero;
             }
             float asked = step.magnitude;
             step.y = -6 * dt;
             cc.Move(step);
-            if (transform.position.y < ground.Sample(transform.position.x, transform.position.z) - .5f) Teleport(ground.OnGround(transform.position.x, transform.position.z) + Vector3.up * .1f);
+            var o = transform.position; if (o.y < Cao(o.x, o.z) - .5f) Teleport(new Vector3(o.x, Cao(o.x, o.z) + .1f, o.z));
             var moved = transform.position - p; moved.y = 0;
             if (goal.HasValue && asked > .001f)
             {

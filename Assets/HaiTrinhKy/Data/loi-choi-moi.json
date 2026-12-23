@@ -1,0 +1,142 @@
+{
+  "_ghiChu": "Lối chơi mới cho bản Unity (mục 17 của GDD). File này GỘP ĐÈ lên noi-dung.json: danh sách có id thì ghép theo id. Dữ kiện lấy từ thẻ 1-4, FORUM_ROUNDS và ch1Voyage đã có. TODO(su): cả bốn thẻ đang ở trạng thái draft; ba bộ lập luận, luận điệu 2-3 của phản đòn và mọi câu trả lời dưới đây do nhóm soạn từ các thẻ đó, chờ duyệt.",
+  "scenes": {
+    "SCENES": [
+      {
+        "id": "ch1",
+        "activities": [
+          {
+            "id": "ch1.thachThuc", "_truoc": "ch1.voyage", "truocNhatKy": true, "key": "Mở", "title": "Lời thách thức", "minutes": 0.5, "stage": "room", "kind": "play",
+            "does": "Mở Sổ Hải Trình trên bàn, nghe luận điệu đầu tiên và chọn loại chứng cứ cần tìm.",
+            "feedback": "Sổ Hải Trình mở lối về Hoàng Sa năm 1836.",
+            "line": "", "fail": "Loại chứng cứ này chưa đánh trúng luận điệu.",
+            "hints": ["Người ta nói đảo không có chủ. Vậy phải cho thấy ai đã đứng ra trông coi đảo.", "Tìm dấu vết của triều đình: lệnh, cọc mốc, sổ sách."]
+          },
+          {
+            "id": "ch1.lapLuan", "key": "D", "title": "Lập luận", "minutes": 1.5, "stage": "room", "kind": "play",
+            "does": "Ghép ai, làm gì, năm nào, văn bản nào thành ba chứng cứ trọn vẹn.",
+            "feedback": "Ba chứng cứ vào Sổ, sẵn sàng cho cuộc tranh luận.",
+            "line": "", "fail": "Có chỗ chưa khớp nhau.",
+            "hints": ["Bắt đầu từ thứ chính tay bạn đã làm ngoài đảo: mười cọc gỗ, năm 1836.", "Mỗi văn bản kể về một thời. Phủ Biên Tạp Lục nói chuyện Đội Hoàng Sa, Đại Nam Thực Lục nói chuyện miếu và bia."]
+          },
+          {
+            "id": "ch1.phanDon", "key": "E", "title": "Phản đòn", "minutes": 1.5, "stage": "room", "kind": "play",
+            "does": "Chỉ ra thủ đoạn trong từng luận điệu rồi đưa chứng cứ bác bỏ.",
+            "feedback": "Luận điệu đất vô chủ bị bác bỏ.",
+            "line": "", "fail": "Chưa trúng.",
+            "hints": ["Nghe kỹ xem người ta đang lờ đi điều gì.", "Gọi tên thủ đoạn trước, rồi chọn chứng cứ nói đúng vào chỗ bị lờ đi."]
+          }
+        ],
+        "sequence": ["ch1.thachThuc", "ch1.voyage", ["ch1.markers", "ch1.reef"], "ch1.map1838", "ch1.lapLuan", "ch1.phanDon"]
+      }
+    ]
+  },
+  "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện" } },
+  "narration": {
+    "CAPTION_ONLY": ["ch1.thachThuc", "ch1.lapLuan", "ch1.phanDon"],
+    "BEATS": {
+      "thachThucVao": [
+        { "speaker": "intern", "expr": "calm", "text": "Có điện lại rồi. Ơ, cuốn sổ trên bàn đang sáng lên kìa." }
+      ],
+      "thachThucNghe": [
+        { "speaker": "narrator", "text": "Chiếc máy tính bảng trên bàn tự bật. Phòng họp của Diễn đàn hiện ra giữa căn phòng." },
+        { "speaker": "phanBien", "expr": "calm", "text": "Hai quần đảo là đất vô chủ ở thế kỷ XIX. Bạn trẻ có gì để nói lại không?" },
+        { "speaker": "intern", "expr": "worried", "text": "Vô chủ là sao? Mình biết là không phải, mà biết thôi thì chưa đủ. Phải có chứng cứ." }
+      ],
+      "thachThucXong": [
+        { "speaker": "phanBien", "expr": "calm", "text": "Nói thì ai cũng nói được. Khi nào có chứng cứ, bạn hãy gọi lại cho tôi." },
+        { "speaker": "narrator", "text": "Trang sổ đầu tiên tự lật. Mùi gió mặn tràn vào phòng." }
+      ],
+      "lapLuanVao": [
+        { "speaker": "intern", "expr": "calm", "text": "Mình về lại phòng rồi. Tay vẫn còn rát vì sợi dây thừng. Phải ghi lại ngay kẻo quên." }
+      ],
+      "lapLuanXong": [
+        { "speaker": "intern", "expr": "proud", "text": "Đủ cả rồi: ai làm, làm gì, năm nào, sách nào chép. Giờ thì gọi lại cho người ta được rồi." }
+      ],
+      "phanDonVao": [
+        { "speaker": "phanBien", "expr": "calm", "text": "Nhanh vậy sao? Được, tôi nghe đây." }
+      ],
+      "phanDonXong": [
+        { "speaker": "phanBien", "expr": "flustered", "text": "Thôi được, thế kỷ XIX thì tôi ghi nhận. Nhưng sang thế kỷ XX, các bạn còn gì?" },
+        { "speaker": "intern", "expr": "proud", "text": "Còn chứ. Sổ còn mấy trang nữa mà." }
+      ]
+    }
+  },
+  "loiChoi": {
+    "phim": "E",
+    "so": "Sổ Hải Trình", "goi": "Trả lời Diễn đàn",
+    "nam": "Năm luận điệu phải bác bỏ",
+    "khoa": "Chưa mở",
+    "thachThuc": {
+      "hoi": "Muốn bác luận điệu này, bạn cần loại chứng cứ nào?",
+      "chon": [
+        { "id": "dan-chai", "nhan": "Lời kể của dân chài", "chu": "Ngư dân miền Trung hay ghé đảo tránh bão.", "dung": false, "vi": "Ghé tránh bão là việc tự phát, chưa chứng minh nhà nước quản lý." },
+        { "id": "nha-nuoc", "nhan": "Dấu vết của nhà nước", "chu": "Lệnh vua, cọc mốc, sổ sách của triều đình.", "dung": true, "vi": "Đúng rồi. Đảo có người của triều đình ra trông coi thì không thể gọi là vô chủ." },
+        { "id": "luat-nay", "nhan": "Luật biển ngày nay", "chu": "UNCLOS 1982 và các vùng biển.", "dung": false, "vi": "UNCLOS ra đời năm 1982, không trả lời được ai quản lý đảo ở thế kỷ XIX." }
+      ],
+      "nut": "Trở về năm 1836"
+    },
+    "lapLuan": {
+      "huong": "Bấm một ô trống, rồi chọn mẩu ghi chép đặt vào. Đủ ba hàng thì Sổ mới xác nhận.",
+      "cot": ["Ai", "Làm gì", "Khi nào", "Sách nào chép"],
+      "bo": [
+        { "id": "doi", "the": ["Đội Hoàng Sa", "Ra đảo hằng năm, tháng Giêng đi, tháng Tám về", "Thế kỷ XVII–XVIII", "Phủ Biên Tạp Lục (1776)"], "ket": "Chúa Nguyễn lập hẳn một đội để ra đảo, năm nào cũng đi." },
+        { "id": "mieu", "the": ["Triều vua Minh Mạng", "Dựng miếu, lập bia, trồng cây", "1833–1835", "Đại Nam Thực Lục"], "ket": "Dựng công trình, trồng cây cho tàu thuyền dễ nhận ra đảo." },
+        { "id": "coc", "the": ["Chánh đội trưởng Phạm Hữu Nhật", "Cắm mười cọc gỗ khắc chữ", "1836", "Đại Nam Hội điển sự lệ"], "ket": "Cọc ghi rõ năm, tên người đi và việc vâng mệnh vua." }
+      ],
+      "nhieu": ["Người viết thư trên tàu Amphitrite", "Ghé đảo tránh bão", "1701–1702", "Thư trên tàu Amphitrite"],
+      "sai": "Chưa khớp hết. Đọc lại xem người, việc, năm và sách có cùng một chuyện không.",
+      "saiNhieu": "Có mẩu ghi chép không nói về việc làm của nhà nước. Thử thay nó xem.",
+      "dem": "Đã khớp {0}/3 hàng.",
+      "dung": "Sổ Hải Trình đóng dấu cả ba chứng cứ.",
+      "trien": "CHỨNG CỨ", "nut": "Cất vào Sổ"
+    },
+    "phanDon": {
+      "luc": "Thế trận", "buoc1": "Người ta đang dùng thủ đoạn gì?", "buoc2": "Đưa chứng cứ nào ra?", "tiep": "Nghe tiếp", "het": "Kết thúc", "trung": "BÁC BỎ",
+      "vong": [
+        {
+          "noi": "Hai quần đảo là đất vô chủ ở thế kỷ XIX.",
+          "thuDoan": [
+            { "id": "lo-di", "chu": "Lờ đi chứng cứ", "dung": true },
+            { "id": "doi-chuyen", "chu": "Đánh trống lảng", "dung": false, "vi": "Người ta vẫn nói thẳng vào chuyện đảo. Thứ bị giấu đi là những gì triều đình đã làm ở đó." },
+            { "id": "doa", "chu": "Dọa nạt", "dung": false, "vi": "Câu này không dọa ai. Nó chỉ bỏ qua những gì đã được ghi chép." }
+          ],
+          "chungCu": [
+            { "id": "coc", "nhan": "Cọc mốc 1836", "chu": "Vua sai thủy quân mang mười cọc khắc chữ ra cắm.", "dung": true },
+            { "id": "amphitrite", "nhan": "Thư tàu Amphitrite", "chu": "Người phương Tây ghi chép về quần đảo.", "dung": false, "vi": "Lá thư có từ đầu thế kỷ XVIII, lại do người ngoài viết. Ở đây cần việc triều đình làm trong thế kỷ XIX." },
+            { "id": "bao", "nhan": "Dân chài tránh bão", "chu": "Ngư dân hay ghé đảo mỗi khi biển động.", "dung": false, "vi": "Ghé tránh bão là việc tự phát, chưa chứng minh nhà nước quản lý." }
+          ],
+          "dap": "Năm 1836, triều đình cắm mười cọc ở Hoàng Sa. Trên cọc có năm, có tên người đi. Đất vô chủ thì ai lại cắm mốc như thế?"
+        },
+        {
+          "noi": "Mấy chuyến ra đảo ấy chỉ là dân chài tự đi kiếm ăn thôi.",
+          "thuDoan": [
+            { "id": "bien-tu", "chu": "Biến việc nước thành việc riêng", "dung": true },
+            { "id": "lo-di", "chu": "Đổi năm tháng", "dung": false, "vi": "Câu này không nhắc năm nào cả. Để ý chữ “tự đi” xem." },
+            { "id": "so-dong", "chu": "Lấy số đông ép mình", "dung": false, "vi": "Không có số đông nào ở đây. Để ý chữ “tự đi” xem." }
+          ],
+          "chungCu": [
+            { "id": "bien", "nhan": "Bãi Cát Vàng", "chu": "Bản đồ cổ vẽ dải cát dài giữa biển.", "dung": false, "vi": "Bản đồ cho thấy người mình biết đảo, chưa cho thấy ai sai đi." },
+            { "id": "doi", "nhan": "Đội Hoàng Sa", "chu": "Chúa Nguyễn lập đội bảy mươi suất, mỗi năm luân phiên.", "dung": true },
+            { "id": "cay", "nhan": "Hàng cây trên đảo", "chu": "Cây cao giúp tàu thuyền nhận ra đảo.", "dung": false, "vi": "Cây thì ai trồng cũng được. Cần thứ nói rõ ai là người sai đi." }
+          ],
+          "dap": "Đội Hoàng Sa do chúa Nguyễn lập ra, có bảy mươi suất. Tháng Giêng nhận lệnh đi, tháng Tám trở về. Đi theo lệnh thì đâu phải việc riêng."
+        },
+        {
+          "noi": "Cứ cho là có một chuyến đi. Một chuyến lẻ loi thì nói lên được gì?",
+          "thuDoan": [
+            { "id": "doi-chuyen", "chu": "Đánh trống lảng", "dung": false, "vi": "Vẫn đang nói chuyện ra đảo. Để ý chữ “lẻ loi” xem." },
+            { "id": "tach-roi", "chu": "Tách rời từng mốc", "dung": true },
+            { "id": "bien-tu", "chu": "Biến việc nước thành việc riêng", "dung": false, "vi": "Lần này người ta chịu là có đi, nhưng cố nhìn mỗi một chuyến." }
+          ],
+          "chungCu": [
+            { "id": "mot-coc", "nhan": "Một cây cọc", "chu": "Cọc gỗ khắc tên Phạm Hữu Nhật.", "dung": false, "vi": "Đưa một cây cọc ra thì lại đúng ý người ta: chỉ có một mốc lẻ loi." },
+            { "id": "chuoi", "nhan": "Chuỗi 1833 đến 1838", "chu": "Dụ vua, đo đạc, miếu bia, cọc mốc, toàn đồ.", "dung": true },
+            { "id": "hong-duc", "nhan": "Bản đồ Hồng Đức", "chu": "Tập bản đồ cổ vẽ từ khoảng năm 1490.", "dung": false, "vi": "Một tấm bản đồ cũng chỉ là một mốc. Cần cả một chuỗi nối nhau." }
+          ],
+          "dap": "Năm 1833 vua ra dụ, 1834 cho đo đạc, 1835 dựng miếu, 1836 cắm mốc, khoảng 1838 vẽ vào toàn đồ. Năm nào cũng có việc, đâu phải một chuyến."
+        }
+      ]
+    }
+  }
+}

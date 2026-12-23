@@ -7,7 +7,7 @@ using UnityEngine.UIElements;
 
 namespace HTK
 {
-    public enum San { Ban, SaBan, TramBao, DungBia, DaoXanh, HaiTrinh }
+    public enum San { Ban, SaBan, TramBao, DungBia, DaoXanh, HaiTrinh, Phong }
 
     /// <summary>Chỗ bấm được trên cảnh cận cảnh: vòng sáng trên đất và nhãn giấy</summary>
     public class Diem
@@ -45,22 +45,25 @@ namespace HTK
             // Ban ngày ngoài đảo (dựng bia 1956, đảo xanh 2026) và đêm bão ở trạm
             ["ngay"] = new() { nen = "#cfe5ec", amb = "#ffffff", a = 0, troi = "#cde4ee", dat = "#e6d5b8", h = 1.1f, nang = "#fff1d6", n = 2.6f, N = .3f, M = .6f, huong = new(.75f, .62f, -.25f) },
             ["baoDao"] = new() { nen = "#0a1120", amb = "#ffffff", a = 0, troi = "#5470a3", dat = "#10151f", h = .75f, nang = "#9db3de", n = .5f, huong = new(.75f, .62f, -.25f), suong = "#101a2b", bao = true },
+            // Phòng Lưu trữ lúc mất điện (chỉ có trăng qua cửa sổ) và lúc đèn sáng
+            ["phongToi"] = new() { nen = "#050a14", amb = "#1c3352", a = .1f, troi = "#24405f", dat = "#0a1018", h = .08f, nang = "#8fb4e8", n = .7f, N = .5f, huong = new(-.8f, .5f, .22f) },
+            ["phong"] = new() { nen = "#0a1220", amb = "#7a6046", a = .3f, troi = "#cfa878", dat = "#33221a", h = .3f, nang = "#8fb4e8", n = 1.2f, N = .5f, huong = new(-.8f, .5f, .22f) },
             ["haiTrinh"] = new() { nen = "#cfe6ee", amb = "#ffffff", a = .1f, troi = "#fff5de", dat = "#c6d9ed", h = 1.25f, nang = "#ffe0aa", n = 2.5f, huong = new(60, 70, -45) },
         };
         Khi khi; float chopLuc = -9, chopKe = 3.5f; bool sam; float samLuc; Color ambTroi, ambDat;
 
         void Awake()
         {
-            Tam = new GameObject("Tam").transform; Tam.SetParent(transform, false); foreach (var c in new[] { saBan, laBan, tramBao, dungBia, daoXanh, haiTrinh }) c.Hien(false); bienDao.SetActive(false);
+            Tam = new GameObject("Tam").transform; Tam.SetParent(transform, false); foreach (var c in new[] { saBan, laBan, tramBao, dungBia, daoXanh, haiTrinh }) c.Hien(false); phong.gameObject.SetActive(false); bienDao.SetActive(false);
             may.Nhap += NhapCanh; DungSaBan(); DungLaBan(); DungMua();
         }
         /// <summary>Bật một cảnh. khiSac: tên trời nắng trong bảng CacKhi.</summary>
         public void Mo(San s, string khiSac)
         {
-            Dang = s; saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
-            may.tuDat = null; may.khoa = s == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
+            Dang = s; saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); phong.gameObject.SetActive(s == San.Phong); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
+            may.tuDat = null; may.phimXoay = true; may.khoa = s == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
             if (s == San.SaBan) { may.gioiXa = new(2.2f, 15); may.gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f); }
-            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam();
+            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam(); if (s == San.Phong) MoPhong(khiSac);
         }
         public void DonTam() { for (int i = Tam.childCount - 1; i >= 0; i--) Destroy(Tam.GetChild(i).gameObject); XepDiem(Array.Empty<Diem>()); }
 
@@ -73,7 +76,7 @@ namespace HTK
             (RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = Dang == San.SaBan ? k.bao ? (7f, 34f) : (200f, 900f) : Dang == San.HaiTrinh ? (78f, 207f) : k.bao ? (30f, 320f) : (80f, 900f);
             Shader.SetGlobalVector(DenViTri, Web.T3(k.denCho)); Shader.SetGlobalColor(DenMau, k.den == null || Dang != San.SaBan ? Color.black : L(k.den) * (k.d * .02f));
             // Bóng đổ: sa bàn chỉ rộng 8 đơn vị, đảo rộng cả trăm mét
-            if (GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) rp.shadowDistance = Dang == San.SaBan ? 24 : 170;
+            if (GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) rp.shadowDistance = Dang is San.SaBan or San.Phong ? 24 : 170;
             nang.shadowStrength = k.bao ? .6f : 1;
             if (Dang == San.SaBan)
             {
@@ -134,13 +137,13 @@ namespace HTK
         Diem DiemDuoi(Vector2 p) { Diem hay = null; float gan = 1e9f; foreach (var d in diem) if (Cham(p, d.cho, Mathf.Max(.7f, d.r * .9f), d.cao, out var x) && x < gan) { gan = x; hay = d; } return hay; }
         void NhapCanh(Vector2 p)
         {
-            if (may.khoa && Dang != San.SaBan) return; if (DiemDuoi(p) is { } d) { d.lam?.Invoke(); return; }
+            if (NhapPhong(p)) return; if (may.khoa && Dang != San.SaBan) return; if (DiemDuoi(p) is { } d) { d.lam?.Invoke(); return; }
             if (Dang == San.SaBan) { if (NhapLaBan(p)) return; if (BamBien != null && TrenMat(p, .12f) is { } b && Mathf.Abs(b.x) < 4 && Mathf.Abs(b.z) < 4) BamBien(b.x, b.z); }
         }
 
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); }
+            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); } KhungPhong();
             var re = may.TrenCanh && !may.khoa ? DiemDuoi(may.Chuot) : null;
             foreach (var d in diem)
             {

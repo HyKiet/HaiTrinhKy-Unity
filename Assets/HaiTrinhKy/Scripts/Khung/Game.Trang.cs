@@ -24,13 +24,13 @@ namespace HTK
         {
             o.Clear(); var c = ND.G["title"]["TITLE"]; bool do_ = td.daDocNhatKy.Count > 0;
             if (PhienChoi.ThucNghiem) U.L(o, "tieu-the", $"<b>Mã người chơi: {PhienChoi.Ma}</b>\n{c["experiment"].S}"); if (do_) U.L(o, "tieu-the", $"Đang dở\n<b>{ND.Man(td.man)["title"].S} · {td.exp} EXP</b>");
-            U.Nut(o, "nut nut-lon lora", (do_ ? "Chơi tiếp" : "Bắt đầu") + "   →", () => { am.Sfx("click"); if (do_) QuaCua(); else ChonNguoi(o); }); var h = U.O(o, "hang xuong");
+            U.Nut(o, "nut nut-lon lora", (do_ ? "Chơi tiếp" : "Bắt đầu") + "   →", () => { am.Sfx("click"); if (do_) QuaCua(); else HoSo(o); }); var h = U.O(o, "hang xuong");
             if (do_ && !PhienChoi.ThucNghiem) U.Nut(h, "nut-chu", "Chơi lại từ đầu", () => HoiXoa(o)); U.Nut(h, "nut-chu", "⚙  Cài đặt", () => MoSo(0, true)); if (!PhienChoi.ThucNghiem) U.Nut(h, "nut-chu", "Tôi có mã người chơi", () => NhapMa(o)); U.Nut(h, "nut-chu", "Thoát", Application.Quit);
         }
-        void ChonNguoi(VisualElement o)
+        /// <summary>Chỉ có một nhân vật: bạn thực tập sinh nam</summary>
+        void HoSo(VisualElement o)
         {
-            o.Clear(); var c = ND.G["title"]["TITLE"]; U.L(o, "tieu-muc lora", "Hồ sơ thực tập sinh"); U.L(o, "tieu-that", ND.Man("intro")["role"].S); U.L(o, "tieu-that b", "Chọn nhân vật"); var h = U.O(o, "hang"); var nut = new List<VisualElement>();
-            foreach (var a in ND.G["characters"]["AVATARS"]) { var id = a["id"].S; var n = U.O(h, "chon-nguoi"); U.Anh(n, "chon-mat", Anh($"chan-dung/ben-{id}-calm") ?? Anh($"ban-than/intern-{id}-calm")); U.L(n, "nho", a["label"].S); n.EnableInClassList("chon", td.avatar == id); nut.Add(n); n.RegisterCallback<ClickEvent>(_ => { am.Sfx("click"); td.avatar = id; foreach (var x in nut) x.EnableInClassList("chon", x == n); }); }
+            o.Clear(); var c = ND.G["title"]["TITLE"]; U.L(o, "tieu-muc lora", "Hồ sơ thực tập sinh"); U.L(o, "tieu-that", ND.Man("intro")["role"].S); U.Anh(U.O(o, "chon-nguoi chon"), "chon-mat", Anh("chan-dung/ben-a-calm") ?? Anh("ban-than/intern-a-calm"));
             if (!PhienChoi.ThucNghiem) Danh(o, c["relaxed"].S, () => td.thuTha, v => td.thuTha = v);
             var d = U.O(o, "hang xuong"); U.Nut(d, "nut nut-lon lora", "Vào Phòng Lưu trữ", QuaCua); U.Nut(d, "nut-chu", "Quay lại", () => MenuChinh(o));
         }

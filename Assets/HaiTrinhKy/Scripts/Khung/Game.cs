@@ -17,7 +17,7 @@ namespace HTK
     [DefaultExecutionOrder(-100), RequireComponent(typeof(UIDocument))]
     public partial class Game : MonoBehaviour
     {
-        public TextAsset noiDung, chuChuong; public StyleSheet kieu; public SanKhau sanKhau; public GameAudio am;
+        public TextAsset noiDung, chuChuong, loiChoi; public StyleSheet kieu; public SanKhau sanKhau; public GameAudio am;
         /// <summary>Ảnh trong UI/Web và đường dẫn của từng ảnh (không đuôi), do GameBuilder điền</summary>
         public Texture2D[] anh; public string[] anhTen;
 
@@ -40,7 +40,7 @@ namespace HTK
 
         void Awake()
         {
-            ND.Nap(noiDung.text, chuChuong.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
+            ND.Nap(noiDung.text, chuChuong.text, loiChoi.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
             td = PhienChoi.Mo(); sanKhau.am = am; sanKhau.DaXong = id => td.xong.Contains(id);
             nk = new NhatKy(PhienChoi.ThuMuc, PhienChoi.ThuMucThu != null ? null : Path.Combine(Application.streamingAssetsPath, "supabase.json"));
         }
@@ -62,7 +62,7 @@ namespace HTK
         {
             CaiDat.ApDung(sanKhau.may.Cam); am.nenVolume = .55f * CaiDat.Nhac; am.Volume(CaiDat.HieuUng, CaiDat.Giong); bang.referenceResolution = Vector2Int.RoundToInt(new Vector2(1920, 1080) / CaiDat.CoChu);
         }
-        void NoiTienDo() { td.Ghi = nk.Ghi; td.Thuong += KhiThuong; }
+        void NoiTienDo() { td.avatar = "a"; td.Ghi = nk.Ghi; td.Thuong += KhiThuong; }
         void DoiNguoi(string ma) { td.Thuong -= KhiThuong; td = PhienChoi.Mo(ma); NoiTienDo(); }
         public void Luu() { PhienChoi.Luu(td); nk.Cat(); }
         public void Hen(float giay, Action a) => hen.Add((gio + giay, a));
@@ -84,8 +84,7 @@ namespace HTK
         void SangMan()
         {
             RoiViec(); lopTrang.Clear(); var m = td.man; am.Nen("nen_" + ND.G["audio"]["SCENE_AMBIENCE"][m].S);
-            if (!td.daDocNhatKy.Contains(m)) { MoNhatKy(m); return; }
-            var c = td.LamDuoc(); if (c.Count == 0) { if (ND.ManKe(m) == null) MoKetGame(); else MoCuoiMan(m); } else if (c.Count == 1) VaoViec(c[0]); else MoChonViec(c);
+            var c = td.LamDuoc(); bool truoc = c.Count > 0 && ND.HoatDong(c[0])["truocNhatKy"].B; if (!truoc && !td.daDocNhatKy.Contains(m)) { MoNhatKy(m); return; } if (c.Count == 0) { if (ND.ManKe(m) == null) MoKetGame(); else MoCuoiMan(m); } else if (c.Count == 1) VaoViec(c[0]); else MoChonViec(c);
         }
         void RoiViec() { if (dangVao != null) { StopCoroutine(dangVao); dangVao = null; che.style.opacity = 0; } Hd?.Roi(); Hd = null; Thoai.Xoa(); hen.Clear(); LopViec.Clear(); nghi = 0; mucGoiY = 0; sanKhau.anNhan = false; }
         void VaoViec(string id) { RoiViec(); lopTrang.Clear(); dangVao = StartCoroutine(VaoViecCo(id)); }
@@ -114,7 +113,7 @@ namespace HTK
             if (h.San == San.SaBan) SaBan(lien); else { sanKhau.Mo(h.San, h.Khi); Nen(h.San == San.Ban ? h.NenAnh ?? NenMan(man) : null); }
             if (h.San == San.HaiTrinh || h.San == San.Ban && id == "ch1.voyage") am.Nen("nen_sea");
             Hd = h; h.Vao(); dangVao = null; if (!lien) dangSang = StartCoroutine(Toi(false));
-            if (ND.DanThoai(id) && !h.CanCanh) Hen(h.San == San.SaBan ? 1.2f : .5f, () => { if (Hd == h) Thoai.Noi(ND.LoiVao(def, dauMan)); });
+            if (ND.DanThoai(id) && !h.CanCanh && !(h is TrongPhong && id != "intro.flashlight")) Hen(h.San == San.SaBan ? 1.2f : .5f, () => { if (Hd == h) Thoai.Noi(ND.LoiVao(def, dauMan && !def["truocNhatKy"].B || man == "ch1" && id == "ch1.voyage")); });
         }
         Coroutine dangSang;
         /// <summary>Đổi cảnh giữa chừng một hoạt động (từ bàn hải đồ sang ghe): tối dần, đổi, sáng lại</summary>
@@ -127,8 +126,9 @@ namespace HTK
         /// <summary>Chỗ duy nhất nối id hoạt động với mã của nó</summary>
         static HoatDong TaoHoatDong(string id) => id switch
         {
-            "intro.flashlight" => new DenPin(), "intro.compass" => new LaBanDong(), "intro.sandtable" => new XemSaBan(),
+            "intro.flashlight" => new SoiPhong(), "intro.compass" => new LaBanDong(), "intro.sandtable" => new XemSaBan(),
             "ch1.voyage" => new HaiTrinh(), "ch1.reef" => new DoRan(), "ch1.map1838" => new ToanDo1838(),
+            "ch1.thachThuc" => new ThachThuc(), "ch1.lapLuan" => new GhepChungCu(), "ch1.phanDon" => new TraDon(),
             "ch2.station" => new TramKhiTuong(), "ch2.storm" => new DemBao(), "ch2.archiveBox" => new HopHoSo(), "ch2.handover" => new BanGiao(),
             "ch3.conveyor" => new BangChuyen(), "ch3.stele1956" => new DungBia(), "ch3.records" => new HoSo6173(), "ch3.april1975" => new ThangTu1975(),
             "ch4.bulletin" => new BanTinBien(), "ch4.legalChart" => new HaiDoPhapLy(), "ch4.greenIsland" => new DaoXanh(), "ch4.forum" => new DienDan(),

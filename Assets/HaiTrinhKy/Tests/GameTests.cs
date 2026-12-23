@@ -14,7 +14,7 @@ namespace HTK.Tests
     {
         string thu; TienDo t;
         static string Chu(string f) => AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/" + f).text;
-        [SetUp] public void Truoc() { ND.Nap(Chu("Web/noi-dung.json"), Chu("chu-chuong.json")); thu = Path.Combine(Path.GetTempPath(), "htk-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(thu); PhienChoi.ThuMucThu = thu; t = new TienDo(); }
+        [SetUp] public void Truoc() { ND.Nap(Chu("Web/noi-dung.json"), Chu("chu-chuong.json"), Chu("loi-choi-moi.json")); thu = Path.Combine(Path.GetTempPath(), "htk-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(thu); PhienChoi.ThuMucThu = thu; t = new TienDo(); }
         [TearDown] public void Sau() { PhienChoi.Mo("TEST"); PhienChoi.ThuMucThu = null; Directory.Delete(thu, true); }
         void XongMan(string man) { t.man = man; for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) t.Xong(l[0]); }
 
@@ -55,6 +55,37 @@ namespace HTK.Tests
             var x = new Cau("narrator", "calm", "Hoàng Sa".Normalize(NormalizationForm.FormD)); Assert.AreEqual(ND.KhoaGiong(new Cau("narrator", "", "Hoàng Sa"), "a"), ND.KhoaGiong(x, "a"));
         }
         [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
+
+        // ---------- Lối chơi mới (Data/loi-choi-moi.json) ----------
+        [Test] public void GopNoiDungGiuCuThemMoi()
+        {
+            var a = J.Gop(J.Doc("{\"x\":1,\"l\":[{\"id\":\"a\",\"v\":1},{\"id\":\"b\"}],\"s\":[1,2]}"), J.Doc("{\"y\":2,\"l\":[{\"id\":\"c\",\"_truoc\":\"b\"},{\"id\":\"a\",\"v\":5}],\"s\":[3]}"));
+            Assert.AreEqual(1, a["x"].I); Assert.AreEqual(2, a["y"].I); Assert.AreEqual("a,c,b", string.Join(",", a["l"].Select(o => o["id"].S))); Assert.AreEqual(5, a["l"][0]["v"].I); Assert.AreEqual(1, a["s"].Count);
+        }
+        [Test] public void Chuong1BatDauBangThachThucKetBangPhanDon()
+        {
+            t.man = "ch1"; var thuTu = new List<string>(); for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) { thuTu.Add(l[0]); t.Xong(l[0]); }
+            Assert.AreEqual("ch1.thachThuc", thuTu[0]); CollectionAssert.AreEqual(new[] { "ch1.map1838", "ch1.lapLuan", "ch1.phanDon" }, thuTu.Skip(thuTu.Count - 3)); Assert.IsNotEmpty(ND.G["scenes"]["SCENES"].First(m => m["id"].S == "ch1")["title"].S);
+        }
+        static LapLuan Bang() => new(ND.G["loiChoi"]["lapLuan"]);
+        static int Mau(LapLuan l, int bo, int cot) => l.mau.FindIndex(m => m.bo == bo && m.cot == cot);
+        [Test] public void LapLuanChiXacNhanKhiCaBaHangDung()
+        {
+            var l = Bang(); Assert.IsFalse(l.Kiem()); Assert.AreEqual(0, l.LanSai, "chưa đủ thì không tính sai");
+            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) l.Dat(h, Mau(l, (h + 1) % 3, c)); // khác thứ tự hàng vẫn đúng
+            int nhieu = Mau(l, -1, 1), dung = l.O(0, 1); l.Dat(0, nhieu); Assert.IsTrue(l.CoNhieu); Assert.IsFalse(l.Kiem()); Assert.AreEqual(2, l.SoHangDung); Assert.AreEqual(1, l.LanSai); l.Dat(0, dung); Assert.IsTrue(l.Kiem()); Assert.IsTrue(l.Xong);
+        }
+        [Test] public void LapLuanDoiMauSangHangKhacKhongNhanDoi() { var l = Bang(); int m = Mau(l, 0, 0); l.Dat(0, m); l.Dat(2, m); Assert.AreEqual(-1, l.O(0, 0)); Assert.AreEqual(m, l.O(2, 0)); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
+        [Test] public void PhanDonSaiThiChonLaiChuKhongThua()
+        {
+            var v = ND.G["loiChoi"]["phanDon"]["vong"]; var p = new PhanDon(v); for (int i = 0; i < 20; i++) Assert.IsFalse(p.Tra((p.CauDung + 1) % p.Chon.Count)); Assert.Greater(p.The, 0); Assert.AreEqual(0, p.Vong);
+            while (p.pha != PhanDon.Pha.Het) { Assert.IsTrue(p.Tra(p.CauDung)); Assert.IsTrue(p.Tra(p.CauDung)); Assert.AreEqual(PhanDon.Pha.Dap, p.pha); p.Tiep(); } Assert.AreEqual(1, p.The);
+        }
+        [Test] public void MoiLuaChonCoMotCauDungVaCauSaiCoLyDo()
+        {
+            var d = ND.G["loiChoi"]; var ds = new List<J> { d["thachThuc"]["chon"] }; foreach (var v in d["phanDon"]["vong"]) { ds.Add(v["thuDoan"]); ds.Add(v["chungCu"]); }
+            foreach (var l in ds) { Assert.AreEqual(1, l.Count(c => c["dung"].B)); foreach (var c in l.Where(c => !c["dung"].B)) Assert.IsNotEmpty(c["vi"].S); }
+        }
 
         static LaiGhe Ghe() { var c = ND.G["ch1Voyage"]; return new LaiGhe(c["LEGS"], c["SAFE_DEPTH"].I); }
         [Test] public void LaiDungLuongThiQuaBaChangKhongMacCan()

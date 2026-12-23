@@ -2,7 +2,7 @@
 
 Game giáo dục 3D về chủ quyền Hoàng Sa – Trường Sa, đồng thời là công cụ thực nghiệm của khóa luận (hạn 15/03/2027).
 Nhóm: 3 người vibecoding và 1 artist (chị Linh, làm Blender, không viết code).
-Cả game đã chuyển từ bản web `../hai-trinh-ky` sang: màn mở đầu, bốn chương, màn kết. Luồng: cảnh `Game` là chính, tới hoạt động `ch1.markers` thì mở cảnh `Ch1B_DaoHoangSa` rồi quay về.
+Cả game đã chuyển từ bản web `../hai-trinh-ky` sang: màn mở đầu, bốn chương, màn kết. Người chơi chỉ là một Thực tập sinh nam, mọi nhân vật khác là NPC. Luồng: cảnh `Game` là chính, tới hoạt động `ch1.markers` thì mở cảnh `Ch1B_DaoHoangSa` rồi quay về.
 
 ## Nguồn sự thật
 
@@ -25,12 +25,15 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh, cầu nối Game với 1B |
 | `…/Data/Web/`, `chu-chuong.json` | Nội dung các chương; chữ kể chuyện vốn nằm trong code bản web |
 | `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
+| `…/Data/loi-choi-moi.json` | Lối chơi mới (GDD mục 17), gộp đè lên `Data/Web` lúc chạy. Đổi thứ tự hoạt động, thêm chữ mới ở đây |
+| `…/Scripts/Chuong/PhongKyUc.cs`, `SanKhau/PhongLuuTru.cs`, `Editor/PhongBuilder.cs` | Hoạt động trong Phòng Lưu trữ; máy quay và đèn của phòng; xếp đồ vào phòng |
+| `…/Data/hang-muc.json` | 48 hạng mục của chị Linh. Menu `Hải Trình Ký > Kiểm tra model của artist` báo cái nào đã thay |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
 | `…/Editor/GameBuilder.cs`, `IslandBuilder.cs` | Sinh cảnh Game; sinh cảnh 1B, vật liệu, prefab |
 | `…/HUONG-DAN-ARTIST.md` | Cách thay model, quy ước xương và vật liệu |
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web. Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 

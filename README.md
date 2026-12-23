@@ -39,9 +39,9 @@ Lần đầu Unity mất nhiều phút để nhập file. Cần có mạng, vì 
 1. Trong Unity, ở khung **Project** phía dưới, mở `Assets/HaiTrinhKy/Scenes`, nhấp đúp `Game` (cả game) hoặc `Ch1B_DaoHoangSa` (chỉ Chương 1B).
 2. Bấm nút ▶ ở giữa phía trên. Bấm lại để dừng.
 
-Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, **H** gợi ý, **M** tắt tiếng.
+Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, giữ **Shift** để ghì cọc khi có sóng lớn, **H** gợi ý, **M** tắt tiếng.
 
-Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, thả dây dò bằng **S**.
+Trong Phòng Lưu trữ đi bằng **W A S D** hoặc nhấp chuột, **E** để dùng đồ. Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, thả dây dò bằng **S**.
 
 Buổi thực nghiệm: ở màn hình đầu bấm "Tôi có mã người chơi", hoặc mở bản Windows bằng `HaiTrinhKy.exe -code P01`. Muốn gửi nhật ký lên Supabase thì đặt file `Assets/StreamingAssets/supabase.json` dạng `{"url":"…","anonKey":"…"}` trước khi build; file này không vào git.
 

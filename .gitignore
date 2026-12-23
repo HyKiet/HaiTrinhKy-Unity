@@ -30,3 +30,6 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 __pycache__/
+
+# Khóa Supabase của buổi thực nghiệm
+/Assets/StreamingAssets/supabase.json*

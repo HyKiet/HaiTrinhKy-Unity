@@ -1,0 +1,19 @@
+{
+  "_ghiChu": "Chữ kể chuyện và lời giải thích chép nguyên từ mã bản web (hai-trinh-ky/src/chapters). Không tự viết thêm dữ kiện lịch sử.",
+  "voyage": {
+    "map": { "title": "Ghép hải đồ chép tay", "hints": ["Bãi Cát Vàng nằm giữa biển, xa bờ nhất.", "Kéo \"Bãi Cát Vàng\" vào ô ngoài khơi."] },
+    "records": { "title": "Xếp hai trang ghi chép", "hints": ["Thư trên tàu Amphitrite viết đầu thế kỷ XVIII.", "Amphitrite vào ô 1701–1702, chuyện cắm cờ vào ô 1816."], "fail": "Đọc lại nguồn ghi chép: thư viết trên tàu Amphitrite ra đời trước, chuyện cắm cờ năm 1816 diễn ra sau." },
+    "sail": "Chặng {0}/{1}: lái ghe giữa hai phao cờ đỏ"
+  },
+  "map1838": { "legend": "SỔ HẢI TRÌNH · 1838" },
+  "storm": { "wrong": "Mã sai: tàu nhận được cảnh báo không đúng cấp gió hoặc hướng gió. Tra lại bảng mã.", "done": "✓ Ba bản tin đã phát. Tàu ngoài khơi tìm được chỗ trú." },
+  "box": { "title": "Đồ trong trạm, năm 1939", "repair": "1946–1947 · Khôi phục trạm", "go": "Mang hộp hồ sơ tới San Francisco", "why": "Tờ giấy này nói chuyện khác, chưa trúng tin đồn. Tìm tờ có đúng nội dung bị xuyên tạc.", "speaker": "Tin đồn trong hành lang" },
+  "handover": { "seal": "ĐÃ BÀN GIAO" },
+  "conveyor": { "compare": "Đối chiếu Toàn đồ 1838: Hoàng Sa, Vạn Lý Trường Sa trong cương vực.", "rounds": ["Nhịp 1", "Nhịp 2 · nhanh gấp đôi"] },
+  "records": { "round": "Hồ sơ 1961 – 1973", "maps": ["1838", "1961", "1973"], "done": "Ba lớp bản đồ chồng khít: cùng một vùng biển, quản lý không đứt quãng." },
+  "stele": { "wrong": "Chỗ đó khớp bảng luật rồi. Đối chiếu lại: 1956, Phước Tuy, Sắc lệnh 143/NV.", "fixed": "Hồ sơ đã sửa đúng. Kéo bia lên bệ đá lần nữa." },
+  "april": { "line": "{0} · {1} sáng đèn, lá cờ được kéo lên.", "last": "Từ đó, các đảo luôn có người Việt Nam sinh sống và bảo vệ." },
+  "legal": { "title": "Gắn 5 mốc pháp lý lên hải đồ", "fail": "Mốc thời gian chưa khớp văn bản. Đọc lại thẻ đã mở trong Sổ Hải Trình." },
+  "green": { "scan": "Xoay vỏ tàu ĐNa 90152 dưới kính lúp. Tia laser chỉ quét được mặt đang quay về phía nó.", "decrees": "<b>✓ Vỏ tàu đã thành bản số.</b> Mở từng cuộn sắc bằng thủy quân triều Nguyễn." },
+  "outro": { "timeline": "Hải trình liền mạch 1490 – 2026", "pass": "Thẻ Căn Cước Hải Trình · Boarding Pass", "archive": "Tư liệu gốc được nhắc tới trong game. Ảnh hiện vật sẽ được bổ sung kèm nguồn." }
+}

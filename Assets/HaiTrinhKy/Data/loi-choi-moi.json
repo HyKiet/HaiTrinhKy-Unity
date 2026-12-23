@@ -66,11 +66,10 @@
   },
   "laBan": { "buoc": "Kéo mảnh đồng vào khe có hình hợp với con số" },
   "doRan": {
-    "_ghiChu": "Đo rạn nhìn ngang. mom: sáu mỏm san hô [x mét, độ sâu sải]; ca: [x giữa, độ sâu, tầm bơi, tốc độ]. Độ sâu ở đây chỉ để chơi, không phải số liệu lịch sử.",
-    "buoc": "Đo rạn: thả chì trúng mỏm san hô · {0}/{1}", "tha": "Thả chì  (S)", "trung": "Trúng rạn! {0} sải", "truot": "{0} sải: đáy sâu, ngoài rạn", "vuong": "Vướng cá rồi, thả lại!", "roi": "Mỏm này đo rồi",
+    "_ghiChu": "Đo rạn nhìn ngang. mom: sáu mỏm san hô [x mét, độ sâu sải]. Độ sâu ở đây chỉ để chơi, không phải số liệu lịch sử.",
+    "buoc": "Đo rạn: thả chì trúng mỏm san hô · {0}/{1}", "tha": "Thả chì  (S)", "trung": "Trúng rạn! {0} sải", "truot": "{0} sải: đáy sâu, ngoài rạn", "roi": "Mỏm này đo rồi",
     "day": 11, "rong": 52, "dong": 3.2,
-    "mom": [[-44, 3], [-27, 2.4], [-10, 3.6], [8, 2.6], [26, 3.8], [43, 2.8]],
-    "ca": [[-34, 1.5, 13, 0.7], [-10, 2.2, 7, 1.1], [8, 1.4, 9, 0.8], [30, 2.1, 12, 0.75]]
+    "mom": [[-44, 3], [-27, 2.4], [-10, 3.6], [8, 2.6], [26, 3.8], [43, 2.8]]
   },
   "haiTrinh": {
     "_ghiChu": "Lái ghe nhìn chéo xuống. Mét: [x sang phải, d đi tới, bán kính]. Dải rạn ở d = 150, ba luồng ở x = -34 (bắc), 0 (giữa), 34 (nam), độ sâu lấy từ ch1Voyage.LEGS. duong là đường Cai thuyền lái giúp.",
@@ -78,7 +77,7 @@
       "buom": "Căng buồm", "do": "Thả dây dò", "nho": "Nhờ Cai thuyền", "thoiNho": "Tự lái", "dung": "Tạm dừng", "di": "Đi tiếp", "luong": "Lương, nước",
       "dangDung": "Đã dừng", "dangDo": "Đang thả chì…", "tuLai": "Cai thuyền đang lái", "gio": "Trúng luồng gió!", "ne": "Né đá và xoáy nước", "chonLuong": "Dò thử xem luồng nào sâu", "thang": "Giữ thẳng tới cuối chặng", "quaRan": "Đã qua rạn!",
       "da": "Va đá! Rớt mất ít lương", "xoay": "Xoáy nước hất ghe ra!", "can": "Mắc cạn, luồng này có {0} sải", "doSau": "{0} sải, đủ sâu!", "doCan": "{0} sải, cạn lắm!", "doSauXa": "Chưa tới rạn, nước còn sâu",
-      "tha": "Thả chì  (S)", "veLai": "Về lái ghe  ▸", "buocDo": "Thả chì từng luồng, tìm chỗ sâu từ {0} sải", "buocVe": "Tìm ra luồng sâu rồi, về lái ghe thôi", "mepRan": "Chạm mép rạn, dịch ra giữa luồng", "vuong": "Vướng cá rồi, thả lại!", "vaoLuong": "{0} đủ sâu, lái vào đó!"
+      "tha": "Thả chì  (S)", "veLai": "Về lái ghe  ▸", "buocDo": "Thả chì từng luồng, tìm chỗ sâu từ {0} sải", "buocVe": "Tìm ra luồng sâu rồi, về lái ghe thôi", "mepRan": "Chạm mép rạn, dịch ra giữa luồng", "vaoLuong": "{0} đủ sâu, lái vào đó!"
     },
     "chang": [
       { "da": [[0, 60, 6], [-28, 42, 5], [32, 72, 6], [-22, 90, 6], [20, 98, 5]], "xoay": [], "gio": [[-2, 118, 7, 16]], "giat": 0, "duong": [[13, 42], [14, 68], [0, 92]],

@@ -1,7 +1,7 @@
 # Hải Trình Ký
 
 Game giáo dục 3D về chủ quyền Hoàng Sa – Trường Sa, làm bằng Unity. Khóa luận tốt nghiệp.
-Hiện có Chương 1B "Dựng mốc Hoàng Sa".
+Có đủ màn mở đầu, bốn chương và màn kết, chơi khoảng 33 phút.
 
 Artist: chỉ cần làm mục 1 và 2 dưới đây, rồi đọc [HUONG-DAN-ARTIST.md](Assets/HaiTrinhKy/HUONG-DAN-ARTIST.md).
 
@@ -36,10 +36,14 @@ Lần đầu Unity mất nhiều phút để nhập file. Cần có mạng, vì 
 
 ## 3. Chơi thử
 
-1. Trong Unity, ở khung **Project** phía dưới, mở `Assets/HaiTrinhKy/Scenes`, nhấp đúp `Ch1B_DaoHoangSa`.
+1. Trong Unity, ở khung **Project** phía dưới, mở `Assets/HaiTrinhKy/Scenes`, nhấp đúp `Game` (cả game) hoặc `Ch1B_DaoHoangSa` (chỉ Chương 1B).
 2. Bấm nút ▶ ở giữa phía trên. Bấm lại để dừng.
 
-Phím: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, **H** gợi ý, **M** tắt tiếng.
+Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, **H** gợi ý, **M** tắt tiếng.
+
+Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, thả dây dò bằng **S**.
+
+Buổi thực nghiệm: ở màn hình đầu bấm "Tôi có mã người chơi", hoặc mở bản Windows bằng `HaiTrinhKy.exe -code P01`. Muốn gửi nhật ký lên Supabase thì đặt file `Assets/StreamingAssets/supabase.json` dạng `{"url":"…","anonKey":"…"}` trước khi build; file này không vào git.
 
 Sửa gì trong lúc đang ▶ sẽ mất khi dừng. Dừng rồi hãy sửa.
 
@@ -49,7 +53,7 @@ Mở Unity trước, rồi mở Claude Code tại thư mục này và nói việ
 
 | Gõ | Để làm gì |
 | --- | --- |
-| `/kiem-tra` | Biên dịch, chạy test, cho bot chơi trọn 1B rồi chụp ảnh (khoảng 1 phút) |
+| `/kiem-tra` | Biên dịch, chạy test, cho bot chơi trọn game rồi chụp ảnh (khoảng 2 phút) |
 | `/build-windows` | Đóng gói bản chơi trên Windows vào `Builds/HaiTrinhKy_Windows` (khoảng 2 phút) |
 
 Không dùng Claude thì chạy trong Git Bash: `bash .claude/skills/kiem-tra/kiem-tra.sh` hoặc `bash .claude/skills/build-windows/build.sh`.
@@ -84,4 +88,4 @@ Sau đó mở Pull Request trên GitHub và nhờ một người khác xem trư�
 | Unity hỏi vào Safe Mode | Code đang lỗi biên dịch. Đọc dòng đỏ trong Console, hoặc nhờ Claude sửa |
 | Unity hỏi "scene(s) have been modified externally" sau khi đổi nhánh | Bấm **Reload** |
 | Claude báo không thấy Editor | Mở project bằng Unity trước, chờ nhập xong |
-| Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** |
+| Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** hoặc **Dựng lại cảnh Game** |

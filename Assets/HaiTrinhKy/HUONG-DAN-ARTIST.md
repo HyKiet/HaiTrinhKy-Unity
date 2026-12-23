@@ -1,6 +1,6 @@
-# Cảnh 1B "Dựng mốc Hoàng Sa": hướng dẫn thay hình
+# Hướng dẫn thay hình
 
-## Xem cảnh
+## Xem cảnh 1B "Dựng mốc Hoàng Sa"
 
 Mở `Assets/HaiTrinhKy/Scenes/Ch1B_DaoHoangSa`, bấm Play.
 
@@ -20,6 +20,17 @@ Miếu, bình phong và bia đá bị ẩn khi bấm Play, vì người chơi ph
 Sửa prefab một lần thì mọi chỗ dùng nó đều đổi theo, ví dụ tất cả cây phong ba.
 
 Cách nhanh hơn: ghi đè đúng file FBX cũ, giữ nguyên tên file và tên ô vật liệu.
+
+## Các cảnh khác (sa bàn, la bàn, trạm bão, dựng bia, đảo xanh, hải trình)
+
+Mỗi cảnh là một file, khối hình đang lấy tạm từ bản web:
+
+1. Mở `ArtSource/Web/<cảnh>.blend`, ví dụ `TramBao.blend`.
+2. Sửa hoặc thay hình, **giữ nguyên tên và gốc tọa độ của từng vật**: code tìm vật theo tên (`Mai`, `HaiDang`, `Tram`…).
+3. Xuất FBX đè lên `Art/Models/Web/<cảnh>.fbx`.
+4. Trong Unity chọn menu `Hải Trình Ký > Dựng lại cảnh Game`.
+
+Lưu file `.blend` lại. Đừng chạy `Tools/xuat-canh-3d.mjs` cho cảnh đã sửa tay, vì nó ghi đè cả hai file.
 
 ## Màu và vật liệu
 

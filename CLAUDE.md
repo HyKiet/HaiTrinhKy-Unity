@@ -2,13 +2,13 @@
 
 Game giáo dục 3D về chủ quyền Hoàng Sa – Trường Sa, đồng thời là công cụ thực nghiệm của khóa luận (hạn 15/03/2027).
 Nhóm: 3 người vibecoding và 1 artist (chị Linh, làm Blender, không viết code).
-Hiện mới có Chương 1B. Các chương khác chuyển dần từ bản web `../hai-trinh-ky`.
+Cả game đã chuyển từ bản web `../hai-trinh-ky` sang: màn mở đầu, bốn chương, màn kết. Luồng: cảnh `Game` là chính, tới hoạt động `ch1.markers` thì mở cảnh `Ch1B_DaoHoangSa` rồi quay về.
 
 ## Nguồn sự thật
 
 1. GDD: `../hai-trinh-ky/design/gdd/hai-trinh-ky-gdd.md`, bản sao chỉ đọc của Google Docs. Muốn đổi thì sửa trên Google Docs trước. Mục 13 và 14 ghi "chờ nhóm duyệt": hỏi trước khi làm theo.
-2. Nội dung đã duyệt của các chương chưa chuyển: `../hai-trinh-ky/src/content/`. Chỉ đọc, không sửa gì trong `../hai-trinh-ky`.
-3. Nội dung đã chuyển: `Assets/HaiTrinhKy/Data/`.
+2. Nội dung đã duyệt: `../hai-trinh-ky/src/content/`. Chỉ đọc, không sửa gì trong `../hai-trinh-ky`.
+3. Bản dùng trong Unity: `Assets/HaiTrinhKy/Data/`. `Data/Web/` do `Tools/` xuất ra từ bản web, chạy lại là ghi đè nên không sửa tay.
 
 Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 
@@ -19,19 +19,25 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `Assets/HaiTrinhKy/` | Toàn bộ code và nội dung game |
 | `…/Scripts/Ch1B/IslandState.cs` | Luật chơi 1B, không phụ thuộc cảnh 3D nên test được |
 | `…/Scripts/Ch1B/IslandGame.cs` | Nối luật chơi 1B với cảnh và giao diện |
-| `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh |
+| `…/Scripts/Khung/` | Điều phối cả game (`Game`), hộp thoại, tiến độ, bản lưu, nhật ký thực nghiệm |
+| `…/Scripts/Chuong/` | Từng hoạt động, mỗi lớp một `HoatDong`. Thêm hoạt động: thêm lớp và một dòng ở `Game.TaoHoatDong` |
+| `…/Scripts/TroChoi/`, `SanKhau/` | Luật chơi dùng lại (ghép ô, đối đáp, giữ nhịp); cảnh 3D, máy quay, ánh sáng từng cảnh |
+| `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh, cầu nối Game với 1B |
+| `…/Data/Web/`, `chu-chuong.json` | Nội dung các chương; chữ kể chuyện vốn nằm trong code bản web |
+| `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
-| `…/Editor/IslandBuilder.cs` | Sinh cảnh 1B, vật liệu, prefab |
+| `…/Editor/GameBuilder.cs`, `IslandBuilder.cs` | Sinh cảnh Game; sinh cảnh 1B, vật liệu, prefab |
 | `…/HUONG-DAN-ARTIST.md` | Cách thay model, quy ước xương và vật liệu |
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web. Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 
 Điều khiển Editor bằng Unity CLI (skill `unity:unity-cli`), Editor phải đang mở project. Không cài Unity MCP.
 
 - Kiểm tra: `/kiem-tra`. Build: `/build-windows`.
-- Dựng lại cảnh 1B: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh 1B"`
+- Dựng lại cảnh: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh 1B"` (hoặc `cảnh Game`)
 - Tìm lệnh khác: `unity command --query <từ khóa>`; xem tham số: `unity command <lệnh> --help`
 
 ## Quy tắc
@@ -48,7 +54,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 **Unity**
 - Di chuyển, đổi tên, xóa asset qua Unity (`unity command asset move`, `asset delete`) để giữ `.meta`.
 - Không sửa tay `.unity`, `.prefab`, `.asset` khi Editor đang mở.
-- Muốn đổi cảnh 1B thì sửa `IslandBuilder.cs` rồi dựng lại: thứ kéo thả thẳng trong cảnh sẽ mất. Builder giữ nguyên prefab, vật liệu và file trong `Settings/` đã có, nên sửa thông số của chúng trong builder không có tác dụng; sửa thẳng asset.
+- Muốn đổi cảnh thì sửa `IslandBuilder.cs` (1B) hoặc `GameBuilder.cs` (Game) rồi dựng lại: thứ kéo thả thẳng trong cảnh sẽ mất. Builder giữ nguyên prefab, vật liệu và file trong `Settings/` đã có, nên sửa thông số của chúng trong builder không có tác dụng; sửa thẳng asset.
 - FBX: tắt `bakeAxisConversion`; nhân vật có xương dùng Generic.
 
 **Làm việc chung**
@@ -60,6 +66,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 
 - Editor không ở phía trước thì Play đứng ở khung hình 1. `/kiem-tra` đã lo việc này. Tự Play thì chạy trước `unity command editor set_auto_tick` và `unity command editor.playmode set_run_in_background`, xác nhận `Time.frameCount` có tăng, xong thì chạy lại cả hai với `--enabled false`.
 - Đổi nhánh hay `git restore` làm đổi file cảnh đang mở thì Unity hiện hộp thoại "modified externally" và chặn mọi lệnh `unity command` (mã thoát 18). Nhờ người dùng bấm **Reload** trong Unity.
+- Painter2D: `ClosePath()` sau đường cong vẽ thêm tia về góc (0, 0). Kéo `LineTo` về điểm đầu, như trong `Net.cs`.
 - Lệnh thêm package có thể báo mất kết nối dù đã cài xong, do Editor nạp lại script. Đọc `Packages/manifest.json` và `packages-lock.json` trước khi chạy lại.
 
 ## Xong việc nghĩa là

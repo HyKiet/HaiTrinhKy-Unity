@@ -15,7 +15,7 @@ namespace HTK
         public enum Kieu { Hang, HaiDo, ToanDo }
         class The { public string id, nhan; public VisualElement e; public string o; }
         class O { public string id, nhan, nhanDung; public VisualElement e; public Label chu; public The co; }
-        readonly HoatDong h; readonly VisualElement cha, ban; readonly List<The> the = new(); readonly List<O> o = new(); readonly J cau; readonly string loi; readonly Kieu kieu; readonly Action<string> dung; readonly Action xong; The chon; Label huongDan, dem; (The t, Vector2 tu, bool keo, int id)? keo; VisualElement duong; Vector2 tu, den; float duongLuc = -9; bool duongDung, sang;
+        readonly HoatDong h; readonly VisualElement cha, ban; readonly List<The> the = new(); readonly List<O> o = new(); readonly J cau; readonly string loi; readonly Kieu kieu; readonly Action<string> dung; readonly Action xong; The chon; Label huongDan, dem; (The t, Vector2 tu, bool keo, int id)? keo; VisualElement bong; readonly VisualElement goc; VisualElement duong; Vector2 tu, den; float duongLuc = -9; bool duongDung, sang;
         /// <summary>Tiền tố của mã lỗi trong nhật ký, ví dụ "map" thành map:cu-lao-re</summary>
         readonly string ma; public int SoSai { get; private set; }
         /// <summary>Hải âu chỉ chỗ: ô trống kế tiếp và thẻ của nó sáng lên</summary>
@@ -23,7 +23,7 @@ namespace HTK
 
         public GhepO(HoatDong h, VisualElement cha, J cau, Kieu kieu, string ma, string loi, Action xong, Action<string> dung = null)
         {
-            this.h = h; this.cha = cha; this.cau = cau; this.kieu = kieu; this.ma = ma; this.loi = loi; this.xong = xong; this.dung = dung; var goc = U.O(cha, "ghep ghep-" + kieu.ToString().ToLower());
+            this.h = h; this.cha = cha; this.cau = cau; this.kieu = kieu; this.ma = ma; this.loi = loi; this.xong = xong; this.dung = dung; goc = U.O(cha, "ghep ghep-" + kieu.ToString().ToLower());
             ban = U.O(goc, kieu == Kieu.Hang ? "ghep-hang" : "ghep-ban"); if (kieu == Kieu.HaiDo) { ban.generateVisualContent += BanDo.VeChepTay; U.L(ban, "chu-chep-tay lora", "Hải đồ chép tay"); } if (kieu == Kieu.ToanDo) { ban.generateVisualContent += BanDo.Ve1838; BanDo.Chu1838(ban); }
             duong = U.O(ban, "phu-ve"); duong.pickingMode = PickingMode.Ignore; duong.generateVisualContent += VeDuong; duong.schedule.Execute(duong.MarkDirtyRepaint).Every(60);
             foreach (var s in cau["slots"])
@@ -36,12 +36,17 @@ namespace HTK
             {
                 var t = new The { id = i["id"].S, nhan = i["label"].S }; t.e = U.O(hang, "ghep-the"); U.L(t.e, "ghep-the-chu lora", t.nhan).pickingMode = PickingMode.Ignore; if (i["sub"].S != "") U.L(t.e, "nho mo", i["sub"].S).pickingMode = PickingMode.Ignore; the.Add(t);
                 t.e.RegisterCallback<PointerDownEvent>(e => { if (t.o != null || keo != null) return; keo = (t, e.position, false, e.pointerId); t.e.CapturePointer(e.pointerId); e.StopPropagation(); });
-                t.e.RegisterCallback<PointerMoveEvent>(e => { if (keo is not { } k || k.t != t || k.id != e.pointerId) return; var d = (Vector2)e.position - k.tu; if (!k.keo && d.magnitude < 6) return; if (!k.keo) { keo = (t, k.tu, true, k.id); chon = t; t.e.BringToFront(); Ve(); } t.e.AddToClassList("dang-keo"); t.e.style.translate = new Translate(d.x, d.y); });
+                t.e.RegisterCallback<PointerMoveEvent>(e => { if (keo is not { } k || k.t != t || k.id != e.pointerId) return; var d = (Vector2)e.position - k.tu; if (!k.keo && d.magnitude < 6) return; if (!k.keo) { keo = (t, k.tu, true, k.id); chon = t; Ve(); NhacLen(t); } var o0 = goc.WorldToLocal(t.e.worldBound.position); bong.style.left = o0.x + d.x; bong.style.top = o0.y + d.y; });
                 t.e.RegisterCallback<PointerUpEvent>(e => Tha(t, e.position, e.pointerId)); t.e.RegisterCallback<PointerCaptureOutEvent>(_ => { if (keo?.t == t) { keo = null; VeCho(t); } });
             }
             if (kieu != Kieu.Hang) huongDan = U.L(khay, "nho giua-chu", ""); Ve();
         }
-        void VeCho(The t) { t.e.RemoveFromClassList("dang-keo"); t.e.style.translate = new Translate(0, 0); }
+        /// <summary>Bản sao của thẻ bay theo chuột, nằm trên mọi thứ. Thẻ thật ở yên trong khay nên các thẻ khác không xô chỗ.</summary>
+        void NhacLen(The t)
+        {
+            bong?.RemoveFromHierarchy(); bong = U.O(goc, "ghep-the chon dang-keo"); bong.pickingMode = PickingMode.Ignore; bong.style.width = t.e.resolvedStyle.width; bong.style.height = t.e.resolvedStyle.height; foreach (var l in t.e.Children().OfType<Label>()) { var x = new Label(l.text) { pickingMode = PickingMode.Ignore }; foreach (var c in l.GetClasses()) x.AddToClassList(c); bong.Add(x); } t.e.AddToClassList("dang-nhac");
+        }
+        void VeCho(The t) { bong?.RemoveFromHierarchy(); bong = null; t.e.RemoveFromClassList("dang-nhac"); }
         void Tha(The t, Vector2 p, int pid)
         {
             if (keo is not { } k || k.t != t) return; keo = null; if (t.e.HasPointerCapture(pid)) t.e.ReleasePointer(pid); VeCho(t);

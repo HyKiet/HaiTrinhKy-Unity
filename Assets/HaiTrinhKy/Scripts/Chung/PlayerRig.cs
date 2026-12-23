@@ -9,12 +9,13 @@ namespace HTK
         public Transform model;
         public GameObject mallet, hoe;
         [HideInInspector] public float speed;
-        Rig rig; Tool tool; float swingAt = -9, phase, armR, armL, lean, legR, legL, side; Vector3 modelRest;
+        Rig rig; Tool tool; Transform chanR, chanL; CharacterController cc; float deR, deL; float swingAt = -9, phase, armR, armL, lean, legR, legL, side; Vector3 modelRest;
+        float dat = -999; const float Lun = .012f;   // lún nhẹ cho đế giày ăn vào cỏ, cát
         const float VoReady = -1.94f, VoStrike = -1.17f, CuocRest = -.55f, CuocUp = -2.08f, CuocDown = -.35f;
 
         void Start()
         {
-            rig = new Rig(model); rig.MirrorLeftArm(); modelRest = model.localPosition;
+            rig = new Rig(model); rig.MirrorLeftArm(); modelRest = model.localPosition; cc = GetComponent<CharacterController>(); chanR = rig.Bone("FootR"); chanL = rig.Bone("FootL"); if (chanR && chanL) { deR = Cao(chanR); deL = Cao(chanL); }
             var hand = rig.Bone("HandR");
             foreach (var t in new[] { mallet, hoe })
             {
@@ -25,6 +26,9 @@ namespace HTK
         }
         public void Hold(Tool t) { tool = t; if (mallet) mallet.SetActive(t == Tool.Mallet); if (hoe) hoe.SetActive(t == Tool.Hoe); }
         public void Swing() => swingAt = Time.time;
+        float Cao(Transform t) => Vector3.Dot(t.position - model.position, Vector3.up);
+        /// <summary>Độ cao mặt đất ngay dưới chân</summary>
+        float MatDat() => cc && cc.enabled && Physics.Raycast(transform.position + Vector3.up * .7f, Vector3.down, out var h, 1.6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? h.point.y : transform.position.y;
         static float Ease(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }
         static float Damp(float a, float b, float k) => Mathf.Lerp(a, b, 1 - Mathf.Exp(-k * Time.deltaTime));
 
@@ -52,7 +56,9 @@ namespace HTK
             rig.Set("ForeR", elbow); rig.Set("ForeL", elbow);
             rig.Set("ThighR", legR); rig.Set("ThighL", legL);
             rig.Set("ShinR", Mathf.Max(0, Mathf.Cos(phase)) * swing * 1.1f); rig.Set("ShinL", Mathf.Max(0, -Mathf.Cos(phase)) * swing * 1.1f);
-            model.localPosition = modelRest + Vector3.up * (speed > .1f ? Mathf.Abs(Mathf.Cos(phase)) * .05f : Mathf.Sin(Time.time * 1.6f) * .006f);
+            if (!chanR || !chanL) { model.localPosition = modelRest; return; }
+            // Bàn chân thấp hơn luôn chạm đất: hạ cả người theo đúng phần chân bị nhấc lên khi bước
+            float nhac = Mathf.Min(Cao(chanR) - deR, Cao(chanL) - deL); var p = transform.TransformPoint(modelRest); dat = Mathf.Abs(dat - MatDat()) > .6f ? MatDat() : Damp(dat, MatDat(), 22); p.y = dat - nhac - Lun; model.position = p;
         }
         (float, float) ToolPose(float t)
         {

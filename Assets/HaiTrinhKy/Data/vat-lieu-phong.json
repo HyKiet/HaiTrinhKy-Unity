@@ -1,0 +1,530 @@
+{
+ "TK_Walnut": {
+  "mau": [
+   0.7014,
+   0.6576,
+   0.618
+  ],
+  "kim": 0.0,
+  "nham": 0.44,
+  "anh": "T_TuKinh_BaseColor",
+  "trong": false
+ },
+ "TK_Honey": {
+  "mau": [
+   0.9453,
+   0.9261,
+   0.8756
+  ],
+  "kim": 0.0,
+  "nham": 0.38,
+  "anh": "T_TuKinh_BaseColor",
+  "trong": false
+ },
+ "TK_Ebony": {
+  "mau": [
+   0.3811,
+   0.3811,
+   0.41
+  ],
+  "kim": 0.0,
+  "nham": 0.52,
+  "anh": "T_TuKinh_BaseColor",
+  "trong": false
+ },
+ "TK_Brass": {
+  "mau": [
+   1,
+   1,
+   1
+  ],
+  "kim": 0.72,
+  "nham": 0.33,
+  "anh": "T_TuKinh_BaseColor",
+  "trong": false
+ },
+ "TK_Linen": {
+  "mau": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kim": 0.0,
+  "nham": 0.85,
+  "anh": "T_TuKinh_BaseColor",
+  "trong": false
+ },
+ "Glass": {
+  "mau": [
+   0.865,
+   0.9731,
+   1.0
+  ],
+  "kim": 0.9,
+  "nham": 0.09,
+  "anh": null,
+  "trong": true
+ },
+ "HS_GoPhongHoa": {
+  "mau": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kim": 0.0,
+  "nham": 0.78,
+  "anh": "T_HS_BaseColor",
+  "trong": false
+ },
+ "HS_GoSon": {
+  "mau": [
+   0.2151,
+   0.1382,
+   0.1177
+  ],
+  "kim": 0.09,
+  "nham": 0.39,
+  "anh": null,
+  "trong": false
+ },
+ "HS_Dong": {
+  "mau": [
+   0.7736,
+   0.5554,
+   0.2849
+  ],
+  "kim": 0.68,
+  "nham": 0.39,
+  "anh": null,
+  "trong": false
+ },
+ "HS_Dem": {
+  "mau": [
+   0.1061,
+   0.206,
+   0.2029
+  ],
+  "kim": 0.0,
+  "nham": 0.39,
+  "anh": null,
+  "trong": false
+ },
+ "48860_CastIron": {
+  "mau": [
+   0.1931,
+   0.2375,
+   0.2552
+  ],
+  "kim": 0.62,
+  "nham": 0.45,
+  "anh": null,
+  "trong": false
+ },
+ "48860_Enamel": {
+  "mau": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kim": 0.32,
+  "nham": 0.37,
+  "anh": "T_Enamel_48860",
+  "trong": false
+ },
+ "48860_Ivory": {
+  "mau": [
+   0.9731,
+   0.9013,
+   0.7287
+  ],
+  "kim": 0.14,
+  "nham": 0.36,
+  "anh": null,
+  "trong": false
+ },
+ "48860_DarkBronze": {
+  "mau": [
+   0.4845,
+   0.3282,
+   0.1756
+  ],
+  "kim": 0.68,
+  "nham": 0.49,
+  "anh": null,
+  "trong": false
+ },
+ "48860_Brass": {
+  "mau": [
+   0.7858,
+   0.5721,
+   0.2913
+  ],
+  "kim": 0.74,
+  "nham": 0.36,
+  "anh": null,
+  "trong": false
+ },
+ "48860_Walnut": {
+  "mau": [
+   0.3796,
+   0.2151,
+   0.1428
+  ],
+  "kim": 0.0,
+  "nham": 0.4,
+  "anh": null,
+  "trong": false
+ },
+ "Silk": {
+  "mau": [
+   0.1559,
+   0.3282,
+   0.3264
+  ],
+  "kim": 0.0,
+  "nham": 0.72,
+  "anh": null,
+  "trong": false
+ },
+ "PatinatedGold": {
+  "mau": [
+   0.8379,
+   0.6197,
+   0.319
+  ],
+  "kim": 0.75,
+  "nham": 0.34,
+  "anh": null,
+  "trong": false
+ },
+ "GiayDo_1838": {
+  "mau": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kim": 0.0,
+  "nham": 0.87,
+  "anh": "T_BanDo1838",
+  "trong": false
+ },
+ "Ivory": {
+  "mau": [
+   0.8911,
+   0.7736,
+   0.5469
+  ],
+  "kim": 0.0,
+  "nham": 0.58,
+  "anh": null,
+  "trong": false
+ },
+ "Lacquer": {
+  "mau": [
+   0.1601,
+   0.1232,
+   0.1121
+  ],
+  "kim": 0.0,
+  "nham": 0.32,
+  "anh": null,
+  "trong": false
+ },
+ "Rosewood": {
+  "mau": [
+   0.4169,
+   0.2266,
+   0.1428
+  ],
+  "kim": 0.0,
+  "nham": 0.43,
+  "anh": null,
+  "trong": false
+ },
+ "DarkBronze": {
+  "mau": [
+   0.4578,
+   0.2975,
+   0.1559
+  ],
+  "kim": 0.59,
+  "nham": 0.38,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Dong": {
+  "mau": [
+   0.7818,
+   0.5719,
+   0.2862
+  ],
+  "kim": 0.78,
+  "nham": 0.32,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Son": {
+  "mau": [
+   0.1284,
+   0.1756,
+   0.1863
+  ],
+  "kim": 0.27,
+  "nham": 0.3,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Da": {
+  "mau": [
+   0.4562,
+   0.2093,
+   0.132
+  ],
+  "kim": 0.0,
+  "nham": 0.55,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Trang": {
+  "mau": [
+   0.7985,
+   0.6465,
+   0.4506
+  ],
+  "kim": 0.0,
+  "nham": 0.8,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Giay": {
+  "mau": [
+   0.9224,
+   0.8104,
+   0.6145
+  ],
+  "kim": 0.0,
+  "nham": 0.82,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Dai": {
+  "mau": [
+   0.3124,
+   0.1409,
+   0.0816
+  ],
+  "kim": 0.0,
+  "nham": 0.5,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Chi": {
+  "mau": [
+   0.9128,
+   0.724,
+   0.4417
+  ],
+  "kim": 0.0,
+  "nham": 0.55,
+  "anh": null,
+  "trong": false
+ },
+ "LT_SonDo": {
+  "mau": [
+   0.7287,
+   0.1863,
+   0.1121
+  ],
+  "kim": 0.0,
+  "nham": 0.33,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Bac": {
+  "mau": [
+   0.8379,
+   0.8608,
+   0.8434
+  ],
+  "kim": 0.79,
+  "nham": 0.32,
+  "anh": null,
+  "trong": false
+ },
+ "LT_Muc": {
+  "mau": [
+   0.0861,
+   0.1863,
+   0.2601
+  ],
+  "kim": 0.27,
+  "nham": 0.18,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Steel": {
+  "mau": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "kim": 0.78,
+  "nham": 0.36,
+  "anh": "T_DP_Metal",
+  "trong": false
+ },
+ "DP_GripRubber": {
+  "mau": [
+   0.1334,
+   0.1559,
+   0.1641
+  ],
+  "kim": 0.04,
+  "nham": 0.65,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Brass": {
+  "mau": [
+   0.8036,
+   0.597,
+   0.3227
+  ],
+  "kim": 0.8,
+  "nham": 0.35,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Gasket": {
+  "mau": [
+   0.0861,
+   0.1061,
+   0.1232
+  ],
+  "kim": 0.2,
+  "nham": 0.53,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Reflector": {
+  "mau": [
+   0.8095,
+   0.8489,
+   0.865
+  ],
+  "kim": 0.85,
+  "nham": 0.24,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Switch": {
+  "mau": [
+   0.7797,
+   0.33,
+   0.1559
+  ],
+  "kim": 0.19,
+  "nham": 0.37,
+  "anh": null,
+  "trong": false
+ },
+ "DP_LED": {
+  "mau": [
+   0.9912,
+   0.8153,
+   0.4956
+  ],
+  "kim": 0.08,
+  "nham": 0.31,
+  "anh": null,
+  "trong": false
+ },
+ "DP_Lens": {
+  "mau": [
+   0.722,
+   0.9113,
+   0.9593
+  ],
+  "kim": 0.79,
+  "nham": 0.08,
+  "anh": null,
+  "trong": true
+ },
+ "Tay_Knit": {
+  "mau": [
+   0.3607,
+   0.2266,
+   0.1641
+  ],
+  "kim": 0.0,
+  "nham": 0.84,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Leather": {
+  "mau": [
+   0.4328,
+   0.2453,
+   0.1334
+  ],
+  "kim": 0.0,
+  "nham": 0.55,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Canvas": {
+  "mau": [
+   0.5829,
+   0.3509,
+   0.1964
+  ],
+  "kim": 0.0,
+  "nham": 0.78,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Stitch": {
+  "mau": [
+   0.7858,
+   0.5536,
+   0.2995
+  ],
+  "kim": 0.0,
+  "nham": 0.55,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Snap": {
+  "mau": [
+   0.7736,
+   0.5507,
+   0.2601
+  ],
+  "kim": 0.75,
+  "nham": 0.36,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Skin": {
+  "mau": [
+   0.8489,
+   0.6139,
+   0.4578
+  ],
+  "kim": 0.0,
+  "nham": 0.55,
+  "anh": null,
+  "trong": false
+ },
+ "Tay_Nail": {
+  "mau": [
+   0.9113,
+   0.6929,
+   0.5917
+  ],
+  "kim": 0.0,
+  "nham": 0.39,
+  "anh": null,
+  "trong": false
+ }
+}

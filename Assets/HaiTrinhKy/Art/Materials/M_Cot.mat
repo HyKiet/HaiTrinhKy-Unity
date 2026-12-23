@@ -27,13 +27,22 @@ Material:
         m_Texture: {fileID: 2800000, guid: d4107cc6b7726a14d9fcedb15de8075f, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _NetCo:
+        m_Texture: {fileID: 2800000, guid: 7f24d435ab56b914693287236384e7a2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Bong: 0
     - _Cull: 0
     - _Edge: 0.12
     - _FlatUp: 0
+    - _Kim: 0
+    - _Net: 0.5
+    - _NetTo: 1.6
     - _Rim: 0.18
     - _Soft: 0.12
+    - _Tan: 0
     - _Wind: 0
     - _WindFrom: 0.5
     m_Colors:

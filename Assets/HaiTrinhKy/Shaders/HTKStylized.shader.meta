@@ -3,7 +3,8 @@ guid: e43f03e6d7e992e4d9ca4fe77c2cce6b
 ShaderImporter:
   externalObjects: {}
   defaultTextures: []
-  nonModifiableTextures: []
+  nonModifiableTextures:
+  - _NetCo: {fileID: 2800000, guid: 7f24d435ab56b914693287236384e7a2, type: 3}
   ignoreFastBuildMode: 0
   userData: 
   assetBundleName: 

@@ -70,7 +70,12 @@ Shader "HTK/Water"
                 half3 col = lerp(lerp(_Deep.rgb, _Mid.rgb, smoothstep(.10, .30, shallow)), _Shallow.rgb, smoothstep(.45, .75, shallow));
                 col = lerp(col, SAMPLE_TEXTURE2D(_Lagoon, sampler_Lagoon, saturate(1 - uv)).rgb, .82 * inside);
                 float wash = noise(p * .06 + t * .02) - .5;
-                col *= 1 + wash * .16;
+                // Dải sóng vẽ tay: các mảng xanh uốn lượn, mép sáng như vệt cọ
+                float2 q = float2(dot(p, float2(.94,.34)), dot(p, float2(-.34,.94))); float uon = noise(q * float2(.035, .09) + t * .03) * 5 + noise(q * float2(.12, .3) - t * .05) * 1.4;
+                float dai = frac(q.y * .13 + uon * .42 - t * .035), fd2 = fwidth(q.y * .13 + uon * .42) + .003, xaDan = 1 - smoothstep(90, 420, dist);
+                float mang = smoothstep(0, .5 + fd2, dai) * (1 - smoothstep(1 - fd2 * 1.5, 1, dai));
+                col *= 1 + wash * .16 + (mang - .5) * .26 * xaDan * (1 - .6 * shallow);
+                col = lerp(col, lerp(col, _Sky.rgb, .55), smoothstep(.86, .93, dai) * (1 - smoothstep(1 - fd2, 1, dai)) * .5 * xaDan * smoothstep(.35, .6, noise(q * float2(.09, .4) + 7)) * (1 - shallow));
                 col = lerp(col, _Sky.rgb, smoothstep(.2, .96, fres) * .32);
                 // nét sóng trắng, trôi chậm theo gió
                 float w = noise(p * float2(.10, .26) + float2(t * .16, t * .10)) * .65 + noise(p * float2(.31,.62) - t * .12) * .35;

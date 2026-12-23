@@ -16,6 +16,7 @@ for _ in $(seq 280); do
   S=$(u build status); grep -qE '"status": ?"(completed|refused)"' <<<"$S" && break; sleep 2
 done
 grep -qE '"result": ?"Succeeded"' <<<"$S" || { head -c 3000 <<<"$S"; hong "build"; }
+u editor save_project >/dev/null   # build để lại thay đổi tạm trong ProjectSettings, lưu lại là hết
 echo "   xong, $(du -sh "$RA" | cut -f1)"
 
 echo "2. Mở thử 10 giây"

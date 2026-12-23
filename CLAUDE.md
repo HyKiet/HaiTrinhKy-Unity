@@ -58,6 +58,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 ## Bẫy đã gặp
 
 - Editor không ở phía trước thì Play đứng ở khung hình 1. `/kiem-tra` đã lo việc này. Tự Play thì chạy trước `unity command editor set_auto_tick` và `unity command editor.playmode set_run_in_background`, xác nhận `Time.frameCount` có tăng, xong thì chạy lại cả hai với `--enabled false`.
+- Đổi nhánh hay `git restore` làm đổi file cảnh đang mở thì Unity hiện hộp thoại "modified externally" và chặn mọi lệnh `unity command` (mã thoát 18). Nhờ người dùng bấm **Reload** trong Unity.
 - Lệnh thêm package có thể báo mất kết nối dù đã cài xong, do Editor nạp lại script. Đọc `Packages/manifest.json` và `packages-lock.json` trước khi chạy lại.
 
 ## Xong việc nghĩa là

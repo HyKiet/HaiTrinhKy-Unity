@@ -82,5 +82,6 @@ Sau đó mở Pull Request trên GitHub và nhờ một người khác xem trư�
 | --- | --- |
 | Model hoặc ảnh hỏng, file chỉ nặng khoảng 130 byte | Chưa tải file nặng: `git lfs pull` |
 | Unity hỏi vào Safe Mode | Code đang lỗi biên dịch. Đọc dòng đỏ trong Console, hoặc nhờ Claude sửa |
+| Unity hỏi "scene(s) have been modified externally" sau khi đổi nhánh | Bấm **Reload** |
 | Claude báo không thấy Editor | Mở project bằng Unity trước, chờ nhập xong |
 | Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** |

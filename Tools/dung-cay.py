@@ -23,13 +23,13 @@ def cau_nho(cap):
     return np.array(V), np.array(F)
 CAU = {c: cau_nho(c) for c in (0, 1, 2)}
 
-def cum(k, r, tam, ban, n, co, sac, day_cay, gio, hoa=0, cap=1, slot='LA'):
-    """Một cụm lá: lõi tối đặc ở trong, n mảnh lá chĩa ra quanh mặt cầu dẹt. day_cay = (z thấp, z cao) của cả tán."""
+def cum(k, r, tam, ban, n, co, sac, day_cay, gio, hoa=0, cap=1, slot='LA', phu=1.86):
+    """Một cụm lá: lõi tối đặc ở trong, n mảnh lá chĩa ra quanh mặt cầu dẹt. day_cay = (z thấp, z cao) của cả tán; phu = phủ lá tới đâu (2 = kín cả đáy)."""
     tam, ban = np.array(tam, float), np.array(ban, float); V, F = CAU[cap]
     def sang(P, N): t = nhoe(-.75, .95, N[:, 2]); cao = nhoe(*day_cay, P[:, 2]); return np.clip(.62 * t + .38 * cao, 0, 1)
     P = V * ban * .8 * (1 + .1 * r.standard_normal((len(V), 1))) + tam; N = V / ban; N /= np.linalg.norm(N, axis=1, keepdims=True)
     s = sang(P, N); k.them(slot, P, F, N, np.c_[s * .55, np.full(len(P), sac), np.full(len(P), gio)], np.full((len(P), 2), .5))
-    i = np.arange(n) + .5; ph = np.arccos(1 - 1.86 * i / n); th = np.pi * (1 + 5 ** .5) * i + r.random() * 6; H = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)] + r.normal(0, .09, (n, 3)); H /= np.linalg.norm(H, axis=1, keepdims=True)
+    i = np.arange(n) + .5; ph = np.arccos(1 - phu * i / n); th = np.pi * (1 + 5 ** .5) * i + r.random() * 6; H = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)] + r.normal(0, .09, (n, 3)); H /= np.linalg.norm(H, axis=1, keepdims=True)
     for j, h in enumerate(H):
         c = tam + h * ban * r.uniform(.8, 1.02); nh = h / ban; nh /= np.linalg.norm(nh); huong = nh + r.normal(0, .42, 3); huong /= np.linalg.norm(huong); a = np.cross(huong, r.normal(0, 1, 3)); a /= np.linalg.norm(a); b = np.cross(huong, a)
         la_hoa = r.random() < hoa and h[2] > -.1; q = co * r.uniform(.8, 1.2) * (.6 if la_hoa else 1); P = np.array([c - a * q - b * q, c + a * q - b * q, c + a * q + b * q, c - a * q + b * q]) + huong * np.array([[-.12], [-.12], [.05], [.05]]) * q

@@ -70,7 +70,7 @@ namespace HTK.EditorTools
             p.den = den.ToArray(); p.bongDen = bong.ToArray(); p.kinh = do_.GetComponentsInChildren<Renderer>().Where(r => r.sharedMaterials.Any(m => m && m.name == "M_Kinh")).ToArray();
 
             // Thực tập sinh
-            var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)) { layer = 2 }; pl.transform.SetParent(goc, false); pl.transform.localPosition = p.choVao; var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .26f; cc.center = Vector3.up * .9f; cc.stepOffset = .15f;
+            var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)) { layer = 2 }; pl.transform.SetParent(goc, false); pl.transform.localPosition = p.choVao; var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .26f; cc.skinWidth = .03f; cc.center = Vector3.up * .88f; cc.stepOffset = .15f;
             var than = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThucTapSinh"), pl.transform); foreach (var t in than.GetComponentsInChildren<Transform>(true)) if (t.name == "DayThung") t.gameObject.SetActive(false); var rig = pl.GetComponent<PlayerRig>(); rig.model = than.transform; p.nguoi = pl.GetComponent<PlayerController>(); p.nguoi.rig = rig;
 
             // Góc nhìn thứ nhất: chỗ đứng soi, tay và đèn của artist gắn vào máy quay lúc chạy

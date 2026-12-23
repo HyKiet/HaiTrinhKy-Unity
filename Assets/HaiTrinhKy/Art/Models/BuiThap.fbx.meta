@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: LA_BUI
+    second: {fileID: 2100000, guid: ccb4653f22211f8418256fa882658240, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: VC
     second: {fileID: 2100000, guid: 539725fd61b91b9438c99c1c0cdc8f95, type: 2}
   materials:

@@ -64,7 +64,8 @@ namespace HTK.EditorTools
                 }
                 if (n == "Cay")
                 {
-                    foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m.name == "M_MauDinh" ? Mat("M_CayLa", "HTK/Stylized", null) : m).ToArray();
+                    // Bụi, hoa, cỏ, đá: bỏ khối của bản web, dùng khối của Tools/dung-co-da.py
+                    DonCon(nut); var cc = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Art/Models/CoCay{ten}.fbx"), goc.transform); cc.transform.SetParent(nut, true); foreach (var r in cc.GetComponentsInChildren<Renderer>()) if (r.name != "BuiDa") r.shadowCastingMode = ShadowCastingMode.Off;
                     int k = 0; foreach (var c1 in J.Doc(Load<TextAsset>($"Data/Web/{ten}.cay.json").text)["cay"]) { var g = TrongCay(c1["m"].S == "CayPhongBa" && k % 2 == 1 ? "CayPhongBa2" : c1["m"].S, nut, c1["s"].F, k++ * 77); g.localPosition = Web.T3(c1["x"].F, c1["y"].F, c1["z"].F); }
                 }
                 if (ten == "DaoXanh" && n is "DX_-2_8" or "DX_4_12" or "DX_-8_12") { DonCon(nut); TrongCay("CayBangVuong", nut, .68f, n.Length * 50); }

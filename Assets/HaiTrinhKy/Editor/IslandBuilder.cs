@@ -62,6 +62,8 @@ namespace HTK.EditorTools
             // LA = tán lá (Tools/dung-cay.py). Vật xuất từ bản web: SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
             if (slot == "LA") return Mat("M_La", "HTK/La", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")));
             if (slot == "LA_NHO") return Mat("M_LaSaBan", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_Gio", 0); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
+            if (slot == "LA_BUI") return Mat("M_LaBui", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
+            if (slot == "CO") return Mat("M_Co", "HTK/La", m => { m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); m.SetFloat("_Gio", .16f); m.SetFloat("_Xuyen", .3f); m.SetColor("_Sang1", Hex("#D9E26E")); m.SetColor("_Toi1", Hex("#8FA544")); m.SetColor("_Sang2", Hex("#B4D65E")); m.SetColor("_Toi2", Hex("#7C9C44")); });
             if (slot == "KINH") return PhongBuilder.Kinh(); if (slot.StartsWith("X_")) return PhongBuilder.VatLieuBlender(slot[2..]);
             if (slot == "SO") return Mat("M_SoSang", "HTK/SoSang", null);
             if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
@@ -179,7 +181,7 @@ namespace HTK.EditorTools
 
             // Người chơi
             var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)); pl.layer = 2; pl.transform.SetParent(people);
-            var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .3f; cc.center = Vector3.up * .9f; cc.stepOffset = .35f; cc.slopeLimit = 60;
+            var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .3f; cc.skinWidth = .03f; cc.center = Vector3.up * .88f; cc.stepOffset = .35f; cc.slopeLimit = 60;
             var body = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThucTapSinh"), pl.transform); var sp = content.MarkOf("Mark_Spawn").Pos; pl.transform.position = h.OnGround(sp.x, sp.z);
             var rig = pl.GetComponent<PlayerRig>(); rig.model = body.transform; rig.mallet = Tool("VoGo", pl.transform, true); rig.hoe = Tool("Cuoc", pl.transform, false);
             var pc = pl.GetComponent<PlayerController>(); pc.rig = rig;

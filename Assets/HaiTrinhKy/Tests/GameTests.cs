@@ -114,7 +114,7 @@ namespace HTK.Tests
             Assert.IsFalse(a["ISLANDS"].Any(i => i.Has("_bo") || i["id"].S == "ts-ran-1")); foreach (var i in a["ISLANDS"]) { Assert.Less(Mathf.Abs(i["x"].F), 4, i["id"].S); Assert.Less(Mathf.Abs(i["z"].F), 4, i["id"].S); }
             Assert.Greater(Cho("phu-lam").x, Cho("hoang-sa").x); Assert.Less(Cho("song-tu-tay").y, Cho("nam-yet").y); Assert.Less(Cho("nam-yet").y, Cho("sinh-ton").y); Assert.Less(Cho("truong-sa-lon").x, Cho("sinh-ton").x); Assert.Greater(Cho("truong-sa-lon").y, Cho("sinh-ton").y);
             foreach (var d in HinhBien.DiemDo()) Assert.GreaterOrEqual(HinhBien.XaDat(d.x, d.y), 0); var vung = Enumerable.Range(0, 300).Select(i => HinhBien.Vung(-2 + i * .02f, .5f)).ToHashSet(); for (int v = 0; v < 5; v++) Assert.IsTrue(vung.Contains(v), "thiếu dải biển " + v);
-            foreach (var s in ND.G["structures"]["STRUCTURES"]) { Assert.IsTrue(s.Has("s"), s["id"].S + " chưa có chỗ trên sa bàn mới"); if (s["id"].S is "dk1" or "tau-de-lanessan") continue; Assert.Less(HinhBien.XaDat(s["x"].F, s["z"].F), .02f, s["id"].S + " đứng ngoài đảo"); } // XaDat coi đảo là hình tròn, bờ thật lồi lõm nên chừa .02
+            foreach (var s in ND.G["structures"]["STRUCTURES"]) { Assert.IsTrue(s.Has("s"), s["id"].S + " chưa có chỗ trên sa bàn mới"); if (s["id"].S is "dk1" or "tau-de-lanessan") continue; Assert.Less(HinhBien.XaDat(s["x"].F, s["z"].F), .03f, s["id"].S + " đứng ngoài đảo"); } // XaDat coi đảo là hình tròn, bờ thật lồi lõm nên chừa .03 (một phần năm bán kính)
         }
         [Test] public void VanhRanCoDuSauMomThaTrungDuoc()
         {

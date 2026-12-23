@@ -1,4 +1,4 @@
-// Mặt biển sa bàn, chuyển từ bản web (scenes3d/diorama/Sea.tsx): dải màu theo độ sâu, vân giấy dó, đường đẳng sâu,
+// Mặt biển sa bàn, chuyển từ bản web (scenes3d/diorama/Sea.tsx): dải màu theo độ sâu, vân giấy dó, nước chia mảng,
 // hoa gió, bọt sóng giấy cắt ba lớp, dải vùng biển sáng dần. Trục x của web ngược với Unity nên đổi dấu ở đây.
 Shader "HTK/SaBanBien"
 {
@@ -55,7 +55,7 @@ Shader "HTK/SaBanBien"
             {
                 float t = _Time.y; float2 p = i.p; float4 f = SAMPLE_TEXTURE2D(_Field, sampler_Field, FieldUV(p));
                 float dLand = f.r * RANGE.x, dCoast = f.g * RANGE.y, dReef = f.b * RANGE.z;
-                float3 dy = SAMPLE_TEXTURE2D(_Day, sampler_Day, FieldUV(p)).rgb; float depth = dy.r;
+                float3 dy = SAMPLE_TEXTURE2D(_Day, sampler_Day, FieldUV(p)).rgb; float bac = dy.r * 6 + (PaperTex(p * 0.5).g - 0.5) * 0.5, depth = saturate(lerp(dy.r, (floor(bac) + smoothstep(0.3, 0.7, frac(bac))) / 6, 0.7));   // nước chia mảng màu, mép mềm
                 float3 col = lerp(_Shallow.rgb, _Mid.rgb, smoothstep(0.02, 0.42, depth));
                 col = lerp(col, _Deep.rgb, smoothstep(0.38, 0.95, depth)); col *= 0.7 + 0.6 * dy.g;
                 float3 paper = PaperTex(p * 1.1); float wash = PaperTex(p * 1.1 * 0.21 + 0.37).g - 0.5;
@@ -63,10 +63,10 @@ Shader "HTK/SaBanBien"
                 col = lerp(col, col * float3(1.06, 1.05, 0.96), smoothstep(0.05, 0.3, wash) * 0.5);
                 col = lerp(col, float3(0.93, 0.84, 0.60) * (0.62 + 0.72 * paper.g), dy.b * 0.8);
 
-                float contour = abs(frac(depth * 11 + wash * .1) - .5), ink = 1 - smoothstep(.02, .045 + fwidth(depth) * 9, contour);
+
                 float2 grid = abs(frac(p) - .5); float ruling = 1 - smoothstep(.001, .002 + fwidth(p.x) + fwidth(p.y), min(grid.x, grid.y));
                 float open = smoothstep(.09, .38, dLand) * (1 - _ZoneShow);
-                col = lerp(col, _Shallow.rgb, (.085 * ruling + .115 * ink) * open);
+                col = lerp(col, _Shallow.rgb, .1 * ruling * open);
                 float2 wind = p - float2(3.15, -3.15); float radius = length(wind), pen = max(.003, fwidth(radius));
                 if (radius < .61)
                 {

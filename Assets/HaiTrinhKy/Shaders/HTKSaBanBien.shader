@@ -5,6 +5,7 @@ Shader "HTK/SaBanBien"
     Properties
     {
         [NoScaleOffset] _Field("Trường khoảng cách (R đất, G bờ, B rạn, A đầm)", 2D) = "white" {}
+        [NoScaleOffset] _Day("Đáy biển (R độ sâu, G sáng tối sườn dốc, B rạn)", 2D) = "white" {}
         [NoScaleOffset] _Paper("Giấy dó", 2D) = "gray" {}
         _Shallow("Nông", Color) = (0.50,0.89,0.80,1)
         _Mid("Vừa", Color) = (0.09,0.53,0.67,1)
@@ -32,7 +33,7 @@ Shader "HTK/SaBanBien"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            TEXTURE2D(_Field); SAMPLER(sampler_Field); TEXTURE2D(_Paper); SAMPLER(sampler_Paper);
+            TEXTURE2D(_Field); SAMPLER(sampler_Field); TEXTURE2D(_Paper); SAMPLER(sampler_Paper); TEXTURE2D(_Day); SAMPLER(sampler_Day);
             CBUFFER_START(UnityPerMaterial)
                 half4 _Shallow, _Mid, _Deep, _Foam, _SunColor, _ZoneColor; float4 _Sun; float _Chop, _ZoneLevel, _ZonePulse, _ZoneShow;
             CBUFFER_END
@@ -54,16 +55,15 @@ Shader "HTK/SaBanBien"
             {
                 float t = _Time.y; float2 p = i.p; float4 f = SAMPLE_TEXTURE2D(_Field, sampler_Field, FieldUV(p));
                 float dLand = f.r * RANGE.x, dCoast = f.g * RANGE.y, dReef = f.b * RANGE.z;
-                float depth = smoothstep(0.0, 0.55, dLand);
-                float3 col = lerp(_Shallow.rgb, _Mid.rgb, smoothstep(0.03, 0.47, depth));
-                col = lerp(col, _Deep.rgb, smoothstep(0.3, 1.0, depth));
-                col = lerp(col, _Shallow.rgb * 1.08, (1 - smoothstep(0.0, 0.16, dReef)) * 0.85);
-                col = lerp(col, float3(.028, .36, .44), f.a * smoothstep(.018, .11, dLand) * .76);
+                float3 dy = SAMPLE_TEXTURE2D(_Day, sampler_Day, FieldUV(p)).rgb; float depth = dy.r;
+                float3 col = lerp(_Shallow.rgb, _Mid.rgb, smoothstep(0.02, 0.42, depth));
+                col = lerp(col, _Deep.rgb, smoothstep(0.38, 0.95, depth)); col *= 0.7 + 0.6 * dy.g;
                 float3 paper = PaperTex(p * 1.1); float wash = PaperTex(p * 1.1 * 0.21 + 0.37).g - 0.5;
                 col *= 1 + (paper.r - 0.5) * 0.14 + wash * 0.38;
                 col = lerp(col, col * float3(1.06, 1.05, 0.96), smoothstep(0.05, 0.3, wash) * 0.5);
+                col = lerp(col, float3(0.93, 0.84, 0.60) * (0.62 + 0.72 * paper.g), dy.b * 0.8);
 
-                float contour = abs(frac(dLand * 7 + wash * .15) - .5), ink = 1 - smoothstep(.008, .018 + fwidth(dLand) * 6, contour);
+                float contour = abs(frac(depth * 11 + wash * .1) - .5), ink = 1 - smoothstep(.02, .045 + fwidth(depth) * 9, contour);
                 float2 grid = abs(frac(p) - .5); float ruling = 1 - smoothstep(.001, .002 + fwidth(p.x) + fwidth(p.y), min(grid.x, grid.y));
                 float open = smoothstep(.09, .38, dLand) * (1 - _ZoneShow);
                 col = lerp(col, _Shallow.rgb, (.085 * ruling + .115 * ink) * open);
@@ -84,14 +84,14 @@ Shader "HTK/SaBanBien"
                 col += _SunColor.rgb * smoothstep(0.35, 0.45, pow(max(dot(n, H), 0), 180)) * 0.55;
                 float2 sw = p * float2(2.2, 5.5) + float2(t * 0.05, t * 0.02); float stroke = PaperTex(sw * 0.18).g;
                 float band = abs(frac(sw.y * 0.5 + stroke * 1.6) - 0.5);
-                col = lerp(col, 1, (1 - smoothstep(0.012, 0.03, band)) * step(0.66, stroke) * smoothstep(0.3, 0.6, depth) * 0.55);
+                col = lerp(col, 1, (1 - smoothstep(0.012, 0.03, band)) * smoothstep(0.62, 0.7, stroke) * smoothstep(0.45, 0.8, depth) * 0.4 * smoothstep(0.003, 0.008, fwidth(p.x) + fwidth(p.y)));
                 col += i.wave * 0.5;
 
-                float wob = (PaperTex(p * 0.66).g - 0.5) * 0.012, d = dLand + wob, br = sin(t * 1.25);
-                float r1 = 0.012 + 0.003 * br, r2 = 0.032 + 0.006 * sin(t * 1.25 - 0.9), r3 = 0.058 + 0.008 * sin(t * 1.25 - 1.8);
-                float l1 = Layer(d, r1), ring2 = Layer(d, r2) - Layer(d, r2 - 0.007), ring3 = Layer(d, r3) - Layer(d, r3 - 0.004);
-                col *= 1 - ((Layer(d, r1 + 0.005) - l1) + (Layer(d, r2 + 0.004) - Layer(d, r2)) * 0.7) * 0.18;
-                float reefD = dReef + wob * 0.6, reefRing = Layer(reefD, 0.012 + 0.003 * br) - Layer(reefD, 0.004);
+                float wob = (PaperTex(p * 0.66).g - 0.5) * 0.007, d = dLand + wob, br = sin(t * 1.25);
+                float r1 = 0.007 + 0.002 * br, r2 = 0.019 + 0.004 * sin(t * 1.25 - 0.9), r3 = 0.034 + 0.005 * sin(t * 1.25 - 1.8);
+                float l1 = Layer(d, r1), ring2 = Layer(d, r2) - Layer(d, r2 - 0.004), ring3 = Layer(d, r3) - Layer(d, r3 - 0.0025);
+                col *= 1 - ((Layer(d, r1 + 0.003) - l1) + (Layer(d, r2 + 0.0025) - Layer(d, r2)) * 0.7) * 0.18;
+                float reefD = dReef + wob * 0.6, reefRing = Layer(reefD, 0.009 + 0.002 * br) - Layer(reefD, 0.003);
                 col = lerp(col, _Foam.rgb * (0.96 + paper.r * 0.08), saturate(max(max(l1, ring2 * 0.95), max(ring3 * 0.7, reefRing * 0.75))));
 
                 if (_ZoneShow > 0 && dLand > 0.0001)

@@ -23,7 +23,7 @@ namespace HTK.EditorTools
         static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
         internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien" }, Plants = new() { "CayPhongBa", "CayBangVuong", "CoCat", "MuongBien" };
+        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien" };
 
         [MenuItem("Hải Trình Ký/Dựng lại cảnh 1B")]
         public static void Build()
@@ -38,8 +38,9 @@ namespace HTK.EditorTools
             {
                 var path = AssetDatabase.GUIDToAssetPath(g); if (AssetImporter.GetAtPath(path) is not TextureImporter t || t.userData == "htk") continue;
                 // Ảnh chứa số liệu cho shader (độ sâu, vân giấy, nét sóng), không phải màu
-                bool so = path.Contains("T_SaBanBien") || path.Contains("T_GiayDo") || path.Contains("T_NetSong") || path.Contains("T_NetCo") || path.Contains("T_MayVe"); if (so) t.sRGBTexture = false;
-                if (path.Contains("T_SaBanBien")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; }
+                bool so = path.Contains("T_SaBan") || path.Contains("T_GiayDo") || path.Contains("T_NetSong") || path.Contains("T_NetCo") || path.Contains("T_MayVe"); if (so) t.sRGBTexture = false;
+                if (path.Contains("T_La.png")) { t.alphaIsTransparency = t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = .4f; t.wrapMode = TextureWrapMode.Clamp; }
+                if (path.Contains("T_SaBan")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; }
                 if (path.Contains("T_TroiBien")) t.textureCompression = TextureImporterCompression.CompressedHQ;
                 bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = 4096; t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
                 if (ui) { t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
@@ -58,8 +59,9 @@ namespace HTK.EditorTools
         static Material Slot(string model, string slot)
         {
             if (model == "VomTroi") return Mat("M_Troi", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_May.png")));
-            // Vật xuất từ bản web: MUC = viền mực, SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
-            if (slot == "MUC") return model is "SaBan" or "LaBan" ? Mat("M_MucSaBan", "HTK/Muc", m => { m.SetFloat("_PerMeter", .00165f); m.SetFloat("_Min", .0025f); m.SetFloat("_Max", .04f); }) : Mat("M_Muc", "HTK/Muc", null);
+            // LA = tán lá (Tools/dung-cay.py). Vật xuất từ bản web: SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
+            if (slot == "LA") return Mat("M_La", "HTK/La", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")));
+            if (slot == "LA_NHO") return Mat("M_LaSaBan", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_Gio", 0); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
             if (slot == "KINH") return PhongBuilder.Kinh(); if (slot.StartsWith("X_")) return PhongBuilder.VatLieuBlender(slot[2..]);
             if (slot == "SO") return Mat("M_SoSang", "HTK/SoSang", null);
             if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
@@ -106,7 +108,7 @@ namespace HTK.EditorTools
                 case "BinhPhong": case "BiaDa": case "LeuTiepTe": case "LeuChiDu": case "DongGo": case "BepDa": case "ThungGo": Box(.9f); break;
                 case "ThuyenThung": Box(.8f); break;
                 case "ChumNuoc": Pole(b.extents.x * .9f); break;
-                case "CayPhongBa": case "CayBangVuong": Pole(.35f); break;
+                case "CayPhongBa": case "CayPhongBa2": case "CayBangVuong": Pole(.35f); break;
                 case "CocGo": Pole(.16f); break;
                 case "CaiThuyen": case "PhamHuuNhat": Pole(.32f); break;
             }
@@ -132,7 +134,7 @@ namespace HTK.EditorTools
                 // chừa chỗ vung vồ ở các cọc và lối ra cầu ván
                 if (tree && (p.z > 28 && p.z < 39 && p.x < dock.x + 3 && p.x > dock.x - 12 || stakes.Any(s => Vector2.Distance(new(p.x, p.z), new(s.Pos.x, s.Pos.z)) < 3.1f))) continue;
                 var parent = tree || Plants.Contains(x.m) ? plants : Rigged.Contains(x.m) ? people : x.m is "DiaHinh" or "SanHo" or "VomTroi" ? env : props;
-                if (!made.TryGetValue(x.m, out var l)) made[x.m] = l = new(); l.Add(Put(x, parent));
+                if (!made.TryGetValue(x.m, out var l)) made[x.m] = l = new(); if (x.m == "CayPhongBa" && l.Count % 2 == 1) x.m = "CayPhongBa2"; l.Add(Put(x, parent));
             }
             foreach (var g in made["VomTroi"]) g.transform.localScale = Vector3.one;
 

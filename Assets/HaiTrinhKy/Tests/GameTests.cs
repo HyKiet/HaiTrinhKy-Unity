@@ -14,7 +14,7 @@ namespace HTK.Tests
     {
         string thu; TienDo t;
         static string Chu(string f) => AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/" + f).text;
-        [SetUp] public void Truoc() { ND.Nap(Chu("Web/noi-dung.json"), Chu("chu-chuong.json"), Chu("loi-choi-moi.json")); thu = Path.Combine(Path.GetTempPath(), "htk-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(thu); PhienChoi.ThuMucThu = thu; t = new TienDo(); }
+        [SetUp] public void Truoc() { ND.Nap(Chu("Web/noi-dung.json"), Chu("chu-chuong.json"), Chu("loi-choi-moi.json"), Chu("sa-ban.json")); thu = Path.Combine(Path.GetTempPath(), "htk-test-" + Guid.NewGuid().ToString("N")); Directory.CreateDirectory(thu); PhienChoi.ThuMucThu = thu; t = new TienDo(); }
         [TearDown] public void Sau() { PhienChoi.Mo("TEST"); PhienChoi.ThuMucThu = null; Directory.Delete(thu, true); }
         void XongMan(string man) { t.man = man; for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) t.Xong(l[0]); }
 
@@ -106,12 +106,19 @@ namespace HTK.Tests
         static ThaDo.Vua ThaTai(ThaDo t, float x) { t.x = x; t.v = 0; Assert.IsTrue(t.Tha()); for (int i = 0; i < 60 * 6; i++) { t.Buoc(1 / 60f); if (t.vua != ThaDo.Vua.Khong) { var v = t.vua; t.vua = ThaDo.Vua.Khong; while (t.pha != ThaDo.Pha.Cho) t.Buoc(1 / 60f); return v; } } return ThaDo.Vua.Khong; }
         [Test] public void DoNgangRaDungDoSauCuaTungLuong()
         {
-            var x = new float[] { -20, 0, 20 }; for (int c = 0; c < 3; c++) { var sau = Ghe(c).Nay.sau; for (int i = 0; i < 3; i++) { var t = ThaDo.BaLuong(sau, x); foreach (var ca in t.ca) ca.tam = 99; foreach (float lech in new[] { -5f, 0, 5f }) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, x[i] + lech)); Assert.AreEqual(sau[i], t.ketQua, $"chặng {c + 1}, luồng {i}"); } } }
+            var x = new float[] { -20, 0, 20 }; for (int c = 0; c < 3; c++) { var sau = Ghe(c).Nay.sau; for (int i = 0; i < 3; i++) { var t = ThaDo.BaLuong(sau, x); foreach (float lech in new[] { -5f, 0, 5f }) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, x[i] + lech)); Assert.AreEqual(sau[i], t.ketQua, $"chặng {c + 1}, luồng {i}"); } } }
         }
-        [Test] public void ChiVuongCaThiPhaiThaLai() { var t = ThaDo.BaLuong(new[] { 3, 14, 2 }, new float[] { -20, 0, 20 }); foreach (var ca in t.ca) { ca.tam = 0; ca.bien = 0; } Assert.AreEqual(ThaDo.Vua.Vuong, ThaTai(t, 0)); Assert.AreEqual(ThaDo.Pha.Cho, t.pha); }
+        [Test] public void SaBanTheoBanDoThat()
+        {
+            var a = ND.G["archipelago"]; Vector2 Cho(string id) { var i = a["ISLANDS"].First(x => x["id"].S == id); return new(i["x"].F, i["z"].F); }
+            Assert.IsFalse(a["ISLANDS"].Any(i => i.Has("_bo") || i["id"].S == "ts-ran-1")); foreach (var i in a["ISLANDS"]) { Assert.Less(Mathf.Abs(i["x"].F), 4, i["id"].S); Assert.Less(Mathf.Abs(i["z"].F), 4, i["id"].S); }
+            Assert.Greater(Cho("phu-lam").x, Cho("hoang-sa").x); Assert.Less(Cho("song-tu-tay").y, Cho("nam-yet").y); Assert.Less(Cho("nam-yet").y, Cho("sinh-ton").y); Assert.Less(Cho("truong-sa-lon").x, Cho("sinh-ton").x); Assert.Greater(Cho("truong-sa-lon").y, Cho("sinh-ton").y);
+            foreach (var d in HinhBien.DiemDo()) Assert.GreaterOrEqual(HinhBien.XaDat(d.x, d.y), 0); var vung = Enumerable.Range(0, 300).Select(i => HinhBien.Vung(-2 + i * .02f, .5f)).ToHashSet(); for (int v = 0; v < 5; v++) Assert.IsTrue(vung.Contains(v), "thiếu dải biển " + v);
+            foreach (var s in ND.G["structures"]["STRUCTURES"]) { Assert.IsTrue(s.Has("s"), s["id"].S + " chưa có chỗ trên sa bàn mới"); if (s["id"].S is "dk1" or "tau-de-lanessan") continue; Assert.Less(HinhBien.XaDat(s["x"].F, s["z"].F), .02f, s["id"].S + " đứng ngoài đảo"); } // XaDat coi đảo là hình tròn, bờ thật lồi lõm nên chừa .02
+        }
         [Test] public void VanhRanCoDuSauMomThaTrungDuoc()
         {
-            var d = ND.G["doRan"]; Assert.AreEqual(HinhBien.DiemDo().Count, d["mom"].Count); var t = ThaDo.VanhRan(d); foreach (var ca in t.ca) ca.tam = 99; foreach (var m in d["mom"]) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, m[0].F)); Assert.Less(t.ketQua, 5); Assert.LessOrEqual(Mathf.Abs(m[0].F), t.rong); }
+            var d = ND.G["doRan"]; Assert.AreEqual(HinhBien.DiemDo().Count, d["mom"].Count); var t = ThaDo.VanhRan(d); foreach (var m in d["mom"]) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, m[0].F)); Assert.Less(t.ketQua, 5); Assert.LessOrEqual(Mathf.Abs(m[0].F), t.rong); }
         }
     }
 }

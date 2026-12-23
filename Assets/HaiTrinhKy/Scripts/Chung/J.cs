@@ -32,7 +32,7 @@ namespace HTK
             if (!goc.Co) return them; if (!them.Co) return goc;
             if (goc.v is Dictionary<string, J> a && them.v is Dictionary<string, J> b) { var d = new Dictionary<string, J>(a); foreach (var (k, x) in b) d[k] = d.TryGetValue(k, out var cu) ? k == "CAPTION_ONLY" ? Noi(cu, x) : Gop(cu, x) : x; return new(d); }
             if (goc.v is not List<J> l || them.v is not List<J> m || !m.TrueForAll(x => x.Has("id"))) return them; var r = new List<J>(l);
-            foreach (var x in m) { int i = r.FindIndex(y => y["id"].S == x["id"].S); if (i >= 0) { r[i] = Gop(r[i], x); continue; } int t = x.Has("_truoc") ? r.FindIndex(y => y["id"].S == x["_truoc"].S) : -1; r.Insert(t < 0 ? r.Count : t, x); }
+            foreach (var x in m) { int i = r.FindIndex(y => y["id"].S == x["id"].S); if (x.Has("_bo")) { if (i >= 0) r.RemoveAt(i); continue; } if (i >= 0) { r[i] = Gop(r[i], x); continue; } int t = x.Has("_truoc") ? r.FindIndex(y => y["id"].S == x["_truoc"].S) : -1; r.Insert(t < 0 ? r.Count : t, x); }
             return new(r);
         }
         static J Noi(J a, J b) { var l = new List<J>(a); l.AddRange(b); return new(l); }

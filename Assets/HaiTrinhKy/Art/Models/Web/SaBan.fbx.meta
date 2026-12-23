@@ -12,11 +12,6 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: MUC
-    second: {fileID: 2100000, guid: 54e76adaca7197b42ab5b2f76fb6c5d5, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
       name: SANG
     second: {fileID: 2100000, guid: 08527ec4b0e38a640be6c696a3a087f1, type: 2}
   - first:

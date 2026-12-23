@@ -32,7 +32,7 @@ namespace HTK
             foreach (var v in saBan.vat.Where(v => v.name.EndsWith("__canh"))) { v.SetParent(saBan[v.name[..^6]], true); canhQuat.Add(v); }
             int i = 0; foreach (var j in ND.G["structures"]["STRUCTURES"]) { var t = saBan["CT_" + j["id"].S]; if (!t) continue; ct.Add(new CongTrinh { id = j["id"].S, mo = j["unlock"].S, nam = j["year"].I, thu = i++, t = t, co = t.localScale }); t.gameObject.SetActive(false); }
             for (int k = 0; k < 3; k++) hacAu.Add(Hinh.Tao("HaiAu", Hinh.HaiAu, vatSang, Web.Mau("#fbf6ea"), saBan.transform).transform);
-            var den = ND.G["structures"]["STRUCTURES"].First(x => x["id"].S == "hai-dang"); tiaDen = new GameObject("TiaDen").transform; tiaDen.SetParent(saBan.transform, false); tiaDen.localPosition = Web.T3(den["x"].F, den["y"].F + .125f, den["z"].F);
+            var den = ND.G["structures"]["STRUCTURES"].First(x => x["id"].S == "hai-dang"); tiaDen = new GameObject("TiaDen").transform; tiaDen.SetParent(saBan.transform, false); tiaDen.localPosition = Web.T3(den["x"].F, den["y"].F + .125f * den["s"].F, den["z"].F);
             var tiaR = Hinh.Tao("Tia", Hinh.Non(.02f), vatMo, Web.Mau("#fff1b8", .03f), tiaDen); tiaR.material.SetFloat("_Dst", 1); var tia = tiaR.transform; tia.localScale = new(.18f, 1.8f, .18f); tia.SetLocalPositionAndRotation(Vector3.right * 1.8f, Quaternion.Euler(0, 0, 90));
             doDay = new GameObject("DoDay").transform; doDay.SetParent(saBan.transform, false); doVong = Hinh.Tao("Vong", Hinh.Vong(.72f), vatMo, Color.white, doDay); doVong.transform.localPosition = Vector3.up * .022f; doVong.transform.localScale = Vector3.one * .042f;
             doDayR = Hinh.Tao("Day", Hinh.Hop, vatMo, Color.white, doDay); doDayR.transform.localPosition = Vector3.up * .15f; doDayR.transform.localScale = new(.005f, .26f, .005f); doDay.gameObject.SetActive(false);
@@ -46,7 +46,7 @@ namespace HTK
                 if (loai == "group") n.e.RegisterCallback<ClickEvent>(_ => BamNhan(id)); nhanSaBan.Add(n);
             }
             foreach (var g in a["GROUP_LABELS"]) Them("group", g["id"].S, g["name"].S, new(g["x"].F, SEA + .16f, g["z"].F), 1e9f);
-            foreach (var i in a["ISLANDS"].Where(i => i["name"].Co).OrderBy(i => i["featured"].B ? 0 : 1)) { bool ran = i["kind"].S == "reef"; Them(ran ? "reef" : "island", i["id"].S, i["name"].S, new(i["x"].F, SEA + (i["kind"].S == "island" ? .205f : ran ? .035f : .09f), i["z"].F), i["featured"].B ? 8.5f : 5.7f); }
+            foreach (var i in a["ISLANDS"].Where(i => i["name"].Co).OrderBy(i => i["featured"].B ? 0 : 1)) { bool ran = i["kind"].S == "reef"; Them(ran ? "reef" : "island", i["id"].S, i["name"].S, new(i["x"].F, SEA + (i["kind"].S == "island" ? .1f : ran ? .035f : .07f), i["z"].F), i["featured"].B ? 8.5f : 5.7f); }
             foreach (var p in a["PLACE_LABELS"]) Them("place", p["name"].S, p["name"].S, new(p["x"].F - .7f, SEA + .34f, p["z"].F), 7.5f);
         }
         public void BamNhan(string id) { if (!nhanBamDuoc || NhanDaBam.Contains(id)) return; NhanDaBam.Add(id); am.Sfx("click"); }
@@ -102,7 +102,7 @@ namespace HTK
         void XepNhan()
         {
             if (lopNhan?.panel == null) return; bool an = anNhan || !SaBanDaLen || DiemThap; var cam = may.Cam; float W = lopNhan.resolvedStyle.width, H = lopNhan.resolvedStyle.height; if (float.IsNaN(W) || W < 10) return;
-            float tieu = H / 2 / Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2), xa = may.xa; var dao = ND.G["archipelago"]["ISLANDS"].Where(i => i["kind"].S == "island").Select(i => { var p = Web.T3(i["x"].F, SEA + .13f, i["z"].F); return (p: LenPanel(p), r: tieu * Mathf.Max(.105f, i["r"].F * .83f) / Vector3.Distance(p, cam.transform.position)); }).ToArray();
+            float tieu = H / 2 / Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2), xa = may.xa; var dao = ND.G["archipelago"]["ISLANDS"].Where(i => i["kind"].S == "island").Select(i => { var p = Web.T3(i["x"].F, SEA + .13f, i["z"].F); return (p: LenPanel(p), r: tieu * Mathf.Max(.04f, i["r"].F * .83f) / Vector3.Distance(p, cam.transform.position)); }).ToArray();
             for (int i = 0; i < nhanSaBan.Count; i++)
             {
                 var n = nhanSaBan[i]; n.hien = false; bool nhom = n.loai == "group"; var u = Web.T3(n.cho); var v = cam.WorldToViewportPoint(u);

@@ -28,6 +28,20 @@ namespace HTK.EditorTools
             Textures(); Models(); Dung(); AssetDatabase.SaveAssets();
         }
 
+        static void DonCon(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(t.GetChild(i).gameObject); }
+        static Transform TrongCay(string ten, Transform cha, float co, float xoay)
+        {
+            var g = ((GameObject)PrefabUtility.InstantiatePrefab(Prefab(ten), cha)).transform; foreach (var c in g.GetComponentsInChildren<Collider>()) c.enabled = false; g.localRotation = Quaternion.Euler(0, xoay, 0); g.localScale = Vector3.one * co; return g;
+        }
+        /// <summary>Sa bàn theo bản đồ thật: đất và đảo lấy từ SaBanDat.fbx, công trình dời theo Data/sa-ban.json (Tools/dung-sa-ban.py)</summary>
+        static void DatLaiSaBan(Transform nut, J p)
+        {
+            var n = nut.name; if (n == "DatDao") { DonCon(nut); PrefabUtility.InstantiatePrefab(Load<GameObject>("Art/Models/SaBanDat.fbx"), nut); return; } if (!n.StartsWith("CT_")) return;
+            if (n.StartsWith("CT_cay") || n.StartsWith("CT_bang-vuong")) { DonCon(nut); TrongCay("CayNho", nut, .066f, n[^1] * 77); }
+            var goc = J.Doc(Load<TextAsset>("Data/Web/noi-dung.json").text)["structures"]["STRUCTURES"]; var moi = J.Doc(Load<TextAsset>("Data/sa-ban.json").text)["structures"]["STRUCTURES"]; var id = n.Split("__")[0][3..];
+            var a = goc.First(x => x["id"].S == id); var b = J.Gop(a, moi.First(x => x["id"].S == id)); Vector3 A(J x) => Web.T3(x["x"].F, x["y"].F, x["z"].F); nut.localPosition = A(b) + (nut.localPosition - A(a)) * b["s"].F; nut.localScale = Vector3.one * b["s"].F;
+        }
+
         /// <summary>Đặt FBX rồi gắn mỗi vật vào một nút rỗng ở đúng tâm xoay, để script xoay và dời được</summary>
         static Canh Canh(string ten, Transform cha)
         {
@@ -38,7 +52,8 @@ namespace HTK.EditorTools
             {
                 var n = p["ten"].S; var nut = new GameObject(n).transform; nut.SetParent(goc.transform, false); var q = p["quat"];
                 nut.SetLocalPositionAndRotation(Web.T3(p["pos"][0].F, p["pos"][1].F, p["pos"][2].F), new Quaternion(q[0].F, -q[1].F, -q[2].F, q[3].F));
-                foreach (var hau in new[] { "", "__muc" }) if (con.TryGetValue(n + hau, out var v)) { v.SetParent(nut, true); v.name = hau == "" ? "Hinh" : "Vien"; if (hau != "") v.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
+                if (con.TryGetValue(n, out var v)) { v.SetParent(nut, true); v.name = "Hinh"; }
+                if (ten == "SaBan") DatLaiSaBan(nut, p);
                 // Hốc và mảnh đồng của la bàn: thay khối của bản web bằng khối chạm nổi (Tools/dung-hinh-tam.py)
                 if (n.StartsWith("LaBan_Khe") || n.StartsWith("LaBan_Manh"))
                 {
@@ -47,7 +62,12 @@ namespace HTK.EditorTools
                     // Khe nhô hẳn lên mặt la bàn và dạt ra ngoài một chút cho đủ chỗ
                     if (n.StartsWith("LaBan_Khe")) { h.transform.localPosition = Vector3.up * .022f; var cu = nut.localPosition; var ra = new Vector3(cu.x, 0, cu.z).normalized * .575f; nut.localPosition = new(ra.x, cu.y, ra.z); }
                 }
-                if (n == "Cay") foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m.name == "M_MauDinh" ? Mat("M_CayLa", "HTK/Stylized", null) : m).ToArray();
+                if (n == "Cay")
+                {
+                    foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m.name == "M_MauDinh" ? Mat("M_CayLa", "HTK/Stylized", null) : m).ToArray();
+                    int k = 0; foreach (var c1 in J.Doc(Load<TextAsset>($"Data/Web/{ten}.cay.json").text)["cay"]) { var g = TrongCay(c1["m"].S == "CayPhongBa" && k % 2 == 1 ? "CayPhongBa2" : c1["m"].S, nut, c1["s"].F, k++ * 77); g.localPosition = Web.T3(c1["x"].F, c1["y"].F, c1["z"].F); }
+                }
+                if (ten == "DaoXanh" && n is "DX_-2_8" or "DX_4_12" or "DX_-8_12") { DonCon(nut); TrongCay("CayBangVuong", nut, .68f, n.Length * 50); }
                 ds.Add(nut);
             }
             UnityEngine.Object.DestroyImmediate(fbx); c.vat = ds.ToArray(); return c;
@@ -69,7 +89,7 @@ namespace HTK.EditorTools
             var canh = new GameObject("Canh").transform; var ds = CacCanh.ToDictionary(x => x, x => Canh(x, canh));
 
             // Biển sa bàn
-            var bien = Tam("Bien", ds["SaBan"].transform, Luoi("LuoiSaBan", 128, 128, 8, 8), Mat("M_SaBanBien", "HTK/SaBanBien", m => { m.SetTexture("_Field", Load<Texture2D>("Art/Textures/T_SaBanBien.png")); m.SetTexture("_Paper", Load<Texture2D>("Art/Textures/T_GiayDo.png")); }));
+            var bien = Tam("Bien", ds["SaBan"].transform, Luoi("LuoiSaBan", 128, 128, 8, 8), Mat("M_SaBanBien", "HTK/SaBanBien", m => { m.SetTexture("_Field", Load<Texture2D>("Art/Textures/T_SaBanBien.png")); m.SetTexture("_Day", Load<Texture2D>("Art/Textures/T_SaBanDay.png")); m.SetTexture("_Paper", Load<Texture2D>("Art/Textures/T_GiayDo.png")); }));
             bien.transform.localPosition = Vector3.up * .1f;
 
             // Hải trình: phao cờ, rạn đá, cồn cát là khuôn để nhân ra
@@ -105,7 +125,7 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
@@ -120,7 +140,7 @@ namespace HTK.EditorTools
 
             // Điều phối và giao diện
             var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = Load<PanelSettings>("Settings/GiaoDien.asset"); var game = g.GetComponent<Game>();
-            game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.loiChoi = Load<TextAsset>("Data/loi-choi-moi.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
+            game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.loiChoi = Load<TextAsset>("Data/loi-choi-moi.json"); game.banDo = Load<TextAsset>("Data/sa-ban.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
             game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
             game.anhTen = game.anh.Select(t => AssetDatabase.GetAssetPath(t)[(Root + "UI/Web/").Length..^4]).ToArray();
 

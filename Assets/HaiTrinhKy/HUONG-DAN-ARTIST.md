@@ -48,13 +48,20 @@ Mỗi cảnh là một file, khối hình đang lấy tạm từ bản web:
 
 Lưu file `.blend` lại. Đừng chạy `Tools/xuat-canh-3d.mjs` cho cảnh đã sửa tay, vì nó ghi đè cả hai file.
 
+## Sa bàn và cây
+
+- Đất liền, đảo, rạn trên sa bàn là `Art/Models/SaBanDat.fbx`, dựng từ bản đồ thật bằng `Tools/dung-sa-ban.py` (cách chạy ghi ở đầu file). Vị trí theo tỉ lệ thật; Hoàng Sa phóng to và các đảo nổi vẽ to hơn thật để nhìn được.
+- Cây là hình tạm dựng bằng `Tools/dung-cay.py`: `CayPhongBa`, `CayPhongBa2`, `CayBangVuong`, và `CayNho` cho sa bàn. Thay bằng FBX cùng tên.
+- Tán lá dùng shader `HTK/La`, vật liệu `M_La` (cây lớn) và `M_LaSaBan` (sa bàn). Đổi màu lá ở `Sắc 1`, `Sắc 2`, `Màu hoa`; ảnh lá là `T_La`.
+- Model không có viền đen.
+
 ## Màu và vật liệu
 
 - Vật liệu nằm trong `Art/Materials`, dùng shader `HTK/Stylized`.
 - Màu cuối cùng = ảnh × màu đỉnh (vertex color) × `Màu phủ`.
 - `Màu mảng tối`: sắc của phần bóng. `Vị trí mép sáng tối` và `Độ mềm mép`: bóng gắt hay mềm.
 - `Nét cọ sơn`: độ rõ của vệt sơn phủ lên vật; `Cỡ nét cọ`: vệt to hay nhỏ. `Kim loại`, `Độ bóng`: cho đồng, sắt, gỗ đánh véc-ni.
-- `Gió lay`: chỉ bật cho cây cỏ (`M_CayLa`).
+- `Gió lay`: chỉ bật cho cây cỏ (`M_CayLa`, `M_La`).
 - Nước biển: `M_Bien`. Ánh sáng: vật `MatTroi`. Tông màu chung: `Settings/HauKy_1B`.
 
 ## Nhân vật

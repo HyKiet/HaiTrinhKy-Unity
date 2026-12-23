@@ -17,7 +17,7 @@ namespace HTK
     [DefaultExecutionOrder(-100), RequireComponent(typeof(UIDocument))]
     public partial class Game : MonoBehaviour
     {
-        public TextAsset noiDung, chuChuong, loiChoi; public StyleSheet kieu; public SanKhau sanKhau; public GameAudio am;
+        public TextAsset noiDung, chuChuong, loiChoi, banDo; public StyleSheet kieu; public SanKhau sanKhau; public GameAudio am;
         /// <summary>Ảnh trong UI/Web và đường dẫn của từng ảnh (không đuôi), do GameBuilder điền</summary>
         public Texture2D[] anh; public string[] anhTen;
 
@@ -40,7 +40,7 @@ namespace HTK
 
         void Awake()
         {
-            ND.Nap(noiDung.text, chuChuong.text, loiChoi.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
+            ND.Nap(noiDung.text, chuChuong.text, loiChoi.text, banDo.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
             td = PhienChoi.Mo(); sanKhau.am = am; sanKhau.DaXong = id => td.xong.Contains(id);
             nk = new NhatKy(PhienChoi.ThuMuc, PhienChoi.ThuMucThu != null ? null : Path.Combine(Application.streamingAssetsPath, "supabase.json"));
         }

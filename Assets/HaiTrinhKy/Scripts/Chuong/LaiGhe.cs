@@ -74,16 +74,18 @@ namespace HTK
     {
         static J Dao => ND.G["archipelago"]["ISLANDS"];
         public static float XaDat(float x, float z) => Dao.Where(l => l["kind"].S != "reef").Min(l => new Vector2(x - l["x"].F, z - l["z"].F).magnitude - l["r"].F);
-        public static (float x, float z, float r) Ran() { var i = Dao.First(k => k["id"].S == "luoi-liem"); return (i["x"].F, i["z"].F, i["r"].F * .86f); }
+        /// <summary>Đường vành rạn thật, khép kín, mỗi 3 độ một điểm quanh tâm</summary>
+        public static List<Vector2> Vanh() => ND.G["archipelago"]["VANH"].Select(p => new Vector2(p[0].F, p[1].F)).ToList();
+        /// <summary>Tâm và bán kính trung bình của vành rạn Lưỡi Liềm</summary>
+        public static (float x, float z, float r) Ran() { var i = Dao.First(k => k["id"].S == "luoi-liem"); var c = new Vector2(i["x"].F, i["z"].F); return (c.x, c.y, Vanh().Average(p => Vector2.Distance(p, c))); }
         /// <summary>Các điểm đo trên vành rạn: chỗ ngập nước, dàn xa nhau nhất; cố định mọi lượt chơi</summary>
         public static List<Vector2> DiemDo()
         {
-            var v = Ran(); Vector2 P(int g) => new(v.x + Mathf.Cos(g * Mathf.Deg2Rad) * v.r, v.z + Mathf.Sin(g * Mathf.Deg2Rad) * v.r); float trong = ND.G["ch1Voyage"]["REEF_LAND_CLEARANCE"].F; var nuoc = Enumerable.Range(0, 360).Select(g => (g, c: XaDat(P(g).x, P(g).y))).Where(w => w.c >= trong).ToList();
+            var vanh = Vanh(); int B = 360 / vanh.Count; Vector2 P(int g) => vanh[g / B % vanh.Count]; float trong = ND.G["ch1Voyage"]["REEF_LAND_CLEARANCE"].F; var nuoc = Enumerable.Range(0, vanh.Count).Select(i => i * B).Select(g => (g, c: XaDat(P(g).x, P(g).y))).Where(w => w.c >= trong).ToList();
             var chon = new List<int> { nuoc.Aggregate((a, b) => b.c > a.c ? b : a).g }; int Cach(int a, int b) => Math.Min(Math.Abs(a - b), 360 - Math.Abs(a - b));
             while (chon.Count < Math.Min(ND.G["ch1Voyage"]["REEF_POINTS"].I, nuoc.Count)) { var hay = nuoc[0]; int xa = -1; foreach (var w in nuoc) { int c = chon.Min(k => Cach(w.g, k)); if (c > xa || c == xa && w.c > hay.c) { hay = w; xa = c; } } chon.Add(hay.g); }
             return chon.OrderBy(g => g).Select(P).ToList();
         }
-        public static bool TrenVanh(float x, float z) { var v = Ran(); return Mathf.Abs(new Vector2(x - v.x, z - v.z).magnitude - v.r) <= ND.G["ch1Voyage"]["REEF_TOLERANCE"].F && XaDat(x, z) >= 0; }
 
         /// <summary>Khoảng cách tới bờ biển đất liền; 0 là trên đất</summary>
         public static float XaBo(float x, float z)

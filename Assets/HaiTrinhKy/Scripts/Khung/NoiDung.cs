@@ -23,10 +23,10 @@ namespace HTK
         static readonly Dictionary<string, J> man = new(), hoatDong = new(), the = new(), nguoi = new(); static readonly Dictionary<string, string> manCua = new();
         public static List<string> CacMan { get; private set; } = new();
 
-        /// <param name="loiChoi">Data/loi-choi-moi.json: phần thiết kế lại cho bản Unity, gộp đè lên nội dung web</param>
-        public static void Nap(string noiDung, string chuChuong, string loiChoi = null)
+        /// <param name="de">Gộp đè lên nội dung web theo thứ tự: Data/loi-choi-moi.json (thiết kế lại), Data/sa-ban.json (sa bàn theo bản đồ thật)</param>
+        public static void Nap(string noiDung, string chuChuong, params string[] de)
         {
-            G = J.Doc(noiDung); if (loiChoi != null) G = J.Gop(G, J.Doc(loiChoi)); Chu = J.Doc(chuChuong); man.Clear(); hoatDong.Clear(); the.Clear(); nguoi.Clear(); manCua.Clear(); CacMan.Clear();
+            G = J.Doc(noiDung); foreach (var x in de) G = J.Gop(G, J.Doc(x)); Chu = J.Doc(chuChuong); man.Clear(); hoatDong.Clear(); the.Clear(); nguoi.Clear(); manCua.Clear(); CacMan.Clear();
             foreach (var m in G["scenes"]["SCENES"]) { var id = m["id"].S; man[id] = m; CacMan.Add(id); foreach (var h in m["activities"]) { hoatDong[h["id"].S] = h; manCua[h["id"].S] = id; } }
             foreach (var c in G["cards"]["CARDS"]) the[c["id"].S] = c;
             foreach (var c in G["characters"]["CHARACTERS"]) nguoi[c["id"].S] = c; nguoi["narrator"] = G["characters"]["NARRATOR"];

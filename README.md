@@ -1,0 +1,86 @@
+# Hải Trình Ký
+
+Game giáo dục 3D về chủ quyền Hoàng Sa – Trường Sa, làm bằng Unity. Khóa luận tốt nghiệp.
+Hiện có Chương 1B "Dựng mốc Hoàng Sa".
+
+Artist: chỉ cần làm mục 1 và 2 dưới đây, rồi đọc [HUONG-DAN-ARTIST.md](Assets/HaiTrinhKy/HUONG-DAN-ARTIST.md).
+
+## 1. Cài máy mới (Windows, làm một lần)
+
+1. Cài [Git](https://git-scm.com/download/win), bấm Next tới hết. Bản này có sẵn Git LFS (tải file nặng) và Git Bash.
+2. Cài [Unity Hub](https://unity.com/download), đăng nhập, lấy giấy phép Personal miễn phí.
+3. Mở PowerShell, cài Unity CLI:
+
+   ```powershell
+   irm https://unity.com/install.ps1 | iex
+   ```
+
+4. Mở PowerShell mới, cài đúng phiên bản Unity của nhóm (khác một số cũng không được):
+
+   ```powershell
+   unity install 6000.7.1f1
+   ```
+
+5. Người viết code cài thêm [Claude Code](https://claude.com/claude-code), rồi gõ `/plugin` để cài plugin `unity`.
+
+## 2. Tải và mở project
+
+```powershell
+git lfs install
+git clone <địa chỉ repo> HaiTrinhKy
+cd HaiTrinhKy
+unity open .
+```
+
+Lần đầu Unity mất nhiều phút để nhập file. Cần có mạng, vì một gói tải từ GitHub.
+
+## 3. Chơi thử
+
+1. Trong Unity, ở khung **Project** phía dưới, mở `Assets/HaiTrinhKy/Scenes`, nhấp đúp `Ch1B_DaoHoangSa`.
+2. Bấm nút ▶ ở giữa phía trên. Bấm lại để dừng.
+
+Phím: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, **H** gợi ý, **M** tắt tiếng.
+
+Sửa gì trong lúc đang ▶ sẽ mất khi dừng. Dừng rồi hãy sửa.
+
+## 4. Làm việc với Claude Code
+
+Mở Unity trước, rồi mở Claude Code tại thư mục này và nói việc cần làm bằng tiếng Việt. Luật của nhóm nằm ở [CLAUDE.md](CLAUDE.md), Claude tự đọc.
+
+| Gõ | Để làm gì |
+| --- | --- |
+| `/kiem-tra` | Biên dịch, chạy test, cho bot chơi trọn 1B rồi chụp ảnh (khoảng 1 phút) |
+| `/build-windows` | Đóng gói bản chơi trên Windows vào `Builds/HaiTrinhKy_Windows` (khoảng 2 phút) |
+
+Không dùng Claude thì chạy trong Git Bash: `bash .claude/skills/kiem-tra/kiem-tra.sh` hoặc `bash .claude/skills/build-windows/build.sh`.
+
+Gửi bản chơi cho người khác: nén cả thư mục `Builds/HaiTrinhKy_Windows`, trừ thư mục con có chữ `ButDontShipIt`. Người nhận giải nén rồi mở `HaiTrinhKy.exe`.
+
+## 5. Quy trình nhánh
+
+`main` luôn chơi được. Mỗi việc một nhánh:
+
+```powershell
+git switch main
+git pull
+git switch -c feat/ten-viec      # sửa lỗi: fix/…   việc vặt: chore/…
+# làm việc, chạy /kiem-tra
+git add -A
+git commit -m "feat: mô tả ngắn"
+git push -u origin feat/ten-viec
+```
+
+Sau đó mở Pull Request trên GitHub và nhờ một người khác xem trước khi gộp vào `main`.
+
+- Lưu cảnh trong Unity (**Ctrl+S**) trước khi commit.
+- File `.meta` luôn commit cùng file của nó.
+- Báo nhóm trước khi sửa cảnh hoặc prefab, để hai người không sửa cùng một file.
+
+## Gặp trục trặc
+
+| Hiện tượng | Cách xử lý |
+| --- | --- |
+| Model hoặc ảnh hỏng, file chỉ nặng khoảng 130 byte | Chưa tải file nặng: `git lfs pull` |
+| Unity hỏi vào Safe Mode | Code đang lỗi biên dịch. Đọc dòng đỏ trong Console, hoặc nhờ Claude sửa |
+| Claude báo không thấy Editor | Mở project bằng Unity trước, chờ nhập xong |
+| Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** |

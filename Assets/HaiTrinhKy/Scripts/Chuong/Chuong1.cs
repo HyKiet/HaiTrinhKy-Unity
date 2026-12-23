@@ -14,7 +14,7 @@ namespace HTK
         static J D => ND.G["ch1Voyage"]; enum B { HaiDo, Lai, GhiChep }
         B b; GhepO ghep; public LaiGhe lai; float luong = 100, matCu, zoom = 1, vetKe; LaiGhe.Pha phaCu; Label chang, nuoc, trangThai; VisualElement tienDo, banLai, banNuoc, nutNho, nutDung, soLai, the; bool dung, sanSang; Transform day, goc; string tinRieng; float tinHet;
         readonly Label[] nhanLuong = new Label[3]; readonly List<Vector3> vet = new(); readonly List<Transform> chim = new(), noi = new(); static J C => ND.G["haiTrinh"]; static J T => C["chu"]; Vector2 mayCho; bool mayMoi;
-        public override San San => San.Ban; public override string NenAnh => "boi-canh/khoang-tau"; public override string Khi => "ch1";
+        public override San San => San.Ban; public override string NenAnh => "boi-canh/khoang-tau"; public override string Khi => "ch1"; public override bool HudGon => b == B.Lai;
         public override void Vao() { b = B.HaiDo; Buoc = Nhom("quests", "VOYAGE_QUEST")["map"].S; var o = Ban(); U.L(o, "ban-tua lora", Chu["voyage"]["map"]["title"].S); ghep = new GhepO(this, o, D["OLD_MAP"], GhepO.Kieu.HaiDo, "map", Loi, XongHaiDo); }
         void XongHaiDo() { td.MoThe(1); b = B.Lai; g.DoiCanh(San.HaiTrinh, "haiTrinh", null, BatDauLai); }
 
@@ -25,12 +25,12 @@ namespace HTK
             soLai = U.O(Lop, "lai-so"); chang = U.L(soLai, "lora b", ""); tienDo = U.O(U.O(soLai, "thanh-khung"), "thanh-ruot"); nuoc = U.L(soLai, "nho", "");
             banLai = U.O(Lop, "lai-ban"); trangThai = U.L(banLai, "lai-tin b", ""); void Lai(string s, Action<bool> dat) { var n = U.Nut(banLai, "nut lai-nut", s, null); n.RegisterCallback<PointerDownEvent>(_ => dat(true), TrickleDown.TrickleDown); n.RegisterCallback<PointerUpEvent>(_ => dat(false)); n.RegisterCallback<PointerCaptureOutEvent>(_ => dat(false)); }
             Lai("‹ A", v => nutTrai = v); Lai("W · " + T["buom"].S, v => nutNhanh = v); U.Nut(banLai, "nut nut-nhe", "S · " + T["do"].S, Do); Lai("D ›", v => nutPhai = v); banNuoc = U.O(Lop, "lai-ban hide"); var phu = U.O(Lop, "lai-phu"); nutNho = U.Nut(phu, "nut nut-nhe hide", T["nho"].S, () => { lai.tuLai = !lai.tuLai; if (lai.tuLai) nhoGiup = true; }); nutDung = U.Nut(phu, "nut nut-nhe", T["dung"].S, () => dung = !dung);
-            var h = sk.haiTrinh; foreach (var n in new[] { "Phao", "Ran", "Con" }) h[n].gameObject.SetActive(false); sk.may.tuDat = May; VaoChang();
+            var h = sk.haiTrinh; foreach (var n in new[] { "Phao", "Ran", "Con" }) h[n].gameObject.SetActive(false); sk.bienHaiTrinh.gameObject.SetActive(true); sk.ghe.localScale = Vector3.one; sk.may.tuDat = May; VaoChang();
         }
         bool nutTrai, nutPhai, nutNhanh;
         void VaoChang()
         {
-            int c = lai.chang; var l = D["LEGS"][c]; phaCu = lai.pha; sanSang = true; vet.Clear(); zoom = 1.7f; mayMoi = true; Buoc = string.Format(Chu["voyage"]["sail"].S, c + 1, D["LEGS"].Count); DungCanhBien(c); var loi = c == 0 ? ND.Nhip("mapDone") : new List<Cau>(); loi.Add(new Cau("caiThuyen", "calm", l["line"].S));
+            int c = lai.chang; daDo = false; var l = D["LEGS"][c]; phaCu = lai.pha; sanSang = true; vet.Clear(); zoom = 1.7f; mayMoi = true; Buoc = string.Format(Chu["voyage"]["sail"].S, c + 1, D["LEGS"].Count); DungCanhBien(c); var loi = c == 0 ? ND.Nhip("mapDone") : new List<Cau>(); loi.Add(new Cau("caiThuyen", "calm", l["line"].S));
             the?.RemoveFromHierarchy(); the = null; Noi(loi, () => TheTen(l["title"].S));
         }
         /// <summary>Tên chặng hiện lớn ở góc rồi nhường chỗ cho bảng hải trình</summary>
@@ -70,10 +70,11 @@ namespace HTK
             for (int i = 0; i < 5; i++) { var t = Hinh.Tao("HaiAu", Hinh.HaiAu, sk.vatSang, Web.Mau("#fdf8ee"), goc); t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; chim.Add(t.transform); }
             day = new GameObject("DayDo").transform; day.SetParent(goc, false); var q2 = Hinh.Tao("Day", Hinh.Hop, sk.vatSang, Web.Mau("#ffe4a8"), day).transform; q2.localPosition = Vector3.right * 2; q2.localScale = new(4, .16f, .16f); q2 = Hinh.Tao("Chi", Hinh.Cau, sk.vatSang, Web.Mau("#fff3cf"), day).transform; q2.localPosition = Vector3.right * 4; q2.localScale = Vector3.one * .8f;
 
-            var m = sk.bienHaiTrinh.material; var k = Troi[c]; m.SetColor("_Deep", Web.Mau(k.sau)); m.SetColor("_Mid", Web.Mau(k.vua)); m.SetColor("_Shallow", Web.Mau(k.can)); m.SetColor("_Anh", Web.Mau(k.anh)); sk.bienHaiTrinh.transform.position = Web.T3(0, 0, -dau - 170); sk.nang.color = Web.Mau(k.nang); sk.nang.intensity = k.manh; sk.nang.transform.rotation = Quaternion.LookRotation(-Web.T3(k.huong)); sk.nang.shadowStrength = .8f; sk.DatMua(c == 2, c == 2 ? .5f : 1);
+            var m = sk.bienHaiTrinh.material; var k = Troi[c]; m.SetColor("_Deep", Web.Mau(k.sau)); m.SetColor("_Mid", Web.Mau(k.vua)); m.SetColor("_Shallow", Web.Mau(k.can)); m.SetColor("_Anh", Web.Mau(k.anh)); sk.bienHaiTrinh.transform.position = Web.T3(0, 0, -dau - 170); DatNang(c); sk.DatMua(c == 2, c == 2 ? .5f : 1);
             soDa = Mathf.Min(40, da.Count); var a40 = new Vector4[40]; for (int i = 0; i < soDa; i++) a40[i] = da[i]; Shader.SetGlobalVectorArray("_HTDa", a40); var xo = new Vector4[4]; for (int i = 0; i < ch.xoay.Length && i < 4; i++) xo[i] = new(ch.xoay[i].x, -(dau + ch.xoay[i].d), ch.xoay[i].r); Shader.SetGlobalVectorArray("_HTXoay", xo); var gi = new Vector4[4]; for (int i = 0; i < ch.gio.Length && i < 4; i++) gi[i] = new(ch.gio[i].x, -(dau + ch.gio[i].d), ch.gio[i].w, ch.gio[i].l); Shader.SetGlobalVectorArray("_HTGio", gi);
             Shader.SetGlobalVectorArray("_HTLuong", Enumerable.Range(0, 3).Select(i => new Vector4(LaiGhe.XLuong[i], -(dau + LaiGhe.Ran), ch.sau[i] < D["SAFE_DEPTH"].I ? 1 - ch.sau[i] * .1f : 0)).ToArray());
         }
+        void DatNang(int c) { var k = Troi[c]; sk.nang.color = Web.Mau(k.nang); sk.nang.intensity = k.manh; sk.nang.transform.rotation = Quaternion.LookRotation(-Web.T3(k.huong)); sk.nang.shadowStrength = .8f; }
         int soDa; readonly Vector4[] vetGui = new Vector4[32];
         void May(Camera c)
         {
@@ -90,11 +91,47 @@ namespace HTK
             c.fieldOfView = 36; c.transform.position = Web.T3(mayCho.x, 82 * zoom, -mayCho.y + 43 * zoom); c.transform.LookAt(Web.T3(mayCho.x, 0, -mayCho.y)); RenderSettings.fogStartDistance = 600; RenderSettings.fogEndDistance = 1200;
         }
         float nghieng, huongCu;
-        void Do() { if (dung || g.Thoai.Dang || lai.pha != LaiGhe.Pha.Chay || lai.doLuc > 0) return; lai.Do(); Sfx("click"); }
+        /// <summary>Phím S: tới gần rạn thì chuyển sang góc ngang để thả chì; còn xa thì chỉ báo nước sâu</summary>
+        void Do() { if (doNgang) { ThaChi(); return; } if (dung || g.Thoai.Dang || lai.pha != LaiGhe.Pha.Chay || lai.doLuc > 0) return; if (GanRan) { MoDo(); return; } lai.Do(); Sfx("click"); }
+
+        // ---------- Dò luồng, nhìn ngang ----------
+        static readonly float[] XDo = { -20, 0, 20 }; ThaDo tha; MatCat mc; bool doNgang, chuyen, daDo; VisualElement lopDo, nutVe; readonly Label[] nhanDo = new Label[3]; string buocCu;
+        bool GanRan => !lai.QuaRan && lai.pha == LaiGhe.Pha.Chay && LaiGhe.Ran - lai.Tai < 62;
+        /// <summary>Nháy tối thật nhanh rồi đổi góc máy</summary>
+        void Chuyen(Action giua) { chuyen = true; var m = U.O(Lop, "man-chuyen"); m.schedule.Execute(() => m.AddToClassList("man-toi")).StartingIn(20); Hen(.36f, () => { giua(); m.BringToFront(); m.RemoveFromClassList("man-toi"); chuyen = false; Hen(.4f, () => m.RemoveFromHierarchy()); }); }
+        void MoDo()
+        {
+            if (chuyen || doNgang) return; daDo = true; Sfx("wave", .6f); Chuyen(() =>
+            {
+                doNgang = true; goc.gameObject.SetActive(false); foreach (var e in new[] { banLai, soLai, nutNho, nutDung }) e.style.display = DisplayStyle.None; foreach (var n in nhanLuong) U.Hien(n, false); the?.RemoveFromHierarchy(); the = null; sk.DatMua(false, 1); lopDo = U.O(Lop, "phu-ve"); lopDo.pickingMode = PickingMode.Ignore; int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
+                tha = ThaDo.BaLuong(lai.Nay.sau, XDo); tha.x = -10; mc = new MatCat(sk, lopDo, tha, lai.chang, an, false); for (int i = 0; i < 3; i++) { mc.kenh.Add(new MatCat.Kenh { x = XDo[i], nua = 11, sau = lai.Nay.sau[i], daMo = lai.biet[i], mo = lai.biet[i] ? 1 : 0 }); nhanDo[i] = U.L(lopDo, "nhan-giay b", ten[i]["label"].S); nhanDo[i].pickingMode = PickingMode.Ignore; }
+                sk.may.tuDat = mc.May; DoRan.BanLai(lopDo, ThaChi, v => nutTrai = v, v => nutPhai = v, T["tha"].S); nutVe = U.Nut(lopDo, "nut do-ve", T["veLai"].S, DongDo); buocCu = Buoc; Buoc = string.Format(T["buocDo"].S, an);
+            });
+        }
+        void DongDo()
+        {
+            if (chuyen || !doNgang) return; Sfx("click"); Chuyen(() =>
+            {
+                doNgang = false; nutTrai = nutPhai = false; mc.Bo(); mc = null; lopDo.RemoveFromHierarchy(); goc.gameObject.SetActive(true); foreach (var e in new[] { banLai, soLai, nutNho, nutDung }) e.style.display = StyleKeyword.Null; Buoc = buocCu; DatNang(lai.chang); sk.DatMua(lai.chang == 2, 1); sk.may.tuDat = May; mayMoi = true; zoom = 1.25f; vet.Clear();
+                lai.d = Mathf.Min(lai.d, lai.Dau + LaiGhe.Ran - 44); lai.toc = 5; int s = lai.LuongSau; if (lai.biet[s]) Tin(string.Format(T["vaoLuong"].S, D["LEGS"][lai.chang]["channels"][s]["label"].S), 6);
+            });
+        }
+        void ThaChi() { if (chuyen || !doNgang || g.Thoai.Dang) return; if (tha.Tha()) Sfx("click"); }
+        public override void PhimCach() { if (!doNgang) return; if (lai.biet[lai.LuongSau] && tha.pha == ThaDo.Pha.Cho) DongDo(); else ThaChi(); }
+        void KhungDo(float dt)
+        {
+            var k = Keyboard.current; tha.lai = (nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed) ? 1 : 0) - (nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed) ? 1 : 0); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) ThaChi(); tha.Buoc(dt); nutVe.EnableInClassList("do-ve-sang", lai.biet[lai.LuongSau]);
+            var v = tha.vua; tha.vua = ThaDo.Vua.Khong; if (v == ThaDo.Vua.Vuong) { Sfx("miss"); lai.mat += 2; mc.Cham(); mc.Bao(T["vuong"].S, false); } if (v != ThaDo.Vua.Cham) return; mc.Cham(); int an = D["SAFE_DEPTH"].I, i = Array.FindIndex(XDo, x => Mathf.Abs(x - tha.x) < 6);
+            if (i < 0) { Sfx("miss"); mc.Bao(T["mepRan"].S, false); return; } lai.biet[i] = mc.kenh[i].daMo = true; bool tot = lai.Nay.sau[i] >= an; Sfx(tot ? "ok" : "thud"); mc.Bao(string.Format(T[tot ? "doSau" : "doCan"].S, lai.Nay.sau[i]), tot); if (tot) Buoc = T["buocVe"].S;
+        }
+        void VeDo(float dt)
+        {
+            mc.Khung(dt); int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"]; for (int i = 0; i < 3; i++) { bool biet = lai.biet[i]; int s = lai.Nay.sau[i]; var q = sk.LenPanel(mc.Cho(XDo[i], !biet ? 8 : s < 12 ? s + 2.2f : 7)); nhanDo[i].style.left = q.x; nhanDo[i].style.top = q.y; nhanDo[i].text = ten[i]["label"].S + (biet ? $" · {s} sải" : " · ?"); nhanDo[i].EnableInClassList("luong-sau", biet && s >= an); nhanDo[i].EnableInClassList("luong-can", biet && s < an); }
+        }
         void Tin(string s, float giay = 2.6f) { tinRieng = s; tinHet = Time.time + giay; }
         public override void Khung(float dt)
         {
-            if (b != B.Lai || !sanSang) return; var k = Keyboard.current; lai.trai = nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed); lai.phai = nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed); lai.nhanh = nutNhanh || k != null && (k.wKey.isPressed || k.upArrowKey.isPressed); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Do();
+            if (b != B.Lai || !sanSang || chuyen) return; if (doNgang) { KhungDo(dt); return; } if (!daDo && !lai.tuLai && GanRan && LaiGhe.Ran - lai.Tai < 50) { MoDo(); return; } var k = Keyboard.current; lai.trai = nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed); lai.phai = nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed); lai.nhanh = nutNhanh || k != null && (k.wKey.isPressed || k.upArrowKey.isPressed); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Do();
             if (!dung) for (float t = dt; t > 0; t -= 1 / 60f) { lai.Buoc(Mathf.Min(t, 1 / 60f)); Viec1(); } var h = lai; var l = D["LEGS"][h.chang]; int an = D["SAFE_DEPTH"].I;
             if (phaCu != h.pha) { phaCu = h.pha; if (h.pha == LaiGhe.Pha.Ngam) Sfx("ok"); if (h.pha == LaiGhe.Pha.Cho) { if (l["resupply"].S != "") HoiNuoc(l["resupply"].S); else Tiep(false); return; } }
             float phan = Mathf.Clamp01(h.xaNhat / LaiGhe.Chang - h.chang); chang.text = l["title"].S; tienDo.style.width = Length.Percent(phan * 100); nuoc.text = $"{T["luong"].S} · {Mathf.RoundToInt(Mathf.Max(5, luong - (h.mat - matCu) - phan * l["cost"].F))}%"; if (Time.time > tinHet) tinRieng = null;
@@ -110,7 +147,7 @@ namespace HTK
         }
         public override void Ve(float dt)
         {
-            if (b != B.Lai || lai == null || nhanLuong[0]?.panel == null) return; int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
+            if (doNgang && mc != null) { VeDo(dt); return; } if (b != B.Lai || lai == null || nhanLuong[0]?.panel == null) return; int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
             for (int i = 0; i < 3; i++)
             {
                 var w = Web.T3(LaiGhe.XLuong[i], 1, -(lai.Dau + LaiGhe.Ran + 7)); var v = sk.may.Cam.WorldToViewportPoint(w); bool on = !lai.QuaRan && v.z > 0 && v.x is > .04f and < .96f && v.y is > .05f and < .86f; U.Hien(nhanLuong[i], on); if (!on) continue; int s = lai.Nay.sau[i]; var q = sk.LenPanel(w);
@@ -127,30 +164,57 @@ namespace HTK
 
         public override J GoiY => b == B.Lai ? def["hints"] : Chu["voyage"][b == B.HaiDo ? "map" : "records"]["hints"]; public override bool DungGoiY => b == B.Lai && lai != null && (lai.pha != LaiGhe.Pha.Chay || dung || lai.tuLai); public override void DoiGoiY(int muc) { if (b != B.Lai && ghep != null) ghep.Sang = muc == 2 || nhoGiup; }
         public override bool GiupDuoc => b != B.Lai; public override void Giup() { nhoGiup = true; ghep.Sang = true; }
-        public void Bot() { if (b != B.Lai) { ghep.DatDung(); return; } if (lai == null) return; lai.tuLai = true; if (lai.pha == LaiGhe.Pha.Cho) Tiep(true); }
-        public void BotNhanh(float giay) { if (b == B.Lai && lai != null && sanSang) for (float t = 0; t < giay && lai.pha is LaiGhe.Pha.Chay or LaiGhe.Pha.Lui; t += 1 / 60f) lai.Buoc(1 / 60f); }
+        public void Bot() { if (b != B.Lai) { ghep.DatDung(); return; } if (lai == null || chuyen) return; if (doNgang) { if (tha.pha != ThaDo.Pha.Cho) return; int s = lai.LuongSau; if (lai.biet[s]) { DongDo(); return; } tha.x = XDo[s]; tha.v = 0; foreach (var c in tha.ca) c.tam = 99; tha.Buoc(0); ThaChi(); return; } if (!daDo && GanRan) { MoDo(); return; } lai.tuLai = true; if (lai.pha == LaiGhe.Pha.Cho) Tiep(true); }
+        public void BotNhanh(float giay) { if (b == B.Lai && lai != null && sanSang) for (float t = 0; t < giay && !doNgang && !chuyen && (daDo || !GanRan) && lai.pha is LaiGhe.Pha.Chay or LaiGhe.Pha.Lui; t += 1 / 60f) lai.Buoc(1 / 60f); }
     }
 
-    /// <summary>1C: chấm sáu điểm đo quanh vành rạn</summary>
+    /// <summary>1C: đo rạn, nhìn ngang: thả chì trúng sáu mỏm san hô, rồi sáu điểm nối thành vành rạn trên sa bàn</summary>
     public class DoRan : HoatDong
     {
-        List<Vector2> dich; readonly HashSet<int> thay = new(); int truot; VisualElement b, thanh; Label nhan, dem; readonly List<MeshRenderer> vang = new(); public override bool DungGoiY => thay.Count == dich.Count;
+        static J C => ND.G["doRan"]; ThaDo tha; MatCat mc; readonly HashSet<int> thay = new(); int truot; bool xong, nutTrai, nutPhai; List<Vector2> dich; Vector2[] mom; VisualElement banNho; readonly List<Transform> vang = new(); int goiY;
+        public override San San => San.HaiTrinh; public override string Khi => "haiTrinh"; public override bool HudGon => true; public override bool AnHud => xong; public override bool DungGoiY => xong;
         public override void Vao()
         {
-            dich = HinhBien.DiemDo(); b = Bang(); (nhan, thanh) = U.Thanh(b, "Điểm đo 0/6", 0); dem = U.L(b, "nho mo", ""); Dem(); sk.ChoBam = HinhBien.TrenVanh; sk.BamBien = Cham;
+            foreach (var n in new[] { "Phao", "Ran", "Con" }) sk.haiTrinh[n].gameObject.SetActive(false); dich = HinhBien.DiemDo(); mom = C["mom"].Select(m => new Vector2(m[0].F, m[1].F)).ToArray(); Lop.Clear(); tha = ThaDo.VanhRan(C); tha.x = mom[0].x + 8; mc = new MatCat(sk, Lop, tha, 3, 0, true); sk.may.tuDat = mc.May; Dem();
+            BanLai(Lop, Tha, v => nutTrai = v, v => nutPhai = v, C["tha"].S); banNho = U.O(Lop, "ban-nho"); banNho.pickingMode = PickingMode.Ignore; banNho.generateVisualContent += VeBanNho;
         }
-        void Dem() { nhan.text = $"Điểm đo {thay.Count}/{dich.Count}"; thanh.style.width = Length.Percent(100f * thay.Count / dich.Count); dem.text = $"Chấm trượt: {truot}. Độ chính xác càng cao, EXP càng nhiều."; }
-        void Cham(float x, float z)
+        /// <summary>Hàng nút dưới đáy, dùng chung với cảnh dò luồng của hải trình</summary>
+        public static VisualElement BanLai(VisualElement cha, Action tha, Action<bool> trai, Action<bool> phai, string chu)
         {
-            if (g.Thoai.Dang || thay.Count == dich.Count) return; int k = Enumerable.Range(0, dich.Count).Where(i => !thay.Contains(i)).OrderBy(i => Vector2.Distance(dich[i], new(x, z))).First();
-            if (Vector2.Distance(dich[k], new(x, z)) > ND.G["ch1Voyage"]["REEF_TOLERANCE"].F) { truot++; Sfx("miss"); sk.GoiSong(x, z, "#b23a2b"); Sai("reef:miss"); BaoSai(b, Loi); Dem(); return; }
-            thay.Add(k); Sfx("pop"); sk.DatPhao(dich[k].x, dich[k].y, "#ff8a3d"); BaoSai(b, null); Dem(); foreach (var v in vang.Where(v => v && Vector3.Distance(Web.T3(v.transform.position), new(dich[k].x, v.transform.position.y, dich[k].y)) < .01f)) v.enabled = false;
-            if (thay.Count < dich.Count) return; sk.BamBien = null; Sfx("ok"); sk.VeVien(dich, "#ffd36b"); float dung = (float)dich.Count / (dich.Count + truot); Hen(.9f, () => Noi("reefDone", () => Xong(dung)));
+            var b = U.O(cha, "do-ban"); void Lai(string s, Action<bool> dat) { var n = U.Nut(b, "nut lai-nut", s, null); n.RegisterCallback<PointerDownEvent>(_ => dat(true), TrickleDown.TrickleDown); n.RegisterCallback<PointerUpEvent>(_ => dat(false)); n.RegisterCallback<PointerCaptureOutEvent>(_ => dat(false)); }
+            Lai("‹ A", trai); U.Nut(b, "nut", chu, tha); Lai("D ›", phai); return b;
         }
-        void ChiCho() { if (vang.Count == 0) for (int i = 0; i < dich.Count; i++) if (!thay.Contains(i)) vang.Add(sk.VongVang(dich[i].x, dich[i].y)); }
-        public override void DoiGoiY(int muc) { if (muc == 2) ChiCho(); }
-        public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; ChiCho(); }
-        public void Bot() { if (thay.Count >= dich.Count) return; var p = dich[Enumerable.Range(0, dich.Count).First(i => !thay.Contains(i))]; Cham(p.x, p.y); }
+        void Dem() => Buoc = string.Format(C["buoc"].S, thay.Count, mom.Length);
+        void VeBanNho(MeshGenerationContext m)
+        {
+            var p = m.painter2D; var r = m.visualElement.contentRect; var v = HinhBien.Ran(); var o = r.center; float R = r.width * .34f; Vector2 Cho(int i) => o + (dich[i] - new Vector2(v.x, v.z)) / v.r * R;
+            p.lineWidth = 9; p.strokeColor = Web.Mau("#e79a63", .28f); p.BeginPath(); p.Arc(o, R, 0, 360); p.Stroke(); p.lineWidth = 4; p.strokeColor = Web.Mau("#ffd36b"); for (int i = 0; i < dich.Count; i++) { int j = (i + 1) % dich.Count; if (!thay.Contains(i) || !thay.Contains(j)) continue; p.BeginPath(); p.MoveTo(Cho(i)); p.LineTo(Cho(j)); p.Stroke(); }
+            for (int i = 0; i < dich.Count; i++) { p.fillColor = Web.Mau(thay.Contains(i) ? "#ffd36b" : "#f3e6c8", thay.Contains(i) ? 1 : .35f); p.BeginPath(); p.Arc(Cho(i), thay.Contains(i) ? 9 : 6, 0, 360); p.Fill(); }
+        }
+        void Tha() { if (xong || g.Thoai.Dang) return; if (tha.Tha()) Sfx("click"); }
+        public override void PhimCach() => Tha();
+        public override void Khung(float dt)
+        {
+            if (xong) { tha.lai = 0; tha.Buoc(dt); return; } var k = Keyboard.current; tha.lai = (nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed) ? 1 : 0) - (nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed) ? 1 : 0); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Tha(); tha.Buoc(dt); var v = tha.vua; tha.vua = ThaDo.Vua.Khong;
+            if (v == ThaDo.Vua.Vuong) { Sfx("miss"); mc.Cham(); mc.Bao(C["vuong"].S, false); return; } if (v != ThaDo.Vua.Cham) return; mc.Cham(); Sfx("thud", .7f); int i = Array.FindIndex(mom, m => Mathf.Abs(m.x - tha.x) < ThaDo.NuaMom);
+            if (i < 0) { truot++; Sfx("miss"); Sai("reef:miss"); mc.Bao(string.Format(C["truot"].S, tha.ketQua), false); return; } if (!thay.Add(i)) { mc.Bao(C["roi"].S, false); return; }
+            Sfx("ok"); mc.Bao(string.Format(C["trung"].S, tha.ketQua), true); Dem(); banNho.MarkDirtyRepaint(); CoPhao(i); if (i < vang.Count && vang[i]) vang[i].gameObject.SetActive(false); if (thay.Count < mom.Length) return; xong = true; Hen(1.8f, VeSaBan);
+        }
+        void CoPhao(int i) { var t = Object.Instantiate(sk.haiTrinh["Phao"], mc.goc); t.gameObject.SetActive(true); t.position = Web.T3(mom[i].x, 0, -2.4f); t.localScale = Vector3.one * .8f; var d = Hinh.Tao("Moc", Hinh.Cau, sk.vatSang, new Color(2.2f, 1.5f, .5f), mc.goc).transform; d.position = Web.T3(mom[i].x, -mom[i].y * MatCat.Sai + .3f, 0); d.localScale = Vector3.one * .8f; }
+        /// <summary>Đủ sáu điểm: về sa bàn xem vành rạn khép lại</summary>
+        void VeSaBan() => g.DoiCanh(San.SaBan, "ch1", null, () =>
+        {
+            Lop.Clear(); mc = null; sk.MoLaBan(false); sk.LamMoiSaBan(def["focus"].S, false); var v = HinhBien.Ran(); var giua = new Vector3(v.x + Mathf.Sin(.7f) * v.r * .5f, SanKhau.SEA, v.z + Mathf.Cos(.7f) * v.r * .5f); sk.may.Luot(giua, v.r * 6.6f, 2.2f, null, .5f); for (int i = 0; i < dich.Count; i++) { int k = i; Hen(.7f + i * .22f, () => { Sfx("pop"); sk.DatPhao(dich[k].x, dich[k].y, "#ff8a3d"); }); }
+            Hen(2.3f, () => { Sfx("ok"); sk.VeVien(dich, "#ffb02e", true); }); float dung = (float)mom.Length / (mom.Length + truot); Hen(3.6f, () => Noi("reefDone", () => Xong(dung)));
+        });
+        public override void Ve(float dt)
+        {
+            if (mc == null) return; mc.Khung(dt); if (goiY > 0 && vang.Count == 0) for (int i = 0; i < mom.Length; i++) { var r = Hinh.Tao("Dich", Hinh.Vong(.72f), sk.vatMo, Web.Mau("#ffd36b", .9f), mc.goc).transform; r.rotation = Quaternion.Euler(90, 0, 0); r.position = Web.T3(mom[i].x, -mom[i].y * MatCat.Sai + .6f, .6f); r.gameObject.SetActive(!thay.Contains(i)); vang.Add(r); }
+            foreach (var r in vang) if (r) r.localScale = Vector3.one * (1.7f + .25f * Mathf.Sin(Time.time * 4));
+        }
+        public override void DoiGoiY(int muc) { if (muc == 2) goiY = 2; }
+        public override bool GiupDuoc => !xong; public override void Giup() { nhoGiup = true; goiY = 2; }
+        public void Bot() { if (xong || mc == null) return; tha.gio = 0; if (tha.pha != ThaDo.Pha.Cho) return; int i = Enumerable.Range(0, mom.Length).First(k => !thay.Contains(k)); tha.x = mom[i].x; tha.v = 0; Tha(); }
     }
 
     /// <summary>Cuối chương 1: đặt địa danh lên Toàn đồ 1838</summary>

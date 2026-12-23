@@ -102,5 +102,16 @@ namespace HTK.Tests
             var g = Ghe(1); g.Do(); for (int i = 0; i < 180; i++) g.Buoc(1 / 60f); Assert.IsFalse(g.biet.Any(b => b)); g.x = LaiGhe.XLuong[0]; g.huong = 0; g.d = g.Dau + LaiGhe.Ran - 50; g.doLuc = 0; g.Do(); for (int i = 0; i < 100; i++) g.Buoc(1 / 60f); Assert.IsTrue(g.biet[0]); Assert.AreEqual(g.Nay.sau[0], g.doSau);
         }
         [Test] public void XoayNuocHatGheRaChuKhongGiuLai() { var g = Ghe(1); var o = g.Nay.xoay[0]; g.x = o.x + 6; g.d = g.Dau + o.d; bool hat = false; for (int i = 0; i < 60 * 25 && g.Tai < LaiGhe.Ran - 10; i++) { g.Buoc(1 / 60f); hat |= g.vua == LaiGhe.Vua.Xoay; g.vua = LaiGhe.Vua.Khong; } Assert.IsTrue(hat || g.Tai > o.d + o.r); Assert.Greater(Vector2.Distance(new(g.x, g.Tai), new(o.x, o.d)), o.r * .5f); }
+
+        static ThaDo.Vua ThaTai(ThaDo t, float x) { t.x = x; t.v = 0; Assert.IsTrue(t.Tha()); for (int i = 0; i < 60 * 6; i++) { t.Buoc(1 / 60f); if (t.vua != ThaDo.Vua.Khong) { var v = t.vua; t.vua = ThaDo.Vua.Khong; while (t.pha != ThaDo.Pha.Cho) t.Buoc(1 / 60f); return v; } } return ThaDo.Vua.Khong; }
+        [Test] public void DoNgangRaDungDoSauCuaTungLuong()
+        {
+            var x = new float[] { -20, 0, 20 }; for (int c = 0; c < 3; c++) { var sau = Ghe(c).Nay.sau; for (int i = 0; i < 3; i++) { var t = ThaDo.BaLuong(sau, x); foreach (var ca in t.ca) ca.tam = 99; foreach (float lech in new[] { -5f, 0, 5f }) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, x[i] + lech)); Assert.AreEqual(sau[i], t.ketQua, $"chặng {c + 1}, luồng {i}"); } } }
+        }
+        [Test] public void ChiVuongCaThiPhaiThaLai() { var t = ThaDo.BaLuong(new[] { 3, 14, 2 }, new float[] { -20, 0, 20 }); foreach (var ca in t.ca) { ca.tam = 0; ca.bien = 0; } Assert.AreEqual(ThaDo.Vua.Vuong, ThaTai(t, 0)); Assert.AreEqual(ThaDo.Pha.Cho, t.pha); }
+        [Test] public void VanhRanCoDuSauMomThaTrungDuoc()
+        {
+            var d = ND.G["doRan"]; Assert.AreEqual(HinhBien.DiemDo().Count, d["mom"].Count); var t = ThaDo.VanhRan(d); foreach (var ca in t.ca) ca.tam = 99; foreach (var m in d["mom"]) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, m[0].F)); Assert.Less(t.ketQua, 5); Assert.LessOrEqual(Mathf.Abs(m[0].F), t.rong); }
+        }
     }
 }

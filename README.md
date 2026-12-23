@@ -41,7 +41,7 @@ Lần đầu Unity mất nhiều phút để nhập file. Cần có mạng, vì 
 
 Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, giữ **Shift** để ghì cọc khi có sóng lớn, **H** gợi ý, **M** tắt tiếng.
 
-Trong Phòng Lưu trữ đi bằng **W A S D** hoặc nhấp chuột, **E** để dùng đồ. Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, căng buồm chạy nhanh bằng **W**, thả dây dò bằng **S**.
+Trong Phòng Lưu trữ đi bằng **W A S D** hoặc nhấp chuột, **E** để dùng đồ. Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, căng buồm chạy nhanh bằng **W**, thả dây dò bằng **S** (gần rạn thì chuyển sang góc nhìn ngang: **A D** dịch ghe, **S** thả chì, **Cách** về lái ghe khi đã tìm ra luồng sâu).
 
 Buổi thực nghiệm: ở màn hình đầu bấm "Tôi có mã người chơi", hoặc mở bản Windows bằng `HaiTrinhKy.exe -code P01`. Muốn gửi nhật ký lên Supabase thì đặt file `Assets/StreamingAssets/supabase.json` dạng `{"url":"…","anonKey":"…"}` trước khi build; file này không vào git.
 

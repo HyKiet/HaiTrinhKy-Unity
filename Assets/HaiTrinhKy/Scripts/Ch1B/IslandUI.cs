@@ -157,7 +157,7 @@ namespace HTK
         }
 
         // ---------- Đóng cọc ----------
-        public void Hammer(int slot, float zone, Action strike, Action cancel)
+        public void Hammer(int slot, float zone, Action strike, Action cancel, string holdLabel, Action<bool> hold)
         {
             ClearModal();
             var p = El<VisualElement>(modal, "paper hammer"); var top = El<VisualElement>(p, "hammer-top");
@@ -165,9 +165,10 @@ namespace HTK
             var bar = El<VisualElement>(p, "bar"); var z = El<VisualElement>(bar, "zone"); z.style.left = Length.Percent((.5f - zone / 2) * 100); z.style.width = Length.Percent(zone * 100);
             needle = El<VisualElement>(bar, "needle");
             var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấn phím Cách khi kim vào vùng xanh.").style.flexGrow = 1;
-            Btn(end, "btn btn-soft", "Để sau", cancel); Btn(end, "btn b", "Nện vồ", strike);
+            Btn(end, "btn btn-soft", "Để sau", cancel); var h = El<VisualElement>(end, "btn btn-soft hold"); L(h, "", holdLabel).pickingMode = PickingMode.Ignore; h.RegisterCallback<PointerDownEvent>(e => { h.CapturePointer(e.pointerId); hold(true); }); h.RegisterCallback<PointerUpEvent>(e => { h.ReleasePointer(e.pointerId); hold(false); }); h.RegisterCallback<PointerCaptureOutEvent>(_ => hold(false)); Btn(end, "btn b", "Nện vồ", strike);
         }
         public void HammerTick(float pos, float depth) { if (needle == null) return; needle.style.left = Length.Percent(pos * 100); sink.text = $"Lún {Mathf.RoundToInt(depth * 100)}%"; }
+        public void HammerSay(string text, bool good) { if (needle == null) return; hitMsg.text = text; hitMsg.EnableInClassList("good", good); hitMsg.EnableInClassList("warn", !good); }
         public void HammerHit(bool good) { if (needle == null) return; hitMsg.text = good ? "Chuẩn!" : "Lệch tay"; hitMsg.EnableInClassList("good", good); hitMsg.EnableInClassList("warn", !good); }
 
         // ---------- Tàu buôn, rời đảo ----------

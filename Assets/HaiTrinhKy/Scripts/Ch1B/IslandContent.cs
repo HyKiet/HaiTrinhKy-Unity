@@ -21,7 +21,7 @@ namespace HTK
         public Blank[] blanks;
         public Part[] parts;
         public Card aground, leaveCard;
-        public string safePass, tideWarning;
+        public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold;
         public string[] leaveLines;
         public Hints hints;
         public int trees;

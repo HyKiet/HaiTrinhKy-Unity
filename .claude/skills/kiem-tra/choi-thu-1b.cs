@@ -56,12 +56,18 @@ IEnumerator Bot()
     yield return Khac(true); Chup("3_khac_chu"); yield return new WaitForSeconds(.3f);
     Bam("Mang cọc ra bờ đông"); yield return null; Can(g.State.Inscribed, "khắc đúng");
 
-    for (int i = 1; i <= HTK.IslandState.Stakes; i++)
+    bool trat = false, ghi = false; yield return DongHet();
+    IEnumerator DongHet() { while (g.State.Planted.Count < HTK.IslandState.Stakes)
     {
+        int i = Enumerable.Range(1, HTK.IslandState.Stakes).First(n => !g.State.Planted.Contains(n));
         yield return Toi("coc:" + i); yield return Cho(() => g.State.HammerSlot == i, 2, "mở cọc " + i);
-        for (float s = Time.time; g.State.HammerSlot == i && Time.time - s < 20;) { if (Mathf.Abs(g.Needle - .5f) < .1f) g.Strike(); yield return null; }
+        for (float s = Time.time; g.State.HammerSlot == i && Time.time - s < 20;) { // Con sóng đầu bỏ mặc cho cọc trồi, các con sau thì ghì
+            g.BotHold = g.WaveStep == 2 && trat; if (g.WaveStep == 2) { if (trat) ghi = true; else { while (g.WaveStep == 2) yield return null; trat = true; } }
+            if (Mathf.Abs(g.Needle - .5f) < .1f) g.Strike(); yield return null; }
+        g.BotHold = false;
         yield return Cho(() => !ui.HasModal, 3, "đóng xong cọc " + i);
-    }
+    } }
+    Can(trat && ghi, "gặp sóng lớn, cả lúc bỏ mặc lẫn lúc ghì cọc");
     Can(g.State.Planted.Count == HTK.IslandState.Stakes, "đóng đủ cọc"); Chup("4_hang_coc");
 
     yield return Toi("ghebau"); yield return Cho(() => Nut("Quay lại trồng cây") != null, 20, "tàu mắc cạn");
@@ -69,7 +75,7 @@ IEnumerator Bot()
     Bam("Quay lại trồng cây"); yield return Cho(() => !g.Busy, 5, "trở lại đảo");
 
     for (int i = 1; i <= g.State.TreesNeeded; i++) { yield return Toi("cay:" + i); yield return Cho(() => g.State.Trees.Contains(i) && !g.Busy, 8, "trồng cây " + i); }
-    Can(g.State.AllDone, "trồng đủ cây"); yield return Cho(() => ui.Talking, 5, "lời kết"); yield return Thoai();
+    yield return DongHet(); Can(g.State.AllDone, "trồng đủ cây"); yield return Cho(() => ui.Talking, 5, "lời kết"); yield return Thoai();
 
     yield return Toi("ghebau"); yield return Cho(() => Nut(HTK.CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu") != null, 60, "màn kết"); yield return new WaitForSeconds(.5f);
     Chup("6_ket"); yield return new WaitForSeconds(.5f);

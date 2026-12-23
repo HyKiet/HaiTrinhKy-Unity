@@ -23,7 +23,7 @@ namespace HTK.EditorTools
         static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
         internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu" }, Plants = new() { "CayPhongBa", "CayBangVuong", "CoCat", "MuongBien" };
+        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien" }, Plants = new() { "CayPhongBa", "CayBangVuong", "CoCat", "MuongBien" };
 
         [MenuItem("Hải Trình Ký/Dựng lại cảnh 1B")]
         public static void Build()
@@ -38,7 +38,7 @@ namespace HTK.EditorTools
             {
                 var path = AssetDatabase.GUIDToAssetPath(g); if (AssetImporter.GetAtPath(path) is not TextureImporter t || t.userData == "htk") continue;
                 // Ảnh chứa số liệu cho shader (độ sâu, vân giấy, nét sóng), không phải màu
-                bool so = path.Contains("T_SaBanBien") || path.Contains("T_GiayDo") || path.Contains("T_NetSong"); if (so) t.sRGBTexture = false;
+                bool so = path.Contains("T_SaBanBien") || path.Contains("T_GiayDo") || path.Contains("T_NetSong") || path.Contains("T_NetCo") || path.Contains("T_MayVe"); if (so) t.sRGBTexture = false;
                 if (path.Contains("T_SaBanBien")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; }
                 if (path.Contains("T_TroiBien")) t.textureCompression = TextureImporterCompression.CompressedHQ;
                 bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = 4096; t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
@@ -46,6 +46,8 @@ namespace HTK.EditorTools
                 if (path.Contains("T_Lagoon") || path.Contains("T_May")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 t.SaveAndReimport();
             }
+            // Ảnh nét cọ gắn thẳng vào shader, mọi vật liệu dùng chung
+            var sh = (ShaderImporter)AssetImporter.GetAtPath(Root + "Shaders/HTKStylized.shader"); var net = Load<Texture2D>("Art/Textures/T_NetCo.png"); if (sh.GetNonModifiableTexture("_NetCo") != net) { sh.SetNonModifiableTextures(new[] { "_NetCo" }, new Texture[] { net }); sh.SaveAndReimport(); }
         }
         internal static Material Mat(string name, string shader, Action<Material> set)
         {
@@ -58,6 +60,7 @@ namespace HTK.EditorTools
             if (model == "VomTroi") return Mat("M_Troi", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_May.png")));
             // Vật xuất từ bản web: MUC = viền mực, SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
             if (slot == "MUC") return model is "SaBan" or "LaBan" ? Mat("M_MucSaBan", "HTK/Muc", m => { m.SetFloat("_PerMeter", .00165f); m.SetFloat("_Min", .0025f); m.SetFloat("_Max", .04f); }) : Mat("M_Muc", "HTK/Muc", null);
+            if (slot == "KINH") return PhongBuilder.Kinh(); if (slot.StartsWith("X_")) return PhongBuilder.VatLieuBlender(slot[2..]);
             if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
             if (slot.StartsWith("S_T_")) return Mat("M_Sang" + slot[4..], "HTK/Sang", m => m.SetTexture("_BaseMap", Load<Texture2D>($"Art/Textures/{slot[2..]}.png")));
             if (slot.StartsWith("L_T_")) slot = slot[2..];
@@ -106,7 +109,7 @@ namespace HTK.EditorTools
                 case "CocGo": Pole(.16f); break;
                 case "CaiThuyen": case "PhamHuuNhat": Pole(.32f); break;
             }
-            if (name is "VomTroi" or "DiaHinh" or "SanHo" or "CoCat" or "MuongBien") foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+            if (name is "Tham" or "VomTroi" or "DiaHinh" or "SanHo" or "CoCat" or "MuongBien") foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             p = PrefabUtility.SaveAsPrefabAsset(g, path); UnityEngine.Object.DestroyImmediate(g); return p;
         }
 
@@ -174,7 +177,7 @@ namespace HTK.EditorTools
             // Người chơi
             var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)); pl.layer = 2; pl.transform.SetParent(people);
             var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .3f; cc.center = Vector3.up * .9f; cc.stepOffset = .35f; cc.slopeLimit = 60;
-            var body = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThuyThu"), pl.transform); var sp = content.MarkOf("Mark_Spawn").Pos; pl.transform.position = h.OnGround(sp.x, sp.z);
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThucTapSinh"), pl.transform); var sp = content.MarkOf("Mark_Spawn").Pos; pl.transform.position = h.OnGround(sp.x, sp.z);
             var rig = pl.GetComponent<PlayerRig>(); rig.model = body.transform; rig.mallet = Tool("VoGo", pl.transform, true); rig.hoe = Tool("Cuoc", pl.transform, false);
             var pc = pl.GetComponent<PlayerController>(); pc.rig = rig;
 

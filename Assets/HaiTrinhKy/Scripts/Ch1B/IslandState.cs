@@ -74,8 +74,21 @@ namespace HTK
             if (Trees.Count < TreesNeeded) { Aground = true; Mistakes++; return Leave.Aground; }
             return Leave.Safe;
         }
-        /// <summary>Nước dâng hết giờ: tính một lần sai, nước rút rồi làm tiếp</summary>
-        public void TideRose() { if (!AllDone) Mistakes++; }
+        /// <summary>Nước dâng hết giờ: tính một lần sai và đánh đổ tối đa hai cọc đóng sau cùng. Trả về các cọc bị đổ.</summary>
+        public List<int> TideRose()
+        {
+            var fallen = new List<int>(); if (AllDone) return fallen;
+            Mistakes++; for (int n = Stakes; n > 0 && fallen.Count < 2; n--) if (Planted.Remove(n)) fallen.Add(n);
+            if (fallen.Count > 0) Notify(); return fallen;
+        }
+        /// <summary>Cọc thứ mấy thì gặp sóng lớn lúc đang đóng</summary>
+        public bool WaveComing => HammerSlot > 0 && Planted.Count is 2 or 5 or 8;
+        /// <summary>Sóng lớn ập vào cọc đang đóng: không ghì giữ thì cọc trồi lên một nấc. Trả về true khi bị trồi.</summary>
+        public bool BigWave(bool held)
+        {
+            if (HammerSlot == 0 || held) return false;
+            HammerDepth = Math.Max(0, HammerDepth - 1f / 3); Notify(); return true;
+        }
 
         /// <summary>MỘT việc kế tiếp hiện trên HUD</summary>
         public string Quest()

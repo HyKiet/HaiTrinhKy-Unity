@@ -34,6 +34,16 @@ namespace HTK.Tests
             for (int i = 0; i < 5; i++) Assert.IsFalse(s.Hit(false));
             Assert.IsTrue(s.Hit(false)); Assert.IsTrue(s.Planted.Contains(3));
         }
+        [Test] public void BigWaveLiftsStakeOnlyWhenNotHeld()
+        {
+            var s = new IslandState(4); s.ReceiveOrder(); s.FinishInscription(); Assert.IsFalse(s.BigWave(false)); s.StartHammer(1); s.Hit(true); s.Hit(true); float d = s.HammerDepth;
+            Assert.IsFalse(s.BigWave(true)); Assert.AreEqual(d, s.HammerDepth); Assert.IsTrue(s.BigWave(false)); Assert.Less(s.HammerDepth, d); s.BigWave(false); s.BigWave(false); Assert.GreaterOrEqual(s.HammerDepth, 0);
+        }
+        [Test] public void TideTopplesTwoStakesThatCanBePlantedAgain()
+        {
+            var s = CoreDone(); CollectionAssert.AreEqual(new[] { 10, 9 }, s.TideRose()); Assert.AreEqual(8, s.Planted.Count); Assert.AreEqual(1, s.Mistakes); Assert.AreEqual(IslandState.Leave.NotReady, s.TryLeave());
+            foreach (int n in new[] { 9, 10 }) { Assert.IsTrue(s.StartHammer(n)); for (int i = 0; i < 3; i++) s.Hit(true); } for (int i = 1; i <= 4; i++) s.PlantTree(i); Assert.IsTrue(s.AllDone); Assert.IsEmpty(s.TideRose());
+        }
         [Test] public void ContentIsComplete()
         {
             var c = Content();

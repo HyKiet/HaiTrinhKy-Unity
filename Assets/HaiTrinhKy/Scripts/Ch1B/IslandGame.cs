@@ -39,7 +39,7 @@ namespace HTK
         public bool Busy { get; private set; }
         readonly List<SpotMarker> spots = new(); SpotMarker near;
         Vector3[] trees; IslandContent.Mark[] slots; float tideLeft, waterY, idle; bool saidDone, cutscene;
-        Transform driving; float strikeAt = -9, needlePhase, needle; bool striking;
+        readonly Dictionary<int, Transform> standing = new(); Transform driving; float waveAt; int waveStep; bool holdButton; float strikeAt = -9, needlePhase, needle; bool striking;
 
         void Awake()
         {
@@ -132,7 +132,7 @@ namespace HTK
             if (on && free)
             {
                 tideLeft -= Time.deltaTime;
-                if (tideLeft <= 0) { tideLeft = Content.tideSeconds; sound.Sfx("wave"); State.TideRose(); ui.Toast(Content.tideWarning); }
+                if (tideLeft <= 0) { tideLeft = Content.tideSeconds; sound.Sfx("wave"); var fall = State.TideRose(); foreach (int n in fall) if (standing.Remove(n, out var st)) StartCoroutine(Topple(st)); ui.Toast(fall.Count > 0 ? string.Format(Content.tideTopple, fall.Count) : Content.tideWarning); }
             }
             ui.Tide(tideLeft, on && free);
             waterY = Mathf.Lerp(waterY, on ? (1 - tideLeft / Content.tideSeconds) * TideRise : 0, 1 - Mathf.Exp(-.8f * Time.deltaTime));
@@ -226,26 +226,42 @@ namespace HTK
         {
             if (!State.StartHammer(n)) return;
             var x = slots.First(q => q.order == n); driving = Instantiate(stakePrefab, Ground(x) + Vector3.up * StakeRaise, Quaternion.Euler(0, n * 36, 0), transform).transform;
-            needlePhase = 0; striking = false; cam.Zoom(.62f);
+            needlePhase = 0; striking = false; holdButton = false; cam.Zoom(.62f); waveStep = State.WaveComing ? 1 : 0; waveAt = Time.time + 1.2f;
             StartCoroutine(Approach(driving.position, .95f)); player.rig.Hold(PlayerRig.Tool.Mallet);
-            ui.Hammer(n, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); Destroy(driving.gameObject); EndHammer(); });
+            ui.Hammer(n, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); Destroy(driving.gameObject); EndHammer(); }, Content.waveHold, on => holdButton = on);
         }
         void EndHammer() { ui.ClearModal(); player.rig.Hold(PlayerRig.Tool.None); cam.Zoom(1); driving = null; }
         void TickHammer()
         {
             if (State.HammerSlot == 0 || !driving) return;
-            needlePhase += Time.deltaTime * (2.2f + State.HammerDepth * 1.2f); needle = (Mathf.Sin(needlePhase) + 1) / 2;
+            Wave(); if (!Holding) needlePhase += Time.deltaTime * (2.2f + State.HammerDepth * 1.2f); needle = (Mathf.Sin(needlePhase) + 1) / 2;
             ui.HammerTick(needle, State.HammerDepth);
             var p = driving.position; p.y = Mathf.Lerp(p.y, Content.height.Sample(p.x, p.z) + (1 - State.HammerDepth) * StakeRaise, 1 - Mathf.Exp(-18 * Time.deltaTime)); driving.position = p;
         }
+        /// <summary>Đang ghì giữ cọc (Shift hoặc nút trên màn hình); lúc ghì thì không nện được</summary>
+        public bool Holding => holdButton || BotHold || Keyboard.current != null && Keyboard.current.shiftKey.isPressed;
+        public bool BotHold { get; set; }
+        /// <summary>1 = sắp có sóng, 2 = đang báo sóng, 0 = không có</summary>
+        public int WaveStep => waveStep;
+        void Wave()
+        {
+            if (waveStep == 0 || Time.time < waveAt) return;
+            if (waveStep == 1) { waveStep = 2; waveAt = Time.time + 1.5f; sound.Sfx("rise"); ui.HammerSay(Content.waveWarning, false); return; }
+            waveStep = 0; bool hit = State.BigWave(Holding); sound.Sfx("wave"); if (hit) sound.Sfx("miss"); Puff(driving.position, 26, .8f); ui.HammerSay(hit ? Content.waveHit : Content.waveHeld, !hit);
+        }
+        IEnumerator Topple(Transform t)
+        {
+            var q = t.rotation; var p = t.position; Puff(p, 14, .5f); for (float k = 0; k < 1; k += Time.deltaTime / .8f) { t.SetPositionAndRotation(p + Vector3.down * (.25f * k * k), q * Quaternion.Euler(84 * k * k, 0, 0)); yield return null; }
+            yield return new WaitForSeconds(1.5f); Destroy(t.gameObject);
+        }
         public float Needle => needle;
-        public void Strike() { if (State.HammerSlot > 0 && !striking && Time.time - strikeAt > .42f) StartCoroutine(DoStrike()); }
+        public void Strike() { if (State.HammerSlot > 0 && !striking && !Holding && Time.time - strikeAt > .42f) StartCoroutine(DoStrike()); }
         IEnumerator DoStrike()
         {
             striking = true; strikeAt = Time.time; bool good = Mathf.Abs(needle - .5f) <= hammerZone / 2; player.rig.Swing();
             yield return new WaitForSeconds(.16f);
             sound.Sfx(good ? "thud" : "miss"); ui.HammerHit(good); Puff(driving.position, good ? 12 : 5, .3f); striking = false;
-            var stake = driving; if (!State.Hit(good)) yield break;
+            var stake = driving; int slot = State.HammerSlot; if (!State.Hit(good)) yield break; standing[slot] = stake; waveStep = 0;
             var g = Content.height.OnGround(stake.position.x, stake.position.z); stake.position = g;
             yield return new WaitForSeconds(.25f); EndHammer();
             if (State.Planted.Count == IslandState.Stakes) ui.Toast("Đủ 10 cọc mốc dọc bờ đông!");

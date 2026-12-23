@@ -57,6 +57,9 @@
 .seal { position: absolute; right: 44px; top: 34px; width: 76px; height: 76px; background-image: url("Trien.png"); rotate: 8deg; }
 
 .hammer { position: absolute; bottom: 40px; align-self: center; width: 860px; }
+.hammer .btn { flex-shrink: 0; white-space: nowrap; }
+.hammer .talk-next { flex-basis: 0; flex-shrink: 1; white-space: normal; margin-right: 14px; }
+.hold:active { background-color: #C08A2E; }
 .hammer-top { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .bar { height: 34px; background-color: #244B52; border-radius: 8px; overflow: hidden; }
 .zone { position: absolute; top: 0; bottom: 0; background-color: #5FB98A; }

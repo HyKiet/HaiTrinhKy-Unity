@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Kiểm tra project trong Editor đang mở: biên dịch -> test -> bot chơi trọn 1B -> lỗi console.
+# Kiểm tra project trong Editor đang mở: biên dịch -> test -> bot chơi trọn game -> lỗi console.
 #   bash .claude/skills/kiem-tra/kiem-tra.sh          đầy đủ
 #   bash .claude/skills/kiem-tra/kiem-tra.sh nhanh    chỉ biên dịch và test
 cd "$(dirname "$0")/../../.." || exit 1
-CANH=Assets/HaiTrinhKy/Scenes/Ch1B_DaoHoangSa.unity
+CANH=Assets/HaiTrinhKy/Scenes/Game.unity
 export UNITY_PROJECT_PATH="$(pwd -W 2>/dev/null || pwd)"
 u() { unity command "$@" --format json 2>/dev/null; }
 hong() { echo "HỎNG: $*"; exit 1; }
@@ -22,7 +22,7 @@ echo "   $DAT/$TONG đạt"
 [ $MA = 0 ] && [ "$TONG" -gt 0 ] && [ "$DAT" = "$TONG" ] || { grep -v '"status":"Passed"' <<<"$T"; hong "test"; }
 [ "$1" = nhanh ] && { echo "ĐẠT (nhanh, chưa chơi thử)"; exit 0; }
 
-echo "3. Bot chơi 1B (tua nhanh 4 lần)"
+echo "3. Bot chơi trọn game, có cả 1B (tua nhanh, khoảng 2 phút)"
 don() { u editor.playmode stop >/dev/null; u editor.playmode set_run_in_background --enabled false >/dev/null; u editor set_auto_tick --enabled false >/dev/null; }
 trap don EXIT
 u scene open --path "$CANH" >/dev/null || hong "không mở được $CANH"
@@ -33,14 +33,16 @@ unity status --until-ready --project-path "$UNITY_PROJECT_PATH" >/dev/null 2>&1
 khung() { u script eval --code 'return UnityEngine.Application.isPlaying ? UnityEngine.Time.frameCount : 0;' | grep -oE '[0-9]+' | head -1; }
 A=$(khung); sleep 1; B=$(khung)
 [ "${B:-0}" -gt "${A:-0}" ] || hong "game đứng hình ở khung ${B:-?} (máy đang khóa màn hình?)"
-u script eval --file .claude/skills/kiem-tra/choi-thu-1b.cs >/dev/null || hong "bot không chạy: thử lại lệnh 'unity command script eval --file .claude/skills/kiem-tra/choi-thu-1b.cs' để xem lỗi"
-for _ in $(seq 90); do
-  LOG=$(u console get --tail 200 | grep -oE '\[BOT\] [^"]*'); grep -q 'KET QUA' <<<"$LOG" && break; sleep 2
+bot() { u script eval --file ".claude/skills/kiem-tra/$1" >/dev/null || hong "bot không chạy: thử 'unity command script eval --file .claude/skills/kiem-tra/$1' để xem lỗi"; }
+bot choi-thu-game.cs; o1b=
+for _ in $(seq 110); do
+  LOG=$(u console get --tail 300 | grep -oE '\[BOT\] [^"]*'); grep -q 'KET QUA GAME' <<<"$LOG" && break
+  [ -z "$o1b" ] && grep -q 'VAO 1B' <<<"$LOG" && { o1b=1; bot choi-thu-1b.cs; }; sleep 2
 done
 sed 's/^/   /' <<<"$LOG"
 
 echo "4. Console"
 LOI=$(u console get --tail 20 --level error)
 grep -q '"entries":\[\]' <<<"$LOI" || { echo "$LOI"; hong "console có lỗi"; }
-grep -q 'KET QUA: DAT' <<<"$LOG" || hong "bot chưa chơi được tới cuối"
+grep -q 'KET QUA 1B: DAT' <<<"$LOG" && grep -q 'KET QUA GAME: DAT' <<<"$LOG" || hong "bot chưa chơi được tới cuối"
 echo "ĐẠT. Ảnh: Screenshots/bot_*.png"

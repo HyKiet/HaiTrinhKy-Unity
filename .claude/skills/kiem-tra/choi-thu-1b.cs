@@ -1,6 +1,6 @@
 // Bot chơi trọn Chương 1B khi đang Play. Chạy qua kiem-tra.sh (unity command script eval --file ...).
 // Cố tình khắc sai một lần và rời đảo khi chưa trồng cây, để thử cả hai nhánh "làm sai rồi sửa".
-// Dòng cuối trong console: "[BOT] KET QUA: DAT" hoặc "[BOT] KET QUA: HONG".
+// Dòng cuối trong console: "[BOT] KET QUA 1B: DAT" hoặc "[BOT] KET QUA 1B: HONG".
 using System.Collections;
 using System.Linq;
 using UnityEngine;
@@ -71,10 +71,11 @@ IEnumerator Bot()
     for (int i = 1; i <= g.State.TreesNeeded; i++) { yield return Toi("cay:" + i); yield return Cho(() => g.State.Trees.Contains(i) && !g.Busy, 8, "trồng cây " + i); }
     Can(g.State.AllDone, "trồng đủ cây"); yield return Cho(() => ui.Talking, 5, "lời kết"); yield return Thoai();
 
-    yield return Toi("ghebau"); yield return Cho(() => Nut("Chơi lại từ đầu") != null, 60, "màn kết"); yield return new WaitForSeconds(.5f);
+    yield return Toi("ghebau"); yield return Cho(() => Nut(HTK.CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu") != null, 60, "màn kết"); yield return new WaitForSeconds(.5f);
     Chup("6_ket"); yield return new WaitForSeconds(.5f);
     Application.logMessageReceived -= nghe; Time.timeScale = 1;
-    Debug.Log("[BOT] KET QUA: " + (hong == 0 ? "DAT" : "HONG"));
+    Debug.Log("[BOT] KET QUA 1B: " + (hong == 0 ? "DAT" : "HONG"));
+    if (HTK.CauNoi.TuGame) Bam("Tiếp tục hải trình");
 }
 
 Time.timeScale = 4;

@@ -23,7 +23,7 @@ namespace HTK
 
         [NonSerialized] public TienDo td; public HoatDong Hd { get; private set; } public HopThoai Thoai { get; private set; }
         public VisualElement LopViec { get; private set; }
-        VisualElement goc, nen, lopSan, lopHud, lopThoai, lopTrang, lopSo, che; NhatKy nk; readonly Dictionary<string, Texture2D> kho = new(); PanelSettings bang;
+        VisualElement goc, lopSan, lopHud, lopThoai, lopTrang, lopSo, che; NhatKy nk; readonly Dictionary<string, Texture2D> kho = new(); PanelSettings bang;
         readonly List<(float luc, Action a)> hen = new(); float gio, guiLuc = 20; Coroutine dangVao; bool choi; float moLuc;
         /// <summary>Cuốn sổ hoặc cài đặt đang mở: game đứng yên</summary>
         public bool Dung => lopSo.childCount > 0;
@@ -50,9 +50,9 @@ namespace HTK
             var doc = GetComponent<UIDocument>(); bang = Instantiate(doc.panelSettings); doc.panelSettings = bang;
             goc = doc.rootVisualElement; goc.Clear(); goc.styleSheets.Add(kieu); goc.pickingMode = PickingMode.Ignore; var r = U.O(goc, "root"); r.pickingMode = PickingMode.Ignore;
             VisualElement Lop(string lop) { var e = U.O(r, "lop " + lop); e.pickingMode = PickingMode.Ignore; return e; }
-            nen = Lop("nen"); lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopSo = Lop("lop-so"); che = Lop("che");
+            lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopSo = Lop("lop-so"); che = Lop("che");
             Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
-            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.Mo(San.Ban, "intro"); Nen(null);
+            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.Mo(San.Ban, "intro");
             if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); } else MoTieuDe();
         }
         void OnDestroy() { CaiDat.Doi -= ApDungCaiDat; if (bang) Destroy(bang); }
@@ -67,9 +67,8 @@ namespace HTK
         public void Luu() { PhienChoi.Luu(td); nk.Cat(); }
         public void Hen(float giay, Action a) => hen.Add((gio + giay, a));
 
-        /// <summary>Ảnh nền kín màn hình (bàn làm việc, trang sổ); null thì thấy cảnh 3D</summary>
-        void Nen(string ten) { U.Hien(nen, ten != null); if (Anh(ten) is { } t) nen.style.backgroundImage = new StyleBackground(t); }
-        static string NenMan(string man) => "boi-canh/" + man switch { "ch1" => "khoang-tau", "ch2" => "tram-bao", "ch4" => "dien-dan", "outro" => "binh-minh", _ => "ban-doc" };
+        /// <summary>Cảnh 3D để mờ sau trang chữ của một màn (tên trong SanKhau.CacNen)</summary>
+        static string NenMan(string man) => man switch { "ch1" => "bien", "ch2" => "tram", "ch4" => "dao", "outro" => "binhMinh", _ => "phong" };
 
         // ---------- Dòng chảy ----------
         void VaoGame()
@@ -96,10 +95,10 @@ namespace HTK
         IEnumerator VaoViecCo(string id)
         {
             var def = ND.HoatDong(id); var man = ND.ManCua(id); bool dauMan = !td.xong.Any(x => ND.ManCua(x) == man); td.BatDau(id); Luu();
-            if (def["kind"].S == "optional") { yield return Toi(true); sanKhau.Mo(San.Ban, man); Nen(null); MoTuongNiem(id); yield return Toi(false); dangVao = null; yield break; }
+            if (def["kind"].S == "optional") { yield return Toi(true); sanKhau.Mo(San.Ban, man); MoTuongNiem(id); yield return Toi(false); dangVao = null; yield break; }
             var h = id == "ch1.markers" ? null : TaoHoatDong(id); if (h != null) { h.g = this; h.def = def; }
             var tieu = def["focus"].S; bool lien = false;
-            void SaBan(bool luot) { if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, man); luot = false; } else sanKhau.Mo(San.SaBan, man); Nen(null); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(tieu, luot); }
+            void SaBan(bool luot) { if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, man); luot = false; } else sanKhau.Mo(San.SaBan, man); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(tieu, luot); }
             if (h == null || h.CanCanh)
             {
                 // Lướt trên sa bàn tới hòn đảo trước, rồi mới vào cận cảnh
@@ -110,14 +109,14 @@ namespace HTK
                 yield return Toi(true); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.TuLuc = td.tuLuc; dangVao = null; SceneManager.LoadScene(CauNoi.Canh1B); yield break;
             }
             lien = h.San == San.SaBan && sanKhau.Dang == San.SaBan; if (!lien) yield return Toi(true);
-            if (h.San == San.SaBan) SaBan(lien); else { sanKhau.Mo(h.San, h.Khi); Nen(h.San == San.Ban ? h.NenAnh ?? NenMan(man) : null); }
+            if (h.San == San.SaBan) SaBan(lien); else sanKhau.Mo(h.San, h.Khi, h.CanhNen ?? NenMan(man));
             if (h.San == San.HaiTrinh || h.San == San.Ban && id == "ch1.voyage") am.Nen("nen_sea");
             Hd = h; h.Vao(); dangVao = null; if (!lien) dangSang = StartCoroutine(Toi(false));
             if (ND.DanThoai(id) && !h.CanCanh && !(h is TrongPhong && id != "intro.flashlight")) Hen(h.San == San.SaBan ? 1.2f : .5f, () => { if (Hd == h) Thoai.Noi(ND.LoiVao(def, dauMan && !def["truocNhatKy"].B || man == "ch1" && id == "ch1.voyage")); });
         }
         Coroutine dangSang;
         /// <summary>Đổi cảnh giữa chừng một hoạt động (từ bàn hải đồ sang ghe): tối dần, đổi, sáng lại</summary>
-        public void DoiCanh(San s, string khi, string nenAnh, Action giua) { if (dangSang != null) StopCoroutine(dangSang); dangSang = StartCoroutine(Co()); IEnumerator Co() { yield return Toi(true); sanKhau.Mo(s, khi); Nen(nenAnh); giua(); yield return Toi(false); } }
+        public void DoiCanh(San s, string khi, string canhNen, Action giua) { if (dangSang != null) StopCoroutine(dangSang); dangSang = StartCoroutine(Co()); IEnumerator Co() { yield return Toi(true); sanKhau.Mo(s, khi, canhNen); giua(); yield return Toi(false); } }
 
         public void XongViec(HoatDong h, float chinhXac, bool nhoGiup)
         {
@@ -138,6 +137,7 @@ namespace HTK
 
         void Update()
         {
+            sanKhau.MoSau(Dung);
             PhimTat(); float dt = Mathf.Min(Time.deltaTime, .1f); LopViec.EnableInClassList("dang-noi", Thoai.Dang); LopViec.pickingMode = PickingMode.Ignore;
             if (!Dung)
             {

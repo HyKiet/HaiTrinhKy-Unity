@@ -25,7 +25,7 @@ namespace HTK
         public virtual string Khi => ND.ManCua(id);
         public bool CanCanh => San is San.TramBao or San.DungBia or San.DaoXanh;
         /// <summary>Ảnh nền khi làm việc trên bàn; null thì theo màn</summary>
-        public virtual string NenAnh => null;
+        public virtual string CanhNen => null;
         public abstract void Vao();
         public virtual void Khung(float dt) { }
         /// <summary>Chạy cả khi nhân vật đang nói hay sổ đang mở (vẽ lại cảnh)</summary>

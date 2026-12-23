@@ -48,6 +48,7 @@ namespace HTK
             // Phòng Lưu trữ lúc mất điện (chỉ có trăng qua cửa sổ) và lúc đèn sáng
             ["phongToi"] = new() { nen = "#050a14", amb = "#1c3352", a = .1f, troi = "#24405f", dat = "#0a1018", h = .08f, nang = "#8fb4e8", n = .7f, N = .5f, huong = new(-.8f, .5f, .22f) },
             ["phong"] = new() { nen = "#0a1220", amb = "#7a6046", a = .3f, troi = "#cfa878", dat = "#33221a", h = .3f, nang = "#8fb4e8", n = 1.2f, N = .5f, huong = new(-.8f, .5f, .22f) },
+            ["binhMinh"] = new() { nen = "#f3c9a4", amb = "#ffffff", a = .1f, troi = "#ffe0bd", dat = "#c9b3c4", h = 1.1f, nang = "#ffc08a", n = 2.3f, huong = new(60, 34, -45) },
             ["haiTrinh"] = new() { nen = "#cfe6ee", amb = "#ffffff", a = .1f, troi = "#fff5de", dat = "#c6d9ed", h = 1.25f, nang = "#ffe0aa", n = 2.5f, huong = new(60, 70, -45) },
         };
         Khi khi; float chopLuc = -9, chopKe = 3.5f; bool sam; float samLuc; Color ambTroi, ambDat;
@@ -58,12 +59,14 @@ namespace HTK
             may.Nhap += NhapCanh; DungSaBan(); DungLaBan(); DungMua();
         }
         /// <summary>Bật một cảnh. khiSac: tên trời nắng trong bảng CacKhi.</summary>
-        public void Mo(San s, string khiSac)
+        /// <param name="nen">Chỉ dùng với San.Ban: cảnh 3D để mờ phía sau tờ giấy (CacNen); null thì nền trơn</param>
+        public void Mo(San s, string khiSac, string nen = null)
         {
-            Dang = s; saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); phong.gameObject.SetActive(s == San.Phong); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
-            may.tuDat = null; may.phimXoay = true; may.khoa = s == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
+            Dang = s; if (s != San.Ban) nen = null; if (nen != null) { s = CacNen[nen].san; khiSac = CacNen[nen].khi; } canh = s; coNen = nen != null; MoSau(false);
+            saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); phong.gameObject.SetActive(s == San.Phong); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
+            may.tuDat = null; may.phimXoay = true; may.khoa = Dang == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
             if (s == San.SaBan) { may.gioiXa = new(2.2f, 15); may.gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f); }
-            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam(); if (s == San.Phong) MoPhong(khiSac);
+            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam(); if (s == San.Phong) MoPhong(khiSac); if (coNen) DatNen(nen);
         }
         public void DonTam() { for (int i = Tam.childCount - 1; i >= 0; i--) Destroy(Tam.GetChild(i).gameObject); XepDiem(Array.Empty<Diem>()); }
 
@@ -72,13 +75,13 @@ namespace HTK
             var k = khi = CacKhi[ten]; Color L(string h) => Web.Mau(h).linear;
             may.Cam.backgroundColor = Web.Mau(k.nen); nang.color = Web.Mau(k.nang); nang.intensity = k.n * k.N; nang.transform.rotation = Quaternion.LookRotation(-Web.T3(k.huong));
             ambTroi = (L(k.amb) * k.a + L(k.troi) * k.h) * k.M; ambDat = (L(k.amb) * k.a + L(k.dat) * k.h) * k.M; ApAmb(0);
-            bool dao = Dang is San.TramBao or San.DungBia or San.DaoXanh; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Web.Mau(k.suong ?? k.nen);
-            (RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = Dang == San.SaBan ? k.bao ? (7f, 34f) : (200f, 900f) : Dang == San.HaiTrinh ? (78f, 207f) : k.bao ? (30f, 320f) : (80f, 900f);
-            Shader.SetGlobalVector(DenViTri, Web.T3(k.denCho)); Shader.SetGlobalColor(DenMau, k.den == null || Dang != San.SaBan ? Color.black : L(k.den) * (k.d * .02f));
+            bool dao = canh is San.TramBao or San.DungBia or San.DaoXanh; RenderSettings.fogMode = FogMode.Linear; RenderSettings.fogColor = Web.Mau(k.suong ?? k.nen);
+            (RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = canh == San.SaBan ? k.bao ? (7f, 34f) : (200f, 900f) : canh == San.HaiTrinh ? (78f, 207f) : k.bao ? (30f, 320f) : (80f, 900f);
+            Shader.SetGlobalVector(DenViTri, Web.T3(k.denCho)); Shader.SetGlobalColor(DenMau, k.den == null || canh != San.SaBan ? Color.black : L(k.den) * (k.d * .02f));
             // Bóng đổ: sa bàn chỉ rộng 8 đơn vị, đảo rộng cả trăm mét
-            if (GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) rp.shadowDistance = Dang is San.SaBan or San.Phong ? 24 : 170;
+            if (GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset rp) rp.shadowDistance = canh is San.SaBan or San.Phong ? 24 : 170;
             nang.shadowStrength = k.bao ? .6f : 1;
-            if (Dang == San.SaBan)
+            if (canh == San.SaBan)
             {
                 var m = bien.material; m.SetColor("_Shallow", Web.Mau(k.nong)); m.SetColor("_Mid", Web.Mau(k.vua)); m.SetColor("_Deep", Web.Mau(k.sau)); m.SetFloat("_Chop", k.chop); m.SetVector("_Sun", k.huong.normalized); m.SetColor("_SunColor", Web.Mau(k.nang) * Mathf.Clamp(k.n / 2.6f, .35f, 1.1f));
             }
@@ -87,7 +90,7 @@ namespace HTK
                 var m = bienDao.GetComponentInChildren<MeshRenderer>().material; m.SetVector("_SunDir", Web.T3(k.huong).normalized); m.SetFloat("_TheoCanh", 1); void Bien(string nong, string sau, string troi, string bot) { m.SetColor("_Shallow", Web.Mau(nong)); m.SetColor("_Mid", Color.Lerp(Web.Mau(nong), Web.Mau(sau), .5f)); m.SetColor("_Deep", Web.Mau(sau)); m.SetColor("_Sky", Web.Mau(troi)); m.SetColor("_Foam", Web.Mau(bot)); }
                 if (k.bao) Bien("#2c6468", "#0a2030", "#2a3b5c", "#7f93ad"); else Bien("#68c7bc", "#1b5675", "#cde4ee", "#f7f3e8");
             }
-            mua.SetActive(k.bao && (Dang is San.SaBan or San.TramBao));
+            mua.SetActive(k.bao && (canh is San.SaBan or San.TramBao));
         }
         /// <summary>Đèn trong cảnh (một ngọn): vị trí web, màu, độ mạnh</summary>
         public void DatDen(Vector3 web, Color mau, float manh) { Shader.SetGlobalVector(DenViTri, Web.T3(web)); Shader.SetGlobalColor(DenMau, mau.linear * manh); }
@@ -109,7 +112,7 @@ namespace HTK
         public void DatMua(bool co, float sang) { mua.SetActive(co); ambTroi *= sang; ambDat *= sang; ApAmb(0); }
         void VeMua()
         {
-            if (!mua.activeSelf) { Chop = 0; return; } bool dao = Dang is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co.y *= 1.6f; int n = CaiDat.DoHoa == 0 ? 250 : 700;
+            if (!mua.activeSelf) { Chop = 0; return; } bool dao = canh is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co.y *= 1.6f; int n = CaiDat.DoHoa == 0 ? 250 : 700;
             for (int i = 0; i < n; i++) { var d = giotCho[i]; giot[i] = Matrix4x4.TRS(tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s, q, co); }
             muaVl.SetColor("_BaseColor", Web.Mau("#b9cbe8", dao ? .3f : .45f)); Graphics.RenderMeshInstanced(new RenderParams(muaVl) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, Hinh.Hop, 0, giot, n);
             if ((chopKe -= Time.deltaTime) < 0) { chopKe = UnityEngine.Random.Range(4f, 10f); chopLuc = Time.time; sam = true; samLuc = Time.time + UnityEngine.Random.Range(.3f, .9f); }

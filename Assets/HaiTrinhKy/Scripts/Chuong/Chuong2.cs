@@ -89,7 +89,7 @@ namespace HTK
     public class HopHoSo : HoatDong
     {
         static J D => ND.G["ch2"]; enum B { Xep, Sua, TinDon } B b; J chon; readonly Dictionary<string, int> cho = new(); DoiDap dap; bool sang;
-        public override string NenAnh => "boi-canh/tram-bao"; int Cot => D["BOX_COLS"].I; int Hang => D["BOX_ROWS"].I;
+        int Cot => D["BOX_COLS"].I; int Hang => D["BOX_ROWS"].I;
         public override void Vao() => VeXep(); static J Mon(string id) => D["BOX_ITEMS"].First(x => x["id"].S == id);
         bool Trong(int o, int w, string bo = null) { if (o % Cot + w > Cot) return false; for (int k = 0; k < w; k++) foreach (var (id, c) in cho) if (id != bo && o + k >= c && o + k < c + Mon(id)["w"].I) return false; return true; }
         void VeXep()

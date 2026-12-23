@@ -1,4 +1,4 @@
-// Biển của ba chặng hải trình (1A), nhìn từ trên xuống: mảng màu vẽ cọ, viền bọt quanh đảo và đá, xoáy nước, vệt ghe, luồng gió, giọt mưa.
+// Biển của ba chặng hải trình (1A), nhìn chéo xuống: mảng màu vẽ cọ, viền bọt quanh đảo và đá, xoáy nước, vệt ghe, luồng gió, giọt mưa.
 // Số liệu cảnh do HaiTrinh (Chuong1.cs) gửi vào qua biến toàn cục _HT*. p = (x web, z web).
 Shader "HTK/BienHaiTrinh"
 {
@@ -61,7 +61,7 @@ Shader "HTK/BienHaiTrinh"
                 float mang = smoothstep(.72, .9, noise(p * .013 + 3) + s2.y * .22); c = lerp(c, _Anh.rgb, mang * smoothstep(.34, .6, s2.y) * .38);
 
                 // Luồng gió: vệt trắng chạy tới
-                [unroll] for (int w = 0; w < 4; w++) { if (_HTGio[w].z <= 0) continue; float2 v = (p - _HTGio[w].xy) / _HTGio[w].zw; float tr = saturate(1 - max(abs(v.x), abs(v.y))); float vach = noise(float2(p.x * 1.7, p.y * .085 + t * 1.5)); c = lerp(c, _Foam.rgb, smoothstep(.62, .80, vach) * smoothstep(0, .55, tr) * smoothstep(.12, .5, muc + noise(p * .4)) * .6); }
+                [unroll] for (int w = 0; w < 4; w++) { if (_HTGio[w].z <= 0) continue; float2 v = (p - _HTGio[w].xy) / _HTGio[w].zw; float tr = saturate(1 - max(abs(v.x), abs(v.y))); float vach = noise(float2(p.x * 2.6, p.y * .11 + t * 1.5)); c = lerp(c, _Foam.rgb, smoothstep(.62, .80, vach) * smoothstep(0, .55, tr) * smoothstep(.12, .5, muc + noise(p * .4)) * .42); }
 
                 // Xoáy nước
                 [unroll] for (int q = 0; q < 4; q++)
@@ -75,15 +75,18 @@ Shader "HTK/BienHaiTrinh"
                 float vet = 0; int nv = (int)_HTSo.y; [loop] for (int j = 0; j + 1 < nv; j++)
                 {
                     float2 a = _HTVet[j].xy, b = _HTVet[j + 1].xy - a; float2 v = p - a; float h = saturate(dot(v, b) / max(dot(b, b), .001)); float x = length(v - b * h), tuoi = lerp(_HTVet[j].z, _HTVet[j + 1].z, h), rong = 1.5 + 4.6 * sqrt(tuoi);
-                    float ra = noise(p * .95 + 11) * .6 + noise(p * 2.6) * .4, vien = smoothstep(rong * .35, rong, x); if (x < rong) { float day = ra * .62 + muc * .55 - tuoi * .62 - .12 + vien * .16; vet = max(vet, smoothstep(.10, .20, day) * (1 - tuoi * .5) * (1 - smoothstep(.93, 1, x / rong))); }
+                    float ra = noise(p * .95 + 11) * .6 + noise(p * 2.6) * .4, vien = smoothstep(rong * .35, rong, x); if (x < rong) { float day = ra * .62 + muc * .55 - tuoi * .80 - .24 + vien * .22; vet = max(vet, smoothstep(.10, .20, day) * (1 - tuoi * .5) * (1 - smoothstep(.93, 1, x / rong))); }
                 }
-                bot = max(bot, vet * .95);
+                bot = max(bot, vet * .8);
                 // Giọt mưa
                 if (_HTSo.z > .01) { float2 o = p / 5, id = floor(o); float hs = hash(id), ph = frac(t * .75 + hs * 9); float2 tam = (frac(o) - .5 - (float2(hash(id + 3), hash(id + 8)) - .5) * .5) * 5; bot = max(bot, (1 - smoothstep(.05, .13, abs(length(tam) - ph * 1.5))) * (1 - ph) * _HTSo.z * step(.55, hash(id + 17)) * .4); }
 
                 c = lerp(c, _Foam.rgb * (1.12 + .16 * s2.x), saturate(bot));
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); float may = smoothstep(.52, .70, noise(p * .011 + float2(t * .018, 90)) ); c *= lerp(.50, 1, sun.shadowAttenuation) * (1 - .26 * may);
-                return half4(c * (1 + _HTSo.w * .9), 1);
+                c *= 1 + _HTSo.w * .9;
+                // Xa thì mờ dần vào màu trời, cùng sương với các vật trong cảnh
+                float xaMay = -mul(UNITY_MATRIX_V, float4(i.w, 1)).z; c = lerp(unity_FogColor.rgb, c, saturate(xaMay * unity_FogParams.z + unity_FogParams.w));
+                return half4(c, 1);
             }
             ENDHLSL
         }

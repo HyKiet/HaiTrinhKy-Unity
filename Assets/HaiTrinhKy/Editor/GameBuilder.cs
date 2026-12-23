@@ -93,11 +93,19 @@ namespace HTK.EditorTools
                 Add<Tonemapping>().mode.value = TonemappingMode.Neutral; var bl = Add<Bloom>(); bl.threshold.value = .95f; bl.intensity.value = .3f; bl.scatter.value = .6f; var vg = Add<Vignette>(); vg.intensity.value = .24f; vg.smoothness.value = .5f; EditorUtility.SetDirty(prof);
             }
             var vol = new GameObject("HauKy", typeof(Volume)).GetComponent<Volume>(); vol.isGlobal = true; vol.sharedProfile = prof;
+            // Làm mờ cảnh 3D sau các tờ giấy phải đọc; SanKhau bật tắt
+            var pm = Load<VolumeProfile>("Settings/MoNen_Game.asset");
+            if (!pm)
+            {
+                pm = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(pm, Root + "Settings/MoNen_Game.asset"); var df = pm.Add<DepthOfField>(true); df.name = "DepthOfField"; AssetDatabase.AddObjectToAsset(df, pm);
+                df.mode.value = DepthOfFieldMode.Bokeh; df.focusDistance.value = .1f; df.focalLength.value = 300; df.aperture.value = 1; df.bladeCount.value = 8; EditorUtility.SetDirty(pm);
+            }
+            var moNen = new GameObject("MoNen", typeof(Volume)).GetComponent<Volume>(); moNen.isGlobal = true; moNen.priority = 10; moNen.sharedProfile = pm; moNen.enabled = false;
             QualitySettings.renderPipeline = Load<UniversalRenderPipelineAsset>("Settings/HTK_RP.asset");
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });

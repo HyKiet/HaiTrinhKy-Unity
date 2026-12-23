@@ -55,7 +55,7 @@ namespace HTK
         // ---------- Trang nhật ký đầu màn ----------
         void MoNhatKy(string man)
         {
-            sanKhau.Mo(San.Ban, man); Nen(NenMan(man)); var m = ND.Man(man); var t = Trang("nhat-ky"); var s = U.O(t, "so-mo"); s.style.backgroundImage = new StyleBackground(Anh("so/trang-doi")); U.Vao(s, "duoi"); am.Sfx("paper"); var a = U.O(s, "so-trai"); var b = U.O(s, "so-phai");
+            sanKhau.Mo(San.Ban, man, NenMan(man)); var m = ND.Man(man); var t = Trang("nhat-ky"); var s = U.O(t, "so-mo"); s.style.backgroundImage = new StyleBackground(Anh("so/trang-doi")); U.Vao(s, "duoi"); am.Sfx("paper"); var a = U.O(s, "so-trai"); var b = U.O(s, "so-phai");
             U.L(a, "so-nho lora", "Sổ Hải Trình · " + (man == "intro" ? "Bìa sổ" : m["page"].Co ? "Trang " + m["page"].I : "Trang cuối")); U.L(a, "so-ten lora", m["title"].S); U.L(a, "so-nho", m["years"].S); var h = U.O(a, "hang xuong");
             foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) U.L(h, "so-so b", td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"); if (m["goal"].S != "") U.L(a, "so-dich", m["goal"].S);
             // Chữ hiện dần theo cụm bốn từ, chừa sẵn chỗ để dòng không nhảy
@@ -66,7 +66,7 @@ namespace HTK
 
         void MoChonViec(List<string> ds)
         {
-            if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, td.man); Nen(null); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(null, false); } else { Nen(null); sanKhau.LamMoiSaBan(null); }
+            if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, td.man); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(null, false); } else sanKhau.LamMoiSaBan(null);
             lopTrang.Clear(); chonMan = td.man; var b = U.O(lopTrang, "bang bang-duoi chon-viec"); U.Vao(b, "duoi"); U.L(b, "tua lora", "Bạn muốn làm việc nào trước?"); var h = U.O(b, "hang chia");
             foreach (var id in ds) { var d = ND.HoatDong(id); var o = U.O(h, "viec-o"); U.L(o, "nho son b", $"{d["key"].S} · khoảng {d["minutes"].S} phút"); U.L(o, "viec-o-ten lora", d["title"].S); U.L(o, "nho", d["does"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("click"); chonMan = null; VaoViec(id); }); }
             var loi = ND.G["narration"]["BEATS"]["pick"][td.man]; Hen(.5f, () => { if (chonMan == td.man) Thoai.Noi(ND.CacCau(loi)); });
@@ -75,7 +75,7 @@ namespace HTK
         // ---------- Cuối màn ----------
         void MoCuoiMan(string man)
         {
-            var m = ND.Man(man); sanKhau.Mo(San.Ban, man); Nen(man == "ch1" ? "boi-canh/luu-tru-son-dau" : NenMan(man)); am.Sfx("rise", .7f); var t = Trang("cuoi-man"); var b = U.O(t, "to-lon"); U.Vao(b, "duoi"); var kn = ND.G["progression"]["KEY_NUMBERS"]; var soMoi = m["numbers"].Select(n => kn.First(k => k["id"].S == n.S)).ToList();
+            var m = ND.Man(man); sanKhau.Mo(San.Ban, man, man == "ch1" ? "phong" : NenMan(man)); am.Sfx("rise", .7f); var t = Trang("cuoi-man"); var b = U.O(t, "to-lon"); U.Vao(b, "duoi"); var kn = ND.G["progression"]["KEY_NUMBERS"]; var soMoi = m["numbers"].Select(n => kn.First(k => k["id"].S == n.S)).ToList();
             U.L(b, "so-nho lora giua-chu", man == "ch1" ? "SỔ HẢI TRÌNH · TRANG 01" : m["page"].Co ? $"Trang {m["page"].I} của Sổ Hải Trình sáng lên" : m["title"].S); U.L(b, "so-ten lora giua-chu", m["title"].S);
             if (soMoi.Count > 0) { var h = U.O(b, "hang giua"); foreach (var n in soMoi) { var o = U.O(h, "so-lon-o"); U.L(o, "so-lon lora", n["value"].S); U.L(o, "nho giua-chu", n["label"].S != "" ? n["label"].S : n["meaning"].S); } }
             if (m["badge"].S != "") U.L(b, "huy-hieu lora", "✦ Huy hiệu: " + ND.G["progression"]["BADGES"][m["badge"].S].S); var the = td.the.Where(i => ND.The(i)["chapter"].S == man).ToList();
@@ -93,7 +93,7 @@ namespace HTK
         // ---------- Kết game ----------
         void MoKetGame()
         {
-            sanKhau.Mo(San.Ban, "outro"); Nen(NenMan("outro")); var t = Trang("cuoi-man"); var b = U.O(t, "to-lon"); U.Vao(b, "duoi"); U.L(b, "so-ten lora giua-chu", "Hải trình đã được viết tiếp"); U.L(b, "giua-chu", "Cảm ơn bạn đã cùng gia tộc giữ gìn Sổ Hải Trình.");
+            sanKhau.Mo(San.Ban, "outro", NenMan("outro")); var t = Trang("cuoi-man"); var b = U.O(t, "to-lon"); U.Vao(b, "duoi"); U.L(b, "so-ten lora giua-chu", "Hải trình đã được viết tiếp"); U.L(b, "giua-chu", "Cảm ơn bạn đã cùng gia tộc giữ gìn Sổ Hải Trình.");
             if (choi) { nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "finished")); choi = false; } var tt = U.L(b, "giua-chu nho", "");
             if (PhienChoi.ThucNghiem)
             {

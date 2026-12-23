@@ -11,7 +11,7 @@ namespace HTK
     {
         static J D => ND.G["ch3"]; protected abstract J Luat { get; } protected abstract List<(J to, bool nhanh, string nhan)> Nhip { get; } protected abstract void HetGiay(); protected virtual void Lot(string to) { }
         int r, d, muc; bool dangDong, giua, soi, het; float con, dai; VisualElement o, giay, bang; Label mucChu, dem; VisualElement loMuc, nut; Label cho; J To => Nhip[r].to[d];
-        public override string NenAnh => "boi-canh/van-kho"; public override bool DungGoiY => het;
+        public override bool DungGoiY => het;
         protected bool Dung(J t) => Luat.Any(l => l["year"].I == t["year"].I && l["island"].S == t["island"].S && l["province"].S == t["province"].S && l["decree"].S == t["decree"].S);
         public override void Vao()
         {

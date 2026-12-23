@@ -14,11 +14,11 @@ namespace HTK
         static J D => ND.G["ch1Voyage"]; enum B { HaiDo, Lai, GhiChep }
         B b; GhepO ghep; public LaiGhe lai; float luong = 100, matCu, zoom = 1, vetKe; LaiGhe.Pha phaCu; Label chang, nuoc, trangThai; VisualElement tienDo, banLai, banNuoc, nutNho, nutDung, soLai, the; bool dung, sanSang; Transform day, goc; string tinRieng; float tinHet;
         readonly Label[] nhanLuong = new Label[3]; readonly List<Vector3> vet = new(); readonly List<Transform> chim = new(), noi = new(); static J C => ND.G["haiTrinh"]; static J T => C["chu"]; Vector2 mayCho; bool mayMoi;
-        public override San San => San.Ban; public override string NenAnh => "boi-canh/khoang-tau"; public override string Khi => "ch1"; public override bool HudGon => b == B.Lai;
+        public override San San => San.Ban; public override string Khi => "ch1"; public override bool HudGon => b == B.Lai;
         public override void Vao() { b = B.HaiDo; Buoc = Nhom("quests", "VOYAGE_QUEST")["map"].S; var o = Ban(); U.L(o, "ban-tua lora", Chu["voyage"]["map"]["title"].S); ghep = new GhepO(this, o, D["OLD_MAP"], GhepO.Kieu.HaiDo, "map", Loi, XongHaiDo); }
         void XongHaiDo() { td.MoThe(1); b = B.Lai; g.DoiCanh(San.HaiTrinh, "haiTrinh", null, BatDauLai); }
 
-        // ---------- Lái ghe, nhìn từ trên xuống ----------
+        // ---------- Lái ghe, nhìn chéo xuống từ sau đuôi ghe ----------
         void BatDauLai()
         {
             lai = new LaiGhe(D["LEGS"], D["SAFE_DEPTH"].I, C["chang"]); Lop.Clear(); for (int i = 0; i < 3; i++) { nhanLuong[i] = U.L(Lop, "nhan-giay b", ""); nhanLuong[i].pickingMode = PickingMode.Ignore; }
@@ -45,10 +45,10 @@ namespace HTK
             for (int i = 0; i < 8; i++) { float dai = i % 2 == 0 ? r : r * .5f, a = i * Mathf.PI / 4; Vector2 V(float g, float x) => o + new Vector2(Mathf.Sin(g), -Mathf.Cos(g)) * x; for (int k = -1; k <= 1; k += 2) { p.fillColor = Web.Mau(k < 0 ? "#f7d793" : "#b9822f"); p.BeginPath(); p.MoveTo(o); p.LineTo(V(a, dai)); p.LineTo(V(a + k * Mathf.PI / 8, r * .24f)); p.LineTo(o); p.Fill(); } }
         }
 
-        // Mỗi chặng một thời khắc: sáng sớm, hoàng hôn, đêm giông. Nước sâu, vừa, cạn, ánh trời, nắng, độ sáng
-        static readonly (string sau, string vua, string can, string anh, string nang, float manh, Vector3 huong)[] Troi =
+        // Mỗi chặng một thời khắc: sáng sớm, hoàng hôn, đêm giông. Nước sâu, vừa, cạn, ánh trời, nắng, độ sáng, hướng nắng, màu trời xa
+        static readonly (string sau, string vua, string can, string anh, string nang, float manh, Vector3 huong, string mu)[] Troi =
         {
-            ("#0d3a5c", "#137a86", "#5fd0bf", "#ffe3b0", "#fff0cf", .95f, new(-62, 74, 40)), ("#1d2350", "#27566f", "#54a7a2", "#ff9c77", "#ffbe8c", .9f, new(-80, 52, 30)), ("#191a3d", "#1f3f58", "#3f8d92", "#b889b4", "#b4bff2", .55f, new(-58, 70, 36))
+            ("#0d3a5c", "#137a86", "#5fd0bf", "#ffe3b0", "#fff0cf", .95f, new(-62, 74, 40), "#a9d3d6"), ("#1d2350", "#27566f", "#54a7a2", "#ff9c77", "#ffbe8c", .9f, new(-80, 52, 30), "#c98a8c"), ("#191a3d", "#1f3f58", "#3f8d92", "#b889b4", "#b4bff2", .55f, new(-58, 70, 36), "#2c3659")
         };
         void DungCanhBien(int c)
         {
@@ -65,16 +65,16 @@ namespace HTK
             }
             foreach (var o in ch.da) Da(o.x, o.d, o.r, true); foreach (var o in C["chang"][c]["dao"]) Dao(o);
             // Dải rạn chắn ngang, chừa ba luồng; mỗi luồng hai phao cờ
-            for (float x = -76; x <= 76; x += 6.6f) { float gan = LaiGhe.XLuong.Min(l => Mathf.Abs(x - l)); if (gan > LaiGhe.NuaLuong + 3.2f) Da(x, LaiGhe.Ran + (R() - .5f) * 5, 4.4f + R() * 1.6f, true); }
+            for (float x = -108; x <= 108; x += 6.6f) { float gan = LaiGhe.XLuong.Min(l => Mathf.Abs(x - l)); if (gan > LaiGhe.NuaLuong + 3.2f) Da(x, LaiGhe.Ran + (R() - .5f) * 5, 4.4f + R() * 1.6f, true); }
             foreach (var x in LaiGhe.XLuong) foreach (int s in new[] { -1, 1 }) { var t = Object.Instantiate(sk.haiTrinh["Phao"], goc); t.gameObject.SetActive(true); t.SetPositionAndRotation(Web.T3(x + s * LaiGhe.NuaLuong, 0, -(dau + LaiGhe.Ran - 7)), Web.Q(0, s == 1 ? 0 : Mathf.PI, 0)); t.localScale = Vector3.one * 1.15f; noi.Add(t); }
             for (int i = 0; i < 5; i++) { var t = Hinh.Tao("HaiAu", Hinh.HaiAu, sk.vatSang, Web.Mau("#fdf8ee"), goc); t.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; chim.Add(t.transform); }
             day = new GameObject("DayDo").transform; day.SetParent(goc, false); var q2 = Hinh.Tao("Day", Hinh.Hop, sk.vatSang, Web.Mau("#ffe4a8"), day).transform; q2.localPosition = Vector3.right * 2; q2.localScale = new(4, .16f, .16f); q2 = Hinh.Tao("Chi", Hinh.Cau, sk.vatSang, Web.Mau("#fff3cf"), day).transform; q2.localPosition = Vector3.right * 4; q2.localScale = Vector3.one * .8f;
 
-            var m = sk.bienHaiTrinh.material; var k = Troi[c]; m.SetColor("_Deep", Web.Mau(k.sau)); m.SetColor("_Mid", Web.Mau(k.vua)); m.SetColor("_Shallow", Web.Mau(k.can)); m.SetColor("_Anh", Web.Mau(k.anh)); sk.bienHaiTrinh.transform.position = Web.T3(0, 0, -dau - 170); DatNang(c); sk.DatMua(c == 2, c == 2 ? .5f : 1);
+            var k = Troi[c]; sk.MauBien(k.sau, k.vua, k.can, k.anh); sk.bienHaiTrinh.transform.position = Web.T3(0, 0, -dau - 170); DatNang(c); sk.DatMua(c == 2, c == 2 ? .5f : 1);
             soDa = Mathf.Min(40, da.Count); var a40 = new Vector4[40]; for (int i = 0; i < soDa; i++) a40[i] = da[i]; Shader.SetGlobalVectorArray("_HTDa", a40); var xo = new Vector4[4]; for (int i = 0; i < ch.xoay.Length && i < 4; i++) xo[i] = new(ch.xoay[i].x, -(dau + ch.xoay[i].d), ch.xoay[i].r); Shader.SetGlobalVectorArray("_HTXoay", xo); var gi = new Vector4[4]; for (int i = 0; i < ch.gio.Length && i < 4; i++) gi[i] = new(ch.gio[i].x, -(dau + ch.gio[i].d), ch.gio[i].w, ch.gio[i].l); Shader.SetGlobalVectorArray("_HTGio", gi);
             Shader.SetGlobalVectorArray("_HTLuong", Enumerable.Range(0, 3).Select(i => new Vector4(LaiGhe.XLuong[i], -(dau + LaiGhe.Ran), ch.sau[i] < D["SAFE_DEPTH"].I ? 1 - ch.sau[i] * .1f : 0)).ToArray());
         }
-        void DatNang(int c) { var k = Troi[c]; sk.nang.color = Web.Mau(k.nang); sk.nang.intensity = k.manh; sk.nang.transform.rotation = Quaternion.LookRotation(-Web.T3(k.huong)); sk.nang.shadowStrength = .8f; }
+        void DatNang(int c) { var k = Troi[c]; sk.nang.color = Web.Mau(k.nang); sk.nang.intensity = k.manh; sk.nang.transform.rotation = Quaternion.LookRotation(-Web.T3(k.huong)); sk.nang.shadowStrength = .8f; RenderSettings.fogColor = sk.may.Cam.backgroundColor = Web.Mau(k.mu); }
         int soDa; readonly Vector4[] vetGui = new Vector4[32];
         void May(Camera c)
         {
@@ -85,10 +85,11 @@ namespace HTK
             var mui = new Vector2(Mathf.Sin(h.huong), Mathf.Cos(h.huong)); for (int i = 0; i < vet.Count; i++) vet[i] += Vector3.forward * (dt / 3.6f); vet.RemoveAll(v => v.z >= 1); if ((vetKe -= dt) < 0 && h.pha != LaiGhe.Pha.Cho) { vetKe = .125f; if (h.toc > 2) vet.Insert(0, new(h.x - mui.x * 5, -h.d + mui.y * 5, 0)); while (vet.Count > 31) vet.RemoveAt(31); }
             int n = Mathf.Min(32, vet.Count + 1); vetGui[0] = new(h.x + mui.x * 3, -h.d - mui.y * 3, 0); for (int i = 1; i < n; i++) vetGui[i] = new(vet[i - 1].x, vet[i - 1].y, vet[i - 1].z); Shader.SetGlobalVectorArray("_HTVet", vetGui); Shader.SetGlobalVector("_HTSo", new Vector4(soDa, n, h.chang == 2 ? 1 : 0, sk.Chop));
             for (int i = 0; i < noi.Count; i++) { var w = noi[i].position; w.y = .25f * Mathf.Sin(t * 1.7f + i); noi[i].position = w; }
-            for (int i = 0; i < chim.Count; i++) { float a = t * (.22f + .03f * i) + i * 1.9f; var w = new Vector3(Mathf.Cos(a) * (22 + 5 * i), 15 + i * 1.6f, -h.d - 14 + Mathf.Sin(a) * (17 + 4 * i)); chim[i].SetPositionAndRotation(Web.T3(w), Quaternion.LookRotation(Web.T3(-Mathf.Sin(a), 0, Mathf.Cos(a)))); chim[i].localScale = new(2.1f, 2.1f * (1 + 1.6f * Mathf.Sin(t * 7 + i * 2)), 2.1f); }
+            for (int i = 0; i < chim.Count; i++) { float a = t * (.22f + .03f * i) + i * 1.9f; var w = new Vector3(Mathf.Cos(a) * (22 + 5 * i), 8 + i * 1.3f, -h.d - 34 + Mathf.Sin(a) * (17 + 4 * i)); chim[i].SetPositionAndRotation(Web.T3(w), Quaternion.LookRotation(Web.T3(-Mathf.Sin(a), 0, Mathf.Cos(a)))); chim[i].localScale = new(1.3f, 1.3f * (1 + 1.6f * Mathf.Sin(t * 7 + i * 2)), 1.3f); }
 
-            zoom = Mathf.Lerp(zoom, h.pha == LaiGhe.Pha.Ngam ? 1.35f : g.Thoai.Dang ? 1.18f : 1, 1 - Mathf.Exp(-1.6f * dt)); var muon = new Vector2(h.x * .72f + mui.x * 5, h.d + 9 + mui.y * 4); mayCho = mayMoi ? muon : Vector2.Lerp(mayCho, muon, 1 - Mathf.Exp(-3.2f * dt)); mayMoi = false;
-            c.fieldOfView = 36; c.transform.position = Web.T3(mayCho.x, 82 * zoom, -mayCho.y + 43 * zoom); c.transform.LookAt(Web.T3(mayCho.x, 0, -mayCho.y)); RenderSettings.fogStartDistance = 600; RenderSettings.fogEndDistance = 1200;
+            zoom = Mathf.Lerp(zoom, h.pha == LaiGhe.Pha.Ngam ? 1.35f : g.Thoai.Dang ? 1.18f : 1, 1 - Mathf.Exp(-1.6f * dt)); var muon = new Vector2(h.x * .72f + mui.x * 5, h.d + 11 + mui.y * 4); mayCho = mayMoi ? muon : Vector2.Lerp(mayCho, muon, 1 - Mathf.Exp(-3.2f * dt)); mayMoi = false;
+            // Nghiêng chừng 32 độ: thấy sườn đảo, cánh buồm và đường đi phía trước
+            c.fieldOfView = 40; c.transform.position = Web.T3(mayCho.x, 31 * zoom, -mayCho.y + 49 * zoom); c.transform.LookAt(Web.T3(mayCho.x, 0, -mayCho.y)); RenderSettings.fogStartDistance = 85 * zoom; RenderSettings.fogEndDistance = 290 * zoom;
         }
         float nghieng, huongCu;
         /// <summary>Phím S: tới gần rạn thì chuyển sang góc ngang để thả chì; còn xa thì chỉ báo nước sâu</summary>
@@ -150,14 +151,14 @@ namespace HTK
             if (doNgang && mc != null) { VeDo(dt); return; } if (b != B.Lai || lai == null || nhanLuong[0]?.panel == null) return; int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
             for (int i = 0; i < 3; i++)
             {
-                var w = Web.T3(LaiGhe.XLuong[i], 1, -(lai.Dau + LaiGhe.Ran + 7)); var v = sk.may.Cam.WorldToViewportPoint(w); bool on = !lai.QuaRan && v.z > 0 && v.x is > .04f and < .96f && v.y is > .05f and < .86f; U.Hien(nhanLuong[i], on); if (!on) continue; int s = lai.Nay.sau[i]; var q = sk.LenPanel(w);
+                var w = Web.T3(LaiGhe.XLuong[i], 6, -(lai.Dau + LaiGhe.Ran)); var v = sk.may.Cam.WorldToViewportPoint(w); bool on = !lai.QuaRan && v.z > 0 && v.x is > .04f and < .96f && v.y is > .05f and < .86f; U.Hien(nhanLuong[i], on); if (!on) continue; int s = lai.Nay.sau[i]; var q = sk.LenPanel(w);
                 nhanLuong[i].style.left = q.x; nhanLuong[i].style.top = q.y; nhanLuong[i].text = ten[i]["label"].S + (lai.biet[i] ? $" · {s} sải" : " · ?"); nhanLuong[i].EnableInClassList("luong-sau", lai.biet[i] && s >= an); nhanLuong[i].EnableInClassList("luong-can", lai.biet[i] && s < an);
             }
         }
         void HoiNuoc(string nhan) { Buoc = Nhom("quests", "VOYAGE_QUEST")["resupply"].S; U.Hien(banLai, false); U.Hien(banNuoc, true); banNuoc.Clear(); foreach (var n in nhanLuong) U.Hien(n, false); U.Nut(banNuoc, "nut", nhan, () => Tiep(true)); U.Nut(banNuoc, "nut nut-nhe", "Đi tiếp", () => Tiep(false)); }
         void Tiep(bool lay)
         {
-            if (lai.pha != LaiGhe.Pha.Cho) return; if (lai.chang == D["LEGS"].Count - 1) { sanSang = false; b = B.GhiChep; Buoc = Nhom("quests", "VOYAGE_QUEST")["records"].S; g.DoiCanh(San.Ban, "ch1", "boi-canh/khoang-tau", GhiChep); return; }
+            if (lai.pha != LaiGhe.Pha.Cho) return; if (lai.chang == D["LEGS"].Count - 1) { sanSang = false; b = B.GhiChep; Buoc = Nhom("quests", "VOYAGE_QUEST")["records"].S; g.DoiCanh(San.Ban, "ch1", "bien", GhiChep); return; }
             luong = Mathf.Clamp(luong - (lai.mat - matCu) - D["LEGS"][lai.chang]["cost"].F + (lay ? 45 : 0), 15, 100); matCu = lai.mat; U.Hien(banLai, true); U.Hien(banNuoc, false); lai.DiTiep(); VaoChang();
         }
         void GhiChep() { var c = Chu["voyage"]["records"]; var o = Ban(); U.L(o, "ban-tua lora", c["title"].S); ghep = new GhepO(this, U.O(o, "to-lon to-ghep"), D["WESTERN_RECORDS"], GhepO.Kieu.Hang, "records", c["fail"].S, () => Noi("recordsDone", () => Xong())); Noi("recordsIntro"); }
@@ -220,7 +221,7 @@ namespace HTK
     /// <summary>Cuối chương 1: đặt địa danh lên Toàn đồ 1838</summary>
     public class ToanDo1838 : HoatDong
     {
-        GhepO ghep; public override string NenAnh => "boi-canh/luu-tru-son-dau";
+        GhepO ghep; public override string CanhNen => "phong";
         public override void Vao() => ghep = new GhepO(this, Ban(), ND.G["ch1Voyage"]["MAP_1838"], GhepO.Kieu.ToanDo, "map1838", Loi, () => Noi("map1838Done", () => Xong()));
         public override void DoiGoiY(int muc) => ghep.Sang = muc == 2 || nhoGiup; public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; ghep.Sang = true; } public void Bot() => ghep.DatDung();
     }

@@ -73,7 +73,7 @@
     "ca": [[-34, 1.5, 13, 0.7], [-10, 2.2, 7, 1.1], [8, 1.4, 9, 0.8], [30, 2.1, 12, 0.75]]
   },
   "haiTrinh": {
-    "_ghiChu": "Lái ghe nhìn từ trên xuống. Mét: [x sang phải, d đi tới, bán kính]. Dải rạn ở d = 250, ba luồng ở x = -34 (bắc), 0 (giữa), 34 (nam), độ sâu lấy từ ch1Voyage.LEGS. duong là đường Cai thuyền lái giúp.",
+    "_ghiChu": "Lái ghe nhìn chéo xuống. Mét: [x sang phải, d đi tới, bán kính]. Dải rạn ở d = 150, ba luồng ở x = -34 (bắc), 0 (giữa), 34 (nam), độ sâu lấy từ ch1Voyage.LEGS. duong là đường Cai thuyền lái giúp.",
     "chu": {
       "buom": "Căng buồm", "do": "Thả dây dò", "nho": "Nhờ Cai thuyền", "thoiNho": "Tự lái", "dung": "Tạm dừng", "di": "Đi tiếp", "luong": "Lương, nước",
       "dangDung": "Đã dừng", "dangDo": "Đang thả chì…", "tuLai": "Cai thuyền đang lái", "gio": "Trúng luồng gió!", "ne": "Né đá và xoáy nước", "chonLuong": "Dò thử xem luồng nào sâu", "thang": "Giữ thẳng tới cuối chặng", "quaRan": "Đã qua rạn!",
@@ -81,18 +81,18 @@
       "tha": "Thả chì  (S)", "veLai": "Về lái ghe  ▸", "buocDo": "Thả chì từng luồng, tìm chỗ sâu từ {0} sải", "buocVe": "Tìm ra luồng sâu rồi, về lái ghe thôi", "mepRan": "Chạm mép rạn, dịch ra giữa luồng", "vuong": "Vướng cá rồi, thả lại!", "vaoLuong": "{0} đủ sâu, lái vào đó!"
     },
     "chang": [
-      { "da": [[0, 88, 6], [-30, 62, 5], [34, 108, 7], [-24, 146, 7], [20, 166, 6], [-46, 182, 6], [46, 196, 5]], "xoay": [], "gio": [[-2, 196, 7, 24]], "giat": 0, "duong": [[13, 62], [14, 100], [-1, 146], [-2, 190]],
+      { "da": [[0, 60, 6], [-28, 42, 5], [32, 72, 6], [-22, 90, 6], [20, 98, 5]], "xoay": [], "gio": [[-2, 118, 7, 16]], "giat": 0, "duong": [[13, 42], [14, 68], [0, 92]],
         "dao": [
           { "x": -58, "d": 10, "r": 27, "co": true, "cay": 9, "vat": [{ "ten": "LeuTiepTe", "x": 12, "d": 4, "y": 1.7, "s": 1, "ry": 60 }, { "ten": "LeuTiepTe", "x": 9, "d": -10, "y": 1.7, "s": 1, "ry": 110 }, { "ten": "ThuyenThung", "x": 24, "d": 8, "y": 0.7, "s": 1.3, "ry": 0 }, { "ten": "ThuyenThung", "x": 25, "d": 2, "y": 0.6, "s": 1.3, "ry": 50 }] },
-          { "x": 74, "d": 60, "r": 17, "co": true, "cay": 5, "vat": [] }, { "x": -76, "d": 206, "r": 15, "co": true, "cay": 4, "vat": [] }, { "x": 66, "d": 318, "r": 18, "co": false, "cay": 2, "vat": [] }
+          { "x": 74, "d": 40, "r": 17, "co": true, "cay": 5, "vat": [] }, { "x": -76, "d": 130, "r": 15, "co": true, "cay": 4, "vat": [] }, { "x": 66, "d": 195, "r": 18, "co": false, "cay": 2, "vat": [] }
         ] },
-      { "da": [[-37, 80, 6], [40, 60, 7], [44, 130, 6], [15, 192, 6], [-46, 124, 5]], "xoay": [[10, 90, 17], [-31, 166, 15]], "gio": [[-3, 38, 7, 20], [-34, 296, 7, 24]], "giat": 0, "duong": [[-14, 66], [-14, 100], [0, 140], [-3, 188]],
+      { "da": [[-38, 50, 6], [40, 40, 6], [42, 84, 6], [13, 102, 5]], "xoay": [[12, 58, 16], [-32, 92, 12]], "gio": [[-6, 28, 7, 14], [-34, 178, 7, 18]], "giat": 0, "duong": [[-14, 42], [-14, 68], [-3, 92]],
         "dao": [
-          { "x": -76, "d": 40, "r": 16, "co": true, "cay": 5, "vat": [] }, { "x": 78, "d": 176, "r": 19, "co": true, "cay": 6, "vat": [] }, { "x": 36, "d": 345, "r": 22, "co": false, "cay": 2, "vat": [{ "ten": "ChumNuoc", "x": -4, "d": -3, "y": 1.1, "s": 1.6, "ry": 0 }, { "ten": "ThuyenThung", "x": -17, "d": -8, "y": 0.6, "s": 1.3, "ry": 0 }] }
+          { "x": -76, "d": 30, "r": 16, "co": true, "cay": 5, "vat": [] }, { "x": 78, "d": 110, "r": 19, "co": true, "cay": 6, "vat": [] }, { "x": 36, "d": 212, "r": 22, "co": false, "cay": 2, "vat": [{ "ten": "ChumNuoc", "x": -4, "d": -3, "y": 1.1, "s": 1.6, "ry": 0 }, { "ten": "ThuyenThung", "x": -17, "d": -8, "y": 0.6, "s": 1.3, "ry": 0 }] }
         ] },
-      { "da": [[-34, 60, 6], [42, 74, 6], [-22, 122, 6], [-45, 162, 7], [-2, 198, 6], [49, 192, 5], [47, 112, 5]], "xoay": [[-5, 72, 16], [27, 150, 16]], "gio": [[2, 128, 6, 20]], "giat": 2.2, "duong": [[18, 58], [18, 84], [1, 128], [2, 160], [17, 196]],
+      { "da": [[-34, 38, 6], [42, 48, 6], [-22, 78, 6], [-44, 100, 6], [47, 76, 5], [-8, 106, 5]], "xoay": [[-5, 46, 15], [27, 92, 12]], "gio": [[2, 78, 6, 14]], "giat": 2.2, "duong": [[18, 38], [18, 56], [2, 80], [7, 98], [18, 114]],
         "dao": [
-          { "x": -78, "d": 100, "r": 17, "co": true, "cay": 5, "vat": [] }, { "x": 76, "d": 30, "r": 14, "co": false, "cay": 1, "vat": [] }, { "x": -30, "d": 352, "r": 30, "co": true, "cay": 9, "vat": [] }, { "x": 60, "d": 380, "r": 26, "co": false, "cay": 4, "vat": [] }
+          { "x": -78, "d": 62, "r": 17, "co": true, "cay": 5, "vat": [] }, { "x": 76, "d": 20, "r": 14, "co": false, "cay": 1, "vat": [] }, { "x": -30, "d": 220, "r": 30, "co": true, "cay": 9, "vat": [] }, { "x": 60, "d": 248, "r": 26, "co": false, "cay": 4, "vat": [] }
         ] }
     ]
   },

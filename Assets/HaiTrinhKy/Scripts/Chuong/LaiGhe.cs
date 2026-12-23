@@ -6,13 +6,13 @@ using UnityEngine;
 namespace HTK
 {
     /// <summary>
-    /// Luật lái ghe ba chặng, nhìn từ trên xuống. Ghe tự chạy theo mũi, người chơi bẻ lái, căng thêm buồm và thả dây dò.
+    /// Luật lái ghe ba chặng, nhìn chéo xuống từ sau đuôi ghe. Ghe tự chạy theo mũi, người chơi bẻ lái, căng thêm buồm và thả dây dò.
     /// Mỗi chặng: né đá và xoáy nước, rồi tới dải rạn chắn ngang có ba luồng (độ sâu lấy từ LEGS), chỉ một luồng đủ sâu.
     /// Mét; x sang phải, d đi tới. Thuần luật, test được. Vị trí đá, xoáy, gió ở loi-choi-moi.json (haiTrinh.chang).
     /// </summary>
     public class LaiGhe
     {
-        public const float Chang = 345, Ran = 250, Bien = 54, NuaLuong = 8; public static readonly float[] XLuong = { -34, 0, 34 };
+        public const float Chang = 210, Ran = 150, Bien = 54, NuaLuong = 8; public static readonly float[] XLuong = { -34, 0, 34 };
         public enum Pha { Chay, Lui, Ngam, Cho }
         /// <summary>Việc vừa xảy ra trong bước này, để phát tiếng và rung máy</summary>
         public enum Vua { Khong, Da, Xoay, Can, DoXong, QuaRan }
@@ -42,7 +42,7 @@ namespace HTK
 
             float lai = (phai ? 1 : 0) - (trai ? 1 : 0); if (tuLai) { var m = Dich(); lai = Mathf.Clamp((Mathf.Atan2(m.x - x, m.y - Tai) - huong) * 2.6f, -1, 1); }
             xoayLai += (lai * 1.25f - xoayLai) * (1 - Mathf.Exp(-dt * 5)); huong = Mathf.Clamp(huong + xoayLai * dt, -2, 2); trongGio = Nay.gio.Any(g => Mathf.Abs(x - g.x) < g.w && Mathf.Abs(Tai - g.d) < g.l);
-            float muon = (doLuc > 0 ? 5 : nhanh ? 14 : 9.5f) + (trongGio ? 5 : 0); toc += (muon - toc) * (1 - Mathf.Exp(-dt * 1.4f)); var v = new Vector2(Mathf.Sin(huong), Mathf.Cos(huong)) * toc + day; day *= Mathf.Exp(-dt * 2.6f); v.x += Nay.giat * Mathf.Sin(gio * .8f);
+            float muon = (doLuc > 0 ? 5 : nhanh ? 15 : 10.5f) + (trongGio ? 5 : 0); toc += (muon - toc) * (1 - Mathf.Exp(-dt * 1.4f)); var v = new Vector2(Mathf.Sin(huong), Mathf.Cos(huong)) * toc + day; day *= Mathf.Exp(-dt * 2.6f); v.x += Nay.giat * Mathf.Sin(gio * .8f);
             foreach (var o in Nay.xoay)
             {
                 var k = new Vector2(o.x - x, o.d - Tai); float xa = k.magnitude; if (xa > o.r || tuLai) continue; k /= Mathf.Max(xa, .01f); float s = 1 - xa / o.r; v += k * (8.5f * s) + new Vector2(-k.y, k.x) * (9 * s); huong = Mathf.Clamp(huong + 1.1f * s * dt, -2, 2); if (xa < o.r * .24f && nghi <= 0) { Day(-k * 34, 7, Vua.Xoay); v = day; }

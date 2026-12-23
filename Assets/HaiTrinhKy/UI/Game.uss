@@ -7,7 +7,6 @@
 .hide { display: none; }
 .wrap { white-space: normal; }
 .lop { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.nen { background-color: #120d09; -unity-background-scale-mode: scale-and-crop; }
 .che { background-color: #0b0806; opacity: 0; }
 .hang { flex-direction: row; align-items: center; }
 .boc { flex-wrap: wrap; }
@@ -129,7 +128,7 @@
 .bien-group .bien-chu { font-size: 24px; color: #ffedc3; }
 
 /* Bàn làm việc */
-.ban { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 118px 0 16px 0; align-items: center; justify-content: center; background-color: rgba(9,7,6,0.45); }
+.ban { position: absolute; left: 0; right: 0; top: 0; bottom: 0; padding: 118px 0 16px 0; align-items: center; justify-content: center; background-color: rgba(9,7,6,0.28); }
 .ban-tua { font-size: 28px; color: #FCE9C8; text-shadow: 0 2px 6px rgba(0,0,0,0.8); margin-bottom: 8px; }
 .to-lon { width: 1100px; max-height: 900px; padding: 40px 56px; background-image: url("Web/khung/giay.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; }
 .to-ghep { width: 1180px; }
@@ -139,7 +138,7 @@
 
 /* Ghép ô */
 .ghep { align-items: center; align-self: stretch; }
-.ghep-hang { flex-direction: row; align-self: stretch; }
+.ghep-cac-cot { flex-direction: row; align-self: stretch; }
 .ghep-toando { flex-direction: row; align-items: center; justify-content: center; }
 .ghep-ban { position: relative; background-image: url("Web/khung/giay.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; border-width: 5px; border-color: #7D5C36; }
 .ghep-haido .ghep-ban { width: 1000px; height: 610px; }
@@ -151,7 +150,7 @@
 .ghep-cot { flex-grow: 1; flex-basis: 0; margin: 0 8px; align-items: center; }
 .ghep-nam { font-size: 28px; color: #91291b; margin-bottom: 6px; }
 .ghep-o { border-width: 3px; border-color: rgba(41,27,21,0.5); border-radius: 5px; background-color: rgba(255,250,235,0.62); align-items: center; justify-content: center; }
-.ghep-hang .ghep-o { align-self: stretch; min-height: 112px; padding: 8px; }
+.ghep-hang .ghep-o { align-self: stretch; min-height: 128px; padding: 8px; }
 .ghep-ban .ghep-o { position: absolute; width: 190px; height: 76px; translate: -50% -50%; }
 .ghep-toando .ghep-ban .ghep-o { width: 290px; height: 84px; }
 .ghep-o-chu { -unity-text-align: middle-center; font-size: 21px; }
@@ -297,7 +296,9 @@
 .qua-cua { background-color: #0b0806; }
 .qua-cua-chu { position: absolute; bottom: 40px; align-self: center; color: #FCE9C8; font-size: 20px; }
 
-.so-mo { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+/* Ảnh cuốn sổ có cả mặt bàn quanh nó: phóng ảnh lên rồi cắt đúng mép bìa, để thấy cảnh 3D phía sau */
+.so-mo { position: absolute; left: 4%; top: 3%; right: 4%; bottom: 3%; background-size: 106% 105.8%; background-position-x: left 48.3%; background-position-y: top 32%; border-radius: 22px; }
+.nhat-ky .so-mo { left: 11%; right: 11%; top: 10%; bottom: 10%; }
 .so-trai { position: absolute; left: 8%; top: 9%; bottom: 10%; width: 38%; }
 .so-phai { position: absolute; right: 7%; top: 9%; bottom: 10%; width: 39%; }
 .so-ten { font-size: 40px; }

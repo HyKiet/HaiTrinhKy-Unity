@@ -1,0 +1,113 @@
+// Mặt biển sa bàn, chuyển từ bản web (scenes3d/diorama/Sea.tsx): dải màu theo độ sâu, vân giấy dó, đường đẳng sâu,
+// hoa gió, bọt sóng giấy cắt ba lớp, dải vùng biển sáng dần. Trục x của web ngược với Unity nên đổi dấu ở đây.
+Shader "HTK/SaBanBien"
+{
+    Properties
+    {
+        [NoScaleOffset] _Field("Trường khoảng cách (R đất, G bờ, B rạn, A đầm)", 2D) = "white" {}
+        [NoScaleOffset] _Paper("Giấy dó", 2D) = "gray" {}
+        _Shallow("Nông", Color) = (0.50,0.89,0.80,1)
+        _Mid("Vừa", Color) = (0.09,0.53,0.67,1)
+        _Deep("Sâu", Color) = (0.06,0.22,0.38,1)
+        _Foam("Bọt", Color) = (0.957,0.945,0.902,1)
+        _Sun("Hướng nắng", Vector) = (0.4,0.8,0.3,0)
+        _SunColor("Màu nắng", Color) = (1,0.95,0.84,1)
+        _Chop("Sóng", Float) = 1
+        _ZoneLevel("Số vùng đã sáng", Float) = 0
+        _ZonePulse("Vùng nhấp nháy", Float) = -1
+        _ZoneShow("Hiện vùng", Float) = 0
+        _ZoneColor("Màu vùng", Color) = (1,0.83,0.42,1)
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
+        Pass
+        {
+            Tags { "LightMode"="UniversalForward" }
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            TEXTURE2D(_Field); SAMPLER(sampler_Field); TEXTURE2D(_Paper); SAMPLER(sampler_Paper);
+            CBUFFER_START(UnityPerMaterial)
+                half4 _Shallow, _Mid, _Deep, _Foam, _SunColor, _ZoneColor; float4 _Sun; float _Chop, _ZoneLevel, _ZonePulse, _ZoneShow;
+            CBUFFER_END
+            static const float3 RANGE = float3(0.6, 4.5, 0.35);
+            static const float EDGES[5] = { 0.12, 0.34, 0.56, 2.05, 2.95 };
+            float2 FieldUV(float2 p) { float2 u = (p + 4) / 8; return float2(u.x, 1 - u.y); }
+            struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float2 p:TEXCOORD1; float wave:TEXCOORD2; half fog:TEXCOORD3; };
+            V vert(float4 pos:POSITION)
+            {
+                V o; float3 w = TransformObjectToWorld(pos.xyz); float2 p = float2(-w.x, w.z); float t = _Time.y;
+                float h = sin(p.x * 2.1 + t * 0.9) * 0.012 + sin(-p.y * 2.7 - t * 0.7) * 0.01 + sin((p.x - p.y) * 5.0 + t * 1.6) * 0.004;
+                float2 s = SAMPLE_TEXTURE2D_LOD(_Field, sampler_Field, FieldUV(p), 0).rb;
+                h *= _Chop * lerp(0.16, 1.0, smoothstep(0.05, 0.68, min(s.x, s.y)));
+                w.y += h; o.w = w; o.p = p; o.wave = h; o.hcs = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.hcs.z); return o;
+            }
+            float Layer(float d, float at) { float w = fwidth(d) * 0.75 + 1e-5; return 1 - smoothstep(at - w, at + w, d); }
+            half3 PaperTex(float2 uv) { return SAMPLE_TEXTURE2D(_Paper, sampler_Paper, uv).rgb; }
+            half4 frag(V i):SV_Target
+            {
+                float t = _Time.y; float2 p = i.p; float4 f = SAMPLE_TEXTURE2D(_Field, sampler_Field, FieldUV(p));
+                float dLand = f.r * RANGE.x, dCoast = f.g * RANGE.y, dReef = f.b * RANGE.z;
+                float depth = smoothstep(0.0, 0.55, dLand);
+                float3 col = lerp(_Shallow.rgb, _Mid.rgb, smoothstep(0.03, 0.47, depth));
+                col = lerp(col, _Deep.rgb, smoothstep(0.3, 1.0, depth));
+                col = lerp(col, _Shallow.rgb * 1.08, (1 - smoothstep(0.0, 0.16, dReef)) * 0.85);
+                col = lerp(col, float3(.028, .36, .44), f.a * smoothstep(.018, .11, dLand) * .76);
+                float3 paper = PaperTex(p * 1.1); float wash = PaperTex(p * 1.1 * 0.21 + 0.37).g - 0.5;
+                col *= 1 + (paper.r - 0.5) * 0.14 + wash * 0.38;
+                col = lerp(col, col * float3(1.06, 1.05, 0.96), smoothstep(0.05, 0.3, wash) * 0.5);
+
+                float contour = abs(frac(dLand * 7 + wash * .15) - .5), ink = 1 - smoothstep(.008, .018 + fwidth(dLand) * 6, contour);
+                float2 grid = abs(frac(p) - .5); float ruling = 1 - smoothstep(.001, .002 + fwidth(p.x) + fwidth(p.y), min(grid.x, grid.y));
+                float open = smoothstep(.09, .38, dLand) * (1 - _ZoneShow);
+                col = lerp(col, _Shallow.rgb, (.085 * ruling + .115 * ink) * open);
+                float2 wind = p - float2(3.15, -3.15); float radius = length(wind), pen = max(.003, fwidth(radius));
+                if (radius < .61)
+                {
+                    float a = atan2(wind.y, wind.x), rays = abs(frac(a * 1.27323954 + .5) - .5), reach = .31 + .105 * cos(a * 4);
+                    float star = 1 - smoothstep(.064, .064 + pen, radius * (rays + .16));
+                    float ring = 1 - smoothstep(.003, .003 + pen, min(abs(radius - .46), abs(radius - .39)));
+                    float ticks = step(.425, radius) * step(radius, .49) * step(.80, cos(48 * a));
+                    col = lerp(col, float3(1, .79, .39), max(star * (1 - smoothstep(reach, reach + pen, radius)), max(ring, ticks)) * .68 * open);
+                }
+
+                float3 facet = normalize(cross(ddx(i.w), ddy(i.w))); if (facet.y < 0) facet = -facet;
+                float3 L = normalize(_Sun.xyz); col *= 0.93 + 0.12 * max(dot(facet, L), 0);
+                float3 n = normalize(float3((sin(p.x * 11 + t * 1.7) + sin(p.y * 7 - t * 1.3)) * 0.05 * _Chop, 1, (cos(p.y * 13 + t * 1.5) + cos(p.x * 6 + t)) * 0.05 * _Chop));
+                float3 H = normalize(L + normalize(_WorldSpaceCameraPos - i.w));
+                col += _SunColor.rgb * smoothstep(0.35, 0.45, pow(max(dot(n, H), 0), 180)) * 0.55;
+                float2 sw = p * float2(2.2, 5.5) + float2(t * 0.05, t * 0.02); float stroke = PaperTex(sw * 0.18).g;
+                float band = abs(frac(sw.y * 0.5 + stroke * 1.6) - 0.5);
+                col = lerp(col, 1, (1 - smoothstep(0.012, 0.03, band)) * step(0.66, stroke) * smoothstep(0.3, 0.6, depth) * 0.55);
+                col += i.wave * 0.5;
+
+                float wob = (PaperTex(p * 0.66).g - 0.5) * 0.012, d = dLand + wob, br = sin(t * 1.25);
+                float r1 = 0.012 + 0.003 * br, r2 = 0.032 + 0.006 * sin(t * 1.25 - 0.9), r3 = 0.058 + 0.008 * sin(t * 1.25 - 1.8);
+                float l1 = Layer(d, r1), ring2 = Layer(d, r2) - Layer(d, r2 - 0.007), ring3 = Layer(d, r3) - Layer(d, r3 - 0.004);
+                col *= 1 - ((Layer(d, r1 + 0.005) - l1) + (Layer(d, r2 + 0.004) - Layer(d, r2)) * 0.7) * 0.18;
+                float reefD = dReef + wob * 0.6, reefRing = Layer(reefD, 0.012 + 0.003 * br) - Layer(reefD, 0.004);
+                col = lerp(col, _Foam.rgb * (0.96 + paper.r * 0.08), saturate(max(max(l1, ring2 * 0.95), max(ring3 * 0.7, reefRing * 0.75))));
+
+                if (_ZoneShow > 0 && dLand > 0.0001)
+                {
+                    float idx = 0, edge = 0; for (int k = 0; k < 5; k++) { idx += step(EDGES[k], dCoast); edge = max(edge, 1 - smoothstep(0.0, 0.025, abs(dCoast - EDGES[k]))); }
+                    if (idx < 5)
+                    {
+                        float lit = step(idx, _ZoneLevel - 1), pulse = step(abs(idx - _ZonePulse), 0.1) * (0.35 + 0.35 * sin(t * 4));
+                        col = lerp(col, _ZoneColor.rgb, (lit * (0.32 + 0.1 * (4 - idx) / 4) + pulse) * _ZoneShow);
+                        col = lerp(col, float3(1, 0.93, 0.7), edge * 0.6 * _ZoneShow * step(idx, _ZoneLevel));
+                    }
+                }
+                Light l = GetMainLight(TransformWorldToShadowCoord(i.w)); col *= lerp(0.72, 1, l.shadowAttenuation);
+                return half4(MixFog(col, i.fog), 1);
+            }
+            ENDHLSL
+        }
+    }
+}

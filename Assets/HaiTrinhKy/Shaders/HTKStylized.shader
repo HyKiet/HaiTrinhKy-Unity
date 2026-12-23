@@ -13,6 +13,7 @@ Shader "HTK/Stylized"
         _Wind("Gió lay (m)", Range(0,0.6)) = 0
         _WindFrom("Gió lay từ độ cao (m)", Float) = 0.5
         [Toggle(_FLATUP)] _FlatUp("Mặt đất: coi như phẳng", Float) = 0
+        _Tan("Tan biến (0 rõ, 1 mất hẳn)", Range(0,1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Mặt vẽ", Float) = 2
     }
     SubShader
@@ -20,13 +21,16 @@ Shader "HTK/Stylized"
         Tags { "RenderType"="Opaque" "RenderPipeline"="UniversalPipeline" "Queue"="Geometry" }
         Cull [_Cull]
         HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST; half4 _BaseColor; half4 _ShadeTint;
-            half _Edge; half _Soft; half _Rim; float _Wind; float _WindFrom; half _FlatUp; half _Cull;
+            half _Edge; half _Soft; half _Rim; float _Wind; float _WindFrom; half _FlatUp; half _Cull; half _Tan;
         CBUFFER_END
+        // Đèn dầu trong phòng (HTK.AnhSang đặt); mặc định bằng 0 nên cảnh ngoài trời không đổi
+        float4 _HTKDenViTri; half4 _HTKDenMau;
         struct A { float4 pos:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; half4 col:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         float3 World(A v)
         {
@@ -66,6 +70,8 @@ Shader "HTK/Stylized"
             }
             half4 frag(V i, bool face:SV_IsFrontFace):SV_Target
             {
+                // Tan biến bằng lưới chấm: không phải chuyển vật liệu sang trong suốt
+                if (_Tan > 0) clip(frac(52.9829189 * frac(dot(floor(i.hcs.xy), float2(0.06711056, 0.00583715)))) - _Tan);
                 half3 alb = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * i.col.rgb * _BaseColor.rgb;
                 float3 n = normalize(i.n) * (face ? 1 : -1);
                 #ifdef _FLATUP
@@ -83,6 +89,8 @@ Shader "HTK/Stylized"
                 half3 shade = alb * _ShadeTint.rgb * (amb * 1.05 + 0.10);
                 half3 light = alb * (l.color * lerp(0.86, 1.04, saturate(ndl)) + amb * 0.32);
                 half3 c = lerp(shade, light, lit) * lerp(0.62, 1, ao);
+                float3 toDen = _HTKDenViTri.xyz - i.w; float dDen = length(toDen);
+                c += alb * _HTKDenMau.rgb * (pow(saturate(1 - pow(dDen / 13, 4)), 2) / (3.14159 * pow(max(dDen, 0.3), 1.8))) * (0.35 + 0.65 * smoothstep(-0.1, 0.4, dot(n, toDen / max(dDen, 0.01))));
                 float3 v = normalize(GetWorldSpaceViewDir(i.w));
                 half rim = pow(1 - saturate(dot(n, v)), 4) * _Rim * (0.35 + 0.65 * lit);
                 c += rim * l.color * (alb * 0.6 + 0.2);

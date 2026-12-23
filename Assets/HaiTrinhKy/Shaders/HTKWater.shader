@@ -12,6 +12,7 @@ Shader "HTK/Water"
         _Sky("Trời phản chiếu", Color) = (0.79,0.925,1,1)
         _Foam("Bọt", Color) = (1,1,1,1)
         _SunDir("Hướng mặt trời", Vector) = (0.78,0.16,0.6,0)
+        [Toggle] _TheoCanh("Lấy độ sâu từ vật trong cảnh (không có ảnh độ cao)", Float) = 0
     }
     SubShader
     {
@@ -28,10 +29,11 @@ Shader "HTK/Water"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             TEXTURE2D(_Lagoon); SAMPLER(sampler_Lagoon);
             TEXTURE2D(_HeightMap); SAMPLER(sampler_HeightMap);
             CBUFFER_START(UnityPerMaterial)
-                float4 _Bounds; half4 _Shallow, _Mid, _Deep, _Sky, _Foam; float4 _SunDir;
+                float4 _Bounds; half4 _Shallow, _Mid, _Deep, _Sky, _Foam; float4 _SunDir; float _TheoCanh;
             CBUFFER_END
             struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float fog:TEXCOORD1; };
             V vert(float4 p:POSITION) { V o; o.w = TransformObjectToWorld(p.xyz); o.hcs = TransformWorldToHClip(o.w); o.fog = ComputeFogFactor(o.hcs.z); return o; }
@@ -54,6 +56,11 @@ Shader "HTK/Water"
                 float2 uv = (p - _Bounds.xy) / _Bounds.zw + .5;
                 float2 e = smoothstep(0, .06, uv) * smoothstep(0, .06, 1 - uv); float inside = e.x * e.y;
                 float ground = lerp(-9, SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, saturate(uv)).r, inside);
+                if (_TheoCanh > .5)
+                {
+                    inside = 0; float2 suv = GetNormalizedScreenSpaceUV(i.hcs); float z = SampleSceneDepth(suv);
+                    ground = z == UNITY_RAW_FAR_CLIP_VALUE ? -9 : ComputeWorldSpacePosition(suv, z, UNITY_MATRIX_I_VP).y;
+                }
                 float depth = max(0, i.w.y - ground);
                 float dist = length(_WorldSpaceCameraPos.xz - p);
                 float2 g = grad(p, t) * saturate(1.05 - dist / 240) + (noise(p * 1.6 + t * .7) - .5) * .05 * saturate(1 - dist / 90);

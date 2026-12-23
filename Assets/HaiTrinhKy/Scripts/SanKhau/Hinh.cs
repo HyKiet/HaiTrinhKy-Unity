@@ -35,6 +35,10 @@ namespace HTK
             { var a = new Vector3(n.y, n.z, n.x); var b = Vector3.Cross(n, a); int k = v.Count; v.Add((n - a - b) / 2); v.Add((n - a + b) / 2); v.Add((n + a - b) / 2); v.Add((n + a + b) / 2); t.AddRange(new[] { k, k + 1, k + 2, k + 2, k + 1, k + 3 }); }
             return (v, t);
         });
+        /// <summary>Tấm vuông đứng cạnh 1, có UV</summary>
+        public static Mesh Tam { get { var m = Nho("tam", () => (new() { new(-.5f, -.5f), new(.5f, -.5f), new(-.5f, .5f), new(.5f, .5f) }, new() { 0, 2, 1, 1, 2, 3 })); if (m.uv.Length == 0) m.uv = new Vector2[] { new(0, 0), new(1, 0), new(0, 1), new(1, 1) }; return m; } }
+        /// <summary>Cá bơi về +x, dài chừng 2</summary>
+        public static Mesh Ca => Nho("ca", () => (new() { new(1, 0, 0), new(.1f, .42f, 0), new(.1f, -.36f, 0), new(.2f, 0, .2f), new(.2f, 0, -.2f), new(-.7f, 0, 0), new(-1.2f, .42f, 0), new(-1.15f, -.38f, 0), new(-.25f, .62f, 0) }, new() { 0, 1, 3, 0, 3, 2, 0, 4, 1, 0, 2, 4, 5, 3, 1, 5, 2, 3, 5, 1, 4, 5, 4, 2, 5, 6, 7, 1, 8, 5 }));
         static Mesh cau; public static Mesh Cau { get { if (!cau) { var g = GameObject.CreatePrimitive(PrimitiveType.Sphere); cau = g.GetComponent<MeshFilter>().sharedMesh; Object.Destroy(g); } return cau; } }
 
         public static MeshRenderer Tao(string ten, Mesh m, Material vl, Color mau, Transform cha)

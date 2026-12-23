@@ -21,28 +21,33 @@ namespace HTK
     /// <summary>Mở đầu 1: mất điện, cầm đèn pin rọi ba tủ kính để tìm ba con số (góc nhìn thứ nhất)</summary>
     public class SoiPhong : TrongPhong
     {
-        readonly HashSet<int> thay = new(); readonly Label[] so = new Label[3]; VisualElement vong; Label dem; float dung; int tro = -1; bool het;
+        readonly HashSet<int> thay = new(); VisualElement vong; Label dem; float dung; int tro = -1; bool het, dangHien;
         public override string Khi => "phongToi"; public override bool DungGoiY => het; J Tu(int i) => Nhom("intro", "VITRINES")[i]; static float Giu => Nhom("intro", "REVEAL_MS").F / 1000 * 1.4f;
         public override void Vao()
         {
-            P.SoiDen(); Sfx("click"); Lop.Clear(); for (int i = 0; i < 3; i++) { so[i] = U.L(Lop, "soi-so lora hide", Tu(i)["number"].S); so[i].pickingMode = PickingMode.Ignore; }
+            P.SoiDen(); Sfx("click"); Lop.Clear();
             vong = U.O(Lop, "soi-vong"); vong.pickingMode = PickingMode.Ignore; vong.generateVisualContent += c => { float a = Mathf.Clamp01(dung / Giu); if (a <= 0) return; var p = c.painter2D; p.lineWidth = 6; p.strokeColor = Web.Mau("#ffd98a"); p.BeginPath(); p.Arc(vong.contentRect.center, vong.contentRect.width / 2 - 4, -90, -90 + 360 * a); p.Stroke(); };
             dem = U.L(Lop, "tu-dem lora", ""); dem.pickingMode = PickingMode.Ignore; Dem();
         }
         void Dem() => dem.text = $"◆   Đã tìm {thay.Count}/3 con số   ◆";
         public override void Khung(float dt)
         {
-            if (het) return; int k = P.DangSoi; if (k >= 0 && thay.Contains(k)) k = -1; if (k != tro) { tro = k; dung = 0; } if (k >= 0 && (dung += dt) > Giu) Lo(k);
+            if (het || dangHien) return; int k = P.DangSoi; if (k >= 0 && thay.Contains(k)) k = -1; if (k != tro) { tro = k; dung = 0; } if (k >= 0 && (dung += dt) > Giu) Lo(k);
         }
         public override void Ve(float dt)
         {
-            if (Lop.childCount == 0 || so[0] == null) return; for (int i = 0; i < 3; i++) { bool co = thay.Contains(i); U.Hien(so[i], co); if (co) Dat(so[i], P.hienVat[i].position + Vector3.up * .02f); }
-            U.Hien(vong, tro >= 0 && !g.Thoai.Dang); if (tro >= 0) { Dat(vong, P.hienVat[tro].position + Vector3.up * .55f); vong.MarkDirtyRepaint(); }
+            if (Lop.childCount == 0 || vong == null) return; for (int i = 0; i < 3; i++) P.so[i].tu = i == tro && !g.Thoai.Dang ? Mathf.Clamp01(dung / Giu) : 0;
+            U.Hien(vong, tro >= 0 && !g.Thoai.Dang); if (tro >= 0) { Dat(vong, P.so[tro].transform.position); vong.MarkDirtyRepaint(); }
             void Dat(VisualElement e, Vector3 w) { var p = sk.LenPanel(w); e.style.left = p.x; e.style.top = p.y; }
         }
         void Lo(int k)
         {
-            if (!thay.Add(k)) return; P.ThapTu(k); dung = 0; tro = -1; Sfx("ok"); Dem(); var loi = ND.CacCau(Nhom("narration", "BEATS")["flashlightFound"][Tu(k)["id"].S]); if (thay.Count < 3) { Noi(loi); return; }
+            if (dangHien || !thay.Add(k)) return; dangHien = true; P.so[k].Mo(); Hen(1.9f, () => P.ThapTu(k)); dung = 0; tro = -1; Sfx("ok"); Sfx("rise", .55f); Dem(); Hen(2.7f, () => { dangHien = false; Ke(k); });
+        }
+        /// <summary>Lời kể đợi con số bừng lên xong mới bắt đầu</summary>
+        void Ke(int k)
+        {
+            var loi = ND.CacCau(Nhom("narration", "BEATS")["flashlightFound"][Tu(k)["id"].S]); if (thay.Count < 3) { Noi(loi); return; }
             het = true; loi.AddRange(ND.Nhip("flashlightDone")); Noi(loi, () => Xong());
         }
         public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; Lo(Enumerable.Range(0, 3).First(i => !thay.Contains(i))); }

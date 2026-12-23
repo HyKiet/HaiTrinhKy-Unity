@@ -11,14 +11,14 @@ namespace HTK
     /// </summary>
     public class PhongLuuTru : MonoBehaviour
     {
-        public PlayerController nguoi; public Transform tay, choSoi, bongDoiThu; public Light denPin; public Light[] den; public Renderer[] bongDen, kinh; public Transform[] hienVat; public Renderer[] doiThu; public Material vatBongMuc;
+        public PlayerController nguoi; public Transform tay, choSoi, bongDoiThu; public Light denPin; public Light[] den; public Renderer[] bongDen, kinh; public Transform[] hienVat; public SoHien[] so; public Renderer[] doiThu; public Material vatBongMuc;
         public Vector3 choVao = new(.1f, 0, -1.3f);
         public enum Nhin { DiBo, SoiDen, CanVat }
         public Nhin Kieu { get; private set; }
         [NonSerialized] public MayQuay may;
         /// <summary>Hiện vật đang nằm trong chùm đèn (-1: không có)</summary>
         public int DangSoi { get; private set; } = -1;
-        float hienDoiThu, muonHien, xaThat = 3, chopDen = 1, chopKe = 5; Vector3 canCho, canNhin, tayGoc; float canGoc = 40; Quaternion tayQuay; Vector2 nhinSoi; bool vuaDoi = true, sang; MaterialPropertyBlock mpb; Material muc; Vector3 viTri; Quaternion quay; float goc = 45; const int Nguoi = 1 << 2;
+        float ha, hienDoiThu, muonHien, xaThat = 3, chopDen = 1, chopKe = 5; Vector3 canCho, canNhin, tayGoc; float canGoc = 40; Quaternion tayQuay; Vector2 nhinSoi; bool vuaDoi = true, sang; MaterialPropertyBlock mpb; Material muc; Vector3 viTri; Quaternion quay; float goc = 45; const int Nguoi = 1 << 2;
 
         void Awake()
         {
@@ -30,7 +30,7 @@ namespace HTK
         /// <summary>Bật phòng. sang = điện đã có lại</summary>
         public void Vao(MayQuay m, bool sang)
         {
-            may = m; if (tay.parent != m.transform) tay.SetParent(m.transform, false); DatDen(sang); nguoi.Cancel(); nguoi.Teleport(choVao); nguoi.transform.rotation = Quaternion.identity; nguoi.locked = false; HienDoiThu(false, true); may.gioiXa = new(1.5f, 3.4f); may.gioiNghieng = new(.95f, 1.62f); may.Dat(Vector3.zero, Mathf.PI, 1.3f, 2.9f); xaThat = 2.9f; vuaDoi = true; DiBo();
+            may = m; if (tay.parent != m.transform) tay.SetParent(m.transform, false); DatDen(sang); foreach (var s in so) s.Dat(false); nguoi.Cancel(); nguoi.Teleport(choVao); nguoi.transform.rotation = Quaternion.identity; nguoi.locked = false; HienDoiThu(false, true); may.gioiXa = new(1.5f, 3.4f); may.gioiNghieng = new(.95f, 1.62f); may.Dat(Vector3.zero, Mathf.PI, 1.3f, 2.9f); xaThat = 2.9f; vuaDoi = true; DiBo();
         }
         public void DatDen(bool co)
         {
@@ -72,11 +72,12 @@ namespace HTK
         }
         void KhungDen(Camera cam, float dt)
         {
-            var tia = cam.ScreenPointToRay(may.Chuot); var dich = Physics.Raycast(tia, out var h, 20, ~Nguoi) ? h.point : tia.GetPoint(5); var lac = new Vector3(Mathf.Sin(Time.time * 1.7f), Mathf.Sin(Time.time * 2.3f + 1), 0) * .0025f;
-            tay.localPosition = tayGoc + lac + new Vector3(nhinSoi.x * .03f, nhinSoi.y * .03f, 0); tay.localRotation = Quaternion.Euler(-nhinSoi.y * 10, nhinSoi.x * 14, 0) * tayQuay;
+            // Lúc con số bừng lên: hạ tay, dìu đèn, nhường chỗ cho nó
+            float bung = 0; foreach (var s in so) bung = Mathf.Max(bung, s.Bung); ha = Mathf.MoveTowards(ha, bung, dt * 2.6f); var tia = cam.ScreenPointToRay(may.Chuot); var dich = Physics.Raycast(tia, out var h, 20, ~Nguoi) ? h.point : tia.GetPoint(5); var lac = new Vector3(Mathf.Sin(Time.time * 1.7f), Mathf.Sin(Time.time * 2.3f + 1), 0) * .0025f;
+            tay.localPosition = tayGoc + lac + new Vector3(nhinSoi.x * .03f, nhinSoi.y * .03f - .17f * ha, 0); tay.localRotation = Quaternion.Euler(-nhinSoi.y * 10, nhinSoi.x * 14, 0) * tayQuay;
             denPin.transform.rotation = Quaternion.Slerp(denPin.transform.rotation, Quaternion.LookRotation(dich - denPin.transform.position), 1 - Mathf.Exp(-16 * dt));
             // Pin yếu: thỉnh thoảng chập chờn
-            if ((chopKe -= dt) < 0) { chopKe = UnityEngine.Random.Range(4f, 9f); chopDen = 0; } chopDen = Mathf.Min(1, chopDen + dt * 2.6f); denPin.intensity = 26 * (chopDen < 1 ? .35f + .65f * Mathf.Abs(Mathf.Sin(chopDen * 17)) * chopDen : 1);
+            if ((chopKe -= dt) < 0) { chopKe = UnityEngine.Random.Range(4f, 9f); chopDen = 0; } chopDen = Mathf.Min(1, chopDen + dt * 2.6f); denPin.intensity = 26 * (1 - .82f * ha) * (chopDen < 1 ? .35f + .65f * Mathf.Abs(Mathf.Sin(chopDen * 17)) * chopDen : 1);
             DangSoi = -1; float gan = .42f; var huong = denPin.transform.forward; for (int i = 0; i < hienVat.Length; i++) { var d = hienVat[i].position + Vector3.up * .55f - denPin.transform.position; float t = Vector3.Dot(d, huong); if (t < 0) continue; float x = Vector3.Distance(d, huong * t); if (x < gan) { gan = x; DangSoi = i; } }
         }
 

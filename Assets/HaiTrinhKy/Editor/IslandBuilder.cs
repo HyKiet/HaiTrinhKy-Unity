@@ -61,6 +61,7 @@ namespace HTK.EditorTools
             // Vật xuất từ bản web: MUC = viền mực, SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
             if (slot == "MUC") return model is "SaBan" or "LaBan" ? Mat("M_MucSaBan", "HTK/Muc", m => { m.SetFloat("_PerMeter", .00165f); m.SetFloat("_Min", .0025f); m.SetFloat("_Max", .04f); }) : Mat("M_Muc", "HTK/Muc", null);
             if (slot == "KINH") return PhongBuilder.Kinh(); if (slot.StartsWith("X_")) return PhongBuilder.VatLieuBlender(slot[2..]);
+            if (slot == "SO") return Mat("M_SoSang", "HTK/SoSang", null);
             if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
             if (slot.StartsWith("S_T_")) return Mat("M_Sang" + slot[4..], "HTK/Sang", m => m.SetTexture("_BaseMap", Load<Texture2D>($"Art/Textures/{slot[2..]}.png")));
             if (slot.StartsWith("L_T_")) slot = slot[2..];

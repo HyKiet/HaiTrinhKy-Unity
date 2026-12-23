@@ -44,7 +44,7 @@ namespace HTK
                 var m = ND.Man(td.man); chuong.text = ND.TenManh(td.man); var nhac = LoiNhac(); viecChu.text = nhac; var ten = Hd?.def["title"].S; viecTen.text = ten != null && ten != nhac ? ten : m["title"].S; exp.text = td.exp + " EXP";
                 int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; }
             }
-            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B); meo.EnableInClassList("meo-duoi", bao2B);
+            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); lopHud.EnableInClassList("hud-gon", Hd?.HudGon ?? false); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B); meo.EnableInClassList("meo-duoi", bao2B);
             U.Hien(bao, co && bao.text != "" && Time.unscaledTime - baoLuc < 6);
             bool can = co && Hd != null && Hd.CanCanh; U.Hien(meo, can && !daHieu && !Thoai.Dang); U.Hien(viec, can && Hd.Viec != null && !Thoai.Dang);
             if (can && Hd.Viec != null)

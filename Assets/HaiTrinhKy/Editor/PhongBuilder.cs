@@ -37,6 +37,14 @@ namespace HTK.EditorTools
             // Ba tủ kính của artist: cọc 1836, biển trạm 48860, Toàn đồ 1838
             string[] vat = { "CocGo1836", "Bien48860", "BanDo1838" }; p.hienVat = new Transform[3];
             for (int i = 0; i < 3; i++) { float x = (i - 1) * 1.54f; Hop(Dat("TuKinh", x, 0, 3.52f, 180), new(0, 1.25f, 0), new(1.44f, 2.5f, .85f)); p.hienVat[i] = Dat(vat[i], x, .92f, 3.52f, 180).transform; }
+            // Con số khối nổi trước mỗi hiện vật, ẩn tới khi soi đèn đủ lâu (SoHien)
+            p.so = new SoHien[3];
+            for (int i = 0; i < 3; i++)
+            {
+                var o = new GameObject("So" + i, typeof(SoHien)).transform; o.SetParent(goc, false); o.localPosition = new((i - 1) * 1.54f, 1.17f, 3.19f); var c = o.GetComponent<SoHien>(); var h = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("SoNoi" + i), o); h.transform.localRotation = Quaternion.Euler(0, 180, 0); c.so = h.GetComponentInChildren<Renderer>(); c.so.shadowCastingMode = ShadowCastingMode.Off;
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>()); q.name = "HaoQuang"; q.transform.SetParent(o, false); q.transform.localPosition = new(0, 0, .04f); q.transform.localScale = new(1.25f, 1.05f, 1); c.quang = q.GetComponent<MeshRenderer>(); c.quang.sharedMaterial = Mat("M_HaoQuang", "HTK/HaoQuang", null); c.quang.shadowCastingMode = ShadowCastingMode.Off;
+                c.den = new GameObject("DenSo", typeof(Light)).GetComponent<Light>(); c.den.transform.SetParent(o, false); c.den.transform.localPosition = new(0, .1f, -.12f); c.den.type = LightType.Point; c.den.color = Hex("#FFC060"); c.den.range = 1.5f; c.den.shadows = LightShadows.None; c.den.enabled = false; c.vatDom = Mat("M_Sang", "HTK/Sang", null); p.so[i] = c; (c.coYen, c.coBung) = i == 0 ? (1.45f, 2.5f) : i == 1 ? (1.1f, 1.2f) : (1.15f, 1.3f); if (i == 1) c.cao = .5f; /* bay ra từ đúng con số trên biển */
+            }
             // Bàn nghiên cứu và đồ trên bàn
             const float bz = .95f, mat = .79f; Hop(Dat("BanNghienCuu", 0, 0, bz, 180), new(0, .4f, 0), new(2.12f, .8f, .94f)); Dat("Tham", 0, 0, .55f, 90);
             Dat("SoHaiTrinh", -.62f, mat, bz - .05f, 172); Dat("LaBanKy", 0, mat, bz, 180); Dat("TaiLieu", .55f, mat, bz - .05f, 168); Dat("But", .82f, mat, bz - .12f, 200); Dat("LoMuc", .86f, mat, bz + .2f, 180); Dat("CuonGiay", -.55f, mat, bz + .3f, 265); Dat("MayTinhBang", .2f, mat, bz - .3f, 184);

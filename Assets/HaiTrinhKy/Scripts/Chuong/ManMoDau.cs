@@ -9,22 +9,23 @@ namespace HTK
     /// <summary>Mở đầu 2: đặt ba mảnh đồng vào la bàn, sa bàn dâng lên</summary>
     public class LaBanDong : HoatDong
     {
-        Label dem; VisualElement b; Label[] manh, khe; bool xong; float cho = 12;
+        VisualElement b; Label[] khe; VisualElement[] cham; bool xong; float cho = 12; int goiY; public override bool HudGon => true;
         public override bool AnHud => xong; public override bool DungGoiY => xong;
         public override void Vao()
         {
-            sk.MoLaBan(true); b = Bang(); U.L(b, "", "Bấm một mảnh đồng trên bàn, rồi bấm vào khe có hình khắc cùng ý nghĩa."); dem = U.L(b, "b", "Đã khớp 0/3 mảnh"); var c = Nhom("intro", "COMPASS");
-            Label Nhan(string s, string lop) { var l = U.L(Lop, "nhan-giay b " + lop, s); return l; } manh = c["items"].Select((x, i) => { var l = Nhan(x["label"].S, "nhan-dong"); l.RegisterCallback<ClickEvent>(_ => sk.ChonManh(i)); return l; }).ToArray(); khe = c["slots"].Select((x, i) => { var l = Nhan(x["label"].S, ""); l.RegisterCallback<ClickEvent>(_ => sk.DatVaoKhe(i)); return l; }).ToArray();
-            sk.LaBanSai = i => { Sai("compass:" + c["items"][i]["id"].S); BaoSai(b, Loi); }; sk.LaBanDung = () => { BaoSai(b, null); dem.text = $"Đã khớp {sk.SoManh}/3 mảnh"; if (sk.SoManh == 3) { xong = true; Lop.Clear(); } }; sk.LaBanMo = Ket;
+            sk.MoLaBan(true); Buoc = ND.G["laBan"]["buoc"].S; Lop.Clear(); b = U.O(Lop, "la-ban-bao"); b.pickingMode = PickingMode.Ignore; var h = U.O(Lop, "la-ban-cham"); h.pickingMode = PickingMode.Ignore; cham = Enumerable.Range(0, 3).Select(_ => U.O(h, "cham")).ToArray(); var c = Nhom("intro", "COMPASS");
+            // Tên hình chỉ hiện khi trỏ vào khe hoặc khi hải âu gợi ý, để màn hình thoáng
+            khe = c["slots"].Select(x => { var l = U.L(Lop, "nhan-giay b hide", x["label"].S); l.pickingMode = PickingMode.Ignore; return l; }).ToArray();
+            sk.LaBanSai = i => { Sai("compass:" + c["items"][i]["id"].S); BaoSai(b, Loi); }; sk.LaBanDung = () => { BaoSai(b, null); for (int i = 0; i < 3; i++) cham[i].EnableInClassList("cham-xong", i < sk.SoManh); if (sk.SoManh == 3) { xong = true; Lop.Clear(); } }; sk.LaBanMo = Ket;
         }
         void Ket() { sk.LaBanMo = null; Hen(1.8f, () => Xong()); }
         public override void Ve(float dt)
         {
-            if (xong || Lop.childCount == 0) return; void Dat(Label l, Vector3 p, bool co) { U.Hien(l, co); if (!co) return; var q = sk.LenPanel(p); l.style.left = q.x; l.style.top = q.y - 26; }
-            for (int i = 0; i < 3; i++) { Dat(manh[i], sk.ChoManh(i), !sk.ManhDaDat(i)); manh[i].EnableInClassList("nhan-chinh", sk.ManhDangCam == i); Dat(khe[i], sk.ChoKhe(i), !g.Thoai.Dang); }
+            if (xong || Lop.childCount == 0) return; void Dat(Label l, Vector3 p, bool co) { U.Hien(l, co); if (!co) return; var q = sk.LenPanel(p); l.style.left = q.x; l.style.top = q.y - 62; }
+            int tro = sk.KheDangTro; for (int i = 0; i < 3; i++) Dat(khe[i], sk.ChoKhe(i), !g.Thoai.Dang && (tro == i || goiY > 0 && !sk.KheDaDat(i)));
         }
         public override void Khung(float dt) { if (xong && (cho -= dt) < 0) { cho = 99; Xong(); } }
-        public override void DoiGoiY(int muc) { }
+        public override void DoiGoiY(int muc) => goiY = muc;
         public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; sk.HaiAuDatHet(); }
         public override void Roi() { sk.LaBanSai = null; sk.LaBanDung = sk.LaBanMo = null; }
         public void Bot() { var c = Nhom("intro", "COMPASS"); for (int i = 0; i < 3; i++) if (!sk.ManhDaDat(i)) { sk.ChonManh(i); for (int s = 0; s < 3; s++) if (c["slots"][s]["accepts"].S == c["items"][i]["id"].S) sk.DatVaoKhe(s); return; } }

@@ -283,8 +283,79 @@ def phong():
         h.cau(.03, .03, .03, DONG, '#ffe2a0', M @ T(s * .06, -.09, 1.08), u=8, v=6)
     h.xong(goc=30)
 
+# ---------- La bàn: ba hốc đồng, ba mảnh đồng; và ba con số khối nổi trong tủ kính ----------
+VANG, DONGTOI, REU, NGA, SON_DO = '#ffd98a', '#8a5a2a', '#123f42', '#fff1cf', '#b8372a'
+def tam_noi(h, ds, day, slot, mau, M=None, **k):
+    """Hình phẳng (điểm x, y) đùn dày lên theo z"""
+    b = bmesh.new(); vs = [b.verts.new((x, y, 0)) for x, y in ds]; f = b.faces.new(vs); r = bmesh.ops.extrude_face_region(b, geom=[f]); bmesh.ops.translate(b, vec=(0, 0, day), verts=[v for v in r['geom'] if isinstance(v, bmesh.types.BMVert)])
+    bmesh.ops.recalc_face_normals(b, faces=b.faces); b.normal_update(); b.faces.index_update(); h.nhap(b, slot, mau, M, toi=.35, tran=.03, **k)
+def chu_noi(h, chu, cao, rong, day, slot, mau, M=None, vat=.1, uv01=False):
+    """Chữ khối Lora Bold, giữa gốc; cao tới đa và rộng tối đa theo mét"""
+    c = bpy.data.curves.new('chu', 'FONT'); c.body = chu; c.font = bpy.data.fonts.load(os.path.abspath(os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Fonts', 'Lora-Bold.ttf'))); c.extrude = .5; c.bevel_depth = 0; c.resolution_u = 5; c.fill_mode = 'BOTH'
+    o = bpy.data.objects.new('chu', c); bpy.context.scene.collection.objects.link(o); bpy.context.view_layer.update(); m = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); b = bmesh.new(); b.from_mesh(m); bpy.data.objects.remove(o)
+    x0, x1 = min(v.co.x for v in b.verts), max(v.co.x for v in b.verts); y0, y1 = min(v.co.y for v in b.verts), max(v.co.y for v in b.verts); k = min(cao / (y1 - y0), rong / (x1 - x0)); W, H = (x1 - x0) * k, (y1 - y0) * k
+    for v in b.verts: v.co = V(((v.co.x - (x0 + x1) / 2) * k, (v.co.y - (y0 + y1) / 2) * k, (v.co.z + .5) * day))
+    bmesh.ops.remove_doubles(b, verts=b.verts, dist=1e-5)
+    canh = [e for e in b.edges if len(e.link_faces) == 2 and e.calc_face_angle(0) > 1.2 and all(v.co.z > day * .9 for v in e.verts)]
+    if vat: bmesh.ops.bevel(b, geom=canh, offset=vat * min(day, H * .06), segments=1, affect='EDGES', profile=.5, clamp_overlap=True)
+    b.normal_update(); b.faces.index_update(); h.nhap(b, slot, mau, M, toi=0 if uv01 else .3, tran=0, uv=(lambda p, f: ((p.x + W / 2) / W, (p.y + H / 2) / H)) if uv01 else None)
+def khe_dong(i):
+    def dung():
+        h = Hinh(f'KheDong{i}'); Z = T(0, 0, -.012)
+        h.tien([(.192, 0), (.196, .012), (.19, .02), (.174, .024), (.17, .02), (.166, .0015)], DONG, '#d99a4e', Z, n=48)
+        for j in range(24):   # cánh sen quanh miệng hốc, xen hạt châu
+            a = 2 * pi * j / 24; h.cau(.0125, .0195, .0085, DONG, VANG if j % 2 else '#e8ab5a', Z @ T(math.cos(a) * .1815, math.sin(a) * .1815, .022, rz=a - pi / 2), u=8, v=6, meo=lambda c: (c.x * (1 - .55 * max(0, c.y / .0195)), c.y, c.z)); a += pi / 24; h.cau(.0045, .0045, .0045, DONG, NGA, Z @ T(math.cos(a) * .167, math.sin(a) * .167, .025), u=6, v=5)
+        h.vong(.156, .0072, DONG, VANG, Z @ T(0, 0, .021), n=48, m=6)
+        for j in range(48): a = 2 * pi * j / 48; h.cau(.0085, .0032, .0032, DONG, '#fff0c0', Z @ T(math.cos(a) * .156, math.sin(a) * .156, .0275, rz=a + .75), u=6, v=4)   # vân dây thừng
+        h.tien([(.15, .002), (.15, .0045)], 'VC', REU, Z, n=48); h.vong(.139, .0022, DONG, VANG, Z @ T(0, 0, .0055), n=48, m=5); h.tien([(.1335, .004), (.1335, .0062)], 'VC', '#2f8f88', Z, n=48)
+        for j in range(12): a = 2 * pi * j / 12; h.hop(.0022, .011, .0025, DONG, VANG, Z @ T(math.cos(a) * .1255, math.sin(a) * .1255, .006, rz=a - pi / 2), vat=0)
+        M = Z @ T(0, 0, .006); D = .0085
+        if i == 0:   # ba cọc gỗ cắm trên cồn cát
+            for x, c, ng in ((-.043, .098, .1), (0, .128, 0), (.043, .098, -.1)):
+                N = M @ T(x, -.052, 0, rz=ng); tam_noi(h, [(-.0135, 0), (.0135, 0), (.0135, c - .016), (.004, c), (-.0135, c - .01)], D, 'VC', '#e9b46a', N)
+                for k in range(3): h.hop(.013, .0042, .002, 'VC', '#6a3a1c', N @ T(0, .034 + k * .018, D), vat=0)
+                h.hop(.03, .006, .0025, DONG, VANG, N @ T(0, .022, D - .001), vat=0)
+            tam_noi(h, [(-.086, -.05), (-.05, -.036), (0, -.03), (.05, -.036), (.086, -.05), (.06, -.062), (-.06, -.062)], D + .001, DONG, VANG, M)
+        elif i == 1:   # hải đăng tỏa sáng trên mỏm đá
+            tam_noi(h, [(-.024, -.05), (.024, -.05), (.0135, .042), (-.0135, .042)], D, 'VC', NGA, M)
+            for y, w in ((-.036, .0225), (-.006, .0185), (.024, .0155)): h.hop(w * 2, .013, .0022, 'VC', SON_DO, M @ T(0, y, D - .0006), vat=0)
+            h.hop(.042, .007, D + .002, DONG, VANG, M @ T(0, .045, 0), vat=0); h.hop(.02, .02, D, 'VC', '#ffe9a0', M @ T(0, .058, 0), vat=0); tam_noi(h, [(-.017, .068), (.017, .068), (0, .087)], D + .001, 'VC', SON_DO, M)
+            for s in (-1, 1):
+                for g in (-.3, .02, .34): tam_noi(h, [(0, -.0016), (.062, -.0085), (.062, .0085), (0, .0016)], .0035, DONG, VANG, M @ T(s * .02, .058, 0, rz=(g if s > 0 else pi - g)))
+            tam_noi(h, [(-.062, -.07), (.062, -.07), (.044, -.05), (.018, -.044), (-.02, -.046), (-.046, -.054)], D + .001, 'VC', '#7a5a42', M)
+        else:   # cuộn bản đồ mở, có đường bờ và dấu chỗ
+            tam_noi(h, [(-.066, -.044), (.066, -.044), (.066, .046), (-.066, .046)], D - .003, 'VC', '#f3dcaa', M)
+            for y in (-.05, .052):
+                h.ong([((-.078, y, .006), .0115, .0115), ((.078, y, .006), .0115, .0115)], 'VC', '#e2bd7c', M, n=10)
+                for x in (-.084, .084): h.cau(.0085, .0085, .0085, DONG, VANG, M @ T(x, y, .006), u=8, v=6)
+            bo = [(-.03, .036), (-.04, .022), (-.022, .008), (-.012, -.008), (-.02, -.024), (-.036, -.034)]; h.ong([((x, y, D - .002), .0028, .0022) for x, y in bo], 'VC', '#5b2f16', M, n=5)
+            for x, y in ((.018, .012), (.03, .004), (.022, -.004)): h.cau(.0042, .0042, .003, 'VC', SON_DO, M @ T(x, y, D - .002), u=7, v=5)
+            for x, y in ((.024, -.026), (.034, -.031)): h.cau(.0036, .0036, .003, 'VC', SON_DO, M @ T(x, y, D - .002), u=7, v=5)
+        if i < 2:
+            for k, y in enumerate((-.086, -.098)):
+                for j in range(7 - 2 * k): h.vong(.0088, .0015, DONG, VANG, Z @ T((j - 3 + k) * .0185, y, .0072), n=7, m=4, cung=pi)
+        h.xong(goc=35)
+    return dung
+def manh_dong(i):
+    def dung():
+        h = Hinh(f'ManhDong{i}'); so = ('10', '48860', '1838')[i]; Z = T(0, 0, -.025)
+        h.tien([(.121, 0), (.127, .005), (.127, .029), (.121, .036), (.109, .037), (.1065, .031)], DONG, '#dc9d52', Z, n=48)
+        for j in range(48): a = 2 * pi * j / 48; h.hop(.0055, .005, .02, DONG, VANG if j % 2 else DONGTOI, Z @ T(math.cos(a) * .1275, math.sin(a) * .1275, .007, rz=a - pi / 2), vat=0)
+        h.tien([(.107, .03), (.107, .0315)], 'VC', '#17494a', Z, n=48); h.vong(.115, .004, DONG, '#fff0c0', Z @ T(0, 0, .0375), n=48, m=5); h.vong(.088, .0016, DONG, VANG, Z @ T(0, 0, .0318), n=40, m=4)
+        for j in range(20):   # vành sóng vảy cá
+            a = 2 * pi * j / 20; N = Z @ T(math.cos(a) * .0975, math.sin(a) * .0975, .0312, rz=a - pi / 2); h.vong(.0088, .0014, DONG, VANG, N, n=7, m=4, cung=pi); h.vong(.0045, .0011, DONG, '#e8ab5a', N, n=5, m=4, cung=pi)
+        chu_noi(h, so, .082, .152 if i else .12, .0105, DONG, '#fff0c0', Z @ T(0, .002, .031))
+        for y in (.058, -.056):   # hoa văn thoi trên dưới con số
+            for x in (-.02, 0, .02): k = .0062 if x == 0 else .004; tam_noi(h, [(-k, 0), (0, -k), (k, 0), (0, k)], .004, 'VC' if x == 0 else DONG, SON_DO if x == 0 else VANG, Z @ T(x, y, .031))
+        h.xong(goc=35)
+    return dung
+def so_noi(i):
+    def dung(): h = Hinh(f'SoNoi{i}'); chu_noi(h, ('10', '48860', '1838')[i], .21, .74, .035, 'SO', '#ffffff', T(rx=pi / 2), vat=.16, uv01=True); h.xong(goc=30)
+    return dung
+
 DS = {'ThucTapSinh': thuc_tap_sinh, 'DaiDienPhanBien': dai_dien_phan_bien, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung, 'MayTinhBang': may_tinh_bang,
-      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong}
+      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
+      **{f'KheDong{i}': khe_dong(i) for i in range(3)}, **{f'ManhDong{i}': manh_dong(i) for i in range(3)}, **{f'SoNoi{i}': so_noi(i) for i in range(3)}}
 
 def chup(ten):
     s = bpy.context.scene; s.render.engine = 'BLENDER_WORKBENCH'; s.display.shading.light = 'STUDIO'; s.display.shading.color_type = 'VERTEX'; s.display.shading.show_cavity = True; s.view_settings.view_transform = 'Standard'

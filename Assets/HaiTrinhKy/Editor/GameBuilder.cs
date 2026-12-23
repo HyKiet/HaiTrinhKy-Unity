@@ -39,7 +39,14 @@ namespace HTK.EditorTools
                 var n = p["ten"].S; var nut = new GameObject(n).transform; nut.SetParent(goc.transform, false); var q = p["quat"];
                 nut.SetLocalPositionAndRotation(Web.T3(p["pos"][0].F, p["pos"][1].F, p["pos"][2].F), new Quaternion(q[0].F, -q[1].F, -q[2].F, q[3].F));
                 foreach (var hau in new[] { "", "__muc" }) if (con.TryGetValue(n + hau, out var v)) { v.SetParent(nut, true); v.name = hau == "" ? "Hinh" : "Vien"; if (hau != "") v.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off; }
-                if (n.StartsWith("LaBan_Manh")) foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Take(1).ToArray(); // bỏ tấm chữ của web, số hiện bằng nhãn
+                // Hốc và mảnh đồng của la bàn: thay khối của bản web bằng khối chạm nổi (Tools/dung-hinh-tam.py)
+                if (n.StartsWith("LaBan_Khe") || n.StartsWith("LaBan_Manh"))
+                {
+                    for (int i = nut.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(nut.GetChild(i).gameObject);
+                    var h = (GameObject)PrefabUtility.InstantiatePrefab(Prefab((n.StartsWith("LaBan_Khe") ? "KheDong" : "ManhDong") + n[^1]), nut); h.name = "Hinh"; h.transform.localScale = Vector3.one * 1.25f;
+                    // Khe nhô hẳn lên mặt la bàn và dạt ra ngoài một chút cho đủ chỗ
+                    if (n.StartsWith("LaBan_Khe")) { h.transform.localPosition = Vector3.up * .022f; var cu = nut.localPosition; var ra = new Vector3(cu.x, 0, cu.z).normalized * .575f; nut.localPosition = new(ra.x, cu.y, ra.z); }
+                }
                 if (n == "Cay") foreach (var r in nut.GetComponentsInChildren<Renderer>()) r.sharedMaterials = r.sharedMaterials.Select(m => m.name == "M_MauDinh" ? Mat("M_CayLa", "HTK/Stylized", null) : m).ToArray();
                 ds.Add(nut);
             }
@@ -90,10 +97,12 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.doDao = new[] { "CayPhongBa", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
+
+            sk.vatQuang = Mat("M_HaoQuang", "HTK/HaoQuang", null); sk.vatMatCat = Mat("M_MatCat", "HTK/MatCat", m => m.SetTexture("_Strokes", Load<Texture2D>("Art/Textures/T_NetSong.png")));
 
             sk.phong = PhongBuilder.Dung(canh);
 

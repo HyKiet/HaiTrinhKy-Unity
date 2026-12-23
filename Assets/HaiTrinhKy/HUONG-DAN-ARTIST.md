@@ -33,6 +33,9 @@ Danh sách ở `Data/hang-muc.json`, mỗi món có mã (A01–A16 nhân vật v
 
 Tủ kính, ba hiện vật, bàn, Sổ, la bàn, tay cầm đèn pin lấy từ các file `.blend` trong `ArtSource`. Sửa file `.blend` xong thì chạy `Tools/xuat-phong.py` (lệnh ghi ở đầu file) để xuất lại, file gốc không bị đụng tới.
 Kệ, ghế, đèn, tranh, vỏ phòng, Thực tập sinh và Đại diện phản biện đang là hình tạm.
+Ba con số nổi trong tủ kính là `SoNoi0`, `SoNoi1`, `SoNoi2` (10, 48860, 1838); ánh sáng và bụi vàng do code lo.
+
+Màn khôi phục la bàn: ba khe đồng là `KheDong0` (cọc gỗ), `KheDong1` (hải đăng), `KheDong2` (bản đồ), ba mảnh số là `ManhDong0`, `ManhDong1`, `ManhDong2`. Tất cả là hình tạm dựng bằng `Tools/dung-hinh-tam.py`, thay bằng FBX cùng tên trong `Art/Models` là được.
 
 ## Các cảnh khác (sa bàn, la bàn, trạm bão, dựng bia, đảo xanh, hải trình)
 

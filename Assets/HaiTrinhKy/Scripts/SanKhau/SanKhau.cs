@@ -23,7 +23,7 @@ namespace HTK
     public partial class SanKhau : MonoBehaviour
     {
         public Canh saBan, laBan, tramBao, dungBia, daoXanh, haiTrinh; public GameObject bienDao; public MayQuay may; public Light nang;
-        public MeshRenderer bien, bienHaiTrinh; public Transform ghe; public GameObject[] doDao; public Material vatSang, vatLieu, vatMo; [NonSerialized] public Transform haiDangTia;
+        public MeshRenderer bien, bienHaiTrinh; public Transform ghe; public GameObject[] doDao; public Material vatSang, vatLieu, vatMo, vatQuang, vatMatCat; [NonSerialized] public Transform haiDangTia;
         [NonSerialized] public VisualElement lopNhan;
         [NonSerialized] public GameAudio am;
         public San Dang { get; private set; } = San.Ban;

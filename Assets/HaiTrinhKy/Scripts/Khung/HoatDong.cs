@@ -41,6 +41,8 @@ namespace HTK
         /// <summary>Phím Cách khi không có ai nói</summary>
         public virtual void PhimCach() { }
         public virtual bool AnHud => false;
+        /// <summary>Thu băng nhiệm vụ thành một dòng nhỏ, nhường chỗ cho cảnh</summary>
+        public virtual bool HudGon => false;
 
         public void Sai(string loi) => td.Sai(id, loi);
         protected void Xong(float chinhXac = 0) => g.XongViec(this, chinhXac, nhoGiup);

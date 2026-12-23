@@ -30,11 +30,11 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/Data/hang-muc.json` | 48 hạng mục của chị Linh. Menu `Hải Trình Ký > Kiểm tra model của artist` báo cái nào đã thay |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
 | `…/Editor/GameBuilder.cs`, `IslandBuilder.cs` | Sinh cảnh Game; sinh cảnh 1B, vật liệu, prefab |
-| `…/HUONG-DAN-ARTIST.md` | Cách thay model, quy ước xương và vật liệu |
+| `…/HUONG-DAN-ARTIST.md` | **Phong cách chung** của game (stylized vẽ tay, tô bóng kiểu anime): đọc trước khi làm hình. Cách thay model, quy ước xương và vật liệu |
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
 | `…/Data/sa-ban.json` | Chỗ đứng của đảo và công trình trên sa bàn, do `Tools/dung-sa-ban.py` sinh từ bản đồ thật, gộp đè lên `Data/Web`. Không sửa tay |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-cay.py` dựng cây, `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 

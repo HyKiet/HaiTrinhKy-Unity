@@ -9,6 +9,20 @@ Mở `Assets/HaiTrinhKy/Scenes/Ch1B_DaoHoangSa`, bấm Play.
 
 Miếu, bình phong và bia đá bị ẩn khi bấm Play, vì người chơi phải tự dựng. Lúc chưa Play thì thấy đủ.
 
+## Phong cách chung
+
+Tên gọi: **stylized hand-painted, tô bóng kiểu anime (anime / cel-shaded)**. Từ khóa tìm ảnh mẫu: "stylized environment", "Genshin Impact environment", "Zelda Breath of the Wild". Mọi model, cũ hay mới, theo các điểm sau:
+
+- **Khối**: to, tròn, ít chi tiết vụn; nhìn bóng đen của vật là nhận ra. Phóng đại nhẹ so với đời thật.
+- **Cạnh**: luôn vát mềm, pháp tuyến mượt (shade smooth). Không để lộ từng mặt tam giác. Riêng núi trên sa bàn được giữ mặt phẳng.
+- **Bóng**: hai mảng sáng, tối rõ; mảng sáng ngả vàng ấm, mảng tối ngả xanh tím, không ngả đen.
+- **Màu**: tươi, ít sắc, chuyển từ sáng ở đỉnh xuống đậm ở chân vật. Nước chia thành vài dải màu.
+- **Bề mặt**: vệt cọ to và nhẹ. Không dùng ảnh chụp, không vân nhỏ li ti.
+- **Lá, bụi, hoa**: từng cụm phồng ghép từ nhiều thẻ lá, giữa các cụm có khoảng hở.
+- **Không viền đen** quanh vật.
+
+Bản đồ và tư liệu lịch sử giữ đúng nội dung, chỉ cách vẽ là theo phong cách này.
+
 ## Thay một model
 
 1. Xuất FBX từ Blender, mặt trước hướng về -Y, đơn vị mét, gốc tọa độ ở chân vật.
@@ -48,12 +62,14 @@ Mỗi cảnh là một file, khối hình đang lấy tạm từ bản web:
 
 Lưu file `.blend` lại. Đừng chạy `Tools/xuat-canh-3d.mjs` cho cảnh đã sửa tay, vì nó ghi đè cả hai file.
 
-## Sa bàn và cây
+## Sa bàn, cây, bụi, hoa, đá
 
-- Đất liền, đảo, rạn trên sa bàn là `Art/Models/SaBanDat.fbx`, dựng từ bản đồ thật bằng `Tools/dung-sa-ban.py` (cách chạy ghi ở đầu file). Vị trí theo tỉ lệ thật; Hoàng Sa phóng to và các đảo nổi vẽ to hơn thật để nhìn được.
-- Cây là hình tạm dựng bằng `Tools/dung-cay.py`: `CayPhongBa`, `CayPhongBa2`, `CayBangVuong`, và `CayNho` cho sa bàn. Thay bằng FBX cùng tên.
-- Tán lá dùng shader `HTK/La`, vật liệu `M_La` (cây lớn) và `M_LaSaBan` (sa bàn). Đổi màu lá ở `Sắc 1`, `Sắc 2`, `Màu hoa`; ảnh lá là `T_La`.
-- Model không có viền đen.
+Tất cả là hình tạm do script dựng, cách chạy ghi ở đầu mỗi file. Thay bằng FBX cùng tên là được.
+
+- Sa bàn: `SaBanDat.fbx`, dựng bằng `Tools/dung-sa-ban.py`. Vị trí và dáng bờ biển lấy từ bản đồ thật, còn hình thì vẽ kiểu đồ chơi: đảo to hơn thật, vài đảo xê nhẹ cho khỏi dính nhau, núi và sông tượng trưng. Không dùng để đo đạc.
+- Cây: `CayPhongBa`, `CayPhongBa2`, `CayBangVuong`, `CayNho` (cho sa bàn), dựng bằng `Tools/dung-cay.py`.
+- Bụi, hoa, cỏ, đá: `BuiThap`, `MuongBien`, `CoCat`, `SanHo` (đá ven bờ) ở cảnh 1B; `CoCayDaoXanh`, `CoCayDungBia`, `CoCayTramBao` ở ba cảnh kia. Dựng bằng `Tools/dung-co-da.py`, chỗ đứng từng bụi, từng hòn nằm trong `Tools/cho-co-cay.json`.
+- Lá dùng shader `HTK/La`: `M_La` (cây lớn), `M_LaBui` (bụi), `M_Co` (cỏ), `M_LaSaBan` (sa bàn). Đổi màu ở `Sắc 1`, `Sắc 2`, `Màu hoa`; ảnh lá là `T_La`.
 
 ## Màu và vật liệu
 

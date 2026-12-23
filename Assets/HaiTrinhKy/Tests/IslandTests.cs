@@ -7,7 +7,7 @@ namespace HTK.Tests
 {
     public class IslandTests
     {
-        static IslandContent Content() => IslandContent.Load(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/ch1b.json"));
+        static IslandContent Content() => IslandContent.Load(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json"));
         static IslandState CoreDone()
         {
             var s = new IslandState(4); s.ReceiveOrder(); s.Record("mieu"); s.Record("bia"); s.FinishInscription();

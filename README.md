@@ -27,7 +27,7 @@ Artist: chỉ cần làm mục 1 và 2 dưới đây, rồi đọc [HUONG-DAN-AR
 
 ```powershell
 git lfs install
-git clone <địa chỉ repo> HaiTrinhKy
+git clone https://github.com/HyKiet/HaiTrinhKy-Unity.git HaiTrinhKy
 cd HaiTrinhKy
 unity open .
 ```

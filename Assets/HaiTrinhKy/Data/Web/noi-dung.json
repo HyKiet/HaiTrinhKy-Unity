@@ -1,0 +1,4082 @@
+{
+ "archipelago": {
+  "BOARD": 8,
+  "HALF": 4,
+  "SEA_Y": 0.1,
+  "ISLANDS": [
+   {
+    "id": "ly-son",
+    "name": "Lý Sơn (Cù Lao Ré)",
+    "group": "ven-bo",
+    "x": -1.165599999999997,
+    "z": -2.085000000000001,
+    "r": 0.11,
+    "kind": "island",
+    "featured": true
+   },
+   {
+    "id": "con-dao",
+    "name": "Côn Đảo",
+    "group": "ven-bo",
+    "x": -2.7280000000000033,
+    "z": 2.94,
+    "r": 0.12,
+    "kind": "island"
+   },
+   {
+    "id": "hoang-sa",
+    "name": "Đảo Hoàng Sa (Pattle)",
+    "group": "hoang-sa",
+    "x": 0.3,
+    "z": -2.7,
+    "r": 0.21,
+    "kind": "island",
+    "featured": true
+   },
+   {
+    "id": "quang-anh",
+    "name": "Quang Ảnh",
+    "group": "hoang-sa",
+    "x": -0.02,
+    "z": -2.45,
+    "r": 0.09,
+    "kind": "island"
+   },
+   {
+    "id": "huu-nhat",
+    "name": "Hữu Nhật",
+    "group": "hoang-sa",
+    "x": 0.14,
+    "z": -2.22,
+    "r": 0.08,
+    "kind": "cay"
+   },
+   {
+    "id": "duy-mong",
+    "name": "Duy Mộng",
+    "group": "hoang-sa",
+    "x": 0.62,
+    "z": -2.28,
+    "r": 0.09,
+    "kind": "island"
+   },
+   {
+    "id": "quang-hoa",
+    "name": "Quang Hòa",
+    "group": "hoang-sa",
+    "x": 0.86,
+    "z": -2.56,
+    "r": 0.1,
+    "kind": "island"
+   },
+   {
+    "id": "luoi-liem",
+    "group": "hoang-sa",
+    "x": 0.42,
+    "z": -2.5,
+    "r": 0.36,
+    "kind": "reef"
+   },
+   {
+    "id": "phu-lam",
+    "name": "Phú Lâm",
+    "group": "hoang-sa",
+    "x": 1.36,
+    "z": -3.1,
+    "r": 0.17,
+    "kind": "island",
+    "featured": true
+   },
+   {
+    "id": "dao-cay",
+    "name": "Đảo Cây",
+    "group": "hoang-sa",
+    "x": 1.12,
+    "z": -3.42,
+    "r": 0.08,
+    "kind": "island"
+   },
+   {
+    "id": "dao-bac",
+    "group": "hoang-sa",
+    "x": 1.46,
+    "z": -3.5,
+    "r": 0.06,
+    "kind": "cay"
+   },
+   {
+    "id": "tri-ton",
+    "name": "Tri Tôn",
+    "group": "hoang-sa",
+    "x": 0.18,
+    "z": -1.85,
+    "r": 0.06,
+    "kind": "cay"
+   },
+   {
+    "id": "hs-ran-1",
+    "group": "hoang-sa",
+    "x": 1.7,
+    "z": -2.6,
+    "r": 0.13,
+    "kind": "reef"
+   },
+   {
+    "id": "song-tu-tay",
+    "name": "Song Tử Tây",
+    "group": "truong-sa",
+    "x": 2.05,
+    "z": 0.75,
+    "r": 0.14,
+    "kind": "island",
+    "featured": true
+   },
+   {
+    "id": "son-ca",
+    "name": "Sơn Ca",
+    "group": "truong-sa",
+    "x": 2.58,
+    "z": 1.32,
+    "r": 0.1,
+    "kind": "island"
+   },
+   {
+    "id": "nam-yet",
+    "name": "Nam Yết",
+    "group": "truong-sa",
+    "x": 2.24,
+    "z": 1.56,
+    "r": 0.13,
+    "kind": "island"
+   },
+   {
+    "id": "sinh-ton",
+    "name": "Sinh Tồn",
+    "group": "truong-sa",
+    "x": 2.06,
+    "z": 2.05,
+    "r": 0.13,
+    "kind": "island"
+   },
+   {
+    "id": "gac-ma",
+    "name": "Gạc Ma",
+    "group": "truong-sa",
+    "x": 1.7,
+    "z": 2.36,
+    "r": 0.12,
+    "kind": "reef"
+   },
+   {
+    "id": "co-lin",
+    "name": "Cô Lin",
+    "group": "truong-sa",
+    "x": 1.96,
+    "z": 2.58,
+    "r": 0.1,
+    "kind": "reef"
+   },
+   {
+    "id": "len-dao",
+    "name": "Len Đao",
+    "group": "truong-sa",
+    "x": 2.32,
+    "z": 2.46,
+    "r": 0.1,
+    "kind": "reef"
+   },
+   {
+    "id": "truong-sa-lon",
+    "name": "Trường Sa Lớn",
+    "group": "truong-sa",
+    "x": 0.65,
+    "z": 2.95,
+    "r": 0.22,
+    "kind": "island",
+    "featured": true
+   },
+   {
+    "id": "ts-ran-1",
+    "group": "truong-sa",
+    "x": 0.65,
+    "z": 2.95,
+    "r": 0.42,
+    "kind": "reef"
+   },
+   {
+    "id": "ts-ran-2",
+    "group": "truong-sa",
+    "x": 2.92,
+    "z": 2.62,
+    "r": 0.15,
+    "kind": "reef"
+   },
+   {
+    "id": "ts-ran-3",
+    "group": "truong-sa",
+    "x": 3.22,
+    "z": 1.62,
+    "r": 0.12,
+    "kind": "reef"
+   },
+   {
+    "id": "ts-ran-4",
+    "group": "truong-sa",
+    "x": 1.22,
+    "z": 1.62,
+    "r": 0.1,
+    "kind": "reef"
+   },
+   {
+    "id": "ts-con-1",
+    "group": "truong-sa",
+    "x": 1.32,
+    "z": 2.62,
+    "r": 0.06,
+    "kind": "cay"
+   },
+   {
+    "id": "ts-con-2",
+    "group": "truong-sa",
+    "x": 3.3,
+    "z": 3.2,
+    "r": 0.07,
+    "kind": "cay"
+   },
+   {
+    "id": "ts-ran-5",
+    "group": "truong-sa",
+    "x": 2.7,
+    "z": 3.42,
+    "r": 0.12,
+    "kind": "reef"
+   }
+  ],
+  "GROUP_LABELS": [
+   {
+    "id": "hoang-sa",
+    "name": "Quần đảo Hoàng Sa",
+    "x": 0.7,
+    "z": -3.65
+   },
+   {
+    "id": "truong-sa",
+    "name": "Quần đảo Trường Sa",
+    "x": 2.2,
+    "z": 0.25
+   }
+  ],
+  "COAST": [
+   [
+    -2.8209999999999984,
+    -4.125000000000002
+   ],
+   [
+    -2.635,
+    -3.6750000000000003
+   ],
+   [
+    -2.4180000000000037,
+    -3.3000000000000003
+   ],
+   [
+    -2.1390000000000016,
+    -3.0000000000000013
+   ],
+   [
+    -1.7359999999999982,
+    -2.609999999999999
+   ],
+   [
+    -1.4569999999999965,
+    -2.1750000000000003
+   ],
+   [
+    -1.3019999999999965,
+    -1.8000000000000003
+   ],
+   [
+    -1.2090000000000019,
+    -1.3500000000000005
+   ],
+   [
+    -1.085,
+    -0.9000000000000008
+   ],
+   [
+    -1.0540000000000018,
+    -0.375
+   ],
+   [
+    -0.9609999999999982,
+    -0.07499999999999973
+   ],
+   [
+    -1.1159999999999983,
+    0.26249999999999973
+   ],
+   [
+    -1.085,
+    0.6750000000000003
+   ],
+   [
+    -1.24,
+    0.8999999999999995
+   ],
+   [
+    -1.4259999999999982,
+    1.1624999999999992
+   ],
+   [
+    -1.7980000000000036,
+    1.3499999999999992
+   ],
+   [
+    -2.17,
+    1.5374999999999992
+   ],
+   [
+    -2.4180000000000037,
+    1.6875
+   ],
+   [
+    -2.604000000000002,
+    1.8000000000000003
+   ],
+   [
+    -2.7280000000000033,
+    2.099999999999999
+   ],
+   [
+    -2.914000000000002,
+    2.3249999999999997
+   ],
+   [
+    -3.1619999999999964,
+    2.5500000000000003
+   ],
+   [
+    -3.4719999999999964,
+    2.849999999999999
+   ],
+   [
+    -3.7819999999999965,
+    3
+   ],
+   [
+    -3.875,
+    2.8874999999999997
+   ],
+   [
+    -3.8130000000000033,
+    2.474999999999999
+   ],
+   [
+    -3.9680000000000035,
+    2.0249999999999995
+   ]
+  ],
+  "MAINLAND": [
+   [
+    -2.8209999999999984,
+    -4.125000000000002
+   ],
+   [
+    -2.635,
+    -3.6750000000000003
+   ],
+   [
+    -2.4180000000000037,
+    -3.3000000000000003
+   ],
+   [
+    -2.1390000000000016,
+    -3.0000000000000013
+   ],
+   [
+    -1.7359999999999982,
+    -2.609999999999999
+   ],
+   [
+    -1.4569999999999965,
+    -2.1750000000000003
+   ],
+   [
+    -1.3019999999999965,
+    -1.8000000000000003
+   ],
+   [
+    -1.2090000000000019,
+    -1.3500000000000005
+   ],
+   [
+    -1.085,
+    -0.9000000000000008
+   ],
+   [
+    -1.0540000000000018,
+    -0.375
+   ],
+   [
+    -0.9609999999999982,
+    -0.07499999999999973
+   ],
+   [
+    -1.1159999999999983,
+    0.26249999999999973
+   ],
+   [
+    -1.085,
+    0.6750000000000003
+   ],
+   [
+    -1.24,
+    0.8999999999999995
+   ],
+   [
+    -1.4259999999999982,
+    1.1624999999999992
+   ],
+   [
+    -1.7980000000000036,
+    1.3499999999999992
+   ],
+   [
+    -2.17,
+    1.5374999999999992
+   ],
+   [
+    -2.4180000000000037,
+    1.6875
+   ],
+   [
+    -2.604000000000002,
+    1.8000000000000003
+   ],
+   [
+    -2.7280000000000033,
+    2.099999999999999
+   ],
+   [
+    -2.914000000000002,
+    2.3249999999999997
+   ],
+   [
+    -3.1619999999999964,
+    2.5500000000000003
+   ],
+   [
+    -3.4719999999999964,
+    2.849999999999999
+   ],
+   [
+    -3.7819999999999965,
+    3
+   ],
+   [
+    -3.875,
+    2.8874999999999997
+   ],
+   [
+    -3.8130000000000033,
+    2.474999999999999
+   ],
+   [
+    -3.9680000000000035,
+    2.0249999999999995
+   ],
+   [
+    -4.3,
+    2.0249999999999995
+   ],
+   [
+    -4.3,
+    -4.3
+   ],
+   [
+    -2.8209999999999984,
+    -4.3
+   ]
+  ],
+  "PLACE_LABELS": [
+   {
+    "name": "Đà Nẵng",
+    "x": -1.8290000000000017,
+    "z": -2.587500000000001
+   },
+   {
+    "name": "Vũng Tàu",
+    "x": -2.48,
+    "z": 1.6499999999999995
+   }
+  ],
+  "FOCUS": {
+   "center": {
+    "x": 0.2,
+    "z": 0,
+    "dist": 11
+   },
+   "ly-son": {
+    "x": -0.45,
+    "z": -2.4,
+    "dist": 4.6
+   },
+   "hoang-sa": {
+    "x": 0.5,
+    "z": -2.6,
+    "dist": 4.2
+   },
+   "dao-hoang-sa": {
+    "x": 0.3,
+    "z": -2.7,
+    "dist": 2.3
+   },
+   "truong-sa-lon": {
+    "x": 1.4,
+    "z": 2.3,
+    "dist": 5
+   },
+   "ran-luoi-liem": {
+    "x": 0.42,
+    "z": -2.15,
+    "dist": 4.2
+   },
+   "shelf": {
+    "x": -0.8,
+    "z": 1.2,
+    "dist": 9.5
+   }
+  },
+  "DK1": {
+   "x": -0.55,
+   "z": 3.55
+  }
+ },
+ "audio": {
+  "SCENE_AMBIENCE": {
+   "intro": "archive",
+   "ch1": "sea",
+   "ch2": "storm",
+   "ch3": "office",
+   "ch4": "sea",
+   "outro": "archive"
+  },
+  "AMBIENCE_FILES": {},
+  "SCENE_MUSIC": {}
+ },
+ "cards": {
+  "CARDS": [
+   {
+    "id": 1,
+    "chapter": "ch1",
+    "title": "Bản đồ cổ: Hồng Đức, Thiên Nam Tứ Chí Lộ Đồ Thư",
+    "years": "1490 · 1686",
+    "text": "Bộ bản đồ Hồng Đức (khoảng năm 1490) được người đời sau chép lại và bổ sung nhiều lần. Trong Toản tập Thiên Nam Tứ Chí Lộ Đồ Thư do Đỗ Bá soạn năm 1686, lời chú ghi rõ: giữa biển, ngoài phủ Quảng Ngãi, có một dải cát dài gọi là Bãi Cát Vàng; họ Nguyễn mỗi năm sai thuyền ra đó thu nhặt hàng hóa.",
+    "source": "Toản tập Thiên Nam Tứ Chí Lộ Đồ Thư, Đỗ Bá (1686), trong tập Hồng Đức bản đồ",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 2,
+    "chapter": "ch1",
+    "title": "Đội Hoàng Sa – Đội Bắc Hải",
+    "years": "Thế kỷ XVII–XVIII",
+    "text": "Theo Phủ Biên Tạp Lục của Lê Quý Đôn (1776), chúa Nguyễn lập Đội Hoàng Sa gồm 70 suất, lấy người xã An Vĩnh sung vào, luân phiên mỗi năm. Tháng Giêng nhận lệnh ra đi, tháng Tám trở về. Đội Bắc Hải được lập thêm, do Cai đội Hoàng Sa kiêm quản. Chuyến đi trong game là hư cấu, dựng theo đúng thông lệ này.",
+    "source": "Phủ Biên Tạp Lục, Lê Quý Đôn (1776)",
+    "fictionNote": true,
+    "review": "draft"
+   },
+   {
+    "id": 3,
+    "chapter": "ch1",
+    "title": "Chỉ dụ Minh Mạng và đo đạc Vạn Lý Trường Sa",
+    "years": "1833 · 1834",
+    "text": "Năm 1833, vua Minh Mạng dụ Bộ Công: sang năm sai người ra Hoàng Sa dựng miếu, lập bia, trồng nhiều cây để thuyền bè nhận ra đảo, khỏi mắc cạn. Năm 1834, thủy quân được phái ra đo đạc, vẽ bản đồ. Năm 1835, miếu Hoàng Sa dựng xong, bên tả có bia đá, phía trước xây bình phong. Mỗi công trình là một dấu ấn quản lý.",
+    "source": "Đại Nam Thực Lục Chính Biên, Đệ nhị kỷ (triều Minh Mạng)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 4,
+    "chapter": "ch1",
+    "title": "Mười cọc gỗ và Đại Nam Nhất Thống Toàn Đồ",
+    "years": "1836 · 1838",
+    "text": "Năm 1836, vua Minh Mạng chuẩn lời Bộ Công: hằng năm sai thủy quân ra Hoàng Sa đo đạc, mang theo 10 cọc gỗ khắc chữ để cắm mốc. Cọc ghi rõ năm Minh Mạng thứ 17, tên Chánh đội trưởng Phạm Hữu Nhật và việc vâng mệnh vua. Khoảng năm 1838, Đại Nam Nhất Thống Toàn Đồ vẽ Hoàng Sa và Vạn Lý Trường Sa trong cương vực Đại Nam.",
+    "source": "Khâm định Đại Nam Hội điển sự lệ; Đại Nam Nhất Thống Toàn Đồ (khoảng 1838)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 5,
+    "chapter": "ch2",
+    "title": "Hiệp ước Patenôtre, Công ước Pháp – Thanh",
+    "years": "1884 · 1887",
+    "text": "Hiệp ước Patenôtre (6/6/1884) đặt Việt Nam dưới sự bảo hộ của Pháp; Pháp đại diện Việt Nam trong quan hệ đối ngoại, nên có trách nhiệm bảo vệ lãnh thổ Việt Nam, kể cả biển đảo. Công ước Pháp – Thanh (26/6/1887) chỉ phân định biên giới phía Bắc Kỳ, không đề cập Hoàng Sa hay Trường Sa. Hai quần đảo vẫn thuộc Việt Nam.",
+    "source": "Hiệp ước Patenôtre (1884); Công ước Pháp – Thanh về hoạch định biên giới (1887)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 6,
+    "chapter": "ch2",
+    "title": "Khảo sát của tàu De Lanessan",
+    "years": "1925 · 1927",
+    "text": "Những năm 1920, Viện Hải dương học Đông Dương ở Nha Trang dùng tàu De Lanessan khảo sát vùng biển xa bờ. Năm 1925, đoàn khảo sát tới Hoàng Sa, đo độ sâu, lấy mẫu đá, san hô và sinh vật biển. Năm 1927, tàu tiếp tục tới vùng Trường Sa. Mẫu vật và hải đồ khảo sát là bằng chứng khoa học về hoạt động quản lý thực tế.",
+    "source": "Tư liệu Viện Hải dương học Nha Trang",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 7,
+    "chapter": "ch2",
+    "title": "Trường Sa vào tỉnh Bà Rịa, Hoàng Sa vào tỉnh Thừa Thiên",
+    "years": "1933 · 1938",
+    "text": "Ngày 21/12/1933, Thống đốc Nam Kỳ ký nghị định sáp nhập quần đảo Trường Sa vào tỉnh Bà Rịa. Năm 1938, quần đảo Hoàng Sa được đặt thuộc tỉnh Thừa Thiên. Từ đây, hai quần đảo có tên trong bộ máy hành chính, có tỉnh quản lý, có văn bản lưu trữ. Đưa vào địa giới hành chính là một cách thực thi chủ quyền rõ ràng nhất.",
+    "source": "Nghị định của Thống đốc Nam Kỳ (21/12/1933); văn bản năm 1938 về Hoàng Sa thuộc tỉnh Thừa Thiên",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 8,
+    "chapter": "ch2",
+    "title": "Hải đăng và trạm khí tượng 48860",
+    "years": "1938",
+    "text": "Năm 1938, hải đăng và trạm khí tượng được dựng trên đảo Hoàng Sa (đảo Pattle). Trạm mang mã số 48860 trong danh mục khí tượng quốc tế, đều đặn phát bản tin thời tiết giúp tàu thuyền tránh bão. Một trạm hoạt động thường xuyên là bằng chứng có người quản lý thật sự. Người kỹ thuật viên trong game là nhân vật hư cấu.",
+    "source": "Hồ sơ trạm khí tượng Hoàng Sa (mã 48860)",
+    "fictionNote": true,
+    "review": "draft"
+   },
+   {
+    "id": 9,
+    "chapter": "ch2",
+    "title": "Thế chiến II và khôi phục trạm",
+    "years": "1939–1947",
+    "text": "Trong Chiến tranh thế giới thứ hai, quân Nhật chiếm đóng hai quần đảo, việc quản lý bị gián đoạn. Sau chiến tranh, năm 1946–1947, lực lượng Pháp trở lại Hoàng Sa, khôi phục trạm và tiếp tục quản lý theo danh nghĩa Việt Nam. Chuyện cất hồ sơ vào hộp chống nước là chi tiết hư cấu, giúp bạn thấy giá trị của từng tờ giấy.",
+    "source": "Tư liệu lịch sử giai đoạn 1939–1947",
+    "fictionNote": true,
+    "review": "draft"
+   },
+   {
+    "id": 10,
+    "chapter": "ch2",
+    "title": "Hội nghị San Francisco, Hiệp định Geneva",
+    "years": "1951 · 1954",
+    "text": "Ngày 7/9/1951, tại Hội nghị San Francisco có đại diện 51 nước, Thủ tướng kiêm Ngoại trưởng Trần Văn Hữu tuyên bố khẳng định chủ quyền lâu đời của Việt Nam với Hoàng Sa và Trường Sa. Không đại biểu nào phản đối. Hiệp định Geneva năm 1954 đặt hai quần đảo ở phía nam vĩ tuyến 17, thuộc quyền quản lý của chính quyền Quốc gia Việt Nam (từ 10/1955 là Việt Nam Cộng hòa).",
+    "source": "Biên bản Hội nghị San Francisco (1951); Hiệp định Geneva (1954)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 11,
+    "chapter": "ch3",
+    "title": "Sắc lệnh 143/NV",
+    "years": "1956",
+    "text": "Ngày 22/10/1956, Sắc lệnh 143/NV điều chỉnh địa giới các tỉnh phía Nam, đặt quần đảo Trường Sa thuộc tỉnh Phước Tuy. Cùng năm, hải quân ra Trường Sa dựng bia chủ quyền. Một tấm bia chỉ đứng vững khi giấy tờ phía sau nó đúng từng chữ: đúng tên tỉnh, đúng số hiệu, đúng ngày ký. Người chuyên viên văn khố trong game là hư cấu.",
+    "source": "Sắc lệnh số 143/NV (22/10/1956)",
+    "fictionNote": true,
+    "review": "draft"
+   },
+   {
+    "id": 12,
+    "chapter": "ch3",
+    "title": "Sắc lệnh 174/NV, Nghị định 420-BNV/HCĐP/26",
+    "years": "1961 · 1973",
+    "text": "Ngày 13/7/1961, Sắc lệnh 174/NV đặt quần đảo Hoàng Sa thuộc tỉnh Quảng Nam, lập xã Định Hải thuộc quận Hòa Vang. Ngày 6/9/1973, Nghị định 420-BNV/HCĐP/26 sáp nhập quần đảo Trường Sa vào xã Phước Hải, quận Đất Đỏ, tỉnh Phước Tuy. Bản đồ hành chính mới chồng khít lên bản đồ 1838: cùng một vùng biển, quản lý không đứt quãng.",
+    "source": "Sắc lệnh số 174/NV (13/7/1961); Nghị định số 420-BNV/HCĐP/26 (6/9/1973)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 13,
+    "chapter": "ch3",
+    "title": "Tiếp quản các đảo Trường Sa",
+    "years": "4/1975",
+    "text": "Tháng 4/1975, Hải quân nhân dân Việt Nam lần lượt tiếp quản các đảo Song Tử Tây (14/4), Sơn Ca (25/4), Nam Yết (27/4), Sinh Tồn (28/4) và Trường Sa (29/4). Lá cờ được kéo lên trên từng đảo, ngọn đèn được thắp lại. Từ đó đến nay, các đảo này luôn có người Việt Nam sinh sống, làm việc và bảo vệ.",
+    "source": "Lịch sử Hải quân nhân dân Việt Nam",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 14,
+    "chapter": "ch4",
+    "title": "UNCLOS và thành lập hai huyện đảo",
+    "years": "1982 · 1994",
+    "text": "Ngày 10/12/1982, Việt Nam ký Công ước Liên Hợp Quốc về Luật Biển (UNCLOS). Cũng tháng 12/1982, Nhà nước thành lập huyện đảo Hoàng Sa và huyện đảo Trường Sa. Ngày 23/6/1994, Quốc hội phê chuẩn UNCLOS, khẳng định chủ quyền với hai quần đảo và cam kết giải quyết tranh chấp bằng biện pháp hòa bình, theo luật pháp quốc tế.",
+    "source": "UNCLOS (1982); Nghị quyết của Quốc hội phê chuẩn UNCLOS (23/6/1994)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 15,
+    "chapter": "ch4",
+    "title": "Tuyên bố DOC, Luật Biển Việt Nam",
+    "years": "2002 · 2012",
+    "text": "Ngày 4/11/2002, các nước ASEAN và đối tác ký Tuyên bố về ứng xử của các bên ở Biển Đông (DOC), cam kết giải quyết tranh chấp bằng biện pháp hòa bình, không dùng vũ lực hay đe dọa dùng vũ lực. Ngày 21/6/2012, Quốc hội thông qua Luật Biển Việt Nam, quy định rõ nội thủy, lãnh hải, vùng đặc quyền kinh tế và thềm lục địa.",
+    "source": "Tuyên bố DOC (2002); Luật Biển Việt Nam (2012)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 16,
+    "chapter": "ch4",
+    "title": "Phán quyết Tòa Trọng tài",
+    "years": "2016",
+    "text": "Ngày 12/7/2016, Tòa Trọng tài thành lập theo Phụ lục VII của UNCLOS ra phán quyết: các yêu sách \"quyền lịch sử\" đối với tài nguyên vượt quá giới hạn của UNCLOS là không có cơ sở pháp lý. Phán quyết khẳng định một nguyên tắc dễ nhớ: vùng biển phải được xác định bằng luật quốc tế, không phải bằng lời kể.",
+    "source": "Phán quyết của Tòa Trọng tài theo Phụ lục VII UNCLOS (12/7/2016)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 17,
+    "chapter": "ch4",
+    "title": "Đệ trình thềm lục địa mở rộng lên CLCS",
+    "years": "07/2024",
+    "text": "Tháng 7/2024, Việt Nam nộp lên Ủy ban Ranh giới Thềm lục địa của Liên Hợp Quốc (CLCS) hồ sơ xác định ranh giới ngoài thềm lục địa vượt quá 200 hải lý ở khu vực giữa Biển Đông. Đây là cách làm đúng luật: dùng dữ liệu khoa học về đáy biển, đi theo đúng quy trình mà UNCLOS đã đặt ra.",
+    "source": "Hồ sơ đệ trình của Việt Nam lên CLCS (07/2024)",
+    "fictionNote": false,
+    "review": "draft"
+   },
+   {
+    "id": 18,
+    "chapter": "ch4",
+    "title": "Xanh hóa Trường Sa và số hóa hiện vật",
+    "years": "2026",
+    "text": "Trên các đảo Trường Sa ngày nay có vườn rau, pin mặt trời, tuabin gió và những hàng bàng vuông, phong ba chắn gió. Chuyến đi phủ xanh cùng kiều bào và việc quét 3D hiện vật năm 2026 trong game là phần hư cấu, lấy cảm hứng từ các chương trình thực tế, để kể tiếp câu chuyện giữ biển bằng đời sống hằng ngày.",
+    "source": "Phần hư cấu của game, dựa trên các chương trình xanh hóa và số hóa hiện vật",
+    "fictionNote": true,
+    "review": "draft"
+   }
+  ]
+ },
+ "ch1Island": {
+  "NOTES": {
+   "trai": {
+    "id": "trai",
+    "card": 2,
+    "title": "Trại Đội Hoàng Sa",
+    "source": "Theo Phủ Biên Tạp Lục (1776)",
+    "text": "Người trong đội có tên trong sổ, ra đảo theo lệnh chứ không tự ý đi. Tháng Giêng nhận lệnh, tháng Tám trở về. Đến đời Minh Mạng, thủy quân vẫn ra đây đo đạc, vẽ bản đồ."
+   },
+   "khac": {
+    "id": "khac",
+    "title": "Dòng chữ khắc trên cọc mốc",
+    "source": "Cọc gỗ, năm 1836",
+    "text": "Năm Minh Mạng thứ 17 (1836), Chánh đội trưởng suất đội thủy quân Phạm Hữu Nhật vâng mệnh ra Hoàng Sa xem xét đo đạc, đến đây lưu dấu để ghi nhớ."
+   },
+   "mieu": {
+    "id": "mieu",
+    "card": 3,
+    "title": "Miếu Hoàng Sa",
+    "source": "Theo Đại Nam Thực Lục",
+    "text": "Năm 1833 vua dụ dựng miếu, lập bia, trồng cây. Năm 1835 miếu xong, phía trước có bình phong. Miếu trong game là phỏng dựng, vì sử liệu không để lại bản vẽ."
+   },
+   "bia": {
+    "id": "bia",
+    "title": "Bia đá bên tả miếu",
+    "source": "Theo Đại Nam Thực Lục",
+    "text": "Bia ghi việc triều đình sai người ra đảo xây dựng. Một công trình nhà nước dựng giữa biển là lời tuyên bố không cần micro: nơi này có người quản lý."
+   }
+  },
+  "ORDER_LINES": [
+   "Ra tới đây đâu phải để ngắm biển, con. Đội mình phụng mệnh vua: đo đạc, vẽ bản đồ, cắm mốc.",
+   "Mười cái cọc này phải nói được ba điều: năm nào, ai cắm, cắm để làm chi. Thiếu một điều thôi, trăm năm sóng gió là mất dấu hết.",
+   "Khắc xong thì đem đóng dọc bờ đông. Rồi trồng cây quanh miếu, để ghe thuyền ngoài xa còn nhận ra đảo."
+  ],
+  "ORDER_SPEAKER": "caiThuyen",
+  "TREES": 4,
+  "TIDE_SECONDS": 150,
+  "TIDE_WARNING": "Nước bắt đầu dâng. Cọc và cây phải xong trước khi bãi cát chìm.",
+  "AGROUND": {
+   "title": "Tàu buôn mắc cạn",
+   "text": "Chiều tối, một tàu buôn lướt qua. Không có hàng cây làm mốc, họ không nhận ra đảo và đâm thẳng vào rạn. Quay lại trồng đủ cây đã."
+  },
+  "SAFE_PASS": "Chiều tối, một tàu buôn lướt qua. Thấy hàng cây và cọc mốc từ xa, họ bẻ lái tránh rạn an toàn.",
+  "ISLAND_HINTS": {
+   "order": "Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Nhấp vào vòng sáng dưới chân ông để nhận chỉ dụ.",
+   "mieu": "Vòng sáng giữa đảo là chỗ đặt miếu.",
+   "bia": "Bia đá dựng bên tả miếu, ở vòng sáng cạnh miếu.",
+   "trees": "Mầm cây quanh miếu đang chờ được trồng.",
+   "inscribe": "Quay lại trại để khắc chữ lên cọc.",
+   "stakes": "Còn cọc chưa đóng ở bờ đông, tìm vòng sáng vàng.",
+   "record": "Còn miếu hoặc bia đá chưa ghi chép vào Sổ. Nhấp vào nhãn của nó.",
+   "leave": "Xong việc rồi, ra ghe bầu để trở về."
+  },
+  "LEAVE_LINES": [
+   "Tháng Tám, đội thuyền về tới đất liền.",
+   "Hai năm sau, năm 1838…"
+  ],
+  "LEAVE_CARD": {
+   "title": "Tấm toàn đồ đang chờ",
+   "text": "Mọi số đo, mọi cọc mốc từ Hoàng Sa đã về kinh. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai khoảng trống."
+  },
+  "INSCRIPTION_PARTS": [
+   "Năm ",
+   {
+    "blank": "nam"
+   },
+   ", năm Bính Thân, ",
+   {
+    "blank": "nguoi"
+   },
+   " vâng ",
+   {
+    "blank": "lenh"
+   },
+   " ra Hoàng Sa xem xét đo đạc, đến đây lưu dấu để ghi nhớ."
+  ],
+  "BLANKS": [
+   {
+    "id": "nam",
+    "meaning": "thời điểm",
+    "options": [
+     {
+      "text": "Minh Mạng thứ 17",
+      "ok": true
+     },
+     {
+      "text": "nào đó không rõ",
+      "ok": false,
+      "why": "Không ghi năm thì đời sau không biết dấu mốc có từ bao giờ. Mốc chủ quyền phải có thời điểm rõ ràng."
+     },
+     {
+      "text": "đầu tiên ta tới",
+      "ok": false,
+      "why": "\"Năm đầu tiên ta tới\" không chỉ ra năm nào cả. Cần niên hiệu của triều đình để ai đọc cũng biết."
+     }
+    ]
+   },
+   {
+    "id": "nguoi",
+    "meaning": "người đại diện nhà nước",
+    "options": [
+     {
+      "text": "Chánh đội trưởng Phạm Hữu Nhật",
+      "ok": true
+     },
+     {
+      "text": "một người đi buôn",
+      "ok": false,
+      "why": "Người đi buôn không đại diện cho triều đình. Cọc do người có chức vụ cắm mới là hành động của nhà nước."
+     },
+     {
+      "text": "mấy người bạn chài",
+      "ok": false,
+      "why": "Ngư dân ra đảo là việc riêng. Dấu mốc cần ghi rõ quan chức được giao việc."
+     }
+    ]
+   },
+   {
+    "id": "lenh",
+    "meaning": "mệnh lệnh chính thức",
+    "options": [
+     {
+      "text": "mệnh vua",
+      "ok": true
+     },
+     {
+      "text": "ý riêng",
+      "ok": false,
+      "why": "Tự ý ra đảo thì chỉ là chuyện cá nhân. \"Vâng mệnh vua\" cho thấy đây là việc nhà nước giao."
+     },
+     {
+      "text": "lời rủ của bạn",
+      "ok": false,
+      "why": "Lời rủ rê không có giá trị pháp lý. Phải là mệnh lệnh của triều đình."
+     }
+    ]
+   }
+  ]
+ },
+ "ch1Voyage": {
+  "OLD_MAP": {
+   "id": "old-map",
+   "title": "Hải đồ chép tay (tập Hồng Đức bản đồ, khoảng 1490; Thiên Nam Tứ Chí Lộ Đồ Thư, 1686)",
+   "prompt": "Đặt ba nhãn tên vào đúng chỗ trên tấm hải đồ cổ.",
+   "backdrop": "old-map",
+   "items": [
+    {
+     "id": "bai-cat-vang",
+     "label": "Bãi Cát Vàng",
+     "sub": "dải cát giữa biển"
+    },
+    {
+     "id": "cu-lao-re",
+     "label": "Cù Lao Ré",
+     "sub": "đảo gần bờ"
+    },
+    {
+     "id": "quang-ngai",
+     "label": "Phủ Quảng Ngãi",
+     "sub": "đất liền"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s-dat-lien",
+     "label": "?",
+     "accepts": "quang-ngai",
+     "x": 16,
+     "y": 52
+    },
+    {
+     "id": "s-gan-bo",
+     "label": "?",
+     "accepts": "cu-lao-re",
+     "x": 38,
+     "y": 44
+    },
+    {
+     "id": "s-ngoai-khoi",
+     "label": "?",
+     "accepts": "bai-cat-vang",
+     "x": 76,
+     "y": 30
+    }
+   ],
+   "why": {
+    "bai-cat-vang": "Bãi Cát Vàng nằm \"giữa biển\", xa hẳn bờ. Đặt sai thì đường hải trình lệch ngay.",
+    "cu-lao-re": "Cù Lao Ré là đảo sát bờ, nơi đội thuyền xuất phát.",
+    "quang-ngai": "Phủ Quảng Ngãi là đất liền, nằm trên bờ."
+   }
+  },
+  "OLD_MAP_ROUTE": {
+   "item": "bai-cat-vang",
+   "from": {
+    "x": 22.5,
+    "y": 44
+   }
+  },
+  "SAFE_DEPTH": 5,
+  "LEGS": [
+   {
+    "title": "Chặng 1 · Rời Cù Lao Ré",
+    "line": "Gió nồm lên, buồm căng rồi đó! Ghe tự chạy, con giữ A với D mà lách giữa hai phao đỏ. Nhấn S thả dây dò, dưới năm sải là cạn nghen!",
+    "channels": [
+     {
+      "label": "Luồng bắc",
+      "depth": 3
+     },
+     {
+      "label": "Luồng giữa",
+      "depth": 14
+     },
+     {
+      "label": "Luồng nam",
+      "depth": 2
+     }
+    ],
+    "cost": 30
+   },
+   {
+    "title": "Chặng 2 · Giữa biển khơi",
+    "line": "Ngày thứ hai rồi, nước ngọt vơi thấy rõ. Đằng trước có rạn ngầm, qua khỏi rạn là tới cồn cát. Nhớ ghé lấy thêm nước nghen con.",
+    "channels": [
+     {
+      "label": "Luồng bắc",
+      "depth": 11
+     },
+     {
+      "label": "Luồng giữa",
+      "depth": 4
+     },
+     {
+      "label": "Luồng nam",
+      "depth": 1
+     }
+    ],
+    "cost": 35,
+    "resupply": "Ghé cồn cát lấy nước ngọt"
+   },
+   {
+    "title": "Chặng 3 · Vào Bãi Cát Vàng",
+    "line": "Đêm thứ ba, nước ngả màu ngọc. Bãi Cát Vàng ngay trước mặt rồi, mà san hô cũng ngay đó. Coi chừng nghen!",
+    "channels": [
+     {
+      "label": "Luồng bắc",
+      "depth": 2
+     },
+     {
+      "label": "Luồng giữa",
+      "depth": 3
+     },
+     {
+      "label": "Luồng nam",
+      "depth": 9
+     }
+    ],
+    "cost": 30
+   }
+  ],
+  "WESTERN_RECORDS": {
+   "id": "western-records",
+   "title": "Hai trang ghi chép của người phương Tây",
+   "prompt": "Xếp mỗi trang ghi chép vào đúng mốc năm của nó.",
+   "backdrop": "timeline",
+   "items": [
+    {
+     "id": "amphitrite",
+     "label": "\"Paracel là một quần đảo thuộc vương quốc An Nam.\"",
+     "sub": "Thư viết trên tàu Amphitrite"
+    },
+    {
+     "id": "gia-long",
+     "label": "\"Vua Gia Long đã chính thức chiếm hữu quần đảo này, cho cắm cờ trên đảo.\"",
+     "sub": "Ghi chép của một người Pháp phục vụ triều Nguyễn"
+    }
+   ],
+   "slots": [
+    {
+     "id": "y1701",
+     "label": "1701–1702",
+     "accepts": "amphitrite"
+    },
+    {
+     "id": "y1816",
+     "label": "1816",
+     "accepts": "gia-long"
+    }
+   ]
+  },
+  "MAP_1838": {
+   "id": "map-1838",
+   "title": "Đại Nam Nhất Thống Toàn Đồ (khoảng 1838)",
+   "prompt": "Đặt hai nhãn tên vào hai khoảng trống ngoài biển. Một nhãn thừa.",
+   "backdrop": "map-1838",
+   "items": [
+    {
+     "id": "hoang-sa",
+     "label": "Hoàng Sa"
+    },
+    {
+     "id": "van-ly-truong-sa",
+     "label": "Vạn Lý Trường Sa"
+    },
+    {
+     "id": "con-lon",
+     "label": "Côn Lôn"
+    }
+   ],
+   "slots": [
+    {
+     "id": "s-bac",
+     "label": "?",
+     "accepts": "hoang-sa",
+     "x": 76,
+     "y": 30
+    },
+    {
+     "id": "s-nam",
+     "label": "?",
+     "accepts": "van-ly-truong-sa",
+     "x": 80,
+     "y": 66
+    }
+   ],
+   "why": {
+    "con-lon": "Côn Lôn là đảo gần bờ phía nam, không phải hai khoảng trống ngoài khơi này."
+   }
+  },
+  "REEF_POINTS": 6,
+  "REEF_TOLERANCE": 0.14,
+  "REEF_LAND_CLEARANCE": 0.05
+ },
+ "ch2": {
+  "STATION_PINS": {
+   "id": "station-pins",
+   "title": "Bảng ghim hồ sơ đảo Hoàng Sa",
+   "prompt": "Ghim mỗi tờ giấy vào đúng năm của nó. Ghim đúng, công trình sẽ mọc lên trên sa bàn.",
+   "backdrop": "timeline",
+   "items": [
+    {
+     "id": "patenotre",
+     "label": "Hiệp ước Patenôtre",
+     "sub": "mảnh giấy ủy nhiệm thứ nhất"
+    },
+    {
+     "id": "phap-thanh",
+     "label": "Công ước Pháp – Thanh",
+     "sub": "mảnh giấy ủy nhiệm thứ hai"
+    },
+    {
+     "id": "de-lanessan",
+     "label": "Mẫu san hô của tàu De Lanessan",
+     "sub": "nhãn mẫu vật khảo sát"
+    },
+    {
+     "id": "ba-ria",
+     "label": "Trường Sa vào tỉnh Bà Rịa",
+     "sub": "nghị định sáp nhập"
+    },
+    {
+     "id": "thua-thien",
+     "label": "Hoàng Sa vào tỉnh Thừa Thiên",
+     "sub": "văn bản sáp nhập"
+    }
+   ],
+   "slots": [
+    {
+     "id": "y1884",
+     "label": "1884",
+     "accepts": "patenotre"
+    },
+    {
+     "id": "y1887",
+     "label": "1887",
+     "accepts": "phap-thanh"
+    },
+    {
+     "id": "y1925",
+     "label": "1925",
+     "accepts": "de-lanessan"
+    },
+    {
+     "id": "y1933",
+     "label": "1933",
+     "accepts": "ba-ria"
+    },
+    {
+     "id": "y1938",
+     "label": "1938",
+     "accepts": "thua-thien"
+    }
+   ],
+   "why": {
+    "ba-ria": "1933 là năm Trường Sa vào tỉnh Bà Rịa. Hoàng Sa vào Thừa Thiên muộn hơn.",
+    "thua-thien": "Hoàng Sa vào tỉnh Thừa Thiên năm 1938, cùng năm trạm và hải đăng được dựng."
+   }
+  },
+  "STATION_BUILDS": {
+   "y1925": "tau-de-lanessan",
+   "y1933": "bia-truong-sa",
+   "y1938": "tram-48860"
+  },
+  "CODEBOOK": {
+   "wind": [
+    {
+     "label": "Gió cấp 6–7",
+     "code": "G7"
+    },
+    {
+     "label": "Gió cấp 8–9",
+     "code": "G9"
+    },
+    {
+     "label": "Gió cấp 10 trở lên",
+     "code": "GX"
+    }
+   ],
+   "direction": [
+    {
+     "label": "Bắc",
+     "code": "N"
+    },
+    {
+     "label": "Đông Bắc",
+     "code": "NE"
+    },
+    {
+     "label": "Đông",
+     "code": "E"
+    }
+   ]
+  },
+  "BULLETINS": [
+   {
+    "ship": "Tàu đánh cá phía bắc đảo",
+    "observation": "Gió cấp 8, hướng Đông Bắc",
+    "answer": "G9-NE",
+    "options": [
+     "G7-NE",
+     "G9-NE",
+     "G9-E"
+    ]
+   },
+   {
+    "ship": "Tàu buôn hướng về Đà Nẵng",
+    "observation": "Gió cấp 10, hướng Đông",
+    "answer": "GX-E",
+    "options": [
+     "GX-E",
+     "GX-N",
+     "G9-E"
+    ]
+   },
+   {
+    "ship": "Ghe chài neo ở rạn ngoài",
+    "observation": "Gió cấp 7, hướng Bắc",
+    "answer": "G7-N",
+    "options": [
+     "G9-N",
+     "G7-NE",
+     "G7-N"
+    ]
+   }
+  ],
+  "GENERATOR": {
+   "drainPerSec": 9,
+   "boost": 16,
+   "zone": 0.26
+  },
+  "BULLETIN_SECONDS": 45,
+  "BOX_COLS": 3,
+  "BOX_ROWS": 2,
+  "BOX_ITEMS": [
+   {
+    "id": "chau-ban",
+    "label": "Bản sao Châu bản triều Nguyễn",
+    "w": 1,
+    "evidence": true
+   },
+   {
+    "id": "nghi-dinh",
+    "label": "Nghị định sáp nhập 1933 và 1938",
+    "w": 1,
+    "evidence": true
+   },
+   {
+    "id": "so-truc",
+    "label": "Sổ trực trạm khí tượng 48860",
+    "w": 1,
+    "evidence": true
+   },
+   {
+    "id": "toan-do",
+    "label": "Bản sao Đại Nam Nhất Thống Toàn Đồ",
+    "w": 2,
+    "evidence": true
+   },
+   {
+    "id": "den-bao",
+    "label": "Đèn bão dự phòng",
+    "w": 1,
+    "evidence": false
+   },
+   {
+    "id": "ao-mua",
+    "label": "Áo mưa cao su",
+    "w": 2,
+    "evidence": false
+   },
+   {
+    "id": "am-tra",
+    "label": "Ấm trà của trạm",
+    "w": 1,
+    "evidence": false
+   }
+  ],
+  "REPAIR_LINES": [
+   "1946. Trạm trở lại sau chiến tranh: cửa kính vỡ, máy móc gỉ sét.",
+   "Thay ăng-ten, nối lại dây điện, lau cột đo gió, lắp lại phong vũ biểu.",
+   "Bản tin thời tiết đầu tiên sau chiến tranh lại phát đi đúng giờ."
+  ],
+  "RUMORS": [
+   {
+    "id": "vo-chu",
+    "claim": "Trước khi người Pháp tới, chưa ai quản lý Hoàng Sa.",
+    "evidence": "chau-ban",
+    "reply": "Châu bản triều Nguyễn ghi lệnh sai người ra Hoàng Sa từ đầu thế kỷ XIX. Quản lý có giấy trắng mực đen."
+   },
+   {
+    "id": "hanh-chinh",
+    "claim": "Hai quần đảo chưa từng thuộc tỉnh nào.",
+    "evidence": "nghi-dinh",
+    "reply": "Năm 1933 Trường Sa vào Bà Rịa, năm 1938 Hoàng Sa vào Thừa Thiên. Có tỉnh, có số hiệu văn bản."
+   },
+   {
+    "id": "khong-nguoi",
+    "claim": "Trên đảo chẳng có ai làm việc thường xuyên.",
+    "evidence": "so-truc",
+    "reply": "Sổ trực trạm 48860 ghi bản tin đều đặn từng ngày. Không có người, ai viết những dòng này?"
+   },
+   {
+    "id": "ban-do",
+    "claim": "Bản đồ Việt Nam xưa không hề vẽ hai quần đảo.",
+    "evidence": "toan-do",
+    "reply": "Đại Nam Nhất Thống Toàn Đồ khoảng năm 1838 đã vẽ Hoàng Sa và Vạn Lý Trường Sa."
+   }
+  ],
+  "WEAK_REPLY": {
+   "label": "Kể lại theo trí nhớ",
+   "why": "Lời kể không có giấy tờ gốc đi kèm. Người nghe gật đầu, nhưng không ai ghi vào biên bản."
+  },
+  "RUMOR_FRAME": "Tháng 9/1951, trước thềm Hội nghị San Francisco. Bốn tin đồn đang lan trong hành lang.",
+  "HANDOVER_CAPTIONS": [
+   "San Francisco, ngày 7/9/1951.",
+   "Trước đại diện 51 nước, Thủ tướng Trần Văn Hữu khẳng định chủ quyền lâu đời với Hoàng Sa và Trường Sa.",
+   "Không một đại biểu nào phản đối.",
+   "Sau Hiệp định Geneva 1954, hộp hồ sơ được đóng dấu bàn giao cho chính quyền Quốc gia Việt Nam (từ 10/1955 là Việt Nam Cộng hòa)."
+  ]
+ },
+ "ch3": {
+  "RULES_1956": [
+   {
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV",
+    "text": "1956 · Trường Sa thuộc tỉnh Phước Tuy · Sắc lệnh 143/NV"
+   }
+  ],
+  "RULES_1961_1973": [
+   {
+    "year": 1961,
+    "island": "Hoàng Sa",
+    "province": "Quảng Nam",
+    "decree": "174/NV",
+    "text": "1961 · Hoàng Sa thuộc tỉnh Quảng Nam · Sắc lệnh 174/NV"
+   },
+   {
+    "year": 1973,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "420-BNV/HCĐP/26",
+    "text": "1973 · Trường Sa thuộc tỉnh Phước Tuy (xã Phước Hải) · Nghị định 420-BNV/HCĐP/26"
+   }
+  ],
+  "DOCS_1956_A": [
+   {
+    "id": "a1",
+    "title": "Công văn chuẩn bị chuyến tàu ra Trường Sa",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV"
+   },
+   {
+    "id": "a2",
+    "title": "Danh sách vật liệu dựng bia",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Biên Hòa",
+    "decree": "143/NV",
+    "fake": "province"
+   },
+   {
+    "id": "a3",
+    "title": "Lệnh cấp lương thực cho đoàn ra đảo",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV"
+   },
+   {
+    "id": "a4",
+    "title": "Bản sao địa giới tỉnh mới",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "134/NV",
+    "fake": "decree"
+   },
+   {
+    "id": "a5",
+    "title": "Phiếu chuyển hồ sơ sang hải quân",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV"
+   }
+  ],
+  "DOCS_1956_B": [
+   {
+    "id": "b1",
+    "title": "Biên bản bàn giao bia đá",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV"
+   },
+   {
+    "id": "b2",
+    "title": "Lịch trình chuyến tàu",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Khánh Hòa",
+    "decree": "143/NV",
+    "fake": "province"
+   },
+   {
+    "id": "b3",
+    "title": "Danh sách thủy thủ đoàn",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NV"
+   },
+   {
+    "id": "b4",
+    "title": "Mẫu chữ khắc trên bia",
+    "year": 1956,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "143/NĐ",
+    "fake": "decree"
+   }
+  ],
+  "DOCS_1961_1973": [
+   {
+    "id": "c1",
+    "title": "Quyết định lập xã Định Hải",
+    "year": 1961,
+    "island": "Hoàng Sa",
+    "province": "Quảng Nam",
+    "decree": "174/NV"
+   },
+   {
+    "id": "c2",
+    "title": "Công văn chuyển hồ sơ Hoàng Sa",
+    "year": 1961,
+    "island": "Hoàng Sa",
+    "province": "Thừa Thiên",
+    "decree": "174/NV",
+    "fake": "province"
+   },
+   {
+    "id": "c3",
+    "title": "Bản đồ hành chính xã Định Hải",
+    "year": 1961,
+    "island": "Hoàng Sa",
+    "province": "Quảng Nam",
+    "decree": "174/NV"
+   },
+   {
+    "id": "c4",
+    "title": "Văn bản sáp nhập vào xã Phước Hải",
+    "year": 1973,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "420-BNV/HCĐP/26"
+   },
+   {
+    "id": "c5",
+    "title": "Bản sao nghị định năm 1973",
+    "year": 1973,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "402-BNV/HCĐP/26",
+    "fake": "decree"
+   },
+   {
+    "id": "c6",
+    "title": "Sổ địa chính quận Đất Đỏ",
+    "year": 1973,
+    "island": "Trường Sa",
+    "province": "Phước Tuy",
+    "decree": "420-BNV/HCĐP/26"
+   }
+  ],
+  "STELE_HINTS": {
+   "bia": [
+    "Bia chủ quyền đang nằm trên thùng gỗ. Đưa bia tới bệ đá.",
+    "Kéo bia từ thùng gỗ thả lên bệ đá. Bấm nhãn Bia chủ quyền rồi bấm bệ cũng được."
+   ],
+   "sua": [
+    "Tờ lọt lưới có một chỗ không khớp bảng luật năm 1956.",
+    "Bảng luật: 1956 · Trường Sa thuộc tỉnh Phước Tuy · Sắc lệnh 143/NV. Chọn chỗ khác bảng luật."
+   ],
+   "dau": [
+    "Bia đã đứng. Còn thiếu con dấu xác nhận trên ghế gỗ.",
+    "Kéo con dấu thả lên bệ đá. Bấm nhãn Con dấu xác nhận rồi bấm bệ cũng được."
+   ],
+   "nen": [
+    "Chỉ nện khi kim nằm trong vùng xanh.",
+    "Bấm Nện bia khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn."
+   ]
+  },
+  "BELT_SECONDS": {
+   "normal": 9,
+   "fast": 4.5,
+   "relaxedFactor": 1.8
+  },
+  "INK_CHARGES": 3,
+  "APRIL_1975": [
+   {
+    "island": "song-tu-tay",
+    "date": "14/4/1975",
+    "name": "Song Tử Tây"
+   },
+   {
+    "island": "son-ca",
+    "date": "25/4/1975",
+    "name": "Sơn Ca"
+   },
+   {
+    "island": "nam-yet",
+    "date": "27/4/1975",
+    "name": "Nam Yết"
+   },
+   {
+    "island": "sinh-ton",
+    "date": "28/4/1975",
+    "name": "Sinh Tồn"
+   },
+   {
+    "island": "truong-sa-lon",
+    "date": "29/4/1975",
+    "name": "Trường Sa"
+   }
+  ]
+ },
+ "ch4": {
+  "BULLETIN_CAPTIONS": [
+   "10/12/1982 · Việt Nam ký Công ước Liên Hợp Quốc về Luật Biển.",
+   "Tháng 12/1982 · Thành lập huyện đảo Hoàng Sa và huyện đảo Trường Sa.",
+   "23/6/1994 · Quốc hội phê chuẩn UNCLOS."
+  ],
+  "SEA_ZONES": [
+   {
+    "id": "noi-thuy",
+    "label": "Nội thủy",
+    "note": "phía trong đường cơ sở"
+   },
+   {
+    "id": "lanh-hai",
+    "label": "Lãnh hải",
+    "note": "12 hải lý từ đường cơ sở"
+   },
+   {
+    "id": "eez",
+    "label": "Vùng đặc quyền kinh tế",
+    "note": "200 hải lý"
+   },
+   {
+    "id": "them-luc-dia",
+    "label": "Thềm lục địa",
+    "note": "có thể vươn xa hơn 200 hải lý"
+   }
+  ],
+  "LEGAL_MILESTONES": {
+   "id": "legal-milestones",
+   "title": "Năm mốc pháp lý trên hải đồ",
+   "prompt": "Gắn mỗi văn bản vào đúng mốc thời gian.",
+   "backdrop": "timeline",
+   "items": [
+    {
+     "id": "unclos",
+     "label": "Công ước UNCLOS",
+     "sub": "ký và phê chuẩn"
+    },
+    {
+     "id": "doc",
+     "label": "Tuyên bố DOC"
+    },
+    {
+     "id": "luat-bien",
+     "label": "Luật Biển Việt Nam"
+    },
+    {
+     "id": "pca",
+     "label": "Phán quyết Tòa Trọng tài"
+    },
+    {
+     "id": "clcs",
+     "label": "Đệ trình thềm lục địa mở rộng lên CLCS"
+    }
+   ],
+   "slots": [
+    {
+     "id": "y1982",
+     "label": "1982 · 1994",
+     "accepts": "unclos"
+    },
+    {
+     "id": "y2002",
+     "label": "2002",
+     "accepts": "doc"
+    },
+    {
+     "id": "y2012",
+     "label": "2012",
+     "accepts": "luat-bien"
+    },
+    {
+     "id": "y2016",
+     "label": "2016",
+     "accepts": "pca"
+    },
+    {
+     "id": "y2024",
+     "label": "07/2024",
+     "accepts": "clcs"
+    }
+   ]
+  },
+  "SQUALL": {
+   "title": "Giông lốc kéo tới",
+   "text": "Mây đen sập xuống, sóng dựng đứng. Một tàu cá nhỏ đang chòng chành ngay mạn phải. Bạn làm gì?",
+   "options": [
+    {
+     "id": "cuu",
+     "label": "Tạm dừng đo, dẫn tàu cá vào âu trú bão",
+     "ok": true,
+     "why": ""
+    },
+    {
+     "id": "do-tiep",
+     "label": "Đo tiếp cho kịp tiến độ",
+     "ok": false,
+     "why": "Không số đo nào quan trọng hơn mạng người trên biển. Dẫn tàu cá vào âu trước đã."
+    }
+   ],
+   "done": "Tàu cá đã vào âu an toàn. Giông tan, tàu khảo sát quay lại thả phao."
+  },
+  "ISLAND_TASKS": [
+   {
+    "id": "dk1",
+    "label": "Nhìn về nhà giàn DK1",
+    "line": "Ngoài khơi, nhà giàn DK1 đứng trên những chân thép cắm xuống thềm lục địa. Chỗ không có đảo, người ta dựng nhà giữa sóng để giữ biển.",
+    "build": "dk1"
+   },
+   {
+    "id": "vuon-rau",
+    "label": "Lắp vườn rau",
+    "line": "Đất trên đảo phải chở từ đất liền ra, từng bao một. Hôm nay luống rau muống đầu tiên của đoàn đã lên mầm.",
+    "build": "vuon-rau"
+   },
+   {
+    "id": "tuabin",
+    "label": "Dựng tuabin gió",
+    "line": "Gió Trường Sa thổi không nghỉ. Ba cánh quạt quay lên, đèn trong nhà văn hóa sáng mà không tốn một giọt dầu.",
+    "build": "tuabin"
+   },
+   {
+    "id": "bang-vuong",
+    "label": "Trồng cây bàng vuông",
+    "line": "Bàng vuông chịu được gió mặn và nắng gắt. Lớn lên, tán lá của nó che cho cả một khoảng sân.",
+    "build": "bang-vuong"
+   },
+   {
+    "id": "quet-tau",
+    "label": "Quét 3D vỏ tàu ĐNa 90152",
+    "line": "Tia laser lướt qua từng vết xước trên vỏ tàu. Chứng tích được lưu thành bản số, không mục theo năm tháng."
+   },
+   {
+    "id": "sac-bang",
+    "label": "Xem 7 sắc bằng thủy quân triều Nguyễn",
+    "line": "Bảy sắc bằng hiện lên trên màn hình, từng nét chữ rõ như mới. Nét mực hai trăm năm trước gặp ánh sáng hôm nay."
+   }
+  ],
+  "DECREE_COUNT": 7,
+  "GREEN_HINTS": {
+   "dao": [
+    "Vòng sáng trên đảo là chỗ cần làm. Danh sách việc ở góc phải.",
+    "Bấm vòng sáng hoặc nhãn: vườn rau, hai tuabin gió, ba cây bàng vuông, và chỗ nhìn ra nhà giàn DK1."
+   ],
+   "ban": [
+    "Việc trên đảo xong rồi. Còn phần số hóa di sản.",
+    "Bấm nhãn Bàn số hóa dưới mái bạt cạnh sân để mở khung kính lúp."
+   ],
+   "quet": [
+    "Tia laser chỉ quét được mặt vỏ tàu đang quay về phía nó.",
+    "Kéo chuột trên khung kính lúp, hoặc bấm nút xoay, cho tới khi quét đủ mọi mặt."
+   ],
+   "sac": [
+    "Bảy cuộn sắc bằng còn cuộn lại.",
+    "Bấm lần lượt từng cuộn sắc bằng cho tới khi mở đủ bảy cuộn."
+   ]
+  }
+ },
+ "ch4Forum": {
+  "FORUM_ROUNDS": [
+   {
+    "claim": "Hai quần đảo là đất vô chủ ở thế kỷ XIX.",
+    "options": [
+     {
+      "id": "r1.chau-ban",
+      "basis": "history",
+      "text": "Châu bản triều Nguyễn và văn bản hành chính năm 1938 chứng minh Việt Nam xác lập chủ quyền từ khi hai quần đảo còn là đất vô chủ và quản lý liên tục, không đứt quãng.",
+      "correct": true
+     },
+     {
+      "id": "r1.unclos",
+      "basis": "legal",
+      "text": "UNCLOS 1982 trao cho mỗi quốc gia ven biển vùng đặc quyền kinh tế 200 hải lý.",
+      "correct": false,
+      "why": "UNCLOS ra đời năm 1982, không trả lời được ai quản lý đảo ở thế kỷ XIX. Luận điệu về quá khứ cần bằng chứng cùng thời."
+     },
+     {
+      "id": "r1.ngu-dan",
+      "basis": "history",
+      "text": "Ngư dân miền Trung từ lâu vẫn hay ghé các đảo này để tránh bão.",
+      "correct": false,
+      "why": "Ghé tránh bão là việc tự phát, chưa chứng minh nhà nước quản lý. Cần dấu vết của triều đình: lệnh, cọc mốc, sổ sách."
+     }
+    ]
+   },
+   {
+    "claim": "\"Quyền lịch sử\" bao trùm Biển Đông.",
+    "options": [
+     {
+      "id": "r2.doi-hoang-sa",
+      "basis": "history",
+      "text": "Đội Hoàng Sa đã ra đảo đều đặn từ thế kỷ XVII.",
+      "correct": false,
+      "why": "Đúng, nhưng đó là bằng chứng chủ quyền với quần đảo, không trả lời câu hỏi về vùng biển. Luận điệu này cần một phán quyết pháp lý."
+     },
+     {
+      "id": "r2.pca",
+      "basis": "legal",
+      "text": "Tòa Trọng tài năm 2016 đã chốt: yêu sách \"quyền lịch sử\" vượt quá giới hạn UNCLOS không có cơ sở pháp lý. Biển được đo bằng hải lý, không đo bằng lời kể.",
+      "correct": true
+     },
+     {
+      "id": "r2.doc",
+      "basis": "legal",
+      "text": "Tuyên bố DOC 2002 cấm mọi hoạt động trên Biển Đông.",
+      "correct": false,
+      "why": "DOC không cấm mọi hoạt động; nó cam kết giải quyết tranh chấp bằng hòa bình. Thẻ này nói sai nội dung văn bản."
+     }
+    ]
+   },
+   {
+    "claim": "Việt Nam không thực thi quản lý liên tục.",
+    "options": [
+     {
+      "id": "r3.luat-2012",
+      "basis": "legal",
+      "text": "Luật Biển Việt Nam được Quốc hội thông qua năm 2012.",
+      "correct": false,
+      "why": "Một đạo luật năm 2012 không chứng minh được sự liên tục suốt ba thế kỷ. \"Liên tục\" cần một chuỗi mốc nối nhau."
+     },
+     {
+      "id": "r3.chuoi-moc",
+      "basis": "history",
+      "text": "Đội Hoàng Sa thế kỷ XVII, cọc mốc 1836, trạm 48860 năm 1938, sắc lệnh 1956, 1961, 1973. Hồ sơ nối nhau qua từng thời kỳ, không một khoảng trống.",
+      "correct": true
+     },
+     {
+      "id": "r3.hong-duc",
+      "basis": "history",
+      "text": "Bản đồ Hồng Đức đã được vẽ từ khoảng năm 1490.",
+      "correct": false,
+      "why": "Một tấm bản đồ chỉ là một mốc đơn lẻ. Muốn bác \"không liên tục\" phải đưa ra cả chuỗi mốc."
+     }
+    ]
+   },
+   {
+    "claim": "Nên dùng sức mạnh để giải quyết tranh chấp.",
+    "options": [
+     {
+      "id": "r4.tram-48860",
+      "basis": "history",
+      "text": "Trạm 48860 từng phát bản tin bão cứu tàu của mọi quốc tịch.",
+      "correct": false,
+      "why": "Câu chuyện đẹp, nhưng không trả lời việc dùng vũ lực đúng hay sai. Luận điệu này cần một nguyên tắc của luật quốc tế."
+     },
+     {
+      "id": "r4.trong-tai",
+      "basis": "legal",
+      "text": "Phán quyết của Tòa Trọng tài cho phép bên thắng tự cưỡng chế bằng vũ lực.",
+      "correct": false,
+      "why": "Sai. Phán quyết ràng buộc các bên nhưng không trao quyền dùng vũ lực cho ai."
+     },
+     {
+      "id": "r4.hoa-binh",
+      "basis": "legal",
+      "text": "Hiến chương Liên Hợp Quốc, UNCLOS và DOC 2002 cùng chọn một con đường: giải quyết tranh chấp bằng biện pháp hòa bình. Cơ bắp không thay được luật.",
+      "correct": true
+     }
+    ]
+   },
+   {
+    "claim": "Vùng biển Việt Nam chỉ nằm sát bờ.",
+    "options": [
+     {
+      "id": "r5.vung-bien",
+      "basis": "legal",
+      "text": "Theo UNCLOS và Luật Biển 2012: nội thủy, lãnh hải 12 hải lý, vùng đặc quyền kinh tế 200 hải lý, thềm lục địa còn có thể vươn xa hơn. Biển không dừng ở mép sóng.",
+      "correct": true
+     },
+     {
+      "id": "r5.toan-do",
+      "basis": "history",
+      "text": "Đại Nam Nhất Thống Toàn Đồ năm 1838 đã vẽ Hoàng Sa và Vạn Lý Trường Sa.",
+      "correct": false,
+      "why": "Tấm bản đồ chứng minh chủ quyền với các đảo, còn câu hỏi ở đây là chiều rộng vùng biển. Cần căn cứ của luật biển."
+     },
+     {
+      "id": "r5.lanh-hai",
+      "basis": "legal",
+      "text": "Lãnh hải rộng 12 hải lý tính từ đường cơ sở.",
+      "correct": false,
+      "why": "Đúng nhưng chưa đủ: lãnh hải chỉ là phần gần bờ nhất. Đưa thẻ này ra là vô tình đồng ý rằng biển chỉ nằm sát bờ."
+     }
+    ]
+   }
+  ],
+  "FORUM_ZONES": [
+   "Nội thủy",
+   "Lãnh hải",
+   "Vùng tiếp giáp lãnh hải",
+   "Vùng đặc quyền kinh tế",
+   "Thềm lục địa"
+  ]
+ },
+ "characters": {
+  "AVATARS": [
+   {
+    "id": "a",
+    "label": "Nam, tóc ngắn, tai nghe",
+    "gender": "nam",
+    "look": "short",
+    "accent": "#c08a2e"
+   },
+   {
+    "id": "b",
+    "label": "Nữ, tóc buộc cao",
+    "gender": "nu",
+    "look": "tied",
+    "accent": "#b23a2b"
+   },
+   {
+    "id": "c",
+    "label": "Nam, kính tròn",
+    "gender": "nam",
+    "look": "glasses",
+    "accent": "#2f6f8a"
+   }
+  ],
+  "CHARACTERS": [
+   {
+    "id": "intern",
+    "name": "Thực tập sinh Gen Z",
+    "title": "Phòng Lưu trữ, 2026",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "worried",
+     "proud"
+    ],
+    "accent": "#c08a2e"
+   },
+   {
+    "id": "caiThuyen",
+    "name": "Cai thuyền",
+    "title": "Đội Hoàng Sa",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "worried",
+     "proud"
+    ],
+    "accent": "#a0703c"
+   },
+   {
+    "id": "kyThuatVien",
+    "name": "Kỹ thuật viên",
+    "title": "Trạm khí tượng 48860",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "worried",
+     "proud"
+    ],
+    "accent": "#2c3e66"
+   },
+   {
+    "id": "chuyenVien",
+    "name": "Chuyên viên văn khố",
+    "title": "Văn khố, 1954–1975",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "worried",
+     "proud"
+    ],
+    "accent": "#5b6b3a"
+   },
+   {
+    "id": "khaoSatVien",
+    "name": "Khảo sát viên trẻ",
+    "title": "Khảo sát và pháp lý, 1975–2026",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "worried",
+     "proud"
+    ],
+    "accent": "#2f8a57"
+   },
+   {
+    "id": "phanBien",
+    "name": "Đại diện phản biện",
+    "title": "Diễn đàn Luật Biển",
+    "fictional": true,
+    "expressions": [
+     "calm",
+     "flustered"
+    ],
+    "accent": "#4a4f5a",
+    "right": true
+   }
+  ],
+  "NARRATOR": {
+   "id": "narrator",
+   "name": "Sổ Hải Trình",
+   "title": "Lời dẫn",
+   "fictional": false,
+   "expressions": [
+    "calm"
+   ],
+   "accent": "#5a3b22"
+  }
+ },
+ "dialogues": {
+  "SCENE_GUIDE": {
+   "intro": "narrator",
+   "ch1": "caiThuyen",
+   "ch2": "kyThuatVien",
+   "ch3": "chuyenVien",
+   "ch4": "khaoSatVien",
+   "outro": "narrator"
+  },
+  "OPENING_SPEAKER": {
+   "ch1.voyage": {
+    "speaker": "narrator"
+   },
+   "ch1.map1838": {
+    "expr": "proud"
+   },
+   "ch2.storm": {
+    "expr": "worried"
+   },
+   "ch2.archiveBox": {
+    "expr": "worried"
+   },
+   "ch2.handover": {
+    "speaker": "narrator"
+   },
+   "ch3.conveyor": {
+    "expr": "worried"
+   },
+   "ch3.april1975": {
+    "speaker": "narrator"
+   },
+   "ch3.memorial1974": {
+    "speaker": "narrator"
+   },
+   "ch4.bulletin": {
+    "speaker": "narrator"
+   },
+   "ch4.memorial1988": {
+    "speaker": "narrator"
+   }
+  }
+ },
+ "intro": {
+  "VITRINES": [
+   {
+    "id": "coc",
+    "number": "10",
+    "caption": "Mười cọc gỗ khắc chữ, đảo Hoàng Sa, năm 1836",
+    "x": 18.5
+   },
+   {
+    "id": "tram",
+    "number": "48860",
+    "caption": "Biển tên trạm khí tượng trên đảo Hoàng Sa",
+    "x": 50.2
+   },
+   {
+    "id": "ban-do",
+    "number": "1838",
+    "caption": "Đại Nam Nhất Thống Toàn Đồ, năm hoàn thành",
+    "x": 81.5
+   }
+  ],
+  "REVEAL_MS": 700,
+  "COMPASS": {
+   "id": "compass",
+   "title": "La bàn \"Ký\"",
+   "prompt": "Kéo mỗi mảnh đồng vào khe có hình khắc cùng ý nghĩa.",
+   "backdrop": "compass",
+   "items": [
+    {
+     "id": "10",
+     "label": "10",
+     "sub": "mảnh đồng"
+    },
+    {
+     "id": "48860",
+     "label": "48860",
+     "sub": "mảnh đồng"
+    },
+    {
+     "id": "1838",
+     "label": "1838",
+     "sub": "mảnh đồng"
+    }
+   ],
+   "slots": [
+    {
+     "id": "coc",
+     "label": "Hình cọc gỗ",
+     "accepts": "10",
+     "x": 50,
+     "y": 18
+    },
+    {
+     "id": "hai-dang",
+     "label": "Hình hải đăng",
+     "accepts": "48860",
+     "x": 20,
+     "y": 72
+    },
+    {
+     "id": "ban-do",
+     "label": "Hình cuộn bản đồ",
+     "accepts": "1838",
+     "x": 80,
+     "y": 72
+    }
+   ]
+  }
+ },
+ "memorials": {
+  "MEMORIALS": [
+   {
+    "activityId": "ch3.memorial1974",
+    "item": "memorial-1974",
+    "title": "Tưởng niệm Hoàng Sa 1974",
+    "date": "19/01/1974",
+    "text": "Ngày 19/01/1974, 74 sĩ quan và binh sĩ đã ngã xuống khi bảo vệ quần đảo Hoàng Sa. Biển vẫn còn đó. Tên của họ còn đó."
+   },
+   {
+    "activityId": "ch4.memorial1988",
+    "item": "memorial-1988",
+    "title": "Tưởng niệm Gạc Ma 1988",
+    "date": "14/03/1988",
+    "text": "Ngày 14/3/1988, 64 chiến sĩ đã hy sinh khi giữ đảo Gạc Ma, quần đảo Trường Sa. Họ đứng thành vòng tròn giữa biển, giữ lá cờ tới hơi thở cuối cùng."
+   }
+  ]
+ },
+ "narration": {
+  "NARRATED_SCENES": [
+   "intro",
+   "ch1",
+   "ch2",
+   "ch3",
+   "ch4"
+  ],
+  "CAPTION_ONLY": [
+   "ch2.handover",
+   "ch3.april1975"
+  ],
+  "SCENE_ENTRY": {
+   "intro": [
+    {
+     "speaker": "intern",
+     "expr": "worried",
+     "text": "Ơ, mất điện à? Máy quét còn đang chạy dở mà. Đèn pin mình để đâu rồi nhỉ?"
+    }
+   ],
+   "ch1": [
+    {
+     "speaker": "intern",
+     "expr": "worried",
+     "text": "Ơ, chữ nhòe hết rồi. Có mùi gió mặn, có cả tiếng sóng nữa. Khoan đã, mình đang đứng trên thuyền gỗ thật à?"
+    },
+    {
+     "speaker": "caiThuyen",
+     "expr": "calm",
+     "text": "Đứa học việc mới tới đó hả? Đứng ngó chi nữa, lại đây chú biểu."
+    }
+   ],
+   "ch2": [
+    {
+     "speaker": "intern",
+     "expr": "worried",
+     "text": "Trang sổ lật sang một nét chữ khác, đều như máy chữ. Tiếng gió rít qua khe cửa sắt… Mình đang ở trên đảo Hoàng Sa?"
+    },
+    {
+     "speaker": "kyThuatVien",
+     "expr": "calm",
+     "text": "Người mới ra đảo đấy à? Ở đây sắp có hải đăng, bia chủ quyền và trạm khí tượng. Giấy tờ phải đâu ra đấy trước đã."
+    }
+   ],
+   "ch3": [
+    {
+     "speaker": "intern",
+     "expr": "worried",
+     "text": "Mùi giấy cũ, tiếng máy đánh chữ lạch cạch. Cái hộp chống nước kia… chẳng phải mình vừa đóng nắp nó ở trạm 48860?"
+    },
+    {
+     "speaker": "chuyenVien",
+     "expr": "calm",
+     "text": "Hộp hồ sơ từ trạm 48860 đã về văn khố. Từ nay giấy tờ nào ra đảo cũng phải qua bàn này. Ngồi xuống, đêm nay còn dài."
+    }
+   ],
+   "ch4": [
+    {
+     "speaker": "intern",
+     "expr": "calm",
+     "text": "Trang cuối của sổ ghi năm 2026, đúng năm của mình. Vậy người viết trang này là ai?"
+    },
+    {
+     "speaker": "khaoSatVien",
+     "expr": "calm",
+     "text": "Chào đồng nghiệp! Trước khi ra khơi, nghe lại bản tin cũ một chút. Luật biển mình dùng hôm nay bắt đầu từ năm 1982 đấy."
+    }
+   ]
+  },
+  "BEFORE_OPENING": {
+   "intro.sandtable": [
+    {
+     "speaker": "intern",
+     "expr": "worried",
+     "text": "Trời đất, cả một vùng biển đang trồi lên ngay giữa phòng này luôn!"
+    }
+   ]
+  },
+  "AFTER_OPENING": {
+   "intro.flashlight": [
+    {
+     "speaker": "intern",
+     "expr": "calm",
+     "text": "Từ từ thôi. Cứ rọi đèn vào mặt kính, giữ yên một chút là con số hiện ra."
+    }
+   ],
+   "ch1.reef": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "calm",
+     "text": "Con rê chuột dọc vành san hô. Chỗ nào sáng vòng vàng thì nhấp chuột thả dây. Lệch chút cũng không sao, trúng thì bản đồ càng chuẩn."
+    }
+   ],
+   "ch2.station": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "calm",
+     "text": "Kéo từng tờ giấy vào đúng mốc năm trên bảng ghim. Ghim đúng tờ nào, công trình của tờ đó mọc lên trên sa bàn."
+    }
+   ],
+   "ch2.storm": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "worried",
+     "text": "Bấm Quay máy khi kim nằm trong vùng xanh để giữ điện. Đọc tin của từng tàu, tra bảng mã cấp gió và hướng gió, rồi bấm đúng mã để phát."
+    }
+   ],
+   "ch2.archiveBox": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "calm",
+     "text": "Bấm một món rồi bấm ô trống trong hộp, món dài chiếm hai ô. Xếp xong thì đóng nắp, không mở lại được nữa đâu."
+    }
+   ],
+   "ch3.conveyor": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "calm",
+     "text": "Rê kính lúp lên dòng chữ nhỏ, đối chiếu bảng luật bên trái rồi đóng dấu DUYỆT hoặc LOẠI. Dấu khô mực thì chấm vào lọ mực."
+    }
+   ],
+   "ch3.stele1956": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "calm",
+     "text": "Kéo bia từ thùng gỗ thả lên bệ đá, rồi kéo con dấu thả lên bệ. Bấm nhãn rồi bấm bệ cũng được. Sau đó nện ba nhát khi kim vào vùng xanh."
+    }
+   ],
+   "ch3.records": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "calm",
+     "text": "Bảng luật đã đổi sang hai mốc mới, 1961 và 1973. Vẫn kính lúp, vẫn hai con dấu, nhưng băng chuyền không chờ ai đâu."
+    }
+   ],
+   "ch4.legalChart": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "calm",
+     "text": "Bấm vào dải nước đang nhấp nháy trên sa bàn để thả phao cho vùng được gọi tên. Đi lần lượt từ sát bờ ra khơi nhé."
+    }
+   ],
+   "ch4.greenIsland": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "calm",
+     "text": "Bấm vòng sáng trên đảo: lắp vườn rau, dựng tuabin, trồng bàng vuông, nhìn ra nhà giàn DK1. Xong thì tới bàn số hóa quét vỏ tàu."
+    }
+   ],
+   "ch4.forum": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "calm",
+     "text": "Mỗi vòng, đọc luận điệu rồi chọn một trong ba thẻ. Tự hỏi trước: nó sai về lịch sử, hay sai về luật?"
+    }
+   ]
+  },
+  "BEATS": {
+   "flashlightFound": {
+    "coc": {
+     "speaker": "intern",
+     "expr": "calm",
+     "text": "Số mười. Mười cọc gỗ khắc chữ, cắm trên đảo Hoàng Sa năm 1836. Ngày xưa người ta ra tận giữa biển để cắm cọc thật à?"
+    },
+    "tram": {
+     "speaker": "intern",
+     "expr": "calm",
+     "text": "48860. Biển tên của một trạm khí tượng, mà trạm này nằm tận ngoài đảo Hoàng Sa cơ đấy."
+    },
+    "ban-do": {
+     "speaker": "intern",
+     "expr": "calm",
+     "text": "À, năm 1838. Tấm Đại Nam Nhất Thống Toàn Đồ hoàn thành đúng vào năm này đây."
+    }
+   },
+   "flashlightDone": [
+    {
+     "speaker": "intern",
+     "expr": "proud",
+     "text": "Đủ ba số rồi! La bàn đồng kia có đúng ba khe, chắc là để gắn mấy số này vào."
+    }
+   ],
+   "sandtableDone": [
+    {
+     "speaker": "intern",
+     "expr": "proud",
+     "text": "Xong! Hoàng Sa ở phía bắc, Trường Sa trải dài phía nam. Mà khoan, ba ô dấu hỏi trên bìa sổ vẫn còn khóa kìa."
+    },
+    {
+     "speaker": "narrator",
+     "text": "Trang đầu của Sổ Hải Trình khẽ lật. Trên giấy, nét chữ của một người thủy thủ ngày xưa dần hiện ra."
+    }
+   ],
+   "mapDone": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "proud",
+     "text": "Thấy chưa? Bãi Cát Vàng nằm tít ngoài khơi, xa bờ nhất đó. Nhớ cho kỹ nghen con. Bây đâu, nhổ neo!"
+    }
+   ],
+   "recordsIntro": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "calm",
+     "text": "Tới Bãi Cát Vàng rồi. Trong rương chú có hai trang ghi chép của người phương Tây. Con xếp thử coi, trang nào viết trước?"
+    }
+   ],
+   "recordsDone": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "proud",
+     "text": "Đúng rồi. Cất vô rương đi con, trên đảo còn nhiều việc lắm."
+    }
+   ],
+   "pick": {
+    "ch1": [
+     {
+      "speaker": "caiThuyen",
+      "expr": "calm",
+      "text": "Giờ có hai việc: lên đảo cắm mốc, hay theo đoàn đi đo rạn. Con tính làm cái nào trước?"
+     }
+    ],
+    "ch4": [
+     {
+      "speaker": "khaoSatVien",
+      "expr": "calm",
+      "text": "Hai việc đang chờ: ra khơi đo hải đồ pháp lý, hoặc lên đảo phủ xanh cùng kiều bào. Bạn muốn làm việc nào trước?"
+     }
+    ]
+   },
+   "reefDone": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "proud",
+     "text": "Khép kín vòng rạn rồi! Bản đồ sau này có thêm một nét chuẩn, nhờ tay con đó."
+    }
+   ],
+   "islandDone": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "proud",
+     "text": "Cọc cắm xong, cây cũng bén đất rồi. Ra ghe bầu thôi bây, nước sắp lên tới nơi!"
+    }
+   ],
+   "map1838Done": [
+    {
+     "speaker": "caiThuyen",
+     "expr": "proud",
+     "text": "Hoàng Sa. Vạn Lý Trường Sa. Hai cái tên ngoài biển, giờ nằm trên bản đồ cả nước rồi đó."
+    },
+    {
+     "speaker": "intern",
+     "expr": "proud",
+     "text": "Ơ, số 10 với số 1838 trên bìa sổ đang sáng lên kìa! Trang đầu tiên sắp được viết tiếp rồi."
+    }
+   ],
+   "stationDone": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "proud",
+     "text": "Hải đăng, bia, nhà trạm đều đã đứng vững. Giấy tờ đi trước, gạch đá theo sau. Giờ thì nghe trời đã."
+    }
+   ],
+   "stormDone": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "proud",
+     "text": "Ba bản tin đã đi, ba con tàu đã tìm được chỗ trú. Đêm nay biển dữ, nhưng không ai phải mù đường."
+    }
+   ],
+   "rumorsDone": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "proud",
+     "text": "Bốn tin đồn, bốn tờ giấy. Thứ cất vào hộp đêm bão năm ấy, hôm nay thành tiếng nói của cả trạm."
+    }
+   ],
+   "handoverDone": [
+    {
+     "speaker": "kyThuatVien",
+     "expr": "proud",
+     "text": "Hộp hồ sơ đã đóng dấu bàn giao. Trạm còn đó, sổ trực còn đó. Việc giữ chúng giờ sang tay người khác."
+    },
+    {
+     "speaker": "intern",
+     "expr": "proud",
+     "text": "48860 vừa sáng lên trên bìa sổ. Cả ba con số đã sáng, mà sổ vẫn còn những trang chưa viết."
+    }
+   ],
+   "conveyorDone": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "calm",
+     "text": "Băng chuyền dừng rồi, chồng hồ sơ đã lên tàu. Mong là không tờ giấy giả nào lọt qua…"
+    }
+   ],
+   "steleDone": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "proud",
+     "text": "Bia đã đứng trên nền móng chắc, và trên một bộ hồ sơ sạch. Đúng nhịp tay của người thủy thủ năm nào."
+    }
+   ],
+   "overlayDone": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "proud",
+     "text": "Ba lớp bản đồ chồng khít lên nhau. Tên tỉnh đổi theo năm, nhưng vùng biển vẫn là vùng biển ấy."
+    }
+   ],
+   "april1975Done": [
+    {
+     "speaker": "chuyenVien",
+     "expr": "proud",
+     "text": "Năm hòn đảo đã sáng đèn. Những tờ giấy soi dưới kính lúp năm nào, giờ có người đứng trên đảo để giữ."
+    }
+   ],
+   "legalChartDone": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "proud",
+     "text": "Bốn vùng biển, năm mốc pháp lý, tất cả đã nằm trên hải đồ. Biển của mình rộng hơn mép sóng nhiều đấy!"
+    }
+   ],
+   "greenIslandDone": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "proud",
+     "text": "Rau lên mầm, tuabin quay, bàng vuông bén rễ, vỏ tàu đã thành bản số. Đảo xanh thêm một chút rồi!"
+    }
+   ],
+   "forumDone": [
+    {
+     "speaker": "khaoSatVien",
+     "expr": "proud",
+     "text": "Năm luận điệu, năm lần bác bỏ, bằng chính những tư liệu cha ông để lại. Hải trình mấy trăm năm, hôm nay lên tiếng."
+    },
+    {
+     "speaker": "intern",
+     "expr": "proud",
+     "text": "Trang cuối của Sổ Hải Trình đang sáng dần. Có lẽ đã đến lúc quay về Phòng Lưu trữ."
+    }
+   ]
+  }
+ },
+ "outro": {
+  "TIMELINE_MARKS": [
+   {
+    "year": 1490,
+    "label": "Bản đồ Hồng Đức"
+   },
+   {
+    "year": 1686,
+    "label": "Bãi Cát Vàng trên hải đồ"
+   },
+   {
+    "year": 1836,
+    "label": "10 cọc mốc Hoàng Sa"
+   },
+   {
+    "year": 1938,
+    "label": "Trạm 48860, hải đăng"
+   },
+   {
+    "year": 1956,
+    "label": "Bia chủ quyền Trường Sa"
+   },
+   {
+    "year": 1975,
+    "label": "5 đảo sáng đèn"
+   },
+   {
+    "year": 1989,
+    "label": "Nhà giàn DK1"
+   },
+   {
+    "year": 2026,
+    "label": "Đảo xanh"
+   }
+  ],
+  "TIMELINE_START": 1490,
+  "TIMELINE_END": 2026,
+  "DIARY_SPAN": {
+   "from": "Thế kỷ XVII",
+   "to": "2026",
+   "label": "4 thế hệ"
+  },
+  "TITLES": {
+   "forum": "Chiến Thần Luật Biển",
+   "archive": "Bậc Thầy Văn Khố",
+   "markers": "Người Giữ Mốc",
+   "storm": "Người Gác Sóng",
+   "default": "Người Ghi Hải Trình"
+  },
+  "ARCHIVE": [
+   {
+    "title": "Toản tập Thiên Nam Tứ Chí Lộ Đồ Thư",
+    "year": "1686",
+    "kind": "Bản đồ cổ"
+   },
+   {
+    "title": "Phủ Biên Tạp Lục",
+    "year": "1776",
+    "kind": "Sách"
+   },
+   {
+    "title": "Châu bản triều Nguyễn về Hoàng Sa",
+    "year": "Thế kỷ XIX",
+    "kind": "Văn bản hành chính"
+   },
+   {
+    "title": "Đại Nam Nhất Thống Toàn Đồ",
+    "year": "Khoảng 1838",
+    "kind": "Bản đồ"
+   },
+   {
+    "title": "Trạm khí tượng Hoàng Sa (mã 48860)",
+    "year": "1938",
+    "kind": "Hồ sơ"
+   },
+   {
+    "title": "Sắc lệnh 143/NV",
+    "year": "1956",
+    "kind": "Văn bản pháp lý"
+   },
+   {
+    "title": "Sắc lệnh 174/NV · Nghị định 420-BNV/HCĐP/26",
+    "year": "1961 · 1973",
+    "kind": "Văn bản pháp lý"
+   },
+   {
+    "title": "Công ước Liên Hợp Quốc về Luật Biển (UNCLOS)",
+    "year": "1982",
+    "kind": "Điều ước quốc tế"
+   }
+  ],
+  "APPRAISAL": [
+   {
+    "text": "Năm 1836, Chánh đội trưởng Phạm Hữu Nhật vâng mệnh ra Hoàng Sa cắm mốc.",
+    "fact": true,
+    "why": "Có trong sử liệu triều Nguyễn."
+   },
+   {
+    "text": "Người thủy thủ học việc mà bạn hóa thân ở Chương 1 có tên trong sử sách.",
+    "fact": false,
+    "why": "Nhân vật hư cấu, dựng theo thông lệ của Đội Hoàng Sa."
+   },
+   {
+    "text": "Trạm khí tượng trên đảo Hoàng Sa mang mã số 48860.",
+    "fact": true,
+    "why": "Mã trạm có trong danh mục khí tượng."
+   },
+   {
+    "text": "Chuyện cất hồ sơ vào hộp chống nước sáu ô xảy ra đúng như trong game.",
+    "fact": false,
+    "why": "Chi tiết hư cấu, giúp bạn thấy giá trị của giấy tờ."
+   },
+   {
+    "text": "Sắc lệnh 143/NV năm 1956 đặt Trường Sa thuộc tỉnh Phước Tuy.",
+    "fact": true,
+    "why": "Văn bản hành chính có thật."
+   },
+   {
+    "text": "Đại diện phản biện ở Diễn đàn Luật Biển là một nhà ngoại giao có thật.",
+    "fact": false,
+    "why": "Nhân vật hư cấu, không gắn tên quốc gia."
+   },
+   {
+    "text": "Năm 2016, Tòa Trọng tài bác yêu sách \"quyền lịch sử\" vượt quá giới hạn UNCLOS.",
+    "fact": true,
+    "why": "Phán quyết ngày 12/7/2016."
+   },
+   {
+    "text": "Chuyến phủ xanh đảo cùng kiều bào năm 2026 trong game là chuyện đã xảy ra.",
+    "fact": false,
+    "why": "Phần hư cấu, lấy cảm hứng từ các chương trình thực tế."
+   }
+  ]
+ },
+ "pledge": {
+  "PLEDGE_MAX": 140
+ },
+ "progression": {
+  "EXP": {
+   "activity": 100,
+   "firstTry": 50,
+   "accuracyMax": 50,
+   "card": 20
+  },
+  "RANKS": [
+   {
+    "rank": "S",
+    "min": 2100
+   },
+   {
+    "rank": "A",
+    "min": 1700
+   },
+   {
+    "rank": "B",
+    "min": 1300
+   },
+   {
+    "rank": "C",
+    "min": 0
+   }
+  ],
+  "BADGES": {
+   "nguoi-ve-hai-do": "Người Vẽ Hải Đồ",
+   "ky-su-hai-dang": "Kỹ Sư Hải Đăng",
+   "nguoi-giu-ho-so": "Người Giữ Hồ Sơ",
+   "nguoi-xanh-hoa": "Người Xanh Hóa",
+   "nguoi-ghi-hai-trinh": "Người Ghi Hải Trình"
+  },
+  "KEY_NUMBERS": [
+   {
+    "id": "ten",
+    "value": "10",
+    "meaning": "Số cọc gỗ",
+    "label": "cọc mốc"
+   },
+   {
+    "id": "station48860",
+    "value": "48860",
+    "meaning": "Mã trạm khí tượng"
+   },
+   {
+    "id": "year1838",
+    "value": "1838",
+    "meaning": "Năm hoàn thành bản đồ",
+    "label": "Toàn đồ"
+   }
+  ]
+ },
+ "quests": {
+  "ACTIVITY_QUEST": {
+   "intro.flashlight": "Rê đèn pin lên ba tủ kính để tìm ba con số",
+   "intro.compass": "Đặt ba mảnh đồng vào đúng khe trên la bàn",
+   "intro.sandtable": "Xoay, phóng to sa bàn rồi bấm nhãn Hoàng Sa và Trường Sa",
+   "ch1.reef": "Chấm 6 điểm đo quanh vành rạn Hoàng Sa",
+   "ch1.map1838": "Đặt Hoàng Sa và Vạn Lý Trường Sa lên Toàn đồ 1838",
+   "ch2.station": "Ghim mỗi tờ giấy vào đúng mốc năm trên bảng",
+   "ch2.storm": "Giữ điện cho máy phát, tra mã và phát đủ 3 bản tin",
+   "ch2.archiveBox": "Xếp đồ vào hộp chống nước 6 ô rồi đóng nắp",
+   "ch3.conveyor": "Soi kính lúp, đóng dấu DUYỆT hoặc LOẠI từng công văn",
+   "ch3.stele1956": "Đặt bia và con dấu lên bệ đá, rồi nện bia ba nhát",
+   "ch3.records": "Đối chiếu bảng luật 1961 và 1973, đóng dấu từng công văn",
+   "ch4.legalChart": "Thả phao từ bờ ra khơi cho từng vùng biển",
+   "ch4.greenIsland": "Làm từng việc ở vòng sáng trên đảo, rồi tới bàn số hóa",
+   "ch4.forum": "Chọn thẻ bác bỏ đúng luận điệu ở mỗi vòng"
+  },
+  "PICK_QUEST": {
+   "ch1": "Chọn việc làm trước ở Hoàng Sa: dựng mốc hoặc đo rạn",
+   "ch4": "Chọn việc làm trước: đo hải đồ pháp lý hoặc phủ xanh đảo"
+  },
+  "VOYAGE_QUEST": {
+   "map": "Ghép hải đồ: đặt Bãi Cát Vàng vào đúng chỗ",
+   "resupply": "Ghé cồn cát lấy nước ngọt, hoặc đi tiếp",
+   "records": "Xếp hai trang ghi chép phương Tây theo năm"
+  }
+ },
+ "scenes": {
+  "SCENES": [
+   {
+    "id": "intro",
+    "title": "Mất tín hiệu ở Phòng Lưu trữ",
+    "role": "Thực tập sinh số hóa Gen Z",
+    "years": "2026",
+    "minutes": 3,
+    "cards": [],
+    "numbers": [],
+    "goal": "Khôi phục chiếc la bàn đồng cổ và đánh thức Sổ Hải Trình",
+    "diary": {
+     "writer": "Lời dẫn trên bìa Sổ Hải Trình",
+     "text": "Nét mực triều Nguyễn đã mờ, nhưng mốc sóng thì chưa bao giờ lặng. Hãy giở trang sổ này và tự tay viết tiếp hải trình của cha ông."
+    },
+    "activities": [
+     {
+      "id": "intro.flashlight",
+      "key": "1",
+      "title": "Soi đèn pin",
+      "minutes": 1,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Soi đèn vào 3 tủ kính để tìm 3 con số: số cọc gỗ (10), mã trạm khí tượng (48860), năm hoàn thành bản đồ (1838).",
+      "feedback": "Mở khóa bàn nghiên cứu.",
+      "line": "Điện tắt phụt, đúng lúc kho lưu trữ đang số hóa dở. Trong tay bạn chỉ còn mỗi cây đèn pin. Rọi vào ba tủ kính kia xem. Mỗi tủ giữ một con số, chờ bạn tìm ra.",
+      "fail": "Chùm sáng lướt qua nhanh quá, con số chưa kịp hiện. Rê chậm lại và dừng trên mặt kính một nhịp.",
+      "hints": [
+       "Ba tủ kính nằm dọc bức tường phía trước. Rê đèn chậm qua từng tủ.",
+       "Dừng chùm sáng ngay trên tủ còn tối, con số sẽ hiện ra."
+      ]
+     },
+     {
+      "id": "intro.compass",
+      "key": "2",
+      "title": "Khôi phục la bàn",
+      "minutes": 1,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Đặt 3 mảnh đồng vào đúng 3 khe trên la bàn đồng (3D, trên bàn Phòng Lưu trữ).",
+      "feedback": "Bánh răng vang lên, mặt bàn tách ra, sa bàn 3D dâng lên; Sổ Hải Trình mở với 3 ô \"?\" còn khóa.",
+      "line": "Chiếc la bàn đồng có ba khe, khắc ba hình: cọc gỗ, ngọn hải đăng, cuộn bản đồ. Mỗi mảnh đồng trong tay bạn mang một con số. Đặt từng mảnh vào đúng khe của nó.",
+      "fail": "Bánh răng kẹt lại, kêu rít một tiếng. Mỗi con số thuộc về một hình khắc, đọc kỹ ý nghĩa của nó.",
+      "hints": [
+       "Con số nào nói về cọc, trạm, hay bản đồ?",
+       "10 là số cọc, 48860 là mã trạm, 1838 là năm bản đồ. Đặt vào khe cùng hình."
+      ]
+     },
+     {
+      "id": "intro.sandtable",
+      "key": "3",
+      "title": "Làm quen sa bàn",
+      "minutes": 1,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Xoay, phóng to, thu nhỏ sa bàn để định vị Hoàng Sa và Trường Sa.",
+      "feedback": "Làm quen xong thao tác cơ bản; nhận Sổ Hải Trình, La bàn \"Ký\", mở Chương 1.",
+      "line": "Mặt bàn tách đôi, biển hiện ra giữa căn phòng tối. Cứ xoay, cứ phóng to cho quen tay. Rồi thử chỉ xem: đâu là Hoàng Sa, đâu là Trường Sa.",
+      "fail": "Đó chưa phải quần đảo cần tìm. Hoàng Sa ở phía bắc, Trường Sa trải rộng phía nam.",
+      "hints": [
+       "Kéo chuột phải để xoay, lăn chuột để phóng to.",
+       "Bấm vào nhãn \"Hoàng Sa\" ở phía bắc và \"Trường Sa\" ở phía nam."
+      ],
+      "focus": "center"
+     }
+    ],
+    "sequence": [
+     "intro.flashlight",
+     "intro.compass",
+     "intro.sandtable"
+    ]
+   },
+   {
+    "id": "ch1",
+    "title": "Thủy thủ Đội Hoàng Sa",
+    "role": "Thủy thủ học việc (nhân vật hư cấu)",
+    "years": "1490–1838",
+    "minutes": 7,
+    "cards": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "numbers": [
+     "ten",
+     "year1838"
+    ],
+    "badge": "nguoi-ve-hai-do",
+    "page": 1,
+    "goal": "Đi biển 3 chặng, dựng đủ 10 cọc mốc ở Hoàng Sa, đo xong viền rạn Hoàng Sa trước mùa bão",
+    "diary": {
+     "writer": "Nét bút thủy thủ học việc Đội Hoàng Sa, năm Bính Thân 1836 (nhân vật hư cấu)",
+     "text": "Tháng Giêng, gió nồm vừa trở. Ta theo Cai thuyền ra Bãi Cát Vàng, mang mười cọc gỗ chưa khắc chữ. Ai đọc được dòng này, khắc giúp ta cho đúng."
+    },
+    "activities": [
+     {
+      "id": "ch1.voyage",
+      "key": "A",
+      "title": "Hải trình",
+      "minutes": 2.5,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Ghép mảnh bản đồ cổ đặt đúng \"Bãi Cát Vàng\"; lái thuyền gỗ qua 3 chặng, thả dây dò né rạn; phân loại 2 trang ghi chép phương Tây (Amphitrite 1701–1702, cắm cờ 1816).",
+      "feedback": "Đặt sai mảnh bản đồ thì đường gợi ý lệch đi. Thanh lương thực – nước giảm dần, ghé đảo tiếp tế (hết lương không thua).",
+      "cards": [
+       1
+      ],
+      "line": "Cai thuyền trải tấm bản đồ chép tay ra, gõ lên đó mà bảo: chưa biết Bãi Cát Vàng ở đâu thì đừng hòng ra khơi. Ghép bản đồ lại, rồi giữ chắc tay lái qua ba chặng sóng.",
+      "fail": "Đáy ghe cọ san hô nên ghe đang lùi. Bẻ lái vào giữa hai phao đỏ nhé.",
+      "hints": [
+       "Giữ A hoặc D để lái. Thả phím khi mũi ghe hướng vào giữa hai phao.",
+       "Nhấn S để dò nước phía trước. Dưới 5 sải là cạn."
+      ],
+      "focus": "ly-son"
+     },
+     {
+      "id": "ch1.markers",
+      "key": "B",
+      "title": "Dựng mốc Hoàng Sa",
+      "minutes": 2.5,
+      "stage": "closeup",
+      "kind": "play",
+      "does": "Đặt chân lên cồn cát Hoàng Sa (1836): nhận lệnh, ghép chữ khắc lên cọc (Phạm Hữu Nhật), hạ đủ 10 cọc mốc, ghi chép miếu và bia, trồng cây trước khi nước dâng.",
+      "feedback": "Đủ cây và cọc: tàu buôn nhận ra đảo từ xa, tránh rạn. Bỏ trồng cây: tàu mắc cạn, làm bù ngay tại chỗ.",
+      "cards": [
+       2,
+       3
+      ],
+      "line": "Cát nóng bỏng chân. Chánh đội trưởng Phạm Hữu Nhật đang đợi ở trại kìa. Mười cái cọc, một hàng cây, mà nước sắp lên rồi. Lẹ tay nghen!",
+      "fail": "Thiếu cây xanh, tàu buôn không nhận ra đảo và mắc cạn ngoài rạn. Trồng bù đủ cây rồi hãy rời đảo.",
+      "hints": [
+       "Việc cần làm ghi ở góc phải. Biểu tượng sáng là chỗ cần tới.",
+       "Bấm vào vòng sáng vàng để đóng cọc, vào mầm cây để trồng."
+      ],
+      "focus": "dao-hoang-sa"
+     },
+     {
+      "id": "ch1.reef",
+      "key": "C",
+      "title": "Đo rạn Hoàng Sa",
+      "minutes": 1,
+      "stage": "sandtable",
+      "kind": "play",
+      "measured": true,
+      "does": "Dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Hoàng Sa cùng đoàn Trương Phúc Sĩ (1834).",
+      "feedback": "Chấm càng chính xác càng nhiều EXP.",
+      "line": "Đoàn thủy quân năm 1834 cần biết vành rạn chạy tới đâu để vẽ bản đồ. Con chấm chỗ nào, chú thả dây dò xuống chỗ đó.",
+      "fail": "Dây chạm đáy sâu, điểm này nằm ngoài rạn. Rê chuột dọc vành san hô màu cam, chỗ nào sáng vòng vàng thì chấm.",
+      "hints": [
+       "Rạn là vành san hô màu cam giữa vùng nước ngọc.",
+       "Rê chuột dọc vành rạn: chỗ hiện vòng sáng vàng là chỗ cần chấm."
+      ],
+      "focus": "ran-luoi-liem"
+     },
+     {
+      "id": "ch1.map1838",
+      "key": "Kết",
+      "title": "Đại Nam Nhất Thống Toàn Đồ",
+      "minutes": 1,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Ghép hoàn chỉnh Đại Nam Nhất Thống Toàn Đồ (1838) với hai nhãn Hoàng Sa và Vạn Lý Trường Sa.",
+      "feedback": "Số 10 và 1838 sáng lên trên Sổ.",
+      "cards": [
+       4
+      ],
+      "line": "Số đo gửi hết về kinh rồi. Tấm toàn đồ năm 1838 chỉ còn thiếu hai cái tên ngoài biển. Con đặt vô cho đúng chỗ nghen.",
+      "fail": "Nhãn bị đặt nhầm vị trí. Hoàng Sa nằm gần bờ hơn, Vạn Lý Trường Sa trải dài xa hơn về phía nam.",
+      "hints": [
+       "Hai khoảng trống ngoài biển đang chờ hai nhãn tên.",
+       "Hoàng Sa vào ô phía bắc, Vạn Lý Trường Sa vào ô phía nam."
+      ]
+     }
+    ],
+    "sequence": [
+     "ch1.voyage",
+     [
+      "ch1.markers",
+      "ch1.reef"
+     ],
+     "ch1.map1838"
+    ]
+   },
+   {
+    "id": "ch2",
+    "title": "Đêm bão ở Trạm 48860",
+    "role": "Kỹ thuật viên khí tượng (nhân vật hư cấu)",
+    "years": "1884–1954",
+    "minutes": 7,
+    "cards": [
+     5,
+     6,
+     7,
+     8,
+     9,
+     10
+    ],
+    "numbers": [
+     "station48860"
+    ],
+    "badge": "ky-su-hai-dang",
+    "page": 2,
+    "goal": "Giữ trạm hoạt động xuyên đêm bão, phát bản tin cảnh báo kịp giờ, bảo vệ tập hồ sơ",
+    "diary": {
+     "writer": "Nét bút kỹ thuật viên trạm khí tượng 48860, đảo Hoàng Sa (nhân vật hư cấu)",
+     "text": "Đêm nay sóng cao hơn mái trạm. Máy phát mà tắt, tàu ngoài khơi sẽ mù đường. Ta giữ máy. Còn cuốn sổ trực này, con giữ giùm."
+    },
+    "activities": [
+     {
+      "id": "ch2.station",
+      "key": "A",
+      "title": "Dựng trạm và khảo sát",
+      "minutes": 1.5,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Ghép hai mảnh giấy ủy nhiệm (1884, 1887); soi mẫu vật tàu De Lanessan (1925, 1927); ghim mốc sáp nhập 1933 (Trường Sa vào Bà Rịa) và 1938 (Hoàng Sa vào Thừa Thiên); đặt hải đăng, bia chủ quyền, trạm 48860.",
+      "feedback": "Mỗi mốc ghim đúng thì công trình tương ứng mọc lên trên sa bàn.",
+      "cards": [
+       5,
+       6,
+       7
+      ],
+      "line": "Đảo Hoàng Sa, những năm 1930. Mỗi tờ giấy bạn ghim đúng, một công trình mọc lên giữa biển. Giấy tờ đi trước, gạch đá theo sau.",
+      "fail": "Ghim nhầm năm, công trình lung lay rồi đổ xuống. Đọc lại tờ giấy: năm nào, tỉnh nào.",
+      "hints": [
+       "Mỗi mảnh giấy có một năm. Ghép nó vào việc đã xảy ra năm đó.",
+       "1933 là Trường Sa vào Bà Rịa. 1938 là Hoàng Sa vào Thừa Thiên."
+      ],
+      "focus": "hoang-sa"
+     },
+     {
+      "id": "ch2.storm",
+      "key": "B",
+      "title": "Đêm bão",
+      "minutes": 3,
+      "stage": "closeup",
+      "kind": "play",
+      "does": "Bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng, phát đủ 3 bản tin cảnh báo cứu tàu trước khi hết giờ.",
+      "feedback": "Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn. Chế độ Thư thả: máy phát tự quay.",
+      "cards": [
+       8
+      ],
+      "line": "Chớp xé ngang trời, mái tôn rung bần bật. Ba con tàu ngoài khơi đang chờ một bản tin. Giữ nhịp máy phát, tra mã, và bấm phát.",
+      "fail": "Máy phát hụt hơi, đèn tắt phụt, bản tin chưa kịp đi. Giữ nhịp đều tay rồi phát lại.",
+      "hints": [
+       "Bấm khi kim nằm trong vùng xanh để giữ điện.",
+       "Tra bảng mã: đúng cấp gió và hướng gió thì bấm phát."
+      ],
+      "focus": "hoang-sa"
+     },
+     {
+      "id": "ch2.archiveBox",
+      "key": "C",
+      "title": "Hộp hồ sơ",
+      "minutes": 2.5,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Xếp hiện vật vào hộp chống nước lưới 6 ô (1939–1945); sửa 4 linh kiện trạm (1946–1947); dùng 4 chứng cứ giữ được để bác 4 tin đồn sai (1951).",
+      "feedback": "Chứng cứ giữ được ở bước sắp hộp quyết định những gì có trong tay ở bước phản bác.",
+      "cards": [
+       9
+      ],
+      "line": "Chiến tranh tràn tới đảo. Hộp chống nước chỉ có sáu ô. Thứ bạn cất hôm nay sẽ là thứ bạn cầm khi phải lên tiếng năm 1951.",
+      "fail": "Thiếu giấy tờ gốc, lời phản bác nghe yếu hẳn. Giấy thật luôn nặng ký hơn trí nhớ.",
+      "hints": [
+       "Ưu tiên giấy tờ và bản đồ, đồ dùng hằng ngày thì để lại.",
+       "Bốn chứng cứ quý: Châu bản, nghị định sáp nhập, sổ trực trạm, bản đồ 1838."
+      ]
+     },
+     {
+      "id": "ch2.handover",
+      "key": "Kết",
+      "title": "San Francisco 1951 · Geneva 1954",
+      "minutes": 0.5,
+      "stage": "cutscene",
+      "kind": "watch",
+      "does": "Cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco trước đại diện 51 nước (07/9/1951); đóng dấu bàn giao hộp hồ sơ cho chính quyền Quốc gia Việt Nam (sau Hiệp định Geneva 1954; từ 10/1955 là Việt Nam Cộng hòa).",
+      "feedback": "Số 48860 sáng lên trên Sổ.",
+      "cards": [
+       10
+      ],
+      "line": "San Francisco, tháng 9/1951. Trước đại diện 51 nước, một lời tuyên bố vang lên rõ ràng. Không ai đứng dậy phản đối.",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ]
+     }
+    ],
+    "sequence": [
+     "ch2.station",
+     "ch2.storm",
+     "ch2.archiveBox",
+     "ch2.handover"
+    ]
+   },
+   {
+    "id": "ch3",
+    "title": "Chuyên viên Văn khố",
+    "role": "Chuyên viên thẩm định và số hóa văn khố (nhân vật hư cấu)",
+    "years": "1954–1975",
+    "minutes": 6,
+    "cards": [
+     11,
+     12,
+     13
+    ],
+    "numbers": [],
+    "badge": "nguoi-giu-ho-so",
+    "page": 3,
+    "goal": "Phân loại công văn về đúng đơn vị hành chính, chuẩn bị hồ sơ cho chuyến tàu dựng bia",
+    "diary": {
+     "writer": "Nét bút chuyên viên văn khố, năm 1956 (nhân vật hư cấu)",
+     "text": "Băng chuyền chạy suốt đêm, giấy thật lẫn giấy giả. Một con số sai thôi, bia đá ngoài đảo sẽ đứng trên nền móng mục. Soi kỹ từng dòng."
+    },
+    "activities": [
+     {
+      "id": "ch3.conveyor",
+      "key": "A",
+      "title": "Đêm trước chuyến tàu (1956)",
+      "minutes": 2.5,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Bàn làm việc tốc độ cao: phân loại công văn trên băng chuyền (Sắc lệnh 143/NV 1956), đối chiếu Toàn đồ 1838, soi kính lúp loại giấy giả; nhịp 2 băng chuyền nhanh gấp đôi, dấu phải nạp mực.",
+      "feedback": "Để giấy giả lọt qua thì bước dựng bia ở hoạt động B báo lỗi.",
+      "cards": [
+       11
+      ],
+      "line": "Sáng mai tàu nhổ neo ra Trường Sa. Đêm nay mọi công văn phải qua tay bạn: soi kính lúp, đối chiếu luật, đóng dấu. Giấy giả lẫn trong đó.",
+      "fail": "Tờ này sai tên tỉnh hoặc sai số hiệu. Giấy giả mà lọt qua, bia đá ngoài đảo sẽ đứng trên một hồ sơ mục.",
+      "hints": [
+       "Rê kính lúp lên dòng chữ nhỏ để đọc tên tỉnh và số hiệu.",
+       "Năm 1956: Trường Sa thuộc tỉnh Phước Tuy, Sắc lệnh 143/NV. Khác là giả."
+      ]
+     },
+     {
+      "id": "ch3.stele1956",
+      "key": "B",
+      "title": "Dựng bia 1956",
+      "minutes": 1.5,
+      "stage": "closeup",
+      "kind": "play",
+      "does": "Dùng lại thao tác cắm mốc của Chương 1 để dựng bia chủ quyền tại Trường Sa năm 1956.",
+      "feedback": "Hồ sơ thiếu hoặc sai: báo lỗi để sửa giấy tờ rồi dựng tiếp tại chỗ.",
+      "line": "Đảo Trường Sa, năm 1956. Cùng một nhịp tay như người thủy thủ 120 năm trước, nhưng lần này là bia đá có số hiệu sắc lệnh.",
+      "fail": "Bia đá không thể tự đứng vững trên một hồ sơ giả mạo. Hãy quay lại bàn thẩm định và xác minh đúng số hiệu sắc lệnh!",
+      "hints": [
+       "Kéo bia từ thùng gỗ thả lên bệ đá, rồi kéo con dấu thả lên bệ. Bấm nhãn rồi bấm bệ cũng được.",
+       "Bấm Nện bia khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn."
+      ],
+      "focus": "truong-sa-lon"
+     },
+     {
+      "id": "ch3.records",
+      "key": "C",
+      "title": "Hồ sơ 1961 và 1973",
+      "minutes": 1.5,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Phân loại nhanh hơn qua Sắc lệnh 174/NV (1961) và Nghị định 420-BNV/HCĐP/26 (06/9/1973).",
+      "feedback": "Bản đồ 1961 và 1973 tự ghép khít lên bản đồ 1838.",
+      "cards": [
+       12
+      ],
+      "line": "Luật đổi theo năm, tay bạn phải đổi theo. 1961 Hoàng Sa về Quảng Nam, 1973 Trường Sa về Phước Tuy. Băng chuyền chạy nhanh hơn.",
+      "fail": "Sai đơn vị hành chính của năm đó. Đọc lại bảng luật dán trên bàn trước khi đóng dấu.",
+      "hints": [
+       "Bảng luật bên trái ghi rõ năm nào, đảo nào, tỉnh nào.",
+       "1961: Hoàng Sa thuộc Quảng Nam. 1973: Trường Sa thuộc Phước Tuy."
+      ]
+     },
+     {
+      "id": "ch3.april1975",
+      "key": "4/1975",
+      "title": "Tháng 4/1975",
+      "minutes": 0.5,
+      "stage": "cutscene",
+      "kind": "watch",
+      "does": "Đoạn phim ngắn: 5 đảo lần lượt sáng đèn và cắm cờ.",
+      "feedback": "Chỉ xem, không thao tác.",
+      "cards": [
+       13
+      ],
+      "line": "Tháng 4/1975. Song Tử Tây, Sơn Ca, Nam Yết, Sinh Tồn, Trường Sa: năm hòn đảo lần lượt sáng đèn.",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ],
+      "focus": "truong-sa-lon"
+     },
+     {
+      "id": "ch3.memorial1974",
+      "key": "Tưởng niệm",
+      "title": "Tưởng niệm 1974",
+      "minutes": 0.5,
+      "stage": "cutscene",
+      "kind": "optional",
+      "does": "Không gian tĩnh tưởng nhớ 74 sĩ quan, binh sĩ hy sinh ngày 19/01/1974.",
+      "feedback": "Không tính điểm, luôn có nút bỏ qua.",
+      "line": "",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ]
+     }
+    ],
+    "sequence": [
+     "ch3.conveyor",
+     "ch3.stele1956",
+     "ch3.records",
+     "ch3.april1975",
+     "ch3.memorial1974"
+    ]
+   },
+   {
+    "id": "ch4",
+    "title": "Khảo sát viên trẻ",
+    "role": "Khảo sát viên kiêm đại diện pháp lý trẻ (nhân vật hư cấu)",
+    "years": "1975–2026",
+    "minutes": 7.5,
+    "cards": [
+     14,
+     15,
+     16,
+     17,
+     18
+    ],
+    "numbers": [],
+    "badge": "nguoi-xanh-hoa",
+    "page": 4,
+    "goal": "Lập bản đồ các vùng biển theo luật quốc tế, bảo vệ lập luận tại Diễn đàn Luật Biển, cùng kiều bào phủ xanh đảo",
+    "diary": {
+     "writer": "Nét bút khảo sát viên trẻ, năm 2026 (nhân vật hư cấu)",
+     "text": "Biển không dừng ở mép sóng. Nó trải ra hai trăm hải lý, và mỗi hải lý đều có luật đi kèm. Hôm nay mình đi đo cho thật đủ."
+    },
+    "activities": [
+     {
+      "id": "ch4.bulletin",
+      "key": "A",
+      "title": "Bản tin 1982–1994",
+      "minutes": 1,
+      "stage": "cutscene",
+      "kind": "watch",
+      "does": "Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và huyện đảo Trường Sa (1982), phê chuẩn UNCLOS 1994.",
+      "feedback": "Chỉ xem thông tin, không tính điểm.",
+      "cards": [
+       14
+      ],
+      "line": "Bản tin cũ rè rè trên sóng radio: một công ước về biển, hai huyện đảo mới, một lá phiếu phê chuẩn.",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ]
+     },
+     {
+      "id": "ch4.memorial1988",
+      "key": "Tưởng niệm",
+      "title": "Tưởng niệm Gạc Ma 1988",
+      "minutes": 0.5,
+      "stage": "cutscene",
+      "kind": "optional",
+      "does": "Trang Tưởng niệm Gạc Ma 1988 (tùy chọn).",
+      "feedback": "Không tính điểm, luôn có nút bỏ qua.",
+      "line": "",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ]
+     },
+     {
+      "id": "ch4.legalChart",
+      "key": "B",
+      "title": "Hải đồ pháp lý",
+      "minutes": 2,
+      "stage": "sandtable",
+      "kind": "play",
+      "measured": true,
+      "does": "Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý, thềm lục địa; gắn 5 mốc pháp lý (UNCLOS, DOC 2002, Luật Biển 2012, PCA 2016 (không phán xử chủ quyền), đệ trình CLCS 07/2024). Gặp giông lốc thì dẫn tàu cá vào âu.",
+      "feedback": "Mỗi vùng đặt đúng được tô màu trực tiếp trên sa bàn.",
+      "cards": [
+       15,
+       16,
+       17
+      ],
+      "line": "Tàu khảo sát rời cảng. Thả phao từ bờ ra khơi, từng vùng biển một: gần nhất là nội thủy, xa nhất là thềm lục địa.",
+      "fail": "Phao trôi sai vùng. Thứ tự từ bờ ra là nội thủy, lãnh hải, vùng đặc quyền kinh tế, thềm lục địa.",
+      "hints": [
+       "Thả phao lần lượt từ sát bờ ra xa.",
+       "Bấm vào dải nước đang nhấp nháy để thả phao cho vùng được gọi tên."
+      ],
+      "focus": "shelf"
+     },
+     {
+      "id": "ch4.greenIsland",
+      "key": "D",
+      "title": "Đảo xanh và số hóa 2026",
+      "minutes": 2,
+      "stage": "closeup",
+      "kind": "play",
+      "does": "Đặt chân lên đảo Trường Sa (đặc khu Trường Sa, tỉnh Khánh Hòa) 2026: thăm nhà giàn DK1, cùng kiều bào lắp vườn rau, dựng tuabin gió, trồng bàng vuông; quét laser 3D vỏ tàu ĐNa 90152, xem 7 sắc bằng thủy quân triều Nguyễn.",
+      "feedback": "Mảng xanh trên đảo lan dần ra trên sa bàn.",
+      "cards": [
+       18
+      ],
+      "line": "Gió Trường Sa mặn chát. Đoàn kiều bào mang theo hạt giống, cánh tuabin và mấy cây bàng vuông. Hôm nay đảo xanh thêm một chút.",
+      "fail": "Chưa xong việc này. Mỗi đầu việc trong danh sách đều cần bạn tự tay làm.",
+      "hints": [
+       "Danh sách việc ở góc phải. Vòng sáng trên đảo là chỗ cần tới.",
+       "Bấm vòng sáng: vườn rau, tuabin gió, bàng vuông, ống nhòm; rồi tới bàn số hóa."
+      ],
+      "focus": "truong-sa-lon"
+     },
+     {
+      "id": "ch4.forum",
+      "key": "C",
+      "title": "Diễn đàn Luật Biển",
+      "minutes": 2.5,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Đấu trí thẻ bài 5 vòng; mỗi vòng 30 giây chọn 1 trong 3 thẻ (\"Căn cứ lịch sử\" hoặc \"Căn cứ pháp lý\").",
+      "feedback": "Đúng: sáng 1 vùng biển trên sa bàn. Sai: giải thích ngắn rồi chọn lại. Đứng yên quá 10 giây: hiện gợi ý.",
+      "line": "Micro bật. Phía bên kia bàn, một đại diện phản biện cầm sẵn năm luận điệu. Bạn có trong tay cả hải trình mấy trăm năm.",
+      "fail": "Thẻ này chưa trúng điểm yếu của luận điệu. Đọc lại: nó sai về lịch sử hay về luật?",
+      "hints": [
+       "Luận điệu này sai ở lịch sử hay ở luật? Chọn thẻ có đúng loại căn cứ.",
+       "Thẻ sáng viền vàng là thẻ cần xem kỹ."
+      ],
+      "focus": "shelf"
+     }
+    ],
+    "sequence": [
+     "ch4.bulletin",
+     "ch4.memorial1988",
+     [
+      "ch4.legalChart",
+      "ch4.greenIsland"
+     ],
+     "ch4.forum"
+    ]
+   },
+   {
+    "id": "outro",
+    "title": "Vòng tròn khép lại",
+    "role": "Thực tập sinh số hóa Gen Z",
+    "years": "1490–2026",
+    "minutes": 3,
+    "cards": [],
+    "numbers": [],
+    "badge": "nguoi-ghi-hai-trinh",
+    "goal": "Nhìn lại 4 thời kỳ, nhận Thẻ Căn Cước Hải Trình, viết lời cam kết",
+    "diary": {
+     "writer": "Trang cuối Sổ Hải Trình",
+     "text": "Bốn nét chữ, bốn thời kỳ, một hải trình chưa từng đứt. Trang cuối còn trống. Đến lượt bạn viết."
+    },
+    "activities": [
+     {
+      "id": "outro.timeline",
+      "key": "1",
+      "title": "Thanh trượt thời gian",
+      "minutes": 1,
+      "stage": "sandtable",
+      "kind": "play",
+      "does": "Kéo thanh trượt 1490–2026 để thấy quá trình thực thi chủ quyền liên tục qua 4 thời kỳ.",
+      "feedback": "Sa bàn ghép đủ 4 lớp bản đồ; ba con số cùng sáng.",
+      "line": "Kéo thời gian từ 1490 tới 2026. Nhìn từng lớp công trình mọc lên trên sa bàn, nối nhau không một khoảng trống.",
+      "fail": "Kéo hết thanh trượt tới năm 2026 để thấy đủ cả bốn thời kỳ.",
+      "hints": [
+       "Kéo núm tròn trên thanh thời gian ở cuối màn hình.",
+       "Kéo hẳn sang phải, tới năm 2026."
+      ],
+      "focus": "center"
+     },
+     {
+      "id": "outro.summary",
+      "key": "2",
+      "title": "Thẻ Căn Cước Hải Trình",
+      "minutes": 1,
+      "stage": "desk",
+      "kind": "watch",
+      "does": "Xem số cọc mốc, số thẻ, tổng EXP, xếp hạng S/A/B/C, danh hiệu; nhận huy hiệu Người Ghi Hải Trình.",
+      "feedback": "Thẻ Căn Cước có mã QR dẫn tới Kho Tư Liệu Thật.",
+      "line": "Chuyến hải trình bốn thế hệ của bạn được in thành một tấm thẻ lên tàu.",
+      "fail": "",
+      "hints": [
+       "",
+       ""
+      ]
+     },
+     {
+      "id": "outro.pledge",
+      "key": "3",
+      "title": "Lời cam kết",
+      "minutes": 1,
+      "stage": "desk",
+      "kind": "play",
+      "does": "Viết lời cam kết tối đa 140 ký tự (có bộ lọc từ ngữ); mặc định riêng tư.",
+      "feedback": "Chỉ công khai khi người chơi bấm chia sẻ.",
+      "line": "Trang cuối của Sổ đang để trống. Viết một câu của riêng bạn, tối đa 140 ký tự.",
+      "fail": "Câu này có từ ngữ chưa phù hợp. Viết lại giúp mình nhé.",
+      "hints": [
+       "Một câu ngắn thôi, về điều bạn muốn giữ gìn.",
+       "Gõ vào khung giấy rồi bấm đóng dấu."
+      ]
+     }
+    ],
+    "sequence": [
+     "outro.timeline",
+     "outro.summary",
+     "outro.pledge"
+    ]
+   }
+  ],
+  "ALL_ACTIVITIES": [
+   {
+    "id": "intro.flashlight",
+    "key": "1",
+    "title": "Soi đèn pin",
+    "minutes": 1,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Soi đèn vào 3 tủ kính để tìm 3 con số: số cọc gỗ (10), mã trạm khí tượng (48860), năm hoàn thành bản đồ (1838).",
+    "feedback": "Mở khóa bàn nghiên cứu.",
+    "line": "Điện tắt phụt, đúng lúc kho lưu trữ đang số hóa dở. Trong tay bạn chỉ còn mỗi cây đèn pin. Rọi vào ba tủ kính kia xem. Mỗi tủ giữ một con số, chờ bạn tìm ra.",
+    "fail": "Chùm sáng lướt qua nhanh quá, con số chưa kịp hiện. Rê chậm lại và dừng trên mặt kính một nhịp.",
+    "hints": [
+     "Ba tủ kính nằm dọc bức tường phía trước. Rê đèn chậm qua từng tủ.",
+     "Dừng chùm sáng ngay trên tủ còn tối, con số sẽ hiện ra."
+    ]
+   },
+   {
+    "id": "intro.compass",
+    "key": "2",
+    "title": "Khôi phục la bàn",
+    "minutes": 1,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Đặt 3 mảnh đồng vào đúng 3 khe trên la bàn đồng (3D, trên bàn Phòng Lưu trữ).",
+    "feedback": "Bánh răng vang lên, mặt bàn tách ra, sa bàn 3D dâng lên; Sổ Hải Trình mở với 3 ô \"?\" còn khóa.",
+    "line": "Chiếc la bàn đồng có ba khe, khắc ba hình: cọc gỗ, ngọn hải đăng, cuộn bản đồ. Mỗi mảnh đồng trong tay bạn mang một con số. Đặt từng mảnh vào đúng khe của nó.",
+    "fail": "Bánh răng kẹt lại, kêu rít một tiếng. Mỗi con số thuộc về một hình khắc, đọc kỹ ý nghĩa của nó.",
+    "hints": [
+     "Con số nào nói về cọc, trạm, hay bản đồ?",
+     "10 là số cọc, 48860 là mã trạm, 1838 là năm bản đồ. Đặt vào khe cùng hình."
+    ]
+   },
+   {
+    "id": "intro.sandtable",
+    "key": "3",
+    "title": "Làm quen sa bàn",
+    "minutes": 1,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Xoay, phóng to, thu nhỏ sa bàn để định vị Hoàng Sa và Trường Sa.",
+    "feedback": "Làm quen xong thao tác cơ bản; nhận Sổ Hải Trình, La bàn \"Ký\", mở Chương 1.",
+    "line": "Mặt bàn tách đôi, biển hiện ra giữa căn phòng tối. Cứ xoay, cứ phóng to cho quen tay. Rồi thử chỉ xem: đâu là Hoàng Sa, đâu là Trường Sa.",
+    "fail": "Đó chưa phải quần đảo cần tìm. Hoàng Sa ở phía bắc, Trường Sa trải rộng phía nam.",
+    "hints": [
+     "Kéo chuột phải để xoay, lăn chuột để phóng to.",
+     "Bấm vào nhãn \"Hoàng Sa\" ở phía bắc và \"Trường Sa\" ở phía nam."
+    ],
+    "focus": "center"
+   },
+   {
+    "id": "ch1.voyage",
+    "key": "A",
+    "title": "Hải trình",
+    "minutes": 2.5,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Ghép mảnh bản đồ cổ đặt đúng \"Bãi Cát Vàng\"; lái thuyền gỗ qua 3 chặng, thả dây dò né rạn; phân loại 2 trang ghi chép phương Tây (Amphitrite 1701–1702, cắm cờ 1816).",
+    "feedback": "Đặt sai mảnh bản đồ thì đường gợi ý lệch đi. Thanh lương thực – nước giảm dần, ghé đảo tiếp tế (hết lương không thua).",
+    "cards": [
+     1
+    ],
+    "line": "Cai thuyền trải tấm bản đồ chép tay ra, gõ lên đó mà bảo: chưa biết Bãi Cát Vàng ở đâu thì đừng hòng ra khơi. Ghép bản đồ lại, rồi giữ chắc tay lái qua ba chặng sóng.",
+    "fail": "Đáy ghe cọ san hô nên ghe đang lùi. Bẻ lái vào giữa hai phao đỏ nhé.",
+    "hints": [
+     "Giữ A hoặc D để lái. Thả phím khi mũi ghe hướng vào giữa hai phao.",
+     "Nhấn S để dò nước phía trước. Dưới 5 sải là cạn."
+    ],
+    "focus": "ly-son"
+   },
+   {
+    "id": "ch1.markers",
+    "key": "B",
+    "title": "Dựng mốc Hoàng Sa",
+    "minutes": 2.5,
+    "stage": "closeup",
+    "kind": "play",
+    "does": "Đặt chân lên cồn cát Hoàng Sa (1836): nhận lệnh, ghép chữ khắc lên cọc (Phạm Hữu Nhật), hạ đủ 10 cọc mốc, ghi chép miếu và bia, trồng cây trước khi nước dâng.",
+    "feedback": "Đủ cây và cọc: tàu buôn nhận ra đảo từ xa, tránh rạn. Bỏ trồng cây: tàu mắc cạn, làm bù ngay tại chỗ.",
+    "cards": [
+     2,
+     3
+    ],
+    "line": "Cát nóng bỏng chân. Chánh đội trưởng Phạm Hữu Nhật đang đợi ở trại kìa. Mười cái cọc, một hàng cây, mà nước sắp lên rồi. Lẹ tay nghen!",
+    "fail": "Thiếu cây xanh, tàu buôn không nhận ra đảo và mắc cạn ngoài rạn. Trồng bù đủ cây rồi hãy rời đảo.",
+    "hints": [
+     "Việc cần làm ghi ở góc phải. Biểu tượng sáng là chỗ cần tới.",
+     "Bấm vào vòng sáng vàng để đóng cọc, vào mầm cây để trồng."
+    ],
+    "focus": "dao-hoang-sa"
+   },
+   {
+    "id": "ch1.reef",
+    "key": "C",
+    "title": "Đo rạn Hoàng Sa",
+    "minutes": 1,
+    "stage": "sandtable",
+    "kind": "play",
+    "measured": true,
+    "does": "Dùng dây dò chấm các điểm đo rồi nối thành đường viền rạn Hoàng Sa cùng đoàn Trương Phúc Sĩ (1834).",
+    "feedback": "Chấm càng chính xác càng nhiều EXP.",
+    "line": "Đoàn thủy quân năm 1834 cần biết vành rạn chạy tới đâu để vẽ bản đồ. Con chấm chỗ nào, chú thả dây dò xuống chỗ đó.",
+    "fail": "Dây chạm đáy sâu, điểm này nằm ngoài rạn. Rê chuột dọc vành san hô màu cam, chỗ nào sáng vòng vàng thì chấm.",
+    "hints": [
+     "Rạn là vành san hô màu cam giữa vùng nước ngọc.",
+     "Rê chuột dọc vành rạn: chỗ hiện vòng sáng vàng là chỗ cần chấm."
+    ],
+    "focus": "ran-luoi-liem"
+   },
+   {
+    "id": "ch1.map1838",
+    "key": "Kết",
+    "title": "Đại Nam Nhất Thống Toàn Đồ",
+    "minutes": 1,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Ghép hoàn chỉnh Đại Nam Nhất Thống Toàn Đồ (1838) với hai nhãn Hoàng Sa và Vạn Lý Trường Sa.",
+    "feedback": "Số 10 và 1838 sáng lên trên Sổ.",
+    "cards": [
+     4
+    ],
+    "line": "Số đo gửi hết về kinh rồi. Tấm toàn đồ năm 1838 chỉ còn thiếu hai cái tên ngoài biển. Con đặt vô cho đúng chỗ nghen.",
+    "fail": "Nhãn bị đặt nhầm vị trí. Hoàng Sa nằm gần bờ hơn, Vạn Lý Trường Sa trải dài xa hơn về phía nam.",
+    "hints": [
+     "Hai khoảng trống ngoài biển đang chờ hai nhãn tên.",
+     "Hoàng Sa vào ô phía bắc, Vạn Lý Trường Sa vào ô phía nam."
+    ]
+   },
+   {
+    "id": "ch2.station",
+    "key": "A",
+    "title": "Dựng trạm và khảo sát",
+    "minutes": 1.5,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Ghép hai mảnh giấy ủy nhiệm (1884, 1887); soi mẫu vật tàu De Lanessan (1925, 1927); ghim mốc sáp nhập 1933 (Trường Sa vào Bà Rịa) và 1938 (Hoàng Sa vào Thừa Thiên); đặt hải đăng, bia chủ quyền, trạm 48860.",
+    "feedback": "Mỗi mốc ghim đúng thì công trình tương ứng mọc lên trên sa bàn.",
+    "cards": [
+     5,
+     6,
+     7
+    ],
+    "line": "Đảo Hoàng Sa, những năm 1930. Mỗi tờ giấy bạn ghim đúng, một công trình mọc lên giữa biển. Giấy tờ đi trước, gạch đá theo sau.",
+    "fail": "Ghim nhầm năm, công trình lung lay rồi đổ xuống. Đọc lại tờ giấy: năm nào, tỉnh nào.",
+    "hints": [
+     "Mỗi mảnh giấy có một năm. Ghép nó vào việc đã xảy ra năm đó.",
+     "1933 là Trường Sa vào Bà Rịa. 1938 là Hoàng Sa vào Thừa Thiên."
+    ],
+    "focus": "hoang-sa"
+   },
+   {
+    "id": "ch2.storm",
+    "key": "B",
+    "title": "Đêm bão",
+    "minutes": 3,
+    "stage": "closeup",
+    "kind": "play",
+    "does": "Bấm theo nhịp giữ máy phát điện, tra bảng mã khí tượng, phát đủ 3 bản tin cảnh báo cứu tàu trước khi hết giờ.",
+    "feedback": "Kịp giờ: tàu ngoài khơi tìm được chỗ trú. Trễ: thử lại đoạn ngắn. Chế độ Thư thả: máy phát tự quay.",
+    "cards": [
+     8
+    ],
+    "line": "Chớp xé ngang trời, mái tôn rung bần bật. Ba con tàu ngoài khơi đang chờ một bản tin. Giữ nhịp máy phát, tra mã, và bấm phát.",
+    "fail": "Máy phát hụt hơi, đèn tắt phụt, bản tin chưa kịp đi. Giữ nhịp đều tay rồi phát lại.",
+    "hints": [
+     "Bấm khi kim nằm trong vùng xanh để giữ điện.",
+     "Tra bảng mã: đúng cấp gió và hướng gió thì bấm phát."
+    ],
+    "focus": "hoang-sa"
+   },
+   {
+    "id": "ch2.archiveBox",
+    "key": "C",
+    "title": "Hộp hồ sơ",
+    "minutes": 2.5,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Xếp hiện vật vào hộp chống nước lưới 6 ô (1939–1945); sửa 4 linh kiện trạm (1946–1947); dùng 4 chứng cứ giữ được để bác 4 tin đồn sai (1951).",
+    "feedback": "Chứng cứ giữ được ở bước sắp hộp quyết định những gì có trong tay ở bước phản bác.",
+    "cards": [
+     9
+    ],
+    "line": "Chiến tranh tràn tới đảo. Hộp chống nước chỉ có sáu ô. Thứ bạn cất hôm nay sẽ là thứ bạn cầm khi phải lên tiếng năm 1951.",
+    "fail": "Thiếu giấy tờ gốc, lời phản bác nghe yếu hẳn. Giấy thật luôn nặng ký hơn trí nhớ.",
+    "hints": [
+     "Ưu tiên giấy tờ và bản đồ, đồ dùng hằng ngày thì để lại.",
+     "Bốn chứng cứ quý: Châu bản, nghị định sáp nhập, sổ trực trạm, bản đồ 1838."
+    ]
+   },
+   {
+    "id": "ch2.handover",
+    "key": "Kết",
+    "title": "San Francisco 1951 · Geneva 1954",
+    "minutes": 0.5,
+    "stage": "cutscene",
+    "kind": "watch",
+    "does": "Cutscene 15 giây: Thủ tướng Trần Văn Hữu tuyên bố chủ quyền tại San Francisco trước đại diện 51 nước (07/9/1951); đóng dấu bàn giao hộp hồ sơ cho chính quyền Quốc gia Việt Nam (sau Hiệp định Geneva 1954; từ 10/1955 là Việt Nam Cộng hòa).",
+    "feedback": "Số 48860 sáng lên trên Sổ.",
+    "cards": [
+     10
+    ],
+    "line": "San Francisco, tháng 9/1951. Trước đại diện 51 nước, một lời tuyên bố vang lên rõ ràng. Không ai đứng dậy phản đối.",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "ch3.conveyor",
+    "key": "A",
+    "title": "Đêm trước chuyến tàu (1956)",
+    "minutes": 2.5,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Bàn làm việc tốc độ cao: phân loại công văn trên băng chuyền (Sắc lệnh 143/NV 1956), đối chiếu Toàn đồ 1838, soi kính lúp loại giấy giả; nhịp 2 băng chuyền nhanh gấp đôi, dấu phải nạp mực.",
+    "feedback": "Để giấy giả lọt qua thì bước dựng bia ở hoạt động B báo lỗi.",
+    "cards": [
+     11
+    ],
+    "line": "Sáng mai tàu nhổ neo ra Trường Sa. Đêm nay mọi công văn phải qua tay bạn: soi kính lúp, đối chiếu luật, đóng dấu. Giấy giả lẫn trong đó.",
+    "fail": "Tờ này sai tên tỉnh hoặc sai số hiệu. Giấy giả mà lọt qua, bia đá ngoài đảo sẽ đứng trên một hồ sơ mục.",
+    "hints": [
+     "Rê kính lúp lên dòng chữ nhỏ để đọc tên tỉnh và số hiệu.",
+     "Năm 1956: Trường Sa thuộc tỉnh Phước Tuy, Sắc lệnh 143/NV. Khác là giả."
+    ]
+   },
+   {
+    "id": "ch3.stele1956",
+    "key": "B",
+    "title": "Dựng bia 1956",
+    "minutes": 1.5,
+    "stage": "closeup",
+    "kind": "play",
+    "does": "Dùng lại thao tác cắm mốc của Chương 1 để dựng bia chủ quyền tại Trường Sa năm 1956.",
+    "feedback": "Hồ sơ thiếu hoặc sai: báo lỗi để sửa giấy tờ rồi dựng tiếp tại chỗ.",
+    "line": "Đảo Trường Sa, năm 1956. Cùng một nhịp tay như người thủy thủ 120 năm trước, nhưng lần này là bia đá có số hiệu sắc lệnh.",
+    "fail": "Bia đá không thể tự đứng vững trên một hồ sơ giả mạo. Hãy quay lại bàn thẩm định và xác minh đúng số hiệu sắc lệnh!",
+    "hints": [
+     "Kéo bia từ thùng gỗ thả lên bệ đá, rồi kéo con dấu thả lên bệ. Bấm nhãn rồi bấm bệ cũng được.",
+     "Bấm Nện bia khi kim vào vùng xanh, mỗi nhát trúng bia lún sâu hơn."
+    ],
+    "focus": "truong-sa-lon"
+   },
+   {
+    "id": "ch3.records",
+    "key": "C",
+    "title": "Hồ sơ 1961 và 1973",
+    "minutes": 1.5,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Phân loại nhanh hơn qua Sắc lệnh 174/NV (1961) và Nghị định 420-BNV/HCĐP/26 (06/9/1973).",
+    "feedback": "Bản đồ 1961 và 1973 tự ghép khít lên bản đồ 1838.",
+    "cards": [
+     12
+    ],
+    "line": "Luật đổi theo năm, tay bạn phải đổi theo. 1961 Hoàng Sa về Quảng Nam, 1973 Trường Sa về Phước Tuy. Băng chuyền chạy nhanh hơn.",
+    "fail": "Sai đơn vị hành chính của năm đó. Đọc lại bảng luật dán trên bàn trước khi đóng dấu.",
+    "hints": [
+     "Bảng luật bên trái ghi rõ năm nào, đảo nào, tỉnh nào.",
+     "1961: Hoàng Sa thuộc Quảng Nam. 1973: Trường Sa thuộc Phước Tuy."
+    ]
+   },
+   {
+    "id": "ch3.april1975",
+    "key": "4/1975",
+    "title": "Tháng 4/1975",
+    "minutes": 0.5,
+    "stage": "cutscene",
+    "kind": "watch",
+    "does": "Đoạn phim ngắn: 5 đảo lần lượt sáng đèn và cắm cờ.",
+    "feedback": "Chỉ xem, không thao tác.",
+    "cards": [
+     13
+    ],
+    "line": "Tháng 4/1975. Song Tử Tây, Sơn Ca, Nam Yết, Sinh Tồn, Trường Sa: năm hòn đảo lần lượt sáng đèn.",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ],
+    "focus": "truong-sa-lon"
+   },
+   {
+    "id": "ch3.memorial1974",
+    "key": "Tưởng niệm",
+    "title": "Tưởng niệm 1974",
+    "minutes": 0.5,
+    "stage": "cutscene",
+    "kind": "optional",
+    "does": "Không gian tĩnh tưởng nhớ 74 sĩ quan, binh sĩ hy sinh ngày 19/01/1974.",
+    "feedback": "Không tính điểm, luôn có nút bỏ qua.",
+    "line": "",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "ch4.bulletin",
+    "key": "A",
+    "title": "Bản tin 1982–1994",
+    "minutes": 1,
+    "stage": "cutscene",
+    "kind": "watch",
+    "does": "Theo dõi các mốc: ký UNCLOS 1982, lập huyện đảo Hoàng Sa và huyện đảo Trường Sa (1982), phê chuẩn UNCLOS 1994.",
+    "feedback": "Chỉ xem thông tin, không tính điểm.",
+    "cards": [
+     14
+    ],
+    "line": "Bản tin cũ rè rè trên sóng radio: một công ước về biển, hai huyện đảo mới, một lá phiếu phê chuẩn.",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "ch4.memorial1988",
+    "key": "Tưởng niệm",
+    "title": "Tưởng niệm Gạc Ma 1988",
+    "minutes": 0.5,
+    "stage": "cutscene",
+    "kind": "optional",
+    "does": "Trang Tưởng niệm Gạc Ma 1988 (tùy chọn).",
+    "feedback": "Không tính điểm, luôn có nút bỏ qua.",
+    "line": "",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "ch4.legalChart",
+    "key": "B",
+    "title": "Hải đồ pháp lý",
+    "minutes": 2,
+    "stage": "sandtable",
+    "kind": "play",
+    "measured": true,
+    "does": "Lái tàu thả phao đánh dấu nội thủy, lãnh hải, EEZ 200 hải lý, thềm lục địa; gắn 5 mốc pháp lý (UNCLOS, DOC 2002, Luật Biển 2012, PCA 2016 (không phán xử chủ quyền), đệ trình CLCS 07/2024). Gặp giông lốc thì dẫn tàu cá vào âu.",
+    "feedback": "Mỗi vùng đặt đúng được tô màu trực tiếp trên sa bàn.",
+    "cards": [
+     15,
+     16,
+     17
+    ],
+    "line": "Tàu khảo sát rời cảng. Thả phao từ bờ ra khơi, từng vùng biển một: gần nhất là nội thủy, xa nhất là thềm lục địa.",
+    "fail": "Phao trôi sai vùng. Thứ tự từ bờ ra là nội thủy, lãnh hải, vùng đặc quyền kinh tế, thềm lục địa.",
+    "hints": [
+     "Thả phao lần lượt từ sát bờ ra xa.",
+     "Bấm vào dải nước đang nhấp nháy để thả phao cho vùng được gọi tên."
+    ],
+    "focus": "shelf"
+   },
+   {
+    "id": "ch4.greenIsland",
+    "key": "D",
+    "title": "Đảo xanh và số hóa 2026",
+    "minutes": 2,
+    "stage": "closeup",
+    "kind": "play",
+    "does": "Đặt chân lên đảo Trường Sa (đặc khu Trường Sa, tỉnh Khánh Hòa) 2026: thăm nhà giàn DK1, cùng kiều bào lắp vườn rau, dựng tuabin gió, trồng bàng vuông; quét laser 3D vỏ tàu ĐNa 90152, xem 7 sắc bằng thủy quân triều Nguyễn.",
+    "feedback": "Mảng xanh trên đảo lan dần ra trên sa bàn.",
+    "cards": [
+     18
+    ],
+    "line": "Gió Trường Sa mặn chát. Đoàn kiều bào mang theo hạt giống, cánh tuabin và mấy cây bàng vuông. Hôm nay đảo xanh thêm một chút.",
+    "fail": "Chưa xong việc này. Mỗi đầu việc trong danh sách đều cần bạn tự tay làm.",
+    "hints": [
+     "Danh sách việc ở góc phải. Vòng sáng trên đảo là chỗ cần tới.",
+     "Bấm vòng sáng: vườn rau, tuabin gió, bàng vuông, ống nhòm; rồi tới bàn số hóa."
+    ],
+    "focus": "truong-sa-lon"
+   },
+   {
+    "id": "ch4.forum",
+    "key": "C",
+    "title": "Diễn đàn Luật Biển",
+    "minutes": 2.5,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Đấu trí thẻ bài 5 vòng; mỗi vòng 30 giây chọn 1 trong 3 thẻ (\"Căn cứ lịch sử\" hoặc \"Căn cứ pháp lý\").",
+    "feedback": "Đúng: sáng 1 vùng biển trên sa bàn. Sai: giải thích ngắn rồi chọn lại. Đứng yên quá 10 giây: hiện gợi ý.",
+    "line": "Micro bật. Phía bên kia bàn, một đại diện phản biện cầm sẵn năm luận điệu. Bạn có trong tay cả hải trình mấy trăm năm.",
+    "fail": "Thẻ này chưa trúng điểm yếu của luận điệu. Đọc lại: nó sai về lịch sử hay về luật?",
+    "hints": [
+     "Luận điệu này sai ở lịch sử hay ở luật? Chọn thẻ có đúng loại căn cứ.",
+     "Thẻ sáng viền vàng là thẻ cần xem kỹ."
+    ],
+    "focus": "shelf"
+   },
+   {
+    "id": "outro.timeline",
+    "key": "1",
+    "title": "Thanh trượt thời gian",
+    "minutes": 1,
+    "stage": "sandtable",
+    "kind": "play",
+    "does": "Kéo thanh trượt 1490–2026 để thấy quá trình thực thi chủ quyền liên tục qua 4 thời kỳ.",
+    "feedback": "Sa bàn ghép đủ 4 lớp bản đồ; ba con số cùng sáng.",
+    "line": "Kéo thời gian từ 1490 tới 2026. Nhìn từng lớp công trình mọc lên trên sa bàn, nối nhau không một khoảng trống.",
+    "fail": "Kéo hết thanh trượt tới năm 2026 để thấy đủ cả bốn thời kỳ.",
+    "hints": [
+     "Kéo núm tròn trên thanh thời gian ở cuối màn hình.",
+     "Kéo hẳn sang phải, tới năm 2026."
+    ],
+    "focus": "center"
+   },
+   {
+    "id": "outro.summary",
+    "key": "2",
+    "title": "Thẻ Căn Cước Hải Trình",
+    "minutes": 1,
+    "stage": "desk",
+    "kind": "watch",
+    "does": "Xem số cọc mốc, số thẻ, tổng EXP, xếp hạng S/A/B/C, danh hiệu; nhận huy hiệu Người Ghi Hải Trình.",
+    "feedback": "Thẻ Căn Cước có mã QR dẫn tới Kho Tư Liệu Thật.",
+    "line": "Chuyến hải trình bốn thế hệ của bạn được in thành một tấm thẻ lên tàu.",
+    "fail": "",
+    "hints": [
+     "",
+     ""
+    ]
+   },
+   {
+    "id": "outro.pledge",
+    "key": "3",
+    "title": "Lời cam kết",
+    "minutes": 1,
+    "stage": "desk",
+    "kind": "play",
+    "does": "Viết lời cam kết tối đa 140 ký tự (có bộ lọc từ ngữ); mặc định riêng tư.",
+    "feedback": "Chỉ công khai khi người chơi bấm chia sẻ.",
+    "line": "Trang cuối của Sổ đang để trống. Viết một câu của riêng bạn, tối đa 140 ký tự.",
+    "fail": "Câu này có từ ngữ chưa phù hợp. Viết lại giúp mình nhé.",
+    "hints": [
+     "Một câu ngắn thôi, về điều bạn muốn giữ gìn.",
+     "Gõ vào khung giấy rồi bấm đóng dấu."
+    ]
+   }
+  ]
+ },
+ "title": {
+  "TITLE": {
+   "name": "Hải Trình Ký",
+   "subtitle": "Sổ Hải Trình · thế kỷ XVII – 2026",
+   "blurb": "Bốn thế hệ, một cuốn nhật ký đi biển. Bạn có tìm được ba con số mở khóa cuốn sổ?",
+   "facts": [
+    "Khoảng 33 phút",
+    "Chơi bằng chuột",
+    "Nên đeo tai nghe"
+   ],
+   "honesty": "Nhân vật trong game là hư cấu. Mỗi Thẻ Di Sản ghi rõ nguồn tư liệu.",
+   "relaxed": "Chế độ Thư thả: tắt đồng hồ đếm ngược, máy phát tự quay, băng chuyền chậm lại. Nội dung học giữ nguyên.",
+   "experiment": "Phiên thực nghiệm: độ khó tiêu chuẩn, tiến độ lưu theo mã của bạn.",
+   "codeHelp": "Mã do người điều phối phát, gồm chữ in hoa và số, ví dụ A123.",
+   "enterSkip": "Bấm chuột hoặc Space để bỏ qua"
+  }
+ },
+ "voiceLines": {},
+ "voices": {
+  "VOICE_MODEL": {
+   "modelId": "eleven_v3",
+   "languageCode": "vi",
+   "outputFormat": "mp3_44100_128"
+  },
+  "EXPRESSION_TAGS": {
+   "calm": "",
+   "worried": "[worried]",
+   "proud": "[proudly]",
+   "flustered": "[flustered]"
+  },
+  "VOICED_SCENES": [
+   "intro",
+   "ch1"
+  ],
+  "VOICE_RATE": 1.2,
+  "SPOKEN_FORMS": {
+   "10": "mười",
+   "1834": "một ngàn tám trăm ba mươi bốn",
+   "1836": "một nghìn tám trăm ba mươi sáu",
+   "1838": "một nghìn tám trăm ba mươi tám",
+   "48860": "Bốn tám tám sáu không"
+  },
+  "MUSIC_DUCK": 0.45
+ },
+ "structures": {
+  "STRUCTURES": [
+   {
+    "id": "mieu",
+    "model": "mieu_hoang_sa",
+    "x": 0.27,
+    "z": -2.72,
+    "y": 0.248,
+    "year": 1835,
+    "unlock": "ch1.markers",
+    "artistScale": 0.012
+   },
+   {
+    "id": "bia-mieu",
+    "model": "bia_da",
+    "x": 0.21999999999999997,
+    "z": -2.7,
+    "y": 0.248,
+    "year": 1835,
+    "unlock": "ch1.markers",
+    "artistScale": 0.012
+   },
+   {
+    "id": "coc-1",
+    "model": "coc_go",
+    "x": 0.41226276026968195,
+    "z": -2.841468839878724,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-2",
+    "model": "coc_go",
+    "x": 0.4381304990235786,
+    "z": -2.816345714315127,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-3",
+    "model": "coc_go",
+    "x": 0.4584914106774013,
+    "z": -2.7865842522719193,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-4",
+    "model": "coc_go",
+    "x": 0.4725337699360844,
+    "z": -2.7533709493230383,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-5",
+    "model": "coc_go",
+    "x": 0.4796977522492114,
+    "z": -2.7180299150464173,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-6",
+    "model": "coc_go",
+    "x": 0.4796977522492114,
+    "z": -2.681970084953583,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-7",
+    "model": "coc_go",
+    "x": 0.4725337699360844,
+    "z": -2.646629050676962,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-8",
+    "model": "coc_go",
+    "x": 0.4584914106774013,
+    "z": -2.613415747728081,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-9",
+    "model": "coc_go",
+    "x": 0.4381304990235786,
+    "z": -2.583654285684873,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "coc-10",
+    "model": "coc_go",
+    "x": 0.41226276026968195,
+    "z": -2.5585311601212766,
+    "y": 0.182,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.016
+   },
+   {
+    "id": "cay-1",
+    "model": "cay_bang_vuong",
+    "x": 0.32777349304367753,
+    "z": -2.680475026862348,
+    "y": 0.248,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.008
+   },
+   {
+    "id": "cay-2",
+    "model": "cay_bang_vuong",
+    "x": 0.23047502686234755,
+    "z": -2.6622265069563227,
+    "y": 0.248,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.008
+   },
+   {
+    "id": "cay-3",
+    "model": "cay_bang_vuong",
+    "x": 0.21222650695632253,
+    "z": -2.7595249731376525,
+    "y": 0.248,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.008
+   },
+   {
+    "id": "cay-4",
+    "model": "cay_bang_vuong",
+    "x": 0.3095249731376525,
+    "z": -2.7777734930436777,
+    "y": 0.248,
+    "year": 1836,
+    "unlock": "ch1.markers",
+    "artistScale": 0.008
+   },
+   {
+    "id": "tau-de-lanessan",
+    "model": "tau_de_lanessan",
+    "x": 0.7,
+    "z": -2.95,
+    "y": 0.10800000000000001,
+    "ry": 0.4,
+    "year": 1925,
+    "unlock": "ch2.station",
+    "artistScale": 0.004
+   },
+   {
+    "id": "bia-truong-sa",
+    "model": "bia_chu_quyen",
+    "x": 0.73,
+    "z": 2.99,
+    "y": 0.248,
+    "year": 1933,
+    "unlock": "ch2.station",
+    "artistScale": 0.012
+   },
+   {
+    "id": "bia-hoang-sa",
+    "model": "bia_chu_quyen",
+    "x": 0.38,
+    "z": -2.64,
+    "y": 0.248,
+    "year": 1938,
+    "unlock": "ch2.station",
+    "artistScale": 0.012
+   },
+   {
+    "id": "tram-48860",
+    "model": "tram_48860",
+    "x": 0.35,
+    "z": -2.77,
+    "y": 0.248,
+    "ry": 0.3,
+    "year": 1938,
+    "unlock": "ch2.station",
+    "artistScale": 0.006
+   },
+   {
+    "id": "hai-dang",
+    "model": "hai_dang",
+    "x": 0.19999999999999998,
+    "z": -2.8000000000000003,
+    "y": 0.248,
+    "year": 1938,
+    "unlock": "ch2.station",
+    "artistScale": 0.008
+   },
+   {
+    "id": "bia-1956",
+    "model": "bia_1956",
+    "x": 0.5900000000000001,
+    "z": 2.91,
+    "y": 0.248,
+    "year": 1956,
+    "unlock": "ch3.stele1956",
+    "artistScale": 0.012
+   },
+   {
+    "id": "co-song-tu-tay",
+    "model": "co",
+    "x": 2.05,
+    "z": 0.75,
+    "y": 0.2264,
+    "year": 1975,
+    "unlock": "ch3.april1975",
+    "artistScale": 0.01
+   },
+   {
+    "id": "co-son-ca",
+    "model": "co",
+    "x": 2.58,
+    "z": 1.32,
+    "y": 0.212,
+    "year": 1975,
+    "unlock": "ch3.april1975",
+    "artistScale": 0.01
+   },
+   {
+    "id": "co-nam-yet",
+    "model": "co",
+    "x": 2.24,
+    "z": 1.56,
+    "y": 0.2228,
+    "year": 1975,
+    "unlock": "ch3.april1975",
+    "artistScale": 0.01
+   },
+   {
+    "id": "co-sinh-ton",
+    "model": "co",
+    "x": 2.06,
+    "z": 2.05,
+    "y": 0.2228,
+    "year": 1975,
+    "unlock": "ch3.april1975",
+    "artistScale": 0.01
+   },
+   {
+    "id": "co-truong-sa-lon",
+    "model": "co",
+    "x": 0.65,
+    "z": 2.95,
+    "y": 0.248,
+    "year": 1975,
+    "unlock": "ch3.april1975",
+    "artistScale": 0.01
+   },
+   {
+    "id": "dk1",
+    "model": "nha_gian_dk1",
+    "x": -0.55,
+    "z": 3.55,
+    "y": 0.1,
+    "year": 1989,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.005
+   },
+   {
+    "id": "vuon-rau",
+    "model": "vuon_rau",
+    "x": 0.67,
+    "z": 3.0300000000000002,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.01
+   },
+   {
+    "id": "tuabin",
+    "model": "tuabin_gio",
+    "x": 0.75,
+    "z": 2.87,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.005
+   },
+   {
+    "id": "tuabin-2",
+    "model": "tuabin_gio",
+    "x": 0.78,
+    "z": 2.9400000000000004,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.005
+   },
+   {
+    "id": "bang-vuong-1",
+    "model": "cay_bang_vuong",
+    "x": 0.5900351580848159,
+    "z": 3.017113469095905,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.008
+   },
+   {
+    "id": "bang-vuong-2",
+    "model": "cay_bang_vuong",
+    "x": 0.56090067530596,
+    "z": 2.962700800725388,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.008
+   },
+   {
+    "id": "bang-vuong-3",
+    "model": "cay_bang_vuong",
+    "x": 0.5736709971460633,
+    "z": 2.902314747318236,
+    "y": 0.248,
+    "year": 2026,
+    "unlock": "ch4.greenIsland",
+    "artistScale": 0.008
+   }
+  ],
+  "BUILD_GROUPS": {
+   "tram-48860": [
+    "tram-48860",
+    "hai-dang",
+    "bia-hoang-sa"
+   ],
+   "bang-vuong": [
+    "bang-vuong-1",
+    "bang-vuong-2",
+    "bang-vuong-3"
+   ],
+   "tuabin": [
+    "tuabin",
+    "tuabin-2"
+   ]
+  }
+ }
+}

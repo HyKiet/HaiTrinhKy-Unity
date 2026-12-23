@@ -103,7 +103,7 @@ namespace HTK.EditorTools
 
         static void Scene1B()
         {
-            var content = IslandContent.Load(Load<TextAsset>("Data/ch1b.json")); var items = JsonUtility.FromJson<Items>(Load<TextAsset>("Data/ch1b_vitri.json").text).items;
+            var content = IslandContent.Load(Load<TextAsset>("Data/Ch1B/ch1b.json")); var items = JsonUtility.FromJson<Items>(Load<TextAsset>("Data/Ch1B/ch1b_vitri.json").text).items;
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Transform Group(string n) { var t = new GameObject(n).transform; return t; }
             Transform env = Group("MoiTruong"), props = Group("VatThe"), plants = Group("CayCoi"), people = Group("NhanVat"), game = Group("TroChoi");
@@ -188,10 +188,10 @@ namespace HTK.EditorTools
             var uiGo = new GameObject("GiaoDien", typeof(UIDocument), typeof(IslandUI)); uiGo.transform.SetParent(game); uiGo.GetComponent<UIDocument>().panelSettings = panel; var ui = uiGo.GetComponent<IslandUI>();
             ui.style = Load<StyleSheet>("UI/Island.uss"); ui.faceCalm = Load<Texture2D>("UI/CaiThuyen_calm.png"); ui.faceProud = Load<Texture2D>("UI/CaiThuyen_proud.png"); ui.faceWorried = Load<Texture2D>("UI/CaiThuyen_worried.png"); ui.gull = Load<Texture2D>("UI/HaiAu.png");
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
-            var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.transform.SetParent(game); au.voices = Clips("Audio/Voice"); au.sfx = Clips("Audio/Sfx"); au.sea = Load<AudioClip>("Audio/Sfx/sea_loop.wav");
+            var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.transform.SetParent(game); au.voices = Clips("Audio/Voice/Ch1B"); au.sfx = Clips("Audio/Sfx"); au.sea = Load<AudioClip>("Audio/Sfx/sea_loop.wav");
 
             var ig = new GameObject("DieuPhoi", typeof(IslandGame)).GetComponent<IslandGame>(); ig.transform.SetParent(game);
-            ig.data = Load<TextAsset>("Data/ch1b.json"); ig.player = pc; ig.cam = orbit; ig.ui = ui; ig.sound = au; ig.caiThuyen = cai; ig.captain = made["PhamHuuNhat"][0].transform; ig.water = sea.transform;
+            ig.data = Load<TextAsset>("Data/Ch1B/ch1b.json"); ig.player = pc; ig.cam = orbit; ig.ui = ui; ig.sound = au; ig.caiThuyen = cai; ig.captain = made["PhamHuuNhat"][0].transform; ig.water = sea.transform;
             ig.mieu = made["Mieu"][0]; ig.binhPhong = made["BinhPhong"][0]; ig.bia = made["BiaDa"][0]; ig.stakePrefab = Prefab("CocGo"); ig.treePrefab = Prefab("CayPhongBa"); ig.shipPrefab = Prefab("GheBau"); ig.boats = boats; ig.sand = ps; ig.dock = dock; ig.deck = deck; ig.sun = sun; ig.sky = made["VomTroi"][0].GetComponentInChildren<Renderer>();
             ig.markerMaterial = Mat("M_MuiTen", "HTK/Stylized", m => { m.SetColor("_BaseColor", Hex("#FFC23A")); m.SetColor("_ShadeTint", Hex("#F0B060")); });
             ig.markerSideMaterial = Mat("M_MuiTenPhu", "HTK/Stylized", m => { m.SetColor("_BaseColor", Hex("#FFF1CC")); m.SetColor("_ShadeTint", Hex("#C9BFA8")); });

@@ -17,9 +17,10 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | Ở đâu | Là gì |
 | --- | --- |
 | `Assets/HaiTrinhKy/` | Toàn bộ code và nội dung game |
-| `…/Scripts/IslandState.cs` | Luật chơi 1B, không phụ thuộc cảnh 3D nên test được |
-| `…/Scripts/IslandGame.cs` | Nối luật chơi với cảnh và giao diện. File `Island*` là riêng 1B, còn lại dùng chung được |
-| `…/Data/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu; vị trí từng vật trên đảo |
+| `…/Scripts/Ch1B/IslandState.cs` | Luật chơi 1B, không phụ thuộc cảnh 3D nên test được |
+| `…/Scripts/Ch1B/IslandGame.cs` | Nối luật chơi 1B với cảnh và giao diện |
+| `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh |
+| `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
 | `…/Editor/IslandBuilder.cs` | Sinh cảnh 1B, vật liệu, prefab |
 | `…/HUONG-DAN-ARTIST.md` | Cách thay model, quy ước xương và vật liệu |
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |

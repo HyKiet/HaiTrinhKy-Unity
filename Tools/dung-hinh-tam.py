@@ -1,4 +1,4 @@
-# Dựng khối 3D TẠM cho những gì artist chưa làm ở Phòng Lưu trữ, và Thực tập sinh. Artist làm xong thì chép đè FBX cùng tên trong Art/Models.
+# Dựng khối 3D TẠM cho những gì artist chưa làm ở Phòng Lưu trữ, và Thực tập sinh (Đại diện phản biện có script riêng: dung-phan-bien.py). Artist làm xong thì chép đè FBX cùng tên trong Art/Models.
 # Chạy: blender -b --factory-startup -P Tools/dung-hinh-tam.py -- [--anh] [tên model...]     (bỏ trống = dựng hết)
 # --anh: chỉ chụp thử vào Screenshots/hinh_<tên>.png, không ghi FBX.
 # Quy ước: 1 đơn vị = 1 m, đáy ở z = 0, mặt trước quay về -Y. Tên vật liệu = tên ảnh trong Art/Textures.
@@ -115,17 +115,17 @@ def bo_xuong():
     bpy.ops.object.mode_set(mode='OBJECT'); return o, x
 def chuyen(a, b, z0, z1): return lambda c: {a: max(0, min(1, (c.z - z0) / (z1 - z0))), b: 1 - max(0, min(1, (c.z - z0) / (z1 - z0)))}
 
-def nguoi(ten, da, toc, ao, ao2, trong, quan, giay, vest=False):
+def nguoi(ten, da, toc, ao, ao2, trong, quan, giay):
     k, x = bo_xuong(); h = Hinh(ten); S = SON
     for s, b in ((-1, 'R'), (1, 'L')):
         th, sh, ft, up, fo, ha = (n + b for n in ('Thigh', 'Shin', 'Foot', 'Upper', 'Fore', 'Hand'))
         # Quần: ống liền, gập ở gối; gấu lật
-        g = chuyen(th, sh, .43, .51); h.ong([((s * .09, .0, .9), .098, .112), ((s * .1, 0, .74), .096, .108), ((s * .106, -.008, .54), .077, .086), ((s * .108, -.01, .47), .073, .08), ((s * .112, .004, .3), .07, .078), ((s * .115, .01, .13), .066 if not vest else .07, .078)], S, quan, n=10, xuong=g)
-        h.ong([((s * .115, .01, .1), .073, .085), ((s * .115, .01, .145), .075, .087)], S, ao2 if not vest else quan, n=10, xuong=sh)
+        g = chuyen(th, sh, .43, .51); h.ong([((s * .09, .0, .9), .098, .112), ((s * .1, 0, .74), .096, .108), ((s * .106, -.008, .54), .077, .086), ((s * .108, -.01, .47), .073, .08), ((s * .112, .004, .3), .07, .078), ((s * .115, .01, .13), .066, .078)], S, quan, n=10, xuong=g)
+        h.ong([((s * .115, .01, .1), .073, .085), ((s * .115, .01, .145), .075, .087)], S, ao2, n=10, xuong=sh)
         # Giày: đế sáng, mũi tròn
         h.cau(.058, .135, .062, S, giay, T(s * .118, -.05, .055), u=10, v=6, meo=lambda c: (c.x, c.y, max(c.z, -.03) + (.03 if c.y > .02 else 0)), xuong=ft)
-        h.hop(.098, .235, .026, S, '#e9e2d0' if not vest else '#17120f', T(s * .118, -.05, .0), vat=.012, xuong=ft)
-        if not vest: h.hop(.05, .09, .012, S, '#f2ead6', T(s * .118, -.1, .108, rx=.35), vat=.004, xuong=ft)
+        h.hop(.098, .235, .026, S, '#e9e2d0', T(s * .118, -.05, .0), vat=.012, xuong=ft)
+        h.hop(.05, .09, .012, S, '#f2ead6', T(s * .118, -.1, .108, rx=.35), vat=.004, xuong=ft)
         # Tay áo
         vai, kh, co, _ = V(x[up][0]), V(x[up][1]), V(x[fo][1]), 0; g = chuyen(up, fo, .99, 1.07)
         h.ong([(vai + V((-s * .085, 0, .035)), .055, .075), (vai + V((-s * .03, 0, .022)), .076, .09), (vai + V((s * .008, 0, -.03)), .08, .088), (vai.lerp(kh, .5), .07, .076), (kh, .06, .066), (kh.lerp(co, .5), .057, .062), (kh.lerp(co, .86), .052, .056)], S, ao, n=9, xuong=g)
@@ -133,16 +133,15 @@ def nguoi(ten, da, toc, ao, ao2, trong, quan, giay, vest=False):
         # Bàn tay: lòng, ngón gập, ngón cái
         c = co.lerp(V(x[ha][1]), .55); h.cau(.034, .046, .06, S, da, T(*c, rx=.2), u=8, v=6, xuong=ha); h.hop(.045, .055, .06, S, da, T(c.x, c.y - .012, c.z - .085, rx=.35), vat=.018, xuong=ha); h.ong([(c + V((-s * .012, -.035, .02)), .016, .016), (c + V((-s * .024, -.062, -.03)), .013, .013)], S, da, n=6, xuong=ha)
     # Thân áo khoác
-    hv = chuyen('Spine', 'Hips', .93, 1.02); d = 0 if not vest else .06
-    h.ong([((0, .004, .8 - d), .168, .125), ((0, .004, .84 - d), .175, .13), ((0, 0, .97), .163, .118), ((0, -.002, 1.12), .19, .132), ((0, 0, 1.23), .212, .134), ((0, .002, 1.3), .2, .124), ((0, .006, 1.35), .13, .1), ((0, .008, 1.385), .08, .076)], S, ao, n=14, phang=True, xuong=hv, toi=.28)
-    if not vest: h.ong([((0, .004, .785), .172, .128), ((0, .004, .835), .18, .135)], S, ao2, n=14, phang=True, xuong='Hips')
+    hv = chuyen('Spine', 'Hips', .93, 1.02)
+    h.ong([((0, .004, .8), .168, .125), ((0, .004, .84), .175, .13), ((0, 0, .97), .163, .118), ((0, -.002, 1.12), .19, .132), ((0, 0, 1.23), .212, .134), ((0, .002, 1.3), .2, .124), ((0, .006, 1.35), .13, .1), ((0, .008, 1.385), .08, .076)], S, ao, n=14, phang=True, xuong=hv, toi=.28)
+    h.ong([((0, .004, .785), .172, .128), ((0, .004, .835), .18, .135)], S, ao2, n=14, phang=True, xuong='Hips')
     # Vạt mở thấy áo trong, khóa, cổ áo, túi
     h.tam([(-.045, -.128, .86), (.045, -.128, .86), (.062, -.137, 1.12), (.058, -.139, 1.24), (.05, -.108, 1.345), (-.05, -.108, 1.345), (-.058, -.139, 1.24), (-.062, -.137, 1.12)], S, trong, xuong='Spine')
     for s in (-1, 1):
-        h.ong([((s * .047, -.132, .83), .011, .008), ((s * .064, -.14, 1.12), .011, .008), ((s * .06, -.141, 1.24), .011, .008), ((s * .052, -.11, 1.34), .01, .008)], S, '#d9b265' if not vest else ao2, n=5, xuong='Spine')
+        h.ong([((s * .047, -.132, .83), .011, .008), ((s * .064, -.14, 1.12), .011, .008), ((s * .06, -.141, 1.24), .011, .008), ((s * .052, -.11, 1.34), .01, .008)], S, '#d9b265', n=5, xuong='Spine')
         h.hop(.05, .022, .15, S, ao2, T(s * .07, -.105, 1.26, rx=-.32, ry=s * .3, rz=s * .5), vat=.008, xuong='Spine')
-        if not vest: h.hop(.085, .016, .1, S, ao2, T(s * .12, -.112, .9, rz=s * .45), vat=.008, xuong='Hips'); h.hop(.07, .014, .07, S, ao2, T(s * .118, -.118, 1.13, rz=s * .4), vat=.006, xuong='Spine')
-    if vest: h.hop(.03, .012, .3, S, '#7a1d1d', T(0, -.142, 1.0, rx=-.02), vat=.005, xuong='Spine')
+        h.hop(.085, .016, .1, S, ao2, T(s * .12, -.112, .9, rz=s * .45), vat=.008, xuong='Hips'); h.hop(.07, .014, .07, S, ao2, T(s * .118, -.118, 1.13, rz=s * .4), vat=.006, xuong='Spine')
     h.vong(.082, .02, S, ao2, T(0, .012, 1.375, rx=-.22), n=12, m=6, bet=.95, xuong='Spine')
     # Cổ, đầu: gò má, cằm
     h.ong([((0, .008, 1.34), .05, .052), ((0, .004, 1.46), .046, .048)], S, da, n=8, xuong='Neck')
@@ -151,21 +150,20 @@ def nguoi(ten, da, toc, ao, ao2, trong, quan, giay, vest=False):
     D = 1.565; h.cau(.108, .118, .135, S, da, T(0, -.004, D), u=14, v=10, meo=mat, xuong='Head', toi=.12)
     for s in (-1, 1):
         h.cau(.02, .012, .024, S, '#fbf6ec', T(s * .043, -.11, D + .004, rz=s * .3), u=8, v=6, xuong='Head'); h.cau(.0125, .007, .017, S, '#24140d', T(s * .042, -.1195, D + .002, rz=s * .3), u=8, v=6, xuong='Head'); h.cau(.004, .003, .005, SANG, '#ffffff', T(s * .042 - .004, -.126, D + .009), u=6, v=4, xuong='Head')
-        h.hop(.046, .012, .011, S, toc, T(s * .045, -.114, D + .036, ry=s * (.12 if not vest else .42), rz=s * .3), vat=.004, xuong='Head'); h.cau(.014, .02, .03, S, da, T(s * .106, .004, D - .004), u=6, v=5, xuong='Head')
+        h.hop(.046, .012, .011, S, toc, T(s * .045, -.114, D + .036, ry=s * (.12), rz=s * .3), vat=.004, xuong='Head'); h.cau(.014, .02, .03, S, da, T(s * .106, .004, D - .004), u=6, v=5, xuong='Head')
         h.cau(.02, .006, .012, S, tuple(a * b for a, b in zip(hx(da), (1, .78, .74))), T(s * .06, -.1, D - .037, rz=s * .5), u=8, v=5, xuong='Head')
     h.ong([((0, -.113, D + .012), .008, .006), ((0, -.128, D - .022), .015, .012), ((0, -.112, D - .034), .011, .006)], S, da, n=6, xuong='Head')
-    h.hop(.036, .008, .0065, S, '#8e3f33', T(0, -.108, D - .064, ry=0 if vest else -.06), vat=.002, xuong='Head')
+    h.hop(.036, .008, .0065, S, '#8e3f33', T(0, -.108, D - .064, ry=-.06), vat=.002, xuong='Head')
     # Tóc: mũ tóc và các lọn
     def mu(c): return (c.x, c.y, max(c.z, (.028 if c.y < -.03 else -.045 if c.y < .03 else -.1)))
     h.cau(.12, .128, .14, S, toc, T(0, .008, D + .012), u=14, v=10, meo=mu, xuong='Head', toi=.35)
     r = random.Random(7)
-    if not vest:
-        for i in range(30):
-            a = r.uniform(-pi, pi) if i > 11 else -pi / 2 + (i - 5.5) * .19; e = r.uniform(.35, 1.3) if i > 11 else .42; p = V((.112 * math.cos(a) * math.cos(e), .008 + .12 * math.sin(a) * math.cos(e), D + .015 + .134 * math.sin(e))); n = V((p.x, p.y, (p.z - D) * .7)).normalized()
-            rủ = V((r.uniform(-.03, .03), -.012, -.05)) if i <= 11 else V((r.uniform(-.03, .03), r.uniform(-.02, .035), .012)); h.ong([(p - n * .02, .03, .024), (p + n * .02 + rủ * .4, .024, .017), (p + n * .028 + rủ, .004, .004)], S, tuple(c * r.uniform(.85, 1.5) for c in hx(toc)), n=5, xuong='Head')
-        # Tai nghe vàng
-        h.vong(.137, .013, S, '#e8b020', T(0, .012, D + .012, rx=pi / 2), n=14, m=6, cung=pi, bet=1.12, xuong='Head')
-        for s in (-1, 1): h.ong([((s * .112, .008, D), .044, .05), ((s * .142, .008, D), .042, .048)], S, '#e8b020', n=10, xuong='Head'); h.ong([((s * .1, .008, D), .04, .046), ((s * .114, .008, D), .048, .054)], S, '#2a2522', n=10, xuong='Head')
+    for i in range(30):
+        a = r.uniform(-pi, pi) if i > 11 else -pi / 2 + (i - 5.5) * .19; e = r.uniform(.35, 1.3) if i > 11 else .42; p = V((.112 * math.cos(a) * math.cos(e), .008 + .12 * math.sin(a) * math.cos(e), D + .015 + .134 * math.sin(e))); n = V((p.x, p.y, (p.z - D) * .7)).normalized()
+        rủ = V((r.uniform(-.03, .03), -.012, -.05)) if i <= 11 else V((r.uniform(-.03, .03), r.uniform(-.02, .035), .012)); h.ong([(p - n * .02, .03, .024), (p + n * .02 + rủ * .4, .024, .017), (p + n * .028 + rủ, .004, .004)], S, tuple(c * r.uniform(.85, 1.5) for c in hx(toc)), n=5, xuong='Head')
+    # Tai nghe vàng
+    h.vong(.137, .013, S, '#e8b020', T(0, .012, D + .012, rx=pi / 2), n=14, m=6, cung=pi, bet=1.12, xuong='Head')
+    for s in (-1, 1): h.ong([((s * .112, .008, D), .044, .05), ((s * .142, .008, D), .042, .048)], S, '#e8b020', n=10, xuong='Head'); h.ong([((s * .1, .008, D), .04, .046), ((s * .114, .008, D), .048, .054)], S, '#2a2522', n=10, xuong='Head')
     h.xong(khung=k); return k
 
 def thuc_tap_sinh():
@@ -175,7 +173,6 @@ def thuc_tap_sinh():
     for i in range(3): d.vong(.265 + i * .006, .018, SON, ['#cda463', '#b98d4d', '#d9b577'][i], T(-.012 + i * .012, .0, 1.105 + i * .022, ry=.86 + i * .03), n=30, m=6, bet=.6, xuong='Spine')
     for i in range(4): d.vong(.034, .01, SON, '#8a5a2c', T(-.12, -.158, 1.0 + i * .016, ry=.8), n=10, m=5, xuong='Spine')
     d.xong(khung=k)
-def dai_dien_phan_bien(): nguoi('DaiDienPhanBien', '#c9a68c', '#2a2422', '#2b2833', '#1d1b24', '#e6e2da', '#23212a', '#1a1614', vest=True)
 
 # ───────── Đồ trong phòng ─────────
 def nut_dong(h, x, y, z, r=.018): h.cau(r, r, r, DONG, '#ffe2a0', T(x, y, z), u=8, v=6)
@@ -353,7 +350,7 @@ def so_noi(i):
     def dung(): h = Hinh(f'SoNoi{i}'); chu_noi(h, ('10', '48860', '1838')[i], .21, .74, .035, 'SO', '#ffffff', T(rx=pi / 2), vat=.16, uv01=True); h.xong(goc=30)
     return dung
 
-DS = {'ThucTapSinh': thuc_tap_sinh, 'DaiDienPhanBien': dai_dien_phan_bien, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung, 'MayTinhBang': may_tinh_bang,
+DS = {'ThucTapSinh': thuc_tap_sinh, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung, 'MayTinhBang': may_tinh_bang,
       'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
       **{f'KheDong{i}': khe_dong(i) for i in range(3)}, **{f'ManhDong{i}': manh_dong(i) for i in range(3)}, **{f'SoNoi{i}': so_noi(i) for i in range(3)}}
 

@@ -48,6 +48,8 @@ namespace HTK
         public void CanVat(Vector3 tu, Vector3 nhin, float goc = 38) { Kieu = Nhin.CanVat; canCho = tu; canNhin = nhin; canGoc = goc; BatTay(false); nguoi.Cancel(); nguoi.locked = true; }
         /// <summary>Phòng chỉ làm nền sau tờ giấy: giấu nhân vật, không nhận phím</summary>
         public void LamNen() { DiBo(); nguoi.locked = true; foreach (var r in nguoi.GetComponentsInChildren<Renderer>(true)) r.enabled = false; }
+        /// <summary>Hồ sơ thực tập sinh: nhân vật đứng giữa phòng, quay mặt về máy quay</summary>
+        public void LamAnh() { DiBo(); nguoi.locked = true; nguoi.Teleport(new Vector3(-.82f, 0, -.35f)); nguoi.transform.rotation = Quaternion.Euler(0, 158, 0); }
         void BatTay(bool co) { tay.gameObject.SetActive(co); denPin.enabled = co; foreach (var r in nguoi.GetComponentsInChildren<Renderer>(true)) r.enabled = !co; }
         public void HienDoiThu(bool co, bool ngay = false) { muonHien = co ? 1 : 0; if (ngay) hienDoiThu = muonHien; bongDoiThu.gameObject.SetActive(co || !ngay && hienDoiThu > 0); }
 

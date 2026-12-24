@@ -106,7 +106,7 @@ namespace HTK
             }
             if (h == null)
             {
-                yield return Toi(true); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.TuLuc = td.tuLuc; dangVao = null; SceneManager.LoadScene(CauNoi.Canh1B); yield break;
+                yield return Toi(true); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.TuLuc = td.tuLuc; U.L(che, "dang-tai lora", ND.G["dangTai"].S); yield return SceneManager.LoadSceneAsync(CauNoi.Canh1B); yield break;
             }
             lien = h.San == San.SaBan && sanKhau.Dang == San.SaBan; if (!lien) yield return Toi(true);
             if (h.San == San.SaBan) SaBan(lien); else sanKhau.Mo(h.San, h.Khi, h.CanhNen ?? NenMan(man));

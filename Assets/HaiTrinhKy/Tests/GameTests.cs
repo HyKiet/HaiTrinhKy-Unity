@@ -51,7 +51,7 @@ namespace HTK.Tests
         [Test] public void MaGiongKhopFileAmThanhCuaWeb()
         {
             var co = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/HaiTrinhKy/Audio" }).Select(g => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g))).ToHashSet(); var thieu = new List<string>();
-            foreach (var id in new[] { "ch1.voyage", "ch1.reef" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a"))) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
+            foreach (var id in new[] { "ch1.voyage", "ch1.map1838" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a"))) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
             var x = new Cau("narrator", "calm", "Hoàng Sa".Normalize(NormalizationForm.FormD)); Assert.AreEqual(ND.KhoaGiong(new Cau("narrator", "", "Hoàng Sa"), "a"), ND.KhoaGiong(x, "a"));
         }
         [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
@@ -76,6 +76,16 @@ namespace HTK.Tests
             int nhieu = Mau(l, -1, 1), dung = l.O(0, 1); l.Dat(0, nhieu); Assert.IsTrue(l.CoNhieu); Assert.IsFalse(l.Kiem()); Assert.AreEqual(2, l.SoHangDung); Assert.AreEqual(1, l.LanSai); l.Dat(0, dung); Assert.IsTrue(l.Kiem()); Assert.IsTrue(l.Xong);
         }
         [Test] public void LapLuanDoiMauSangHangKhacKhongNhanDoi() { var l = Bang(); int m = Mau(l, 0, 0); l.Dat(0, m); l.Dat(2, m); Assert.AreEqual(-1, l.O(0, 0)); Assert.AreEqual(m, l.O(2, 0)); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
+        [Test] public void LapLuanGhiSanVaGoiYLuonDanToiLoiGiai()
+        {
+            var l = Bang(); l.Neo(1); int viec = l.O(2, 1); l.Go(2, 1); l.Dat(0, viec); Assert.AreEqual(viec, l.O(2, 1), "ô ghi sẵn không đổi được");
+            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) if (c != 1) l.Dat(h, Mau(l, h == 2 && c == 0 ? -1 : h, c)); Assert.IsFalse(l.Kiem()); Assert.IsTrue(l.Khoa(0, 0) && l.Khoa(1, 3) && !l.Khoa(2, 0)); Assert.IsTrue(l.Lech(2, 0)); Assert.IsFalse(l.Lech(2, 2));
+            l.Dat(2, l.DungCho(2, 0)); Assert.IsTrue(l.Kiem());
+        }
+        [Test] public void CauGoiYLapLuanCoTrongThe()
+        {
+            foreach (var b in ND.G["loiChoi"]["lapLuan"]["bo"]) { var c = ND.G["cards"]["CARDS"].First(x => x["id"].I == b["trang"].I); var chu = c["years"].S + "|" + c["text"].S + "|" + c["source"].S; foreach (var x in b["cau"]) StringAssert.Contains(x.S, chu); }
+        }
         [Test] public void PhanDonSaiThiChonLaiChuKhongThua()
         {
             var v = ND.G["loiChoi"]["phanDon"]["vong"]; var p = new PhanDon(v); for (int i = 0; i < 20; i++) Assert.IsFalse(p.Tra((p.CauDung + 1) % p.Chon.Count)); Assert.Greater(p.The, 0); Assert.AreEqual(0, p.Vong);

@@ -15,7 +15,7 @@ namespace HTK
         protected void NhinDoiThu() { sk.DonTam(); P.HienDoiThu(true); P.CanVat(new(.5f, 1.62f, -.5f), new(.77f, 1.18f, 2.35f), 42); }
         protected void NhinBan() { sk.DonTam(); P.CanVat(new(-.1f, 1.95f, -.35f), new(-.1f, .72f, 1.1f), 44); }
         protected static List<int> Tron(int n, int hat) { var r = new System.Random(hat); return Enumerable.Range(0, n).OrderBy(_ => r.Next()).ToList(); }
-        public override void Roi() => P.HienDoiThu(false, true);
+        public override void Roi() => P.HienDoiThu(false, true); public override string PhimNho => P.Kieu == PhongLuuTru.Nhin.DiBo ? "phong" : P.Kieu == PhongLuuTru.Nhin.SoiDen ? "soiDen" : null;
     }
 
     /// <summary>Mở đầu 1: mất điện, cầm đèn pin rọi ba tủ kính để tìm ba con số (góc nhìn thứ nhất)</summary>
@@ -84,21 +84,37 @@ namespace HTK
     /// <summary>Nhịp 3: ghép ai, làm gì, khi nào, sách nào chép thành ba chứng cứ</summary>
     public class GhepChungCu : TrongPhong
     {
-        LapLuan l; VisualElement bang, khay, duoi; readonly VisualElement[,] o = new VisualElement[LapLuan.Hang, LapLuan.Cot]; readonly List<(int m, VisualElement e)> the = new(); int hang = -1, cot = -1; bool mo; J d;
+        LapLuan l; VisualElement bang, khay, duoi, trang, nhanTrang; Button nutGoiY; readonly VisualElement[,] o = new VisualElement[LapLuan.Hang, LapLuan.Cot]; readonly int[,] buocGoi = new int[LapLuan.Hang, LapLuan.Cot]; readonly List<(int m, VisualElement e)> the = new(); int hang = -1, cot = -1, dangMo; bool mo; J d;
         public override bool DungGoiY => !mo || l.Xong;
-        public override void Vao() { d = D["lapLuan"]; l = new LapLuan(d); Noi("lapLuanVao", () => Cho("so", D["so"].S, ChoSo, Mo)); }
+        public override void Vao() { d = D["lapLuan"]; l = new LapLuan(d); l.Neo(1); Noi("lapLuanVao", () => Cho("so", D["so"].S, ChoSo, Mo)); }
         void Mo()
         {
-            if (mo) return; mo = true; Sfx("paper"); NhinBan(); var b = Ban("ban-lap"); var t = U.O(b, "to-lon to-lap"); U.Vao(t, "duoi"); U.L(t, "lap-huong giua-chu", d["huong"].S); bang = U.O(t, "lap-bang"); var dau = U.O(bang, "lap-hang"); U.O(dau, "lap-so"); for (int c = 0; c < LapLuan.Cot; c++) U.L(dau, "lap-cot lora", d["cot"][c].S);
+            if (mo) return; mo = true; Sfx("paper"); NhinBan(); var hai = U.O(Ban("ban-lap"), "lap-hai"); U.Vao(hai, "duoi"); var t = U.O(hai, "to-lon to-lap"); U.L(t, "lap-huong giua-chu", d["huong"].S); bang = U.O(t, "lap-bang"); var dau = U.O(bang, "lap-hang"); U.O(dau, "lap-so"); for (int c = 0; c < LapLuan.Cot; c++) U.L(dau, "lap-cot lora", d["cot"][c].S);
             for (int h = 0; h < LapLuan.Hang; h++) { var r = U.O(bang, "lap-hang"); U.L(r, "lap-so lora", $"{h + 1}"); for (int c = 0; c < LapLuan.Cot; c++) { int hh = h, cc = c; var e = o[h, c] = U.O(r, "lap-o"); U.L(e, "lap-chu", "?"); e.RegisterCallback<ClickEvent>(_ => BamO(hh, cc)); } }
-            khay = U.O(t, "lap-khay"); duoi = U.O(t, "lap-duoi"); Chon(0, 0);
+            khay = U.O(t, "lap-khay"); duoi = U.O(t, "lap-duoi");
+            // Trang sổ bên phải: đọc lại ba thẻ đã mở, câu trả lời nằm sẵn trong đó
+            var ghi = U.O(hai, "to-lon lap-ghi"); U.L(ghi, "lap-ghi-tua lora", d["ghi"]["tua"].S); nhanTrang = U.O(ghi, "lap-nhan-hang"); trang = U.O(ghi, "lap-trang"); nutGoiY = U.Nut(ghi, "nut nut-goi", d["ghi"]["goi"].S, GoiO); LatTrang(0); Chon(0, 0);
         }
-        void BamO(int h, int c) { if (l.Xong) return; Sfx("click"); if (h == hang && c == cot && l.O(h, c) >= 0) l.Go(h, c); Chon(h, c); }
+        /// <summary>Lật tới thẻ của bộ b; cot >= 0 thì tô câu trả lời của cột đó</summary>
+        void LatTrang(int b, int cotTo = -1)
+        {
+            dangMo = b; var bo = d["bo"][b]; var c = ND.G["cards"]["CARDS"].First(x => x["id"].I == bo["trang"].I); nhanTrang.Clear(); for (int i = 0; i < LapLuan.Hang; i++) { int k = i; U.L(nhanTrang, "lap-nhan b" + (i == b ? " lap-nhan-mo" : ""), d["bo"][i]["nhan"].S).RegisterCallback<ClickEvent>(_ => { Sfx("paper", .5f); LatTrang(k); }); }
+            string To(string s) { string cau = cotTo < 0 ? "" : bo["cau"][cotTo].S; return cau != "" && s.Contains(cau) ? s.Replace(cau, $"<mark=#ffcf4a99>{cau}</mark>") : s; }
+            trang.Clear(); U.L(trang, "lap-the-tua lora", c["title"].S); U.L(trang, "nho son b", To(c["years"].S)); U.L(trang, "lap-the-chu", To(c["text"].S)); U.L(trang, "lap-the-nguon", "Nguồn: " + To(c["source"].S)); U.Vao(trang, "truoc");
+        }
+        /// <summary>Gợi ý cho ô đang chọn: lật đúng trang và tô câu, rồi bớt còn hai mẩu, rồi đặt giúp</summary>
+        void GoiO()
+        {
+            if (l.Xong) return; if (hang < 0 || cot < 0 || l.Khoa(hang, cot) || l.O(hang, cot) == l.DungCho(hang, cot)) { int i = Enumerable.Range(0, 12).Select(k => (k, h: k / 4, c: k % 4)).Where(x => !l.Khoa(x.h, x.c) && l.O(x.h, x.c) != l.DungCho(x.h, x.c)).Select(x => x.k).DefaultIfEmpty(-1).First(); if (i < 0) return; Chon(i / 4, i % 4); }
+            int muc = ++buocGoi[hang, cot]; td.GoiY(id, Mathf.Min(muc, 3)); if (muc >= 3) { nhoGiup = true; Dat(l.DungCho(hang, cot)); return; } Sfx("paper", .7f); LatTrang(l.Gan()[hang], cot); Chon(hang, cot);
+        }
+        void BamO(int h, int c) { if (l.Xong) return; if (l.Khoa(h, c)) { LatTrang(l.Gan()[h], c); return; } Sfx("click"); if (h == hang && c == cot && l.O(h, c) >= 0) l.Go(h, c); Chon(h, c); }
         void Chon(int h, int c)
         {
-            hang = h; cot = c; khay.Clear(); the.Clear(); if (!l.Xong && c >= 0) foreach (int m in Tron(l.mau.Count, 7 + c).Where(i => l.mau[i].cot == c)) { var e = U.O(khay, "ghep-the lap-the"); U.L(e, "", l.mau[m].chu); e.EnableInClassList("lap-da-dung", l.DaDat(m)); e.RegisterCallback<ClickEvent>(_ => Dat(m)); the.Add((m, e)); } VeBang();
+            if (c >= 0 && l.Khoa(h, c)) for (int k = 0; k < 12; k++) if (!l.Khoa(k / 4, k % 4)) { h = k / 4; c = k % 4; break; }
+            hang = h; cot = c; khay.Clear(); the.Clear(); if (!l.Xong && c >= 0) { int dung = l.DungCho(h, c); bool it = buocGoi[h, c] >= 2; int moi = it ? Tron(l.mau.Count, 7 + c).First(i => l.mau[i].cot == c && i != dung) : -1; foreach (int m in Tron(l.mau.Count, 7 + c).Where(i => l.mau[i].cot == c && (!it || i == dung || i == moi))) { var e = U.O(khay, "ghep-the lap-the"); U.L(e, "", l.mau[m].chu); e.EnableInClassList("lap-da-dung", l.DaDat(m)); e.RegisterCallback<ClickEvent>(_ => Dat(m)); the.Add((m, e)); } nutGoiY.text = d["ghi"][buocGoi[h, c] switch { 0 => "goi", 1 => "goi2", _ => "goi3" }].S; } VeBang();
         }
-        void VeBang() { for (int h = 0; h < LapLuan.Hang; h++) for (int c = 0; c < LapLuan.Cot; c++) { int m = l.O(h, c); var e = o[h, c]; e.Q<Label>().text = m < 0 ? "?" : l.mau[m].chu; e.EnableInClassList("ghep-cho", h == hang && c == cot && !l.Xong); e.EnableInClassList("lap-co", m >= 0); e.EnableInClassList("ghep-xong", l.Xong); } }
+        void VeBang() { for (int h = 0; h < LapLuan.Hang; h++) for (int c = 0; c < LapLuan.Cot; c++) { int m = l.O(h, c); var e = o[h, c]; e.Q<Label>().text = m < 0 ? "?" : l.mau[m].chu; e.EnableInClassList("ghep-cho", h == hang && c == cot && !l.Xong); e.EnableInClassList("lap-co", m >= 0); e.EnableInClassList("lap-khoa", l.Khoa(h, c) && !l.Xong); e.EnableInClassList("lap-lech", l.LanSai >= 2 && !l.Xong && l.Lech(h, c)); e.EnableInClassList("ghep-xong", l.Xong); } }
         void Dat(int m)
         {
             if (l.Xong || hang < 0) return; Sfx("card", .6f); l.Dat(hang, m); BaoSai(duoi, null); if (l.Du) { Chon(hang, cot); Kiem(); return; }
@@ -107,8 +123,8 @@ namespace HTK
         }
         void Kiem()
         {
-            if (!l.Kiem()) { Sfx("bad"); Sai("lapLuan:" + l.SoHangDung); BaoSai(duoi, l.CoNhieu ? d["saiNhieu"].S : l.LanSai >= 2 ? string.Format(d["dem"].S, l.SoHangDung) + " " + d["sai"].S : d["sai"].S); return; }
-            Sfx("stamp"); BaoSai(duoi, null); Chon(hang, -1); U.Hien(khay, false); for (int h = 0; h < LapLuan.Hang; h++) { var k = U.O(duoi, "hang lap-ket"); U.L(k, "xanh b", "✓"); U.L(k, "gian-ra", d["bo"][l.BoCua(h)]["ket"].S); } U.Vao(U.L(duoi, "trien lap-trien b", d["trien"].S), "truoc-to"); U.L(duoi, "lora giua-chu", d["dung"].S); U.Nut(duoi, "nut giua-nut", d["nut"].S, Cat);
+            if (!l.Kiem()) { for (int k = 0; k < 12; k++) if (l.Lech(k / 4, k % 4)) { hang = k / 4; cot = k % 4; break; } Sfx("bad"); Sai("lapLuan:" + l.SoHangDung); BaoSai(duoi, l.CoNhieu ? d["saiNhieu"].S : l.LanSai >= 2 ? string.Format(d["dem"].S, l.SoHangDung) + " " + d["lech"].S : d["sai"].S); Chon(hang, cot); return; }
+            Sfx("stamp"); BaoSai(duoi, null); Chon(hang, -1); U.Hien(khay, false); U.Hien(nutGoiY, false); for (int h = 0; h < LapLuan.Hang; h++) { var k = U.O(duoi, "hang lap-ket"); U.L(k, "xanh b", "✓"); U.L(k, "gian-ra", d["bo"][l.BoCua(h)]["ket"].S); } U.Vao(U.L(duoi, "trien lap-trien b", d["trien"].S), "truoc-to"); U.L(duoi, "lora giua-chu", d["dung"].S); U.Nut(duoi, "nut giua-nut", d["nut"].S, Cat);
         }
         bool cat; void Cat() { if (cat) return; cat = true; Lop.Clear(); P.DiBo(); Noi("lapLuanXong", () => Xong()); }
         public override void DoiGoiY(int muc) { foreach (var (m, e) in the) e.EnableInClassList("ghep-sang", muc == 2 && l.mau[m].bo >= 0 && !l.DaDat(m)); }

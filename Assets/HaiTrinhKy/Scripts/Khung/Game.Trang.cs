@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -13,30 +14,41 @@ namespace HTK
         VisualElement Trang(string lop) { lopTrang.Clear(); chonMan = null; var t = U.O(lopTrang, "trang " + lop); return t; }
 
         // ---------- Vào game ----------
+        /// <summary>Màn hình đầu: ghe bầu lúc rạng đông là cảnh 3D thật, chữ và thực đơn xếp bên trái</summary>
         void MoTieuDe()
         {
-            choi = false; am.Nen("nen_archive"); var t = Trang("tieu-de"); t.style.backgroundImage = new StyleBackground(Anh("vao-game/tien-ghe")); var c = ND.G["title"]["TITLE"]; var cot = U.O(t, "tieu-cot"); U.Vao(cot, "ngang-trai");
-            U.L(cot, "tieu-phu lora", c["subtitle"].S.ToUpper()); var ten = c["name"].S; int cach = ten.LastIndexOf(' '); U.L(cot, "tieu-ten lora", ten[..cach] + " <color=#F2A24B>" + ten[(cach + 1)..] + "</color>"); U.O(cot, "tieu-gach"); U.L(cot, "tieu-loi lora", c["blurb"].S);
-            var so3 = U.O(cot, "hang"); foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) U.L(U.O(so3, "tieu-so"), "b", td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?");
-            var giua = U.O(cot, "tieu-giua"); MenuChinh(giua); U.L(cot, "tieu-tin b", string.Join("   |   ", c["facts"].Select(x => x.S))); U.L(cot, "tieu-that", c["honesty"].S);
+            choi = false; am.Nen("nen_archive"); sanKhau.Mo(San.Ban, "intro", "tieuDe"); var t = Trang("tieu-de"); U.O(t, "tieu-toi").style.backgroundImage = new StyleBackground(LoangTrai); var c = ND.G["title"]["TITLE"]; var cot = U.O(t, "tieu-cot"); U.Vao(cot, "ngang-trai");
+            U.L(cot, "tieu-phu b", c["subtitle"].S.ToUpper()); U.L(cot, "tieu-ten lora", c["name"].S); var g = U.O(cot, "tieu-gach"); g.generateVisualContent += VeSong; U.L(cot, "tieu-loi serif", c["blurb"].S); MenuChinh(U.O(cot, "tieu-giua"));
+            // Ba con số của Sổ: dấu hỏi cho tới khi người chơi tự tìm ra
+            var so3 = U.O(t, "tieu-so3"); foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { bool mo = td.soKhoa.Contains(n["id"].S); var o = U.O(so3, "tieu-so" + (mo ? " tieu-so-mo" : "")); U.L(o, "lora", mo ? n["value"].S : "?"); } U.Vao(so3, "ngang", 250);
+            U.L(t, "tieu-tin", string.Join("   ·   ", c["facts"].Select(x => x.S)) + "\n" + c["honesty"].S);
         }
+        static Texture2D loangTrai;
+        /// <summary>Dải tối nhạt dần từ trái sang phải, để chữ sáng đọc rõ trên cảnh 3D</summary>
+        static Texture2D LoangTrai { get { if (loangTrai) return loangTrai; loangTrai = new Texture2D(64, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; for (int i = 0; i < 64; i++) { float k = Mathf.SmoothStep(1, 0, i / 63f); loangTrai.SetPixel(i, 0, new Color(.035f, .10f, .16f, .84f * k)); } loangTrai.Apply(); return loangTrai; } }
+        static void VeSong(MeshGenerationContext m) { var p = m.painter2D; p.strokeColor = Web.Mau("#f2b45a"); p.lineWidth = 4; p.lineCap = LineCap.Round; p.BeginPath(); p.MoveTo(new(2, 8)); for (int i = 0; i < 6; i++) p.QuadraticCurveTo(new(2 + i * 36 + 18, i % 2 == 0 ? -2 : 18), new(2 + (i + 1) * 36, 8)); p.Stroke(); }
         void MenuChinh(VisualElement o)
         {
-            o.Clear(); var c = ND.G["title"]["TITLE"]; bool do_ = td.daDocNhatKy.Count > 0;
-            if (PhienChoi.ThucNghiem) U.L(o, "tieu-the", $"<b>Mã người chơi: {PhienChoi.Ma}</b>\n{c["experiment"].S}"); if (do_) U.L(o, "tieu-the", $"Đang dở\n<b>{ND.Man(td.man)["title"].S} · {td.exp} EXP</b>");
-            U.Nut(o, "nut nut-lon lora", (do_ ? "Chơi tiếp" : "Bắt đầu") + "   →", () => { am.Sfx("click"); if (do_) QuaCua(); else HoSo(o); }); var h = U.O(o, "hang xuong");
-            if (do_ && !PhienChoi.ThucNghiem) U.Nut(h, "nut-chu", "Chơi lại từ đầu", () => HoiXoa(o)); U.Nut(h, "nut-chu", "⚙  Cài đặt", () => MoSo(0, true)); if (!PhienChoi.ThucNghiem) U.Nut(h, "nut-chu", "Tôi có mã người chơi", () => NhapMa(o)); U.Nut(h, "nut-chu", "Thoát", Application.Quit);
+            o.Clear(); var c = ND.G["title"]["TITLE"]; bool do_ = td.daDocNhatKy.Count > 0; void Muc(string chu, Action a) { var n = U.Nut(o, "tieu-muc lora", chu, a); n.RegisterCallback<PointerEnterEvent>(_ => am.Sfx("paper", .12f)); }
+            if (PhienChoi.ThucNghiem) U.L(o, "tieu-the", $"<b>Mã người chơi: {PhienChoi.Ma}</b>\n{c["experiment"].S}");
+            var chinh = U.Nut(o, "nut nut-lon tieu-chinh", do_ ? "Chơi tiếp" : "Bắt đầu", () => { am.Sfx("click"); if (do_) VaoTuTieuDe(); else HoSo(); }); if (do_) U.L(chinh, "tieu-dang-do", $"{ND.Man(td.man)["title"].S} · {td.exp} EXP");
+            if (do_ && !PhienChoi.ThucNghiem) Muc("Chơi lại từ đầu", () => HoiXoa(o)); if (!PhienChoi.ThucNghiem) Muc("Nhập mã người chơi", () => NhapMa(o)); Muc("Cài đặt", () => MoSo(0, true)); Muc("Thoát", Application.Quit);
         }
-        /// <summary>Chỉ có một nhân vật: bạn thực tập sinh nam</summary>
-        void HoSo(VisualElement o)
+        /// <summary>Hồ sơ: nhân vật đứng trong Phòng Lưu trữ, thẻ đeo của thực tập sinh ở bên phải</summary>
+        void HoSo()
         {
-            o.Clear(); var c = ND.G["title"]["TITLE"]; U.L(o, "tieu-muc lora", "Hồ sơ thực tập sinh"); U.L(o, "tieu-that", ND.Man("intro")["role"].S); U.Anh(U.O(o, "chon-nguoi chon"), "chon-mat", Anh("chan-dung/ben-a-calm") ?? Anh("ban-than/intern-a-calm"));
-            if (!PhienChoi.ThucNghiem) Danh(o, c["relaxed"].S, () => td.thuTha, v => td.thuTha = v);
-            var d = U.O(o, "hang xuong"); U.Nut(d, "nut nut-lon lora", "Vào Phòng Lưu trữ", QuaCua); U.Nut(d, "nut-chu", "Quay lại", () => MenuChinh(o));
+            sanKhau.Mo(San.Ban, "intro", "hoSo"); am.Sfx("paper"); var t = Trang("ho-so"); var c = ND.G["title"]["TITLE"]; var d = ND.G["hoSo"]; var cot = U.O(t, "hs-cot"); U.Vao(cot, "ngang");
+            var day = U.O(cot, "hs-day"); day.generateVisualContent += VeDayDeo; var the = U.O(cot, "hs-the"); U.L(U.O(the, "hs-dau"), "lora", d["noi"].S.ToUpper()); var h = U.O(the, "hs-than");
+            var anhThe = U.O(h, "hs-anh"); U.Anh(anhThe, "hs-mat", Anh("chan-dung/ben-a-calm") ?? Anh("ban-than/intern-a-calm")); var chu = U.O(h, "gian-ra"); void Dong(string nhan, string gt, string lop = "") { U.L(chu, "hs-nhan b", nhan); U.L(chu, ("hs-gia-tri " + lop).Trim(), gt); }
+            Dong(d["vai"].S, ND.Man("intro")["role"].S, "lora hs-to"); Dong(d["nam"].S, ND.Man("intro")["years"].S); Dong(d["ma"].S, PhienChoi.ThucNghiem ? PhienChoi.Ma : d["maChung"].S);
+            U.L(the, "hs-viec", $"<b>{d["viec"].S}</b>  {ND.Man("intro")["goal"].S}"); U.O(the, "hs-vach").generateVisualContent += VeMaVach;
+            if (!PhienChoi.ThucNghiem) Danh(cot, c["relaxed"].S, () => td.thuTha, v => td.thuTha = v); var n = U.O(cot, "hang xuong"); U.Nut(n, "nut nut-lon lora", d["vao"].S, VaoTuTieuDe); U.Nut(n, "nut-chu", "Quay lại", MoTieuDe);
         }
+        static void VeDayDeo(MeshGenerationContext m) { var p = m.painter2D; var r = m.visualElement.contentRect; float x = r.center.x; foreach (int s in new[] { -1, 1 }) { p.strokeColor = Web.Mau(s < 0 ? "#8d2a1e" : "#b23a2b"); p.lineWidth = 26; p.BeginPath(); p.MoveTo(new(x + s * 92, -20)); p.LineTo(new(x, r.height - 26)); p.Stroke(); } p.fillColor = Web.Mau("#d9b36a"); p.BeginPath(); p.Arc(new(x, r.height - 16), 17, 0, 360); p.Fill(); p.fillColor = Web.Mau("#5a4322"); p.BeginPath(); p.Arc(new(x, r.height - 16), 8, 0, 360); p.Fill(); }
+        static void VeMaVach(MeshGenerationContext m) { var p = m.painter2D; var r = m.visualElement.contentRect; p.strokeColor = Web.Mau("#2b221c"); float x = 0; var rng = new System.Random(48860); while (x < r.width - 6) { float w = 2 + rng.Next(3); p.lineWidth = w; p.BeginPath(); p.MoveTo(new(x + w / 2, 0)); p.LineTo(new(x + w / 2, r.height)); p.Stroke(); x += w + 3 + rng.Next(4); } }
         void NhapMa(VisualElement o)
         {
-            o.Clear(); var c = ND.G["title"]["TITLE"]; U.L(o, "tieu-muc lora", "Mã người chơi"); var f = new TextField { maxLength = 32 }; f.AddToClassList("o-nhap"); o.Add(f); U.L(o, "tieu-that", c["codeHelp"].S); var loi = U.L(o, "tieu-loi-nhap b", ""); f.schedule.Execute(() => f.Focus()).StartingIn(50);
+            o.Clear(); var c = ND.G["title"]["TITLE"]; U.L(o, "tieu-tua lora", "Mã người chơi"); var f = new TextField { maxLength = 32 }; f.AddToClassList("o-nhap"); o.Add(f); U.L(o, "tieu-that", c["codeHelp"].S); var loi = U.L(o, "tieu-loi-nhap b", ""); f.schedule.Execute(() => f.Focus()).StartingIn(50);
             void Vao() { var ma = PhienChoi.ChuanHoa(f.value); if (ma == null) { loi.text = "✗ Mã chưa đúng dạng. " + c["codeHelp"].S; return; } DoiNguoi(ma); MoTieuDe(); }
             f.RegisterCallback<KeyDownEvent>(e => { if (e.keyCode is KeyCode.Return or KeyCode.KeypadEnter) Vao(); }, TrickleDown.TrickleDown); var d = U.O(o, "hang xuong"); U.Nut(d, "nut nut-lon lora", "Vào", Vao); U.Nut(d, "nut-chu", "Quay lại", () => MenuChinh(o));
         }
@@ -46,10 +58,11 @@ namespace HTK
         }
         /// <summary>Ô đánh dấu có chữ dài</summary>
         static void Danh(VisualElement cha, string chu, Func<bool> doc, Action<bool> ghi) { var h = U.O(cha, "danh"); var o = U.L(h, "danh-o b", doc() ? "✓" : ""); U.L(h, "danh-chu", chu); h.RegisterCallback<ClickEvent>(_ => { ghi(!doc()); o.text = doc() ? "✓" : ""; }); }
-        void QuaCua()
+        /// <summary>Từ màn hình đầu vào game: tối dần, đổi cảnh trong lúc tối, rồi sáng lại. Không có trang chờ.</summary>
+        void VaoTuTieuDe()
         {
-            var t = Trang("qua-cua"); t.style.backgroundImage = new StyleBackground(Anh("vao-game/phong-luu-tru")); Hen(.18f, () => am.Sfx("wave", .56f)); U.L(t, "qua-cua-chu", ND.G["title"]["TITLE"]["enterSkip"].S); bool xong = false; void Xong() { if (xong) return; xong = true; Luu(); VaoGame(); }
-            U.Vao(t); t.RegisterCallback<ClickEvent>(_ => Xong()); Hen(2.25f, Xong);
+            if (dangVao != null) return; am.Sfx("wave", .5f); dangVao = StartCoroutine(Co());
+            IEnumerator Co() { yield return Toi(true); dangVao = null; Luu(); VaoGame(); if (dangVao == null) dangSang = StartCoroutine(Toi(false)); }
         }
 
         // ---------- Trang nhật ký đầu màn ----------
@@ -67,9 +80,13 @@ namespace HTK
         void MoChonViec(List<string> ds)
         {
             if (sanKhau.Dang != San.SaBan) { sanKhau.Mo(San.SaBan, td.man); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(null, false); } else sanKhau.LamMoiSaBan(null);
-            lopTrang.Clear(); chonMan = td.man; var b = U.O(lopTrang, "bang bang-duoi chon-viec"); U.Vao(b, "duoi"); U.L(b, "tua lora", "Bạn muốn làm việc nào trước?"); var h = U.O(b, "hang chia");
+            // Nghe nhân vật nói xong rồi bảng chọn mới hiện, để hai thứ không đè nhau
+            lopTrang.Clear(); chonMan = td.man; var man = td.man; Hen(.5f, () => Thoai.Noi(ND.CacCau(ND.G["narration"]["BEATS"]["pick"][man]), () => BangChonViec(ds)));
+        }
+        void BangChonViec(List<string> ds)
+        {
+            var b = U.O(lopTrang, "bang bang-duoi chon-viec"); U.Vao(b, "duoi"); U.L(b, "tua lora giua-chu", "Bạn muốn làm việc nào trước?"); var h = U.O(b, "hang chia");
             foreach (var id in ds) { var d = ND.HoatDong(id); var o = U.O(h, "viec-o"); U.L(o, "nho son b", $"{d["key"].S} · khoảng {d["minutes"].S} phút"); U.L(o, "viec-o-ten lora", d["title"].S); U.L(o, "nho", d["does"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("click"); chonMan = null; VaoViec(id); }); }
-            var loi = ND.G["narration"]["BEATS"]["pick"][td.man]; Hen(.5f, () => { if (chonMan == td.man) Thoai.Noi(ND.CacCau(loi)); });
         }
 
         // ---------- Cuối màn ----------

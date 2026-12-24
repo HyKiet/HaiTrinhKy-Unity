@@ -62,7 +62,7 @@ namespace HTK
         /// <param name="nen">Chỉ dùng với San.Ban: cảnh 3D để mờ phía sau tờ giấy (CacNen); null thì nền trơn</param>
         public void Mo(San s, string khiSac, string nen = null)
         {
-            Dang = s; if (s != San.Ban) nen = null; if (nen != null) { s = CacNen[nen].san; khiSac = CacNen[nen].khi; } canh = s; coNen = nen != null; MoSau(false);
+            Dang = s; if (s != San.Ban) nen = null; if (nen != null) { s = CacNen[nen].san; khiSac = CacNen[nen].khi; } canh = s; coNen = nen != null; netRo = nen is "tieuDe" or "hoSo"; MoSau(false);
             saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); phong.gameObject.SetActive(s == San.Phong); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
             may.tuDat = null; may.phimXoay = true; may.khoa = Dang == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
             if (s == San.SaBan) { may.gioiXa = new(1.1f, 15); may.gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f); }

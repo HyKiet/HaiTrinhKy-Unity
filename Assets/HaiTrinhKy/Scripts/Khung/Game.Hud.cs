@@ -10,7 +10,7 @@ namespace HTK
     /// <summary>Phần luôn nằm trên màn hình: tên chương, băng nhiệm vụ, ô Sổ Hải Trình, phần thưởng, danh sách việc, hải âu gợi ý.</summary>
     public partial class Game
     {
-        VisualElement hudTrai, hudGiua, hudPhai, thuong, viec, haiAu, meo; Label chuong, viecTen, viecChu, exp, bao; readonly Label[] so = new Label[3]; string viecCu, haiAuCu, chonMan; bool viecHet; float nghi, baoLuc; int mucGoiY; bool daHieu;
+        VisualElement hudTrai, hudGiua, hudPhai, thuong, viec, haiAu, phimNho; Label chuong, viecTen, viecChu, exp, bao; readonly Label[] so = new Label[3]; string viecCu, haiAuCu, chonMan, phimCu; bool viecHet; float nghi, baoLuc; int mucGoiY;
 
         /// <summary>Biểu tượng cuốn sổ của bản web (Icon "so"), cung tròn thay bằng đường cong bậc hai</summary>
         const string SACH = "M5 25V6Q5 3 8 3H25V22H8Q5 22 5 25Q5 28 8 28H26M24 22V28M9 3V22M18 9L19.5 12L22.5 13.5L19.5 15L18 18L16.5 15L13.5 13.5L16.5 12Z";
@@ -21,7 +21,7 @@ namespace HTK
             hudPhai = U.O(lopHud, "hud-phai"); hudPhai.RegisterCallback<ClickEvent>(_ => MoSo()); var sach = U.O(hudPhai, "hud-sach"); sach.generateVisualContent += c => Net.Ve(c.painter2D, SACH, Matrix4x4.Scale(Vector3.one * (sach.contentRect.width / 32)), null, "#ffe7b8", 2); var a = U.O(hudPhai, ""); U.L(a, "hud-so-ten lora", "Sổ Hải Trình"); var h = U.O(a, "hang giua"); for (int i = 0; i < 3; i++) so[i] = U.L(h, "hud-so b", "?");
             var b = U.O(hudPhai, "hud-exp"); exp = U.L(b, "b", "0 EXP"); U.L(b, "phim", "Tab");
             thuong = U.O(lopHud, "thuong"); thuong.pickingMode = PickingMode.Ignore; viec = U.O(lopHud, "giay viec-can hide"); bao = U.L(lopHud, "bao hide", "");
-            haiAu = U.O(lopHud, "hai-au hide"); meo = U.O(lopHud, "giay meo hide"); U.L(meo, "lora", "Cách chơi"); U.L(meo, "nho", "Nhấp vào vòng sáng hoặc nhãn giấy để làm việc."); U.L(meo, "nho", "Kéo chuột phải (hoặc Q / E) để xoay quanh, cuộn chuột (hoặc + / −) để phóng to."); U.Nut(meo, "nut", "Đã hiểu", () => daHieu = true);
+            haiAu = U.O(lopHud, "hai-au hide"); phimNho = U.O(lopHud, "phim-nho hide"); phimNho.pickingMode = PickingMode.Ignore;
         }
         /// <summary>Câu nhắc ngắn hiện 6 giây</summary>
         public void Bao(string s) { bao.text = s; baoLuc = Time.unscaledTime; }
@@ -44,9 +44,9 @@ namespace HTK
                 var m = ND.Man(td.man); chuong.text = ND.TenManh(td.man); var nhac = LoiNhac(); viecChu.text = nhac; var ten = Hd?.def["title"].S; viecTen.text = ten != null && ten != nhac ? ten : m["title"].S; exp.text = td.exp + " EXP";
                 int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; }
             }
-            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); lopHud.EnableInClassList("hud-gon", Hd?.HudGon ?? false); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B); meo.EnableInClassList("meo-duoi", bao2B);
+            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); lopHud.EnableInClassList("hud-gon", Hd?.HudGon ?? false); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B);
             U.Hien(bao, co && bao.text != "" && Time.unscaledTime - baoLuc < 6);
-            bool can = co && Hd != null && Hd.CanCanh; U.Hien(meo, can && !daHieu && !Thoai.Dang); U.Hien(viec, can && Hd.Viec != null && !Thoai.Dang);
+            bool can = co && Hd != null && Hd.CanCanh; KhungPhim(co ? Hd?.PhimNho : null); U.Hien(viec, can && Hd.Viec != null && !Thoai.Dang);
             if (can && Hd.Viec != null)
             {
                 var ds = Hd.Viec; int xong = ds.Count(v => v.xong); var khoa = viecHet + string.Join("|", ds);
@@ -57,6 +57,12 @@ namespace HTK
                 }
             }
             if (co) KhungHaiAu();
+        }
+        /// <summary>Phím và thao tác của việc đang làm, nằm gọn ở góc trái. Nhân vật trong game không đọc hướng dẫn phím.</summary>
+        void KhungPhim(string k)
+        {
+            U.Hien(phimNho, k != null); if (k == null || k == phimCu) return; phimCu = k; phimNho.Clear();
+            foreach (var p in ND.G["phimNho"][k]) { var h = U.O(phimNho, "phim-dong"); foreach (var f in p[0].S.Split(' ')) U.L(h, "phim-nut b", f.Replace('_', ' ')); U.L(h, "phim-chu", p[1].S); }
         }
         /// <summary>Ngồi yên 10 giây thì hải âu gợi ý, 20 giây thì chỉ rõ hơn; sai nhiều thì hải âu làm giúp được</summary>
         void KhungHaiAu()

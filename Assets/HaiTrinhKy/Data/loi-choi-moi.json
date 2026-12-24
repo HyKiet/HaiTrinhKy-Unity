@@ -1,5 +1,22 @@
 {
   "_ghiChu": "Lối chơi mới cho bản Unity (mục 17 của GDD). File này GỘP ĐÈ lên noi-dung.json: danh sách có id thì ghép theo id. Dữ kiện lấy từ thẻ 1-4, FORUM_ROUNDS và ch1Voyage đã có. TODO(su): cả bốn thẻ đang ở trạng thái draft; ba bộ lập luận, luận điệu 2-3 của phản đòn và mọi câu trả lời dưới đây do nhóm soạn từ các thẻ đó, chờ duyệt.",
+  "dangTai": "Đang ra đảo Hoàng Sa…",
+  "hoSo": { "noi": "Phòng Lưu trữ", "vai": "Vai trò", "nam": "Thời điểm", "ma": "Mã số", "maChung": "TTS-2026", "viec": "Việc được giao:", "vao": "Vào Phòng Lưu trữ" },
+  "phimNho": {
+    "_ghiChu": "Chú thích phím ở góc trái màn hình: [phím, việc]. Khóa là id hoạt động hoặc tên pha trong mã. Dấu _ là khoảng trắng.",
+    "soiDen": [["Chuột", "Rọi đèn"]],
+    "intro.sandtable": [["Kéo_chuột", "Xoay"], ["Lăn_chuột", "Phóng to"], ["Nhấp", "Chọn nhãn"]],
+    "phong": [["W A S D", "Đi"], ["E", "Làm việc"], ["Chuột_phải", "Nhìn quanh"]],
+    "keoTha": [["Kéo_thả", "Đặt vào chỗ"]],
+    "laiGhe": [["A D", "Bẻ lái"], ["W", "Căng buồm"], ["S", "Thả dây dò"]],
+    "doChi": [["A D", "Đưa dây dò"], ["S", "Thả chì"]],
+    "ch1.reef": [["A D", "Đưa ghe"], ["S", "Thả chì"]],
+    "ch3.conveyor": [["Rê_chuột", "Soi kính lúp"], ["Nhấp", "Đóng dấu"]],
+    "ch3.records": [["Rê_chuột", "Soi kính lúp"], ["Nhấp", "Đóng dấu"]],
+    "ch3.stele1956": [["Kéo_thả", "Đặt bia, đặt dấu"], ["Cách", "Nện bia"], ["Chuột_phải", "Xoay cảnh"]],
+    "ch4.legalChart": [["Nhấp", "Thả phao"]],
+    "canCanh": [["Nhấp", "Chọn vòng sáng"], ["Chuột_phải", "Xoay cảnh"], ["Lăn_chuột", "Phóng to"]]
+  },
   "scenes": {
     "SCENES": [
       {
@@ -35,6 +52,13 @@
   },
   "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện" } },
   "narration": {
+    "AFTER_OPENING": {
+      "ch1.reef": [{ "speaker": "caiThuyen", "expr": "calm", "text": "Rạn nằm chìm dưới nước, mắt thường khó thấy. Cứ thả chì mà dò, chạm chỗ cạn là chạm rạn." }],
+      "ch3.conveyor": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Chữ nhỏ mới là chữ đáng đọc. Đối chiếu với bảng luật bên trái, đúng thì duyệt, sai thì loại." }],
+      "ch3.stele1956": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Bia phải đứng trên nền chắc, dấu phải đóng đúng chỗ. Làm chậm mà vững, cái này để lại cho mấy đời sau." }],
+      "ch4.legalChart": [{ "speaker": "khaoSatVien", "expr": "calm", "text": "Luật biển chia vùng từ bờ ra khơi. Mình đi lần lượt từng vùng, vùng nào rộng bao nhiêu là có con số cả." }],
+      "ch4.greenIsland": [{ "speaker": "khaoSatVien", "expr": "calm", "text": "Vườn rau, tuabin gió, hàng bàng vuông, rồi nhà giàn DK1 đằng xa. Xong việc trên đảo thì mình quét vỏ tàu bằng máy." }]
+    },
     "CAPTION_ONLY": ["ch1.thachThuc", "ch1.lapLuan", "ch1.phanDon"],
     "BEATS": {
       "thachThucVao": [
@@ -70,6 +94,13 @@
     "buoc": "Đo rạn: thả chì trúng mỏm san hô · {0}/{1}", "tha": "Thả chì  (S)", "trung": "Trúng rạn! {0} sải", "truot": "{0} sải: đáy sâu, ngoài rạn", "roi": "Mỏm này đo rồi",
     "day": 11, "rong": 52, "dong": 3.2,
     "mom": [[-44, 3], [-27, 2.4], [-10, 3.6], [8, 2.6], [26, 3.8], [43, 2.8]]
+  },
+  "ch1Voyage": {
+    "LEGS": [
+      {"title": "Chặng 1 · Rời Cù Lao Ré", "line": "Gió nồm lên, buồm căng rồi đó! Phía trước có dải rạn ngầm, chỉ một lối đủ sâu cho ghe qua. Dưới năm sải là cạn nghen con!", "channels": [{"label": "Luồng bắc", "depth": 3}, {"label": "Luồng giữa", "depth": 14}, {"label": "Luồng nam", "depth": 2}], "cost": 30},
+      {"title": "Chặng 2 · Giữa biển khơi", "line": "Ngày thứ hai rồi, nước ngọt vơi thấy rõ. Đằng trước có rạn ngầm, qua khỏi rạn là tới cồn cát. Nhớ ghé lấy thêm nước nghen con.", "channels": [{"label": "Luồng bắc", "depth": 11}, {"label": "Luồng giữa", "depth": 4}, {"label": "Luồng nam", "depth": 1}], "cost": 35, "resupply": "Ghé cồn cát lấy nước ngọt"},
+      {"title": "Chặng 3 · Vào Bãi Cát Vàng", "line": "Đêm thứ ba, nước ngả màu ngọc. Bãi Cát Vàng ngay trước mặt rồi, mà san hô cũng ngay đó. Coi chừng nghen!", "channels": [{"label": "Luồng bắc", "depth": 2}, {"label": "Luồng giữa", "depth": 3}, {"label": "Luồng nam", "depth": 9}], "cost": 30}
+    ]
   },
   "haiTrinh": {
     "_ghiChu": "Lái ghe nhìn chéo xuống. Mét: [x sang phải, d đi tới, bán kính]. Dải rạn ở d = 150, ba luồng ở x = -34 (bắc), 0 (giữa), 34 (nam), độ sâu lấy từ ch1Voyage.LEGS. duong là đường Cai thuyền lái giúp.",
@@ -110,17 +141,19 @@
       "nut": "Trở về năm 1836"
     },
     "lapLuan": {
-      "huong": "Bấm một ô trống, rồi chọn mẩu ghi chép đặt vào. Đủ ba hàng thì Sổ mới xác nhận.",
+      "huong": "Sổ đã ghi sẵn ba việc. Tìm xem ai làm, năm nào, sách nào chép.",
       "cot": ["Ai", "Làm gì", "Khi nào", "Sách nào chép"],
       "bo": [
-        { "id": "doi", "the": ["Đội Hoàng Sa", "Ra đảo hằng năm, tháng Giêng đi, tháng Tám về", "Thế kỷ XVII–XVIII", "Phủ Biên Tạp Lục (1776)"], "ket": "Chúa Nguyễn lập hẳn một đội để ra đảo, năm nào cũng đi." },
-        { "id": "mieu", "the": ["Triều vua Minh Mạng", "Dựng miếu, lập bia, trồng cây", "1833–1835", "Đại Nam Thực Lục"], "ket": "Dựng công trình, trồng cây cho tàu thuyền dễ nhận ra đảo." },
-        { "id": "coc", "the": ["Chánh đội trưởng Phạm Hữu Nhật", "Cắm mười cọc gỗ khắc chữ", "1836", "Đại Nam Hội điển sự lệ"], "ket": "Cọc ghi rõ năm, tên người đi và việc vâng mệnh vua." }
+        { "id": "doi", "trang": 2, "nhan": "Đội Hoàng Sa", "cau": ["Đội Hoàng Sa", "Tháng Giêng nhận lệnh ra đi, tháng Tám trở về", "Thế kỷ XVII–XVIII", "Phủ Biên Tạp Lục"], "the": ["Đội Hoàng Sa", "Ra đảo hằng năm, tháng Giêng đi, tháng Tám về", "Thế kỷ XVII–XVIII", "Phủ Biên Tạp Lục (1776)"], "ket": "Chúa Nguyễn lập hẳn một đội để ra đảo, năm nào cũng đi." },
+        { "id": "mieu", "trang": 3, "nhan": "Dựng miếu", "cau": ["vua Minh Mạng", "dựng miếu, lập bia, trồng nhiều cây", "Năm 1833", "Đại Nam Thực Lục"], "the": ["Triều vua Minh Mạng", "Dựng miếu, lập bia, trồng cây", "1833–1835", "Đại Nam Thực Lục"], "ket": "Dựng công trình, trồng cây cho tàu thuyền dễ nhận ra đảo." },
+        { "id": "coc", "trang": 4, "nhan": "Cắm cọc", "cau": ["Chánh đội trưởng Phạm Hữu Nhật", "mang theo 10 cọc gỗ khắc chữ để cắm mốc", "Năm 1836", "Đại Nam Hội điển sự lệ"], "the": ["Chánh đội trưởng Phạm Hữu Nhật", "Cắm mười cọc gỗ khắc chữ", "1836", "Đại Nam Hội điển sự lệ"], "ket": "Cọc ghi rõ năm, tên người đi và việc vâng mệnh vua." }
       ],
       "nhieu": ["Người viết thư trên tàu Amphitrite", "Ghé đảo tránh bão", "1701–1702", "Thư trên tàu Amphitrite"],
       "sai": "Chưa khớp hết. Đọc lại xem người, việc, năm và sách có cùng một chuyện không.",
       "saiNhieu": "Có mẩu ghi chép không nói về việc làm của nhà nước. Thử thay nó xem.",
       "dem": "Đã khớp {0}/3 hàng.",
+        "lech": "Ô viền đỏ là ô còn lệch, mở trang sổ bên cạnh mà đối chiếu.",
+        "ghi": { "tua": "Sổ ghi lại", "goi": "Gợi ý ô này", "goi2": "Bớt còn hai mẩu", "goi3": "Điền giúp ô này" },
       "dung": "Sổ Hải Trình đóng dấu cả ba chứng cứ.",
       "trien": "CHỨNG CỨ", "nut": "Cất vào Sổ"
     },

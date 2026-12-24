@@ -44,6 +44,9 @@ namespace HTK
         /// <summary>Thu băng nhiệm vụ thành một dòng nhỏ, nhường chỗ cho cảnh</summary>
         public virtual bool HudGon => false;
 
+        /// <summary>Chú thích phím ở góc trái (khóa trong "phimNho" của loi-choi-moi.json); null thì không hiện</summary>
+        public virtual string PhimNho => ND.G["phimNho"].Has(id) ? id : CanCanh ? "canCanh" : null;
+
         public void Sai(string loi) => td.Sai(id, loi);
         protected void Xong(float chinhXac = 0) => g.XongViec(this, chinhXac, nhoGiup);
         protected void Noi(IEnumerable<Cau> c, Action xong = null) => g.Thoai.Noi(c, xong);

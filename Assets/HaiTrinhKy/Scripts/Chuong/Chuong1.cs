@@ -14,7 +14,7 @@ namespace HTK
         static J D => ND.G["ch1Voyage"]; enum B { HaiDo, Lai, GhiChep }
         B b; GhepO ghep; public LaiGhe lai; float luong = 100, matCu, zoom = 1, vetKe; LaiGhe.Pha phaCu; Label chang, nuoc, trangThai; VisualElement tienDo, banLai, banNuoc, nutNho, nutDung, soLai, the; bool dung, sanSang; Transform day, goc; string tinRieng; float tinHet;
         readonly Label[] nhanLuong = new Label[3]; readonly List<Vector3> vet = new(); readonly List<Transform> chim = new(), noi = new(); static J C => ND.G["haiTrinh"]; static J T => C["chu"]; Vector2 mayCho; bool mayMoi;
-        public override San San => San.Ban; public override string Khi => "ch1"; public override bool HudGon => b == B.Lai;
+        public override San San => San.Ban; public override string Khi => "ch1"; public override bool HudGon => b == B.Lai; public override string PhimNho => b != B.Lai ? "keoTha" : doNgang ? "doChi" : "laiGhe";
         public override void Vao() { b = B.HaiDo; Buoc = Nhom("quests", "VOYAGE_QUEST")["map"].S; var o = Ban(); U.L(o, "ban-tua lora", Chu["voyage"]["map"]["title"].S); ghep = new GhepO(this, o, D["OLD_MAP"], GhepO.Kieu.HaiDo, "map", Loi, XongHaiDo); }
         void XongHaiDo() { td.MoThe(1); b = B.Lai; g.DoiCanh(San.HaiTrinh, "haiTrinh", null, BatDauLai); }
 

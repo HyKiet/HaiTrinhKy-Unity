@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_TroiDao
+  m_Shader: {fileID: 4800000, guid: 76f645be568841440a45adb73c28b572, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _May:
+        m_Texture: {fileID: 2800000, guid: edb88e4f142b5074ea9dd43972f8ee6a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Phu: 0
+    - _Troi: 0
+    - _Xoay: 0
+    m_Colors:
+    - _Chan: {r: 0.75, g: 0.9, b: 0.95, a: 1}
+    - _Dinh: {r: 0.11999995, g: 0.37999994, b: 0.8, a: 1}
+    - _Giua: {r: 0.30999997, g: 0.62, b: 0.92, a: 1}
+    - _MayS: {r: 1, g: 1, b: 1, a: 1}
+    - _MayT: {r: 0.62, g: 0.74, b: 0.9, a: 1}
+    - _NangHuong: {r: 0, g: 1, b: 0, a: 0}
+    - _NangMau: {r: 1, g: 0.93, b: 0.75, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

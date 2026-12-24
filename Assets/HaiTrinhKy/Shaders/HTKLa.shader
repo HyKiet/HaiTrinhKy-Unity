@@ -23,6 +23,7 @@ Shader "HTK/La"
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+        #include "HTKDao.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
             half4 _Sang1, _Toi1, _Sang2, _Toi2, _Hoa; half _LoangCay, _LoangCum, _Cat, _Xuyen; float _Gio;
@@ -34,9 +35,13 @@ Shader "HTK/La"
             w.x += k * (sin(t * 1.5 + w.x * 0.4 + w.z * 0.3) + 0.35 * sin(t * 3.7 + w.z * 1.9 + w.y * 1.3));
             w.z += k * 0.7 * sin(t * 1.2 + w.z * 0.5 + w.y * 0.8);
             w.y += k * 0.25 * sin(t * 2.6 + (w.x + w.z) * 1.4);
+            // Đảo chương 2 có gió thật: tán nghiêng và rung theo cùng luồng gió với cỏ
+            w.xz += _HTKGio.xy * v.col.b * _HTKGio.z * (0.10 + 0.34 * LuongGio(w.xz)) + _HTKGio.z * v.col.b * 0.07 * float2(sin(t * 7 + w.y * 3 + w.z), sin(t * 6.1 + w.x * 2.3));
             return w;
         }
         void CatLa(float2 uv) { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a - _Cat); }
+        // Lá sát ống kính tan dần để không che người chơi
+        void CatGan(float4 hcs) { clip(saturate((hcs.w - 1.0) / 2.4) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * 0.99 - 0.005); }
         ENDHLSL
 
         Pass
@@ -58,13 +63,13 @@ Shader "HTK/La"
             }
             half4 frag(V i):SV_Target
             {
-                half4 la = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); clip(la.a - _Cat);
+                half4 la = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); clip(la.a - _Cat); CatGan(i.hcs);
                 half hoa = step(0.92, i.col.g), sac = saturate(lerp(0.5, i.cay, _LoangCay) + (min(i.col.g, 0.8) / 0.8 - 0.5) * 2 * _LoangCum);
                 half r = saturate(i.col.r); half3 dinh = lerp(_Sang1.rgb, _Sang2.rgb, sac), day = lerp(_Toi1.rgb, _Toi2.rgb, sac);
                 half3 alb = lerp(day, dinh, r) * (0.62 + 0.42 * la.r); alb = lerp(alb, _Hoa.rgb * (0.55 + 0.5 * r) * la.r, hoa);
                 float3 n = normalize(i.n), v = normalize(GetWorldSpaceViewDir(i.w));
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
-                half ndl = dot(n, l.direction), lit = smoothstep(-0.35, 0.55, ndl) * lerp(0.25, 1, l.shadowAttenuation);
+                half ndl = dot(n, l.direction), lit = smoothstep(-0.35, 0.55, ndl) * lerp(0.25, 1, l.shadowAttenuation) * BongMay(i.w.xz);
                 half3 amb = SampleSH(n);
                 half3 c = alb * lerp(half3(0.62,0.74,0.88) * (amb * 1.05 + 0.1), l.color * 0.98 + amb * 0.32, lit);
                 // Ngược nắng: lá mỏng ở mép tán sáng vàng lên
@@ -109,7 +114,7 @@ Shader "HTK/La"
             #pragma multi_compile_instancing
             struct V { float4 hcs:SV_POSITION; float2 uv:TEXCOORD0; };
             V vert(A v) { V o; UNITY_SETUP_INSTANCE_ID(v); o.hcs = TransformWorldToHClip(World(v)); o.uv = v.uv; return o; }
-            half4 frag(V i):SV_Target { CatLa(i.uv); return 0; }
+            half4 frag(V i):SV_Target { CatLa(i.uv); CatGan(i.hcs); return 0; }
             ENDHLSL
         }
         Pass
@@ -121,7 +126,7 @@ Shader "HTK/La"
             #pragma multi_compile_instancing
             struct V { float4 hcs:SV_POSITION; float3 n:TEXCOORD0; float2 uv:TEXCOORD1; };
             V vert(A v) { V o; UNITY_SETUP_INSTANCE_ID(v); o.hcs = TransformWorldToHClip(World(v)); o.n = TransformObjectToWorldNormal(v.n); o.uv = v.uv; return o; }
-            half4 frag(V i):SV_Target { CatLa(i.uv); return half4(normalize(i.n), 0); }
+            half4 frag(V i):SV_Target { CatLa(i.uv); CatGan(i.hcs); return half4(normalize(i.n), 0); }
             ENDHLSL
         }
     }

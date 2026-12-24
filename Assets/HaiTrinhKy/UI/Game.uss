@@ -397,7 +397,7 @@
 .hud-sach { width: 38px; height: 38px; margin-right: 16px; }
 .hud-vach { width: 38px; height: 2px; background-color: #ffdfab; }
 .thuong-trai { right: auto; left: 24px; top: 300px; align-items: flex-start; }
-.viec-trai { right: auto; left: 24px; }
+.viec-trai { right: auto; left: 24px;  top: 290px; }
 .viec-tua { color: #70311e; font-size: 21px; }
 .viec-dong { flex-direction: row; align-items: center; border-top-width: 1px; border-color: rgba(135,68,33,0.41); padding: 8px 0; margin-top: 6px; }
 .viec-hop { width: 20px; height: 20px; border-width: 1px; border-color: rgba(41,27,21,0.45); border-radius: 3px; margin-right: 10px; flex-shrink: 0; font-size: 14px; -unity-text-align: middle-center; color: #ffffff; }
@@ -503,3 +503,29 @@
 .phim-dong { flex-direction: row; align-items: center; margin: 3px 0; }
 .phim-nut { font-size: 17px; color: #1d2a33; background-color: #F7E9CB; border-radius: 5px; border-bottom-width: 3px; border-color: #B99A66; padding: 1px 9px; margin-right: 5px; min-width: 30px; -unity-text-align: middle-center; }
 .phim-chu { font-size: 18px; color: #F7E9CB; margin-left: 7px; }
+
+/* ---------- Chương 2: trạm khí tượng ---------- */
+.bang-giay .luan-dieu { font-size: 27px; margin: 4px 0 14px 0; }
+.bang-xong { width: 900px; align-items: center; }
+.bang-bao { width: 600px; padding: 20px 28px; }
+.bao-buoc { margin: 10px 0 12px 0; }
+.bao-buoc-o { flex-grow: 1; flex-basis: 0; -unity-text-align: middle-center; padding: 5px 0; margin: 0 3px; border-radius: 4px; background-color: rgba(41,27,21,0.1); color: rgba(41,27,21,0.6); }
+.bao-buoc-o.dang { background-color: #91291b; color: #fff8eb; }
+.bao-buoc-o.roi { background-color: #cfe3cf; color: #2f6b4c; }
+.bao-o { width: 50%; align-items: stretch; padding: 0 6px; }
+.bao-mat { width: 190px; height: 190px; align-self: center; margin: 8px 0; }
+.bao-chu { position: absolute; translate: -50% -50%; color: #6b4a30; margin: 0; padding: 0; }
+.bao-chip { margin: 5px 0; padding: 9px 8px; font-size: 21px; -unity-text-align: middle-center; }
+.bao-dung, .bao-dung:hover { background-color: #cfe8d2; border-color: #2f8f5e; color: #1f5c3c; }
+.bao-chip.ghep-sang, .bao-tam.ghep-sang { border-color: #e0932a; background-color: #ffe9b4; }
+.bao-hai-do { height: 380px; margin-top: 10px; background-color: #9fd0cf; border-width: 5px; border-color: #b8803f; border-radius: 8px; overflow: hidden; }
+.bao-tam { position: absolute; translate: -50% -50%; margin: 0; padding: 7px 14px; font-size: 20px; }
+.bao-ma { font-size: 54px; -unity-text-align: middle-center; letter-spacing: 6px; }
+.bao-kim { height: 46px; margin: 14px 0 10px 0; }
+.bao-tien { background-color: #2f8f5e; }
+.bao-quay { align-items: center; margin-top: 12px; }
+.bao-quay:active { scale: 0.97; -unity-background-image-tint-color: #C9A49B; }
+.bao-nhan { position: absolute; bottom: 70px; align-self: center; max-width: 1100px; font-size: 30px; -unity-text-align: middle-center; color: #fff8eb; background-color: rgba(24,18,16,0.72); padding: 14px 34px; border-radius: 10px; }
+.hop-dem { color: #f0c98a; }
+.hop-dem.du { color: #a8e0b0; }
+.hop-loi { min-height: 64px; margin-top: 12px; font-size: 21px; }

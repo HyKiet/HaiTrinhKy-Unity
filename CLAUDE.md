@@ -34,7 +34,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
 | `…/Data/sa-ban.json` | Chỗ đứng của đảo và công trình trên sa bàn, do `Tools/dung-sa-ban.py` sinh từ bản đồ thật, gộp đè lên `Data/Web`. Không sửa tay |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860, `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 

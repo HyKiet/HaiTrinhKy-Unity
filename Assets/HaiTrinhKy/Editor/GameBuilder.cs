@@ -42,6 +42,19 @@ namespace HTK.EditorTools
             var a = goc.First(x => x["id"].S == id); var b = J.Gop(a, moi.First(x => x["id"].S == id)); Vector3 A(J x) => Web.T3(x["x"].F, x["y"].F, x["z"].F); nut.localPosition = A(b) + (nut.localPosition - A(a)) * b["s"].F; nut.localScale = Vector3.one * b["s"].F;
         }
 
+        /// <summary>Trạm 48860 (Tools/dung-tram.py): thay nhà, hải đăng, cột sóng của bản web và thêm vật mới, mỗi vật một nút ở tâm xoay</summary>
+        static void DatTram(Transform goc, List<Transform> ds)
+        {
+            foreach (var n in new[] { "TayQuay", "DenTram" }) { var t = ds.First(x => x.name == n); ds.Remove(t); UnityEngine.Object.DestroyImmediate(t.gameObject); }
+            var h = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>("Art/Models/Tram48860.fbx"), goc); PrefabUtility.UnpackPrefabInstance(h, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            foreach (var v in h.GetComponentsInChildren<MeshRenderer>())
+            {
+                var n = v.name; var nut = ds.FirstOrDefault(x => x.name == n); if (!nut) { nut = new GameObject(n).transform; nut.SetParent(goc, false); ds.Add(nut); }
+                DonCon(nut); nut.SetPositionAndRotation(v.transform.position, Quaternion.identity); v.transform.SetParent(nut, true); v.name = "Hinh"; if (n is "DayDien" or "PhongVuBieu" or "BanDien") v.shadowCastingMode = ShadowCastingMode.Off;
+            }
+            UnityEngine.Object.DestroyImmediate(h);
+        }
+
         /// <summary>Đặt FBX rồi gắn mỗi vật vào một nút rỗng ở đúng tâm xoay, để script xoay và dời được</summary>
         static Canh Canh(string ten, Transform cha)
         {
@@ -71,6 +84,7 @@ namespace HTK.EditorTools
                 if (ten == "DaoXanh" && n is "DX_-2_8" or "DX_4_12" or "DX_-8_12") { DonCon(nut); TrongCay("CayBangVuong", nut, .68f, n.Length * 50); }
                 ds.Add(nut);
             }
+            if (ten == "TramBao") DatTram(goc.transform, ds);
             UnityEngine.Object.DestroyImmediate(fbx); c.vat = ds.ToArray(); return c;
         }
         static Mesh Luoi(string ten, int n, int m, float w, float d)

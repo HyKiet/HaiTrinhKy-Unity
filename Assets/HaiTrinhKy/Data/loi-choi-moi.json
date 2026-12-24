@@ -15,6 +15,9 @@
     "ch3.records": [["Rê_chuột", "Soi kính lúp"], ["Nhấp", "Đóng dấu"]],
     "ch3.stele1956": [["Kéo_thả", "Đặt bia, đặt dấu"], ["Cách", "Nện bia"], ["Chuột_phải", "Xoay cảnh"]],
     "ch4.legalChart": [["Nhấp", "Thả phao"]],
+    "ch2.station": [["Nhấp", "Chọn tờ giấy"], ["Chuột_phải", "Xoay cảnh"]],
+    "ch2.storm": [["Nhấp", "Chọn đáp án"], ["Giữ_Cách", "Quay máy phát"], ["Chuột_phải", "Xoay cảnh"]],
+    "ch2.archiveBox": [["Nhấp", "Cất vào hoặc lấy ra"]],
     "canCanh": [["Nhấp", "Chọn vòng sáng"], ["Chuột_phải", "Xoay cảnh"], ["Lăn_chuột", "Phóng to"]]
   },
   "scenes": {
@@ -47,12 +50,31 @@
           }
         ],
         "sequence": ["ch1.thachThuc", "ch1.voyage", ["ch1.markers", "ch1.reef"], "ch1.map1838", "ch1.lapLuan", "ch1.phanDon"]
+      },
+      {
+        "id": "ch2",
+        "activities": [
+          {
+            "id": "ch2.station", "minutes": 2, "does": "Đọc bốn yêu cầu trong hồ sơ dựng trạm, chọn đúng tờ giấy cho mỗi yêu cầu (1884, 1925, 1933, 1938).", "feedback": "Mỗi tờ giấy đúng, một công trình mọc lên trên đảo.",
+            "line": "Đảo Hoàng Sa, những năm 1930. Bãi cát còn trống trơn. Mỗi tờ giấy chọn đúng, một công trình mọc lên giữa biển.",
+            "fail": "Tờ này chưa khớp với hồ sơ.", "hints": ["Đọc câu hỏi trước, rồi đọc dòng tóm tắt trên từng tờ giấy.", "1933 là Trường Sa vào Bà Rịa. 1938 là Hoàng Sa vào Thừa Thiên."]
+          },
+          {
+            "id": "ch2.storm", "minutes": 4, "does": "Đo gió, tìm tâm bão, quay máy phát điện để gửi mã cảnh báo cho ba con tàu.", "feedback": "Ba con tàu tìm được chỗ trú. Ba lần đo gió vẽ ra đường đi của cơn bão.",
+            "line": "Chớp xé ngang trời, mái ngói rung bần bật. Ba con tàu ngoài khơi đang chờ một bản tin.",
+            "fail": "Máy yếu điện, mã chưa đi được.", "hints": ["Đầu nhọn của mũi tên chỉ về nơi gió thổi tới.", "Quay lưng về phía gió, tay trái chỉ về tâm bão. Gió Bắc thì bão ở phía Đông."]
+          },
+          { "id": "ch2.archiveBox", "minutes": 3, "does": "Chọn đồ cất vào hộp chống nước 6 ô (1939), sửa lại trạm sau chiến tranh (1946), rồi dùng giấy tờ trong hộp trả lời bốn tin đồn (1951)." }
+        ]
       }
     ]
   },
-  "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện" } },
+  "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện", "ch2.station": "Chọn đúng tờ giấy để dựng từng phần của trạm", "ch2.storm": "Đo gió, tìm tâm bão, phát mã cho 3 con tàu", "ch2.archiveBox": "Chọn những thứ đáng giữ cho hộp hồ sơ" } },
   "narration": {
     "AFTER_OPENING": {
+      "ch2.station": [{ "speaker": "kyThuatVien", "expr": "calm", "text": "Trên đảo này, chẳng có gì mọc lên nếu thiếu giấy tờ. Tôi hỏi tới đâu, cậu tìm giấy tới đó nhé." }],
+      "ch2.storm": [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Đêm nay tàu ngoài kia chỉ trông vào trạm mình thôi. Mình đo gió, đoán bão, rồi báo cho họ." }],
+      "ch2.archiveBox": [{ "speaker": "kyThuatVien", "expr": "calm", "text": "Chiến tranh tới nơi rồi, mang được bao nhiêu thì mang. Cậu nghĩ xem, thứ gì mất rồi là không ai làm lại được?" }],
       "ch1.reef": [{ "speaker": "caiThuyen", "expr": "calm", "text": "Rạn nằm chìm dưới nước, mắt thường khó thấy. Cứ thả chì mà dò, chạm chỗ cạn là chạm rạn." }],
       "ch3.conveyor": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Chữ nhỏ mới là chữ đáng đọc. Đối chiếu với bảng luật bên trái, đúng thì duyệt, sai thì loại." }],
       "ch3.stele1956": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Bia phải đứng trên nền chắc, dấu phải đóng đúng chỗ. Làm chậm mà vững, cái này để lại cho mấy đời sau." }],
@@ -61,6 +83,8 @@
     },
     "CAPTION_ONLY": ["ch1.thachThuc", "ch1.lapLuan", "ch1.phanDon"],
     "BEATS": {
+      "stationDone": [{ "speaker": "kyThuatVien", "expr": "proud", "text": "Hải đăng, nhà trạm, vườn khí tượng đều đứng vững rồi. Giấy tờ đi trước, gạch đá theo sau. Giờ thì nghe trời đã." }],
+      "stormDone": [{ "speaker": "kyThuatVien", "expr": "proud", "text": "Gió đổi từ Bắc sang Đông Bắc, rồi sang Đông. Vậy là bão lướt qua phía nam đảo rồi. Cậu đọc được trời rồi đấy!" }, { "speaker": "intern", "expr": "proud", "text": "Ba con tàu đều vào chỗ trú rồi. Để em ghi vào sổ trực, sau này còn có cái mà kể." }],
       "thachThucVao": [
         { "speaker": "intern", "expr": "calm", "text": "Có điện lại rồi. Ơ, cuốn sổ trên bàn đang sáng lên kìa." }
       ],
@@ -125,6 +149,79 @@
           { "x": -78, "d": 62, "r": 17, "co": true, "cay": 5, "vat": [] }, { "x": 76, "d": 20, "r": 14, "co": false, "cay": 1, "vat": [] }, { "x": -30, "d": 220, "r": 30, "co": true, "cay": 9, "vat": [] }, { "x": 60, "d": 248, "r": 26, "co": false, "cay": 4, "vat": [] }
         ] }
     ]
+  },
+  "tram": {
+    "_ghiChu": "Chương 2. dung: 2A chọn giấy tờ dựng trạm; bao: 2B ba đợt gió; hop, sua: 2C. TODO(su): việc gắn từng tờ giấy với từng công trình là cách chơi, không phải quan hệ lịch sử; chi tiết ba đợt gió là hư cấu. Dữ kiện lấy từ thẻ 5 đến 9.",
+    "dung": {
+      "tieu": "Tờ giấy {0}/{1}", "tiep": "Dựng tiếp", "cuoi": "Trạm đã dựng xong",
+      "buoc": [
+        {
+          "id": "nen", "ten": "Nền trạm", "hoi": "Muốn dựng trạm thì trước hết phải rõ ai đang thay mặt Việt Nam lo việc đối ngoại, ai có trách nhiệm giữ đảo. Tờ nào nói chuyện đó?",
+          "dung": "patenotre", "giay": ["patenotre", "phap-thanh", "de-lanessan"], "vat": ["Nen"], "nhin": [-2, 2.2, -8, 30],
+          "xong": "Theo Hiệp ước Patenôtre, Pháp thay mặt Việt Nam trong việc đối ngoại, nên phải có trách nhiệm bảo vệ lãnh thổ Việt Nam, kể cả biển đảo."
+        },
+        {
+          "id": "cau-tau", "ten": "Cầu tàu", "hoi": "Tàu chở gạch đá sắp vào. Chỗ nào sâu, chỗ nào cạn? Tờ nào cho biết đã có người ra tận nơi đo đạc?",
+          "dung": "de-lanessan", "giay": ["phap-thanh", "de-lanessan", "ba-ria"], "vat": ["CauTau"], "nhin": [10, 1.5, -40, 40],
+          "xong": "Năm 1925, tàu De Lanessan tới Hoàng Sa đo độ sâu, lấy mẫu đá và san hô. Năm 1927, tàu đi tiếp tới vùng Trường Sa."
+        },
+        {
+          "id": "vuon", "ten": "Vườn khí tượng", "hoi": "Hồ sơ cần ghi rõ tỉnh nào quản lý. Quần đảo Trường Sa ở phía nam thì thuộc tỉnh nào?",
+          "dung": "ba-ria", "giay": ["thua-thien", "patenotre", "ba-ria"], "vat": ["KhiTuong", "ChenGio", "ChongChong"], "nhin": [-15, 4.2, -4, 24],
+          "xong": "Ngày 21/12/1933, Trường Sa được sáp nhập vào tỉnh Bà Rịa. Từ đó quần đảo có tỉnh quản lý, có văn bản lưu trữ."
+        },
+        {
+          "id": "nha", "ten": "Nhà trạm và hải đăng", "hoi": "Còn Hoàng Sa, chính hòn đảo mình đang đứng đây, thuộc tỉnh nào?",
+          "dung": "thua-thien", "giay": ["ba-ria", "thua-thien", "phap-thanh"], "vat": ["Tram", "TuongTruoc", "Mai", "MayPhat", "BanhDa", "BanDien", "PhongVuBieu", "HaiDang", "CotSong", "DayDien"], "nhin": [-8, 6, -14, 62],
+          "xong": "Năm 1938, Hoàng Sa được đặt thuộc tỉnh Thừa Thiên. Cũng năm đó, hải đăng và trạm khí tượng 48860 được dựng trên đảo."
+        }
+      ],
+      "giay": {
+        "patenotre": { "nam": "1884", "ten": "Hiệp ước Patenôtre", "tom": "Pháp đại diện Việt Nam trong quan hệ đối ngoại.", "vi": "Tờ này nói ai thay mặt Việt Nam đối ngoại, chưa trả lời câu đang hỏi." },
+        "phap-thanh": { "nam": "1887", "ten": "Công ước Pháp – Thanh", "tom": "Phân định biên giới phía Bắc Kỳ.", "vi": "Công ước này chỉ phân định biên giới phía Bắc Kỳ, không nhắc gì tới Hoàng Sa hay Trường Sa." },
+        "de-lanessan": { "nam": "1925 · 1927", "ten": "Hải đồ của tàu De Lanessan", "tom": "Đo độ sâu, lấy mẫu san hô ở Hoàng Sa rồi Trường Sa.", "vi": "Đây là kết quả khảo sát biển, chưa trả lời câu đang hỏi." },
+        "ba-ria": { "nam": "1933", "ten": "Nghị định của Thống đốc Nam Kỳ", "tom": "Quần đảo Trường Sa vào tỉnh Bà Rịa.", "vi": "Nghị định này nói về Trường Sa, vào tỉnh Bà Rịa. Đọc lại xem mình đang tìm gì nhé." },
+        "thua-thien": { "nam": "1938", "ten": "Văn bản về Hoàng Sa", "tom": "Quần đảo Hoàng Sa thuộc tỉnh Thừa Thiên.", "vi": "Văn bản này nói về Hoàng Sa, thuộc tỉnh Thừa Thiên. Đọc lại xem mình đang tìm gì nhé." }
+      }
+    },
+    "bao": {
+      "giay": 80, "cacBuoc": ["Đo gió", "Tìm tâm bão", "Phát tin"],
+      "hoiCap": "Kim chỉ cấp mấy?", "hoiHuong": "Mũi tên gió chỉ về hướng nào?", "hoiTam": "Tâm bão đang ở phía nào?",
+      "luat": "Quay lưng về phía gió, tay trái dang ra chỉ về tâm bão.",
+      "phat": "Quay máy cho kim nằm trong vùng xanh. Đủ điện thì mã tự đi.", "quay": "Giữ để quay máy", "tuQuay": "Máy tự quay (Thư thả)", "tau": "Còn {0} giây",
+      "saiCap": "Nhìn lại mặt đồng hồ: kim đang dừng ở cấp nào?", "saiHuong": "Đầu nhọn của mũi tên chỉ về nơi gió thổi tới.", "saiTam": "Chưa phải. Quay lưng về phía gió trước đã, rồi dang tay trái ra.", "hetGio": "Con tàu trôi thêm một quãng rồi. Đo lại gió rồi gọi lại nhé.",
+      "nhan": "{0} đã nhận tin, đang vào chỗ trú.",
+      "cap": [{ "ma": "G7", "chu": "Cấp 6–7" }, { "ma": "G9", "chu": "Cấp 8–9" }, { "ma": "GX", "chu": "Cấp 10 trở lên" }],
+      "huong": { "N": "Bắc", "NE": "Đông Bắc", "E": "Đông", "SE": "Đông Nam", "S": "Nam", "SW": "Tây Nam", "W": "Tây", "NW": "Tây Bắc" },
+      "vong": [
+        { "tau": "Ghe chài neo ở rạn ngoài", "hinh": 2, "cap": 7, "ma": "G7", "gio": "N", "dau": "Cây rung cả thân, đi ngược gió rất khó.", "vung": 0.36, "can": 5 },
+        { "tau": "Tàu đánh cá phía bắc đảo", "hinh": 0, "cap": 8, "ma": "G9", "gio": "NE", "dau": "Cành nhỏ gãy răng rắc, không đi ngược gió được.", "vung": 0.3, "can": 6 },
+        { "tau": "Tàu buôn hướng về Đà Nẵng", "hinh": 1, "cap": 10, "ma": "GX", "gio": "E", "dau": "Cây bật gốc, sóng trùm qua cầu tàu.", "vung": 0.25, "can": 7 }
+      ],
+      "noi": [
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Gió nổi rồi. Cậu ra vườn xem máy đo đi, cấp mấy, thổi từ hướng nào." }],
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Gió đổi hướng rồi đấy. Vậy là tâm bão cũng đang dời chỗ. Đo lại lần nữa nhé." }],
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Mạnh nhất là lúc này đây. Còn một con tàu nữa thôi, cố lên!" }]
+      ]
+    },
+    "hop": {
+      "dan": "Hộp chỉ có 6 ô. Món nào sau này lên tiếng thay mình được thì mang theo.", "dem": "Giấy tờ làm chứng: {0}/4", "het": "Hết chỗ rồi. Lấy bớt một món ra nhé.",
+      "thieu": "Khoan đã, còn giấy tờ ngoài hộp kìa. Đồ dùng thì mua lại được, giấy tờ mất là mất hẳn. Chắc chắn rồi thì đóng nắp lần nữa.",
+      "mon": {
+        "chau-ban": "Chứng minh triều Nguyễn đã sai người ra đảo.", "nghi-dinh": "Chứng minh hai quần đảo có tỉnh quản lý.", "so-truc": "Chứng minh trên đảo có người làm việc mỗi ngày. Ba bản tin đêm bão cũng nằm trong này.", "toan-do": "Chứng minh bản đồ xưa đã vẽ hai quần đảo.",
+        "den-bao": "Soi đường ban đêm.", "ao-mua": "Che mưa cho người trực.", "am-tra": "Ấm trà cả trạm uống chung."
+      }
+    },
+    "sua": {
+      "buoc": "Sửa bốn chỗ hỏng để trạm hoạt động lại", "buocTin": "Dùng giấy tờ trong hộp trả lời bốn tin đồn", "nhan": "Sửa {0}", "xong": "Trạm phát lại bản tin đầu tiên sau chiến tranh.",
+      "mo": [{ "speaker": "narrator", "text": "Năm 1946. Chiến tranh đi qua, trạm chỉ còn lại máy móc gỉ sét và một cột ăng-ten đổ nghiêng." }, { "speaker": "kyThuatVien", "expr": "calm", "text": "Nhà còn đứng được là quý rồi. Có bốn chỗ hỏng, mình sửa từng chỗ một." }],
+      "cho": [
+        { "id": "ang-ten", "ten": "cột ăng-ten", "vat": "CotSong", "cho": [-11.8, 2.1, -13.2], "cao": 6, "r": 2.2, "nhin": [-10, 7, -12, 32], "noi": "Cột ăng-ten đứng thẳng lại rồi. Có nó thì tàu ngoài khơi mới nghe được trạm." },
+        { "id": "day-dien", "ten": "dây điện", "vat": "DayDien", "cho": [-11.2, 2.3, -6.3], "cao": 4.6, "r": 1.4, "nhin": [-9, 4.5, -7, 22], "noi": "Dây nối xong, điện từ nhà máy ra tới vườn khí tượng." },
+        { "id": "cot-gio", "ten": "cột đo gió", "vat": "ChenGio", "cho": [-15, 2.4, -5], "cao": 7, "r": 1.6, "nhin": [-14, 6, -4, 20], "noi": "Chén gió quay đều, mũi tên lại chỉ đúng hướng." },
+        { "id": "khi-ap", "ten": "phong vũ biểu", "vat": "PhongVuBieu", "cho": [-2, 2.45, -2.9], "cao": 3, "r": 1.6, "nhin": [-0.2, 3.9, -11, 13], "noi": "Phong vũ biểu đo khí áp. Kim tụt nhanh là bão sắp tới." }
+      ]
+    }
   },
   "loiChoi": {
     "phim": "E",

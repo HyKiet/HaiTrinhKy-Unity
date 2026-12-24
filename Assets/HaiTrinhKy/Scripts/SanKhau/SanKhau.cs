@@ -44,6 +44,8 @@ namespace HTK
             ["outro"] = new() { nen = "#120d09", amb = "#6b4c32", a = .35f, troi = "#e8c48f", dat = "#2a1a10", h = .35f, nang = "#ffc58a", n = 2, huong = new(-5, 6, 4), den = "#ffc77a", d = 30, denCho = new(0, 6, 0), nong = "#7fe8d6", vua = "#2aaed8", sau = "#1a62b8" },
             // Ban ngày ngoài đảo (dựng bia 1956, đảo xanh 2026) và đêm bão ở trạm
             ["ngay"] = new() { nen = "#cfe5ec", amb = "#ffffff", a = 0, troi = "#cde4ee", dat = "#e6d5b8", h = 1.1f, nang = "#fff1d6", n = 2.6f, N = .3f, M = .6f, huong = new(.75f, .62f, -.25f) },
+            // Nhà trạm quay mặt về nam nên nắng xế từ phía tây nam mới rọi vào hiên
+            ["ngayTram"] = new() { nen = "#cfe5ec", amb = "#ffffff", a = 0, troi = "#cde4ee", dat = "#e6d5b8", h = 1.1f, nang = "#ffeccb", n = 2.6f, N = .3f, M = .6f, huong = new(-.62f, .66f, .52f) },
             ["baoDao"] = new() { nen = "#0a1120", amb = "#ffffff", a = 0, troi = "#5470a3", dat = "#10151f", h = .75f, nang = "#9db3de", n = .5f, huong = new(.75f, .62f, -.25f), suong = "#101a2b", bao = true },
             // Phòng Lưu trữ lúc mất điện (chỉ có trăng qua cửa sổ) và lúc đèn sáng
             ["phongToi"] = new() { nen = "#050a14", amb = "#1c3352", a = .1f, troi = "#24405f", dat = "#0a1018", h = .08f, nang = "#8fb4e8", n = .7f, N = .5f, huong = new(-.8f, .5f, .22f) },
@@ -112,8 +114,8 @@ namespace HTK
         public void DatMua(bool co, float sang) { mua.SetActive(co); ambTroi *= sang; ambDat *= sang; ApAmb(0); }
         void VeMua()
         {
-            if (!mua.activeSelf) { Chop = 0; return; } bool dao = canh is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co.y *= 1.6f; int n = CaiDat.DoHoa == 0 ? 250 : 700;
-            for (int i = 0; i < n; i++) { var d = giotCho[i]; giot[i] = Matrix4x4.TRS(tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s, q, co); }
+            if (!mua.activeSelf) { Chop = 0; return; } bool dao = canh is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co = new(.013f, 1.15f, .013f); int n = CaiDat.DoHoa == 0 ? 250 : 700;
+            var mat = may.transform.position; for (int i = 0; i < n; i++) { var d = giotCho[i]; var o = tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s; giot[i] = Matrix4x4.TRS(o, q, dao && (o - mat).sqrMagnitude < 81 ? Vector3.zero : co); }
             muaVl.SetColor("_BaseColor", Web.Mau("#b9cbe8", dao ? .3f : .45f)); Graphics.RenderMeshInstanced(new RenderParams(muaVl) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, Hinh.Hop, 0, giot, n);
             if ((chopKe -= Time.deltaTime) < 0) { chopKe = UnityEngine.Random.Range(4f, 10f); chopLuc = Time.time; sam = true; samLuc = Time.time + UnityEngine.Random.Range(.3f, .9f); }
             if (sam && Time.time > samLuc) { sam = false; am.Sfx("thunder", .7f); }

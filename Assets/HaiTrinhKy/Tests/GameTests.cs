@@ -86,6 +86,24 @@ namespace HTK.Tests
         {
             foreach (var b in ND.G["loiChoi"]["lapLuan"]["bo"]) { var c = ND.G["cards"]["CARDS"].First(x => x["id"].I == b["trang"].I); var chu = c["years"].S + "|" + c["text"].S + "|" + c["source"].S; foreach (var x in b["cau"]) StringAssert.Contains(x.S, chu); }
         }
+        // ---------- Chương 2 ----------
+        [Test] public void MoiCauDungTramCoDungMotToGiay()
+        {
+            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); foreach (var x in d["buoc"]) { Assert.AreEqual(3, x["giay"].Count, x["id"].S); Assert.AreEqual(1, x["giay"].Count(y => y.S == x["dung"].S), x["id"].S); foreach (var y in x["giay"]) Assert.IsTrue(d["giay"].Has(y.S), y.S); }
+        }
+        [Test] public void QuayLungVePhiaGioTayTraiChiTamBao()
+        {
+            Assert.AreEqual("E", DemBao.TamBao("N")); Assert.AreEqual("SE", DemBao.TamBao("NE")); Assert.AreEqual("S", DemBao.TamBao("E")); Assert.AreEqual("N", DemBao.TamBao("W")); var b = ND.G["tram"]["bao"];
+            foreach (var v in b["vong"]) { float c = v["cap"].F; Assert.AreEqual(c < 7.5f ? "G7" : c < 9.5f ? "G9" : "GX", v["ma"].S); Assert.IsTrue(b["huong"].Has(v["gio"].S)); } CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, b["vong"].Select(v => v["hinh"].I));
+        }
+        [Test] public void QuayMayDeuTayThiPhatXongConGiuMaiThiKhong()
+        {
+            var b = ND.G["tram"]["bao"]; for (int k = 0; k < 3; k++) { var v = b["vong"][k]; var m = new KimDien(null, v["vung"].F, v["can"].F, k); float t = 0; bool quay = false; for (; t < b["giay"].F && m.Xong < 1; t += 1 / 60f) { if ((int)(t * 60) % 9 == 0) quay = m.Dien < m.Tam; m.Khung(1 / 60f, quay); } Assert.Less(t, 25, "đợt " + (k + 1)); m = new KimDien(null, v["vung"].F, v["can"].F, k); for (int i = 0; i < 60 * 30; i++) m.Khung(1 / 60f, true); Assert.Less(m.Xong, 1, "giữ mãi đợt " + (k + 1)); }
+        }
+        [Test] public void HopDuChoChoBonGiayToVaMoiMonCoLoiGiaiThich()
+        {
+            var d = ND.G["ch2"]; Assert.LessOrEqual(d["BOX_ITEMS"].Where(x => x["evidence"].B).Sum(x => x["w"].I), d["BOX_COLS"].I * d["BOX_ROWS"].I); foreach (var x in d["BOX_ITEMS"]) Assert.IsNotEmpty(ND.G["tram"]["hop"]["mon"][x["id"].S].S); foreach (var r in d["RUMORS"]) Assert.IsTrue(d["BOX_ITEMS"].Any(x => x["evidence"].B && x["id"].S == r["evidence"].S)); Assert.AreEqual(4, ND.G["tram"]["sua"]["cho"].Count);
+        }
         [Test] public void PhanDonSaiThiChonLaiChuKhongThua()
         {
             var v = ND.G["loiChoi"]["phanDon"]["vong"]; var p = new PhanDon(v); for (int i = 0; i < 20; i++) Assert.IsFalse(p.Tra((p.CauDung + 1) % p.Chon.Count)); Assert.Greater(p.The, 0); Assert.AreEqual(0, p.Vong);

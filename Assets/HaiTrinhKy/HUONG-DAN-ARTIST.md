@@ -69,6 +69,8 @@ Tất cả là hình tạm do script dựng, cách chạy ghi ở đầu mỗi f
 - Sa bàn: `SaBanDat.fbx`, dựng bằng `Tools/dung-sa-ban.py`. Vị trí và dáng bờ biển lấy từ bản đồ thật, còn hình thì vẽ kiểu đồ chơi: đảo to hơn thật, vài đảo xê nhẹ cho khỏi dính nhau, núi và sông tượng trưng. Không dùng để đo đạc.
 - Cây: `CayPhongBa`, `CayPhongBa2`, `CayBangVuong`, `CayNho` (cho sa bàn), dựng bằng `Tools/dung-cay.py`.
 - Bụi, hoa, cỏ, đá: `BuiThap`, `MuongBien`, `CoCat`, `SanHo` (đá ven bờ) ở cảnh 1B; `CoCayDaoXanh`, `CoCayDungBia`, `CoCayTramBao` ở ba cảnh kia. Dựng bằng `Tools/dung-co-da.py`, chỗ đứng từng bụi, từng hòn nằm trong `Tools/cho-co-cay.json`.
+- Trạm 48860 (chương 2): cả cụm nằm trong một file `Tram48860.fbx`, dựng bằng `Tools/dung-tram.py`. Mỗi vật là một object: `Nen`, `Tram` (nhà và nội thất), `TuongTruoc`, `Mai`, `MayPhat`, `BanhDa`, `BanDien`, `PhongVuBieu`, `CotSong`, `DayDien`, `KhiTuong`, `ChenGio`, `ChongChong`, `HaiDang`, `CauTau`. Muốn thay món nào thì mở file này trong Blender, thay object đó, **giữ nguyên tên và tâm xoay** rồi xuất đè. `Mai` và `TuongTruoc` phải tách riêng vì game mở mái ra để thấy trong nhà.
+- Đại diện phản biện: `DaiDienPhanBien.fbx`, dựng bằng `Tools/dung-phan-bien.py`.
 - Lá dùng shader `HTK/La`: `M_La` (cây lớn), `M_LaBui` (bụi), `M_Co` (cỏ), `M_LaSaBan` (sa bàn). Đổi màu ở `Sắc 1`, `Sắc 2`, `Màu hoa`; ảnh lá là `T_La`.
 
 ## Màu và vật liệu

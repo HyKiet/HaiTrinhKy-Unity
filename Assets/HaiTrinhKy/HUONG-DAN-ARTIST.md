@@ -70,6 +70,9 @@ Tất cả là hình tạm do script dựng, cách chạy ghi ở đầu mỗi f
 - Cây: `CayPhongBa`, `CayPhongBa2`, `CayBangVuong`, `CayNho` (cho sa bàn), dựng bằng `Tools/dung-cay.py`.
 - Bụi, hoa, cỏ, đá: `BuiThap`, `MuongBien`, `CoCat`, `SanHo` (đá ven bờ) ở cảnh 1B; `CoCayDaoXanh`, `CoCayDungBia`, `CoCayTramBao` ở ba cảnh kia. Dựng bằng `Tools/dung-co-da.py`, chỗ đứng từng bụi, từng hòn nằm trong `Tools/cho-co-cay.json`.
 - Trạm 48860 (chương 2): cả cụm nằm trong một file `Tram48860.fbx`, dựng bằng `Tools/dung-tram.py`. Mỗi vật là một object: `Nen`, `Tram` (nhà và nội thất), `TuongTruoc`, `Mai`, `MayPhat`, `BanhDa`, `BanDien`, `PhongVuBieu`, `CotSong`, `DayDien`, `KhiTuong`, `ChenGio`, `ChongChong`, `HaiDang`, `CauTau`. Muốn thay món nào thì mở file này trong Blender, thay object đó, **giữ nguyên tên và tâm xoay** rồi xuất đè. `Mai` và `TuongTruoc` phải tách riêng vì game mở mái ra để thấy trong nhà.
+- Đảo của chương 2: mặt đất là `DaoTram.fbx`, dựng bằng `Tools/dung-dao-tram.py`; màu cỏ, cát, lối mòn nằm ở vật liệu `M_DatDao`, cỏ và hoa rải bằng code nên không phải làm từng khóm. Muốn đổi dáng đảo thì sửa số trong script, vì chỗ đặt cây, đá và đường đi của nhân vật được tính ra từ cùng một chỗ.
+- Cây, bụi, đá của đảo này (`Art/Models/ThienNhien/`) lấy từ gói miễn phí [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) của Quaternius (giấy phép CC0), đã đổi sang vật liệu của game. Muốn thay cây nào thì ghi đè đúng file FBX đó, giữ gốc tọa độ ở chân cây.
+- Đồ cầm tay của chương 2 (`HopChongNuoc`, `NapHop`, `Mon*`, `CocMoc`, `BangGo`, `GiayBay`): mỗi món một FBX, dựng bằng `Tools/dung-do-tram.py`. Kỹ thuật viên là `KyThuatVien.fbx`, giữ đúng tên xương như Thực tập sinh.
 - Đại diện phản biện: `DaiDienPhanBien.fbx`, dựng bằng `Tools/dung-phan-bien.py`.
 - Lá dùng shader `HTK/La`: `M_La` (cây lớn), `M_LaBui` (bụi), `M_Co` (cỏ), `M_LaSaBan` (sa bàn). Đổi màu ở `Sắc 1`, `Sắc 2`, `Màu hoa`; ảnh lá là `T_La`.
 

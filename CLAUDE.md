@@ -27,6 +27,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
 | `…/Data/loi-choi-moi.json` | Lối chơi mới (GDD mục 17), gộp đè lên `Data/Web` lúc chạy. Đổi thứ tự hoạt động, thêm chữ mới ở đây |
 | `…/Scripts/Chuong/PhongKyUc.cs`, `SanKhau/PhongLuuTru.cs`, `Editor/PhongBuilder.cs` | Hoạt động trong Phòng Lưu trữ; máy quay và đèn của phòng; xếp đồ vào phòng |
+| `…/Scripts/Chuong/Chuong2*.cs`, `SanKhau/DaoTram.cs`, `DongCo.cs`, `Editor/DaoBuilder.cs` | Chương 2 trên đảo đi lại được: từng hoạt động; trời, gió, đi bộ, máy quay của đảo; rải cỏ hoa; xếp đảo vào cảnh |
 | `…/Data/hang-muc.json` | 48 hạng mục của chị Linh. Menu `Hải Trình Ký > Kiểm tra model của artist` báo cái nào đã thay |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
 | `…/Editor/GameBuilder.cs`, `IslandBuilder.cs` | Sinh cảnh Game; sinh cảnh 1B, vật liệu, prefab |
@@ -34,7 +35,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
 | `…/Data/sa-ban.json` | Chỗ đứng của đảo và công trình trên sa bàn, do `Tools/dung-sa-ban.py` sinh từ bản đồ thật, gộp đè lên `Data/Web`. Không sửa tay |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860, `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860, `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `dung-dao-tram.py` dựng đảo chương 2 (đất, mặt nạ cỏ, chỗ cây đá), `nhap-cay-co.py` đổi gói cây CC0 của Quaternius sang vật liệu của game, `dung-do-tram.py` và `dung-ky-thuat-vien.py` dựng đồ và NPC chương 2, `dung-troi.py` vẽ mây, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 

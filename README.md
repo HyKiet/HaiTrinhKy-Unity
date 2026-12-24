@@ -90,6 +90,10 @@ Sau đó mở Pull Request trên GitHub và nhờ một người khác xem trư�
 | Claude báo không thấy Editor | Mở project bằng Unity trước, chờ nhập xong |
 | Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** hoặc **Dựng lại cảnh Game** |
 
+## Nguồn mô hình cây cỏ
+
+Cây, bụi, hoa, cỏ, đá trên đảo của chương 2 lấy từ gói [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) của Quaternius, giấy phép CC0 (dùng tự do, không bắt buộc ghi nguồn). `Tools/nhap-cay-co.py` đổi sang vật liệu của game.
+
 ## Nguồn bản đồ
 
 Sa bàn dựng từ dữ liệu mở: đường viền rạn và đảo © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright) (giấy phép ODbL); độ cao và độ sâu từ [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen; SRTM, GMTED2010, ETOPO1).

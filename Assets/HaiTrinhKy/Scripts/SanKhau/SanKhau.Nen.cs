@@ -19,6 +19,7 @@ namespace HTK
             ["binhMinh"] = (San.HaiTrinh, "binhMinh", new(-15, 5, -19), new(5, 6, 12), 42),
             ["phong"] = (San.Phong, "phong", new(.3f, 1.75f, -3.2f), new(-.2f, 1.15f, 3), 50),
             ["tram"] = (San.TramBao, "baoDao", new(26, 9, -22), new(0, 8, 8), 42),
+            ["tramNgay"] = (San.TramBao, "ngayTram", new(26, 9, -22), new(0, 8, 8), 42),
             ["dao"] = (San.DaoXanh, "ngay", new(26, 13, -34), new(0, 4, 4), 42),
             ["tieuDe"] = (San.HaiTrinh, "binhMinh", new(-9.5f, 3.6f, -24), new(-7, 7.2f, 8), 40),
             ["hoSo"] = (San.Phong, "phong", new(.25f, 1.5f, -3.45f), new(.3f, 1.22f, 0), 44),

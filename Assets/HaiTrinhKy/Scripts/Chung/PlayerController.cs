@@ -15,6 +15,8 @@ namespace HTK
         public float minGround = -.3f;
         [NonSerialized] public Heightmap ground;
         [NonSerialized] public bool locked;
+        /// <summary>Gió đẩy người (m/s, trục Unity)</summary>
+        [NonSerialized] public Vector3 day;
         CharacterController cc; Vector3 vel; Vector3? goal; float stop, stuck, goalUntil; Action arrive; readonly System.Collections.Generic.List<Vector3> path = new(); int replans; Vector3? face;
 
         /// <summary>Độ cao mặt đất; trong nhà không có bản đồ độ cao thì sàn ở 0</summary>
@@ -36,6 +38,8 @@ namespace HTK
             return !Physics.CheckCapsule(p + Vector3.up * .75f, p + Vector3.up * 1.4f, .36f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
         }
         public void Face(Vector3 p) => face = p;
+        /// <summary>Quay hẳn về một hướng và thôi nhìn theo vật vừa bấm</summary>
+        public void Quay(Quaternion q) { face = null; transform.rotation = q; }
         public void Teleport(Vector3 p) { cc.enabled = false; transform.position = p; cc.enabled = true; vel = Vector3.zero; }
         /// <summary>Tắt điều khiển để cảnh phim tự dời nhân vật (lên ghe)</summary>
         public void Release() { Cancel(); locked = true; cc.enabled = false; enabled = false; }
@@ -59,7 +63,7 @@ namespace HTK
             if (goal is Vector3 g)
             {
                 var d = g - transform.position; d.y = 0;
-                if (d.magnitude <= stop) { var f = arrive; Cancel(); face = g; f?.Invoke(); if (!cc.enabled) return; }
+                if (d.magnitude <= stop) { var f = arrive; bool nhin = stop > .5f; Cancel(); if (nhin) face = g; f?.Invoke(); if (!cc.enabled) return; }
                 else if (Time.time > goalUntil) Cancel();
                 else
                 {
@@ -69,7 +73,7 @@ namespace HTK
             }
             var want = dir * speed;
             vel = Vector3.Lerp(vel, want, 1 - Mathf.Exp(-12 * dt));
-            var step = vel * dt; var p = transform.position;
+            var step = (vel + day) * dt; var p = transform.position;
             // chặn ở mép nước: trượt dọc bờ thay vì đứng khựng
             if (Cao(p.x + step.x, p.z + step.z) < minGround)
             {
@@ -88,7 +92,7 @@ namespace HTK
                 // vướng giữa đường: tính lại đường, quá ba lần thì đứng lại
                 if (stuck > .35f) { stuck = 0; if (++replans > 3) Cancel(); else Plan(); }
             }
-            float v = moved.magnitude / Mathf.Max(dt, 1e-4f);
+            float v = (moved - day * dt).magnitude / Mathf.Max(dt, 1e-4f); if (dir == Vector3.zero) v = Mathf.Min(v, vel.magnitude);
             rig.speed = Mathf.Lerp(rig.speed, v < .3f ? 0 : v, 1 - Mathf.Exp(-14 * dt));
             var look = dir.sqrMagnitude > .01f ? dir : face.HasValue ? face.Value - transform.position : Vector3.zero; look.y = 0;
             if (look.sqrMagnitude > .01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(look), 1 - Mathf.Exp(-12 * dt));

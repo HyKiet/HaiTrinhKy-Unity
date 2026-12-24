@@ -89,7 +89,7 @@ namespace HTK.Tests
         // ---------- Chương 2 ----------
         [Test] public void MoiCauDungTramCoDungMotToGiay()
         {
-            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); foreach (var x in d["buoc"]) { Assert.AreEqual(3, x["giay"].Count, x["id"].S); Assert.AreEqual(1, x["giay"].Count(y => y.S == x["dung"].S), x["id"].S); foreach (var y in x["giay"]) Assert.IsTrue(d["giay"].Has(y.S), y.S); }
+            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); foreach (var x in d["buoc"]) { Assert.AreEqual(2, x["giay"].Count, x["id"].S); Assert.AreEqual(1, x["giay"].Count(y => y.S == x["dung"].S), x["id"].S); foreach (var y in x["giay"]) Assert.IsTrue(d["giay"].Has(y.S) && d["choGiay"].Has(y.S), y.S); }
         }
         [Test] public void QuayLungVePhiaGioTayTraiChiTamBao()
         {
@@ -99,6 +99,10 @@ namespace HTK.Tests
         [Test] public void QuayMayDeuTayThiPhatXongConGiuMaiThiKhong()
         {
             var b = ND.G["tram"]["bao"]; for (int k = 0; k < 3; k++) { var v = b["vong"][k]; var m = new KimDien(null, v["vung"].F, v["can"].F, k); float t = 0; bool quay = false; for (; t < b["giay"].F && m.Xong < 1; t += 1 / 60f) { if ((int)(t * 60) % 9 == 0) quay = m.Dien < m.Tam; m.Khung(1 / 60f, quay); } Assert.Less(t, 25, "đợt " + (k + 1)); m = new KimDien(null, v["vung"].F, v["can"].F, k); for (int i = 0; i < 60 * 30; i++) m.Khung(1 / 60f, true); Assert.Less(m.Xong, 1, "giữ mãi đợt " + (k + 1)); }
+        }
+        [Test] public void GiuDayQuaBaDotGioKhiGiuDungLuc()
+        {
+            var d = new GiuDay(); float t = 0; for (; t < 60 && !d.Xong; t += 1 / 60f) d.Khung(1 / 60f, d.DangGiat); Assert.IsTrue(d.Xong); Assert.Less(t, 16); d = new GiuDay(); for (int i = 0; i < 60 * 40; i++) d.Khung(1 / 60f, false); Assert.AreEqual(0, d.Dot, "không giữ thì gió giật lại, không thua"); Assert.LessOrEqual(d.Nghieng, 1);
         }
         [Test] public void HopDuChoChoBonGiayToVaMoiMonCoLoiGiaiThich()
         {

@@ -75,7 +75,7 @@ namespace HTK.EditorTools
                     // Khe nhô hẳn lên mặt la bàn và dạt ra ngoài một chút cho đủ chỗ
                     if (n.StartsWith("LaBan_Khe")) { h.transform.localPosition = Vector3.up * .022f; var cu = nut.localPosition; var ra = new Vector3(cu.x, 0, cu.z).normalized * .575f; nut.localPosition = new(ra.x, cu.y, ra.z); }
                 }
-                if (n == "Cay")
+                if (n == "Cay" && ten != "TramBao")
                 {
                     // Bụi, hoa, cỏ, đá: bỏ khối của bản web, dùng khối của Tools/dung-co-da.py
                     DonCon(nut); var cc = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Art/Models/CoCay{ten}.fbx"), goc.transform); cc.transform.SetParent(nut, true); foreach (var r in cc.GetComponentsInChildren<Renderer>()) if (r.name != "BuiDa") r.shadowCastingMode = ShadowCastingMode.Off;
@@ -140,14 +140,14 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh", "GiayBay", "HopChongNuoc", "NapHop", "MonChauBan", "MonNghiDinh", "MonSoTruc", "MonToanDo", "MonDenBao", "MonAoMua", "MonAmTra", "CocMoc", "BangGo" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
 
             sk.vatQuang = Mat("M_HaoQuang", "HTK/HaoQuang", null); sk.vatMatCat = Mat("M_MatCat", "HTK/MatCat", m => m.SetTexture("_Strokes", Load<Texture2D>("Art/Textures/T_NetSong.png")));
 
-            sk.phong = PhongBuilder.Dung(canh);
+            sk.phong = PhongBuilder.Dung(canh); sk.dao = DaoBuilder.Dung(ds["TramBao"], c);
 
             // Âm thanh
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();

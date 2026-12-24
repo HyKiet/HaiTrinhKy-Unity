@@ -23,7 +23,7 @@ namespace HTK.EditorTools
         static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
         internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien" };
+        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien", "KyThuatVien" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien" };
 
         [MenuItem("Hải Trình Ký/Dựng lại cảnh 1B")]
         public static void Build()
@@ -38,13 +38,16 @@ namespace HTK.EditorTools
             {
                 var path = AssetDatabase.GUIDToAssetPath(g); if (AssetImporter.GetAtPath(path) is not TextureImporter t || t.userData == "htk") continue;
                 // Ảnh chứa số liệu cho shader (độ sâu, vân giấy, nét sóng), không phải màu
-                bool so = path.Contains("T_SaBan") || path.Contains("T_GiayDo") || path.Contains("T_NetSong") || path.Contains("T_NetCo") || path.Contains("T_MayVe"); if (so) t.sRGBTexture = false;
+                bool so = path.Contains("T_SaBan") || path.Contains("T_GiayDo") || path.Contains("T_NetSong") || path.Contains("T_NetCo") || path.Contains("T_MayVe") || path.Contains("T_MayTroi") || path.Contains("T_DaoTram"); if (so) t.sRGBTexture = false;
                 if (path.Contains("T_La.png")) { t.alphaIsTransparency = t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = .4f; t.wrapMode = TextureWrapMode.Clamp; }
                 if (path.Contains("T_SaBan")) { t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.Uncompressed; }
                 if (path.Contains("T_TroiBien")) t.textureCompression = TextureImporterCompression.CompressedHQ;
+                if (path.Contains("T_LaTan") || path.Contains("T_LaTron") || path.Contains("T_CoHoa")) { t.alphaIsTransparency = t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = .4f; t.wrapMode = TextureWrapMode.Clamp; }
+                if (path.Contains("T_MayTroi") || path.Contains("T_DaoTram")) { t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = 4096; t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
                 if (ui) { t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
-                if (path.Contains("T_Lagoon") || path.Contains("T_May")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
+                if (path.Contains("T_DaoTram")) t.wrapMode = TextureWrapMode.Clamp; if (path.Contains("T_MayTroi")) { t.wrapModeU = TextureWrapMode.Repeat; t.wrapModeV = TextureWrapMode.Clamp; }
+                else if (path.Contains("T_Lagoon") || path.Contains("T_May")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 t.SaveAndReimport();
             }
             // Ảnh nét cọ gắn thẳng vào shader, mọi vật liệu dùng chung
@@ -64,6 +67,14 @@ namespace HTK.EditorTools
             if (slot == "LA_NHO") return Mat("M_LaSaBan", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_Gio", 0); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
             if (slot == "LA_BUI") return Mat("M_LaBui", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
             if (slot == "CO") return Mat("M_Co", "HTK/La", m => { m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); m.SetFloat("_Gio", .16f); m.SetFloat("_Xuyen", .3f); m.SetColor("_Sang1", Hex("#D9E26E")); m.SetColor("_Toi1", Hex("#8FA544")); m.SetColor("_Sang2", Hex("#B4D65E")); m.SetColor("_Toi2", Hex("#7C9C44")); });
+            // Đảo chương 2 (Tools/nhap-cay-co.py, dung-dao-tram.py): cây tán xanh lam đậm, cây tròn, bụi hoa, đá rêu, mặt đất
+            if (slot is "LA_TAN" or "LA_TRON" or "LA_HOA") return Mat("M_" + slot, "HTK/La", m =>
+            {
+                m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/" + (slot == "LA_TAN" ? "T_LaTan" : slot == "LA_TRON" ? "T_LaTron" : "T_CoHoa") + ".png")); m.SetFloat("_Gio", .05f); if (slot == "LA_HOA") m.SetColor("_Hoa", Hex("#FF8FB0"));
+                bool tan = slot == "LA_TAN"; m.SetColor("_Sang1", Hex(tan ? "#5DB089" : "#8CC65A")); m.SetColor("_Toi1", Hex(tan ? "#0F4C50" : "#1D6A4C")); m.SetColor("_Sang2", Hex(tan ? "#3F9C86" : "#62B26A")); m.SetColor("_Toi2", Hex(tan ? "#0B3F4C" : "#155A52"));
+            });
+            if (slot == "DAT_DAO") return Mat("M_DatDao", "HTK/DatDao", m => { m.SetTexture("_MatNa", Load<Texture2D>("Art/Textures/T_DaoTram.png")); m.SetTexture("_NetCo", Load<Texture2D>("Art/Textures/T_NetCo.png")); });
+            if (slot is "CO_DAY" or "CO_HOA") return Mat("M_MauDinh", "HTK/Stylized", null); // chỉ mượn lưới, DongCo.cs vẽ bằng vật liệu riêng
             if (slot == "KINH") return PhongBuilder.Kinh(); if (slot.StartsWith("X_")) return PhongBuilder.VatLieuBlender(slot[2..]);
             if (slot == "SO") return Mat("M_SoSang", "HTK/SoSang", null);
             if (slot == "SANG") return Mat("M_Sang", "HTK/Sang", null);
@@ -99,7 +110,7 @@ namespace HTK.EditorTools
         public static GameObject Prefab(string name)
         {
             var path = Root + $"Art/Prefabs/{name}.prefab"; var p = AssetDatabase.LoadAssetAtPath<GameObject>(path); if (p) return p;
-            var g = new GameObject(name); var m = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Art/Models/{name}.fbx"), g.transform); m.name = "Model";
+            var g = new GameObject(name); var m = (GameObject)PrefabUtility.InstantiatePrefab(Load<GameObject>($"Art/Models/{name}.fbx") ?? Load<GameObject>($"Art/Models/ThienNhien/{name}.fbx"), g.transform); m.name = "Model";
             m.transform.localPosition = Vector3.zero;
             var b = BoundsOf(g); void Box(float k) { var c = g.AddComponent<BoxCollider>(); c.center = b.center; c.size = new Vector3(b.size.x * k, b.size.y, b.size.z * k); }
             void Pole(float r) { var c = g.AddComponent<CapsuleCollider>(); c.radius = r; c.height = Mathf.Max(2, b.size.y); c.center = Vector3.up * c.height / 2; }
@@ -110,6 +121,8 @@ namespace HTK.EditorTools
                 case "BinhPhong": case "BiaDa": case "LeuTiepTe": case "LeuChiDu": case "DongGo": case "BepDa": case "ThungGo": Box(.9f); break;
                 case "ThuyenThung": Box(.8f); break;
                 case "ChumNuoc": Pole(b.extents.x * .9f); break;
+                case "CayTan1": case "CayTan2": case "CayTan3": case "CayTron1": case "CayTron2": case "CayTron3": Pole(.42f); break;
+                case "DaReu1": case "DaReu2": case "DaReu3": foreach (var f in g.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>(); break;
                 case "CayPhongBa": case "CayPhongBa2": case "CayBangVuong": Pole(.35f); break;
                 case "CocGo": Pole(.16f); break;
                 case "CaiThuyen": case "PhamHuuNhat": Pole(.32f); break;

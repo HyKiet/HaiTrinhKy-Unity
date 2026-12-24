@@ -12,8 +12,10 @@ namespace HTK
     /// <summary>Chỗ bấm được trên cảnh cận cảnh: vòng sáng trên đất và nhãn giấy</summary>
     public class Diem
     {
-        public string id, nhan; public Vector3 cho; public float r = 1.6f, cao = 3; public Color mau = Web.Mau("#ffd36b"); public bool chinh, anNhan; public Action lam;
-        internal MeshRenderer vong; internal Label tam;
+        public string id, nhan; public Vector3 cho; public float r = 1.6f, cao = 3; public Color mau = Web.Mau("#ffd36b"); /// <summary>xa: ở ngoài khung hình thì nhãn bám mép màn hình kèm số mét, và có cột sáng dựng tại chỗ.
+        /// gan: nhãn chỉ hiện khi đứng cạnh</summary>
+        public bool chinh, anNhan, xa, gan; public Action lam;
+        internal MeshRenderer vong, cot; internal Label tam;
     }
 
     /// <summary>
@@ -68,7 +70,7 @@ namespace HTK
             saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); phong.gameObject.SetActive(s == San.Phong); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
             may.tuDat = null; may.phimXoay = true; may.khoa = Dang == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
             if (s == San.SaBan) { may.gioiXa = new(1.1f, 15); may.gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f); }
-            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam(); if (s == San.Phong) MoPhong(khiSac); if (coNen) DatNen(nen);
+            foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); DonTam(); if (s == San.Phong) MoPhong(khiSac); if (s == San.TramBao) dao.Mo(this, khiSac); if (coNen) DatNen(nen);
         }
         public void DonTam() { for (int i = Tam.childCount - 1; i >= 0; i--) Destroy(Tam.GetChild(i).gameObject); XepDiem(Array.Empty<Diem>()); }
 
@@ -96,6 +98,9 @@ namespace HTK
         }
         /// <summary>Đèn trong cảnh (một ngọn): vị trí web, màu, độ mạnh</summary>
         public void DatDen(Vector3 web, Color mau, float manh) { Shader.SetGlobalVector(DenViTri, Web.T3(web)); Shader.SetGlobalColor(DenMau, mau.linear * manh); }
+        /// <summary>Ánh sáng môi trường (màu tuyến tính) do cảnh tự đặt</summary>
+        public void DatAmb(Color troi, Color dat) { ambTroi = troi; ambDat = dat; if (Chop <= 0) ApAmb(0); }
+        public void TatMua(bool tat) { if (mua.activeSelf == tat) mua.SetActive(!tat); }
         void ApAmb(float them)
         {
             RenderSettings.ambientMode = AmbientMode.Trilight; var c = Web.Mau("#b9cbe8").linear * them; RenderSettings.ambientSkyColor = (ambTroi + c).gamma; RenderSettings.ambientEquatorColor = (Color.Lerp(ambDat, ambTroi, .5f) + c).gamma; RenderSettings.ambientGroundColor = (ambDat + c * .6f).gamma;
@@ -115,7 +120,7 @@ namespace HTK
         void VeMua()
         {
             if (!mua.activeSelf) { Chop = 0; return; } bool dao = canh is San.TramBao or San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co = new(.013f, 1.15f, .013f); int n = CaiDat.DoHoa == 0 ? 250 : 700;
-            var mat = may.transform.position; for (int i = 0; i < n; i++) { var d = giotCho[i]; var o = tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s; giot[i] = Matrix4x4.TRS(o, q, dao && (o - mat).sqrMagnitude < 81 ? Vector3.zero : co); }
+            var mat = may.transform.position; for (int i = 0; i < n; i++) { var d = giotCho[i]; var o = tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s; giot[i] = Matrix4x4.TRS(o, q, dao && ((o - mat).sqrMagnitude < 81 || Dang == San.TramBao && o.y < 7 && DaoTram.TrongNhaTai(o)) ? Vector3.zero : co); }
             muaVl.SetColor("_BaseColor", Web.Mau("#b9cbe8", dao ? .3f : .45f)); Graphics.RenderMeshInstanced(new RenderParams(muaVl) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, Hinh.Hop, 0, giot, n);
             if ((chopKe -= Time.deltaTime) < 0) { chopKe = UnityEngine.Random.Range(4f, 10f); chopLuc = Time.time; sam = true; samLuc = Time.time + UnityEngine.Random.Range(.3f, .9f); }
             if (sam && Time.time > samLuc) { sam = false; am.Sfx("thunder", .7f); }
@@ -125,11 +130,12 @@ namespace HTK
         // ---------- Vòng sáng và nhãn giấy ----------
         public void XepDiem(IEnumerable<Diem> ds)
         {
-            foreach (var d in diem) { if (d.vong) Destroy(d.vong.gameObject); d.tam?.RemoveFromHierarchy(); } diem.Clear(); reTren = null;
+            foreach (var d in diem) { if (d.vong) Destroy(d.vong.gameObject); if (d.cot) Destroy(d.cot.gameObject); d.tam?.RemoveFromHierarchy(); } diem.Clear(); reTren = null;
             foreach (var d in ds)
             {
                 d.vong = Hinh.Tao("Vong_" + d.id, Hinh.Vong(.89f), vatMo, d.mau, transform); d.vong.transform.position = Web.T3(d.cho) + Vector3.up * .09f; d.vong.transform.localScale = Vector3.one * d.r;
                 if (!d.anNhan) { var c = d; d.tam = U.L(lopNhan, "nhan-giay b" + (d.chinh ? " nhan-chinh" : ""), d.nhan); d.tam.RegisterCallback<ClickEvent>(_ => { if (diem.Contains(c)) c.lam?.Invoke(); }); }
+                if (d.xa) { d.cot = Hinh.Tao("Cot_" + d.id, Hinh.Non(.82f, 20), vatMo, new Color(1, .9f, .55f, .0f), transform); d.cot.transform.position = Web.T3(d.cho); d.cot.transform.localScale = new(.42f, 26, .42f); }
                 diem.Add(d);
             }
         }
@@ -146,17 +152,17 @@ namespace HTK
         Diem DiemDuoi(Vector2 p) { Diem hay = null; float gan = 1e9f; foreach (var d in diem) if (Cham(p, d.cho, Mathf.Max(.7f, d.r * .9f), d.cao, out var x) && x < gan) { gan = x; hay = d; } return hay; }
         void NhapCanh(Vector2 p)
         {
-            if (NhapPhong(p)) return; if (may.khoa && Dang != San.SaBan) return; if (DiemDuoi(p) is { } d) { d.lam?.Invoke(); return; }
+            if (NhapPhong(p) || NhapDao(p)) return; if (may.khoa && Dang != San.SaBan) return; if (DiemDuoi(p) is { } d) { d.lam?.Invoke(); return; }
             if (Dang == San.SaBan) { if (NhapLaBan(p)) return; if (BamBien != null && TrenMat(p, .12f) is { } b && Mathf.Abs(b.x) < 4 && Mathf.Abs(b.z) < 4) BamBien(b.x, b.z); }
         }
 
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); } KhungPhong();
+            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); } KhungPhong(); KhungDao();
             var re = may.TrenCanh && !may.khoa ? DiemDuoi(may.Chuot) : null;
             foreach (var d in diem)
             {
-                float a = d == re ? 1 : d.chinh ? .82f + .18f * Mathf.Sin(Time.time * 3) : .5f; var c = d == re ? Web.Mau("#fffbdc") : d.mau; c.a = a; d.vong.material.SetColor("_BaseColor", c); if (d.tam == null) continue;
+                float a = d == re ? 1 : d.chinh ? .82f + .18f * Mathf.Sin(Time.time * 3) : .5f; var c = d == re ? Web.Mau("#fffbdc") : d.mau; c.a = a; d.vong.material.SetColor("_BaseColor", c); if (d.cot) KhungCot(d); if (d.tam == null || (d.xa || d.gan) && NhanXa(d)) continue;
                 var top = Web.T3(d.cho) + Vector3.up * d.cao; var v = may.Cam.WorldToViewportPoint(top); bool on = v.z > 0 && v.x is > .01f and < .99f && v.y is > .02f and < .98f; U.Hien(d.tam, on); if (on) { var p = LenPanel(top); float nua = d.tam.resolvedStyle.width / 2, W = d.tam.parent.resolvedStyle.width; d.tam.style.left = nua > 0 && W > 0 ? Mathf.Clamp(p.x, nua + 8, W - nua - 8) : p.x; d.tam.style.top = p.y; }
             }
         }

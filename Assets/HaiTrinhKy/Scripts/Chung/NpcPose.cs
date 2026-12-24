@@ -12,6 +12,8 @@ namespace HTK
         Rig rig; float talk, restYaw;
 
         void Start() { rig = new Rig(model); restYaw = transform.eulerAngles.y; }
+        /// <summary>Vừa được dời chỗ: lấy hướng đang đứng làm hướng nghỉ</summary>
+        public void DatGoc() => restYaw = transform.eulerAngles.y;
         void LateUpdate()
         {
             float t = Time.time, p = t * 1.65f + phaseOffset;

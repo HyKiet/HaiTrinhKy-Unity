@@ -529,3 +529,19 @@
 .hop-dem { color: #f0c98a; }
 .hop-dem.du { color: #a8e0b0; }
 .hop-loi { min-height: 64px; margin-top: 12px; font-size: 21px; }
+/* Chương 2: việc làm ngay trên đảo, chữ nổi trên cảnh */
+.dao-the { position: absolute; right: 26px; bottom: 40px; width: 430px; margin: 0; }
+.dao-lam { position: absolute; bottom: 46px; align-self: center; width: 860px; align-items: center; padding: 18px 34px; background-color: rgba(12,20,32,0.66); border-radius: 14px; color: #fff4dc; }
+.dao-lam-to { align-items: stretch; width: 760px; }
+.dao-lam .nho { color: #f0e2c4; font-size: 21px; }
+.dao-lam .bao-ma { font-size: 44px; }
+.dao-lam .kim-thanh { background-color: rgba(255,248,230,0.22); border-color: #f0dcae; }
+.dao-lam .kim { background-color: #ffffff; }
+.dao-lam .thanh-khung { background-color: rgba(255,248,230,0.22); flex-grow: 0; margin: 8px 0; }
+.dao-lam .bao-tien { background-color: #6fd79c; }
+.dao-lam .xanh { color: #8dffb0; }
+.dao-dan { font-size: 27px; -unity-text-align: middle-center; margin-bottom: 10px; color: #fff4dc; }
+.dao-gap { color: #ffb25e; }
+.hop-dao { position: absolute; right: 24px; top: 150px; width: 380px; padding: 16px 20px; }
+.hop-dao .hop-luoi { height: 190px; margin-top: 8px; }
+.hop-dao .mon-anh { width: 72px; height: 72px; }

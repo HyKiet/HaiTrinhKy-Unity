@@ -18,13 +18,22 @@ namespace HTK
         public static string ThuMuc => ThuMucThu ?? Application.persistentDataPath;
         /// <summary>Test và bot đặt thư mục riêng để không đụng bản lưu thật và không gửi nhật ký lên mạng</summary>
         public static string ThuMucThu;
+        /// <summary>Chơi thử: vào thẳng một màn ("ch2") hay một hoạt động ("ch2.storm"), lưu riêng trong thư mục choi-thu. Đặt bằng menu Hải Trình Ký > Chơi thử, hoặc HaiTrinhKy.exe -vao ch2</summary>
+        public static string VaoThang;
+        public const string KhoaVao = "htk-vao-thang";
         static string File => Path.Combine(ThuMuc, $"luu-{Ma ?? "tu-do"}.json");
 
         public static string ChuanHoa(string s) { s = (s ?? "").Trim().ToUpperInvariant(); return Regex.IsMatch(s, "^[A-Z0-9-]{2,32}$") ? s : null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Dat()
         {
-            Ma = null; MaGhi = null; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-code"); if (i >= 0 && i + 1 < a.Length) Ma = ChuanHoa(a[i + 1]);
+            Ma = null; MaGhi = null; ThuMucThu = null; VaoThang = null; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-code"); if (i >= 0 && i + 1 < a.Length) Ma = ChuanHoa(a[i + 1]);
+            i = Array.IndexOf(a, "-vao"); if (i >= 0 && i + 1 < a.Length) VaoThang = a[i + 1];
+#if UNITY_EDITOR
+            VaoThang = UnityEditor.SessionState.GetString(KhoaVao, null); UnityEditor.SessionState.EraseString(KhoaVao);
+#endif
+            if (string.IsNullOrEmpty(VaoThang)) { VaoThang = null; return; }
+            Ma = null; ThuMucThu = Path.Combine(Application.persistentDataPath, "choi-thu"); Directory.CreateDirectory(ThuMucThu);
         }
         public static TienDo Mo(string ma) { Ma = ma; return Mo(); }
         public static TienDo Mo()

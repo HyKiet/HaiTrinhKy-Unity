@@ -144,6 +144,11 @@ namespace HTK.Tests
             foreach (var d in HinhBien.DiemDo()) Assert.GreaterOrEqual(HinhBien.XaDat(d.x, d.y), 0); var vung = Enumerable.Range(0, 300).Select(i => HinhBien.Vung(-2 + i * .02f, .5f)).ToHashSet(); for (int v = 0; v < 5; v++) Assert.IsTrue(vung.Contains(v), "thiếu dải biển " + v);
             foreach (var s in ND.G["structures"]["STRUCTURES"]) { Assert.IsTrue(s.Has("s"), s["id"].S + " chưa có chỗ trên sa bàn mới"); if (s["id"].S is "dk1" or "tau-de-lanessan") continue; Assert.Less(HinhBien.XaDat(s["x"].F, s["z"].F), .03f, s["id"].S + " đứng ngoài đảo"); } // XaDat coi đảo là hình tròn, bờ thật lồi lõm nên chừa .03 (một phần năm bán kính)
         }
+        [Test] public void ChoiThuVaoDungCho()
+        {
+            foreach (var m in ND.CacMan) { var x = TienDo.NhayToi(m); Assert.AreEqual(m, x.man); Assert.AreEqual(ND.CacMan.IndexOf(m), x.manXong.Count, m); Assert.IsFalse(x.xong.Any(v => ND.ManCua(v) == m), m); }
+            var b = TienDo.NhayToi("ch2.storm"); Assert.AreEqual("ch2", b.man); Assert.Contains("ch2.storm", b.LamDuoc()); Assert.Contains("ch2.station", b.xong); Assert.IsNull(TienDo.NhayToi("khong-co"));
+        }
         [Test] public void VanhRanCoDuSauMomThaTrungDuoc()
         {
             var d = ND.G["doRan"]; Assert.AreEqual(HinhBien.DiemDo().Count, d["mom"].Count); var t = ThaDo.VanhRan(d); foreach (var m in d["mom"]) { Assert.AreEqual(ThaDo.Vua.Cham, ThaTai(t, m[0].F)); Assert.Less(t.ketQua, 5); Assert.LessOrEqual(Mathf.Abs(m[0].F), t.rong); }

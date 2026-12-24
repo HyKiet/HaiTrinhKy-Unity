@@ -19,6 +19,8 @@ grep -qE '"result": ?"Succeeded"' <<<"$S" || { head -c 3000 <<<"$S"; hong "build
 u editor save_project >/dev/null   # build để lại thay đổi tạm trong ProjectSettings, lưu lại là hết
 echo "   xong, $(du -sh "$RA" | cut -f1)"
 
+printf '@start "" "%%~dp0HaiTrinhKy_Windows\\HaiTrinhKy.exe" -vao ch2\r\n' > Builds/Choi-thu-Chuong-2.bat   # cho nhóm thử, không gửi người chơi
+
 echo "2. Mở thử 10 giây"
 "$EXE" -screen-fullscreen 0 -screen-width 1280 -screen-height 720 -logFile "$LOG" >/dev/null 2>&1 & P=$!
 sleep 10; kill -0 $P 2>/dev/null || hong "game tự tắt, xem $LOG"

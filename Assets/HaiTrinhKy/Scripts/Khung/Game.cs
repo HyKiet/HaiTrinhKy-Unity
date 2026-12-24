@@ -53,7 +53,13 @@ namespace HTK
             lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopSo = Lop("lop-so"); che = Lop("che");
             Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
             DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.Mo(San.Ban, "intro");
-            if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); } else MoTieuDe();
+            if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); }
+            else if (PhienChoi.VaoThang is { } dich)
+            {
+                PhienChoi.VaoThang = null; var t = TienDo.NhayToi(dich); if (t == null) { Debug.LogWarning("[HTK] Không có màn hay hoạt động " + dich); MoTieuDe(); return; }
+                td.Thuong -= KhiThuong; td = t; NoiTienDo(); Luu(); VaoGame();
+            }
+            else MoTieuDe();
         }
         void OnDestroy() { CaiDat.Doi -= ApDungCaiDat; if (bang) Destroy(bang); }
         void OnApplicationQuit() { if (choi) nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "quit")); nk.Cat(); }

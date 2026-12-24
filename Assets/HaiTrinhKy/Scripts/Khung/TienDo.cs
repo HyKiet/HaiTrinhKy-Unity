@@ -65,6 +65,17 @@ namespace HTK
             the.Add(id); the.Sort(); exp += Diem["card"].I; Thuong?.Invoke(Diem["card"].I, id);
         }
         public void DocThe(int id, float ms) { if (the.Contains(id)) Ghi("card_opened", dangLam, $"{{\"cardId\":{id},\"readMs\":{(int)ms},\"source\":\"notebook\"}}"); }
+        /// <summary>Chơi thử: lượt mới đứng ngay trước một màn hay một hoạt động, coi như đã làm xong mọi việc trước đó. Id sai thì trả về null.</summary>
+        public static TienDo NhayToi(string dich)
+        {
+            var t = new TienDo();
+            foreach (var m in ND.CacMan)
+            {
+                t.man = m; if (m == dich) return t; t.daDocNhatKy.Add(m);
+                for (var c = t.LamDuoc(); c.Count > 0; c = t.LamDuoc()) { if (c.Contains(dich)) return t; if (ND.HoatDong(c[0])["kind"].S == "optional") t.XongTuyChon(c[0], "", true); else t.Xong(c[0]); }
+            }
+            return null;
+        }
         void XongMan(string m)
         {
             var def = ND.Man(m); if (manXong.Contains(m) || LamDuoc(def, xong).Count > 0) return;

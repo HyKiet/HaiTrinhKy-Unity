@@ -41,6 +41,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 Điều khiển Editor bằng Unity CLI (skill `unity:unity-cli`), Editor phải đang mở project. Không cài Unity MCP.
 
 - Kiểm tra: `/kiem-tra`. Build: `/build-windows`.
+- Chơi thử từ giữa game: menu `Hải Trình Ký > Chơi thử`, hoặc `HaiTrinhKy.exe -vao ch2` (nhận cả id hoạt động như `ch2.storm`). Lưu riêng, không gửi nhật ký.
 - Dựng lại cảnh: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh 1B"` (hoặc `cảnh Game`)
 - Tìm lệnh khác: `unity command --query <từ khóa>`; xem tham số: `unity command <lệnh> --help`
 

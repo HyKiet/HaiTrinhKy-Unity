@@ -121,6 +121,25 @@ def ghe_go():
     h.hop(.46, .44, .045, GO, '#fff0dc', T(0, 0, .45), vat=.015); h.hop(.38, .36, .03, SON, '#7c2f22', T(0, -.01, .488), vat=.013); h.hop(.42, .03, .12, GO, '#fff0dc', T(0, .235, .9, rx=-.06), vat=.012, tho=0)
     for x in (-.1, 0, .1): h.hop(.035, .02, .4, GO, '#d2ad8e', T(x, .215, .5, rx=-.06))
     h.hop(.34, .03, .03, GO, '#a88468', T(0, -.18, .2), tho=0); h.xong()
+def ban_sa_ban():
+    # Bàn trải sa bàn giữa Phòng Lưu trữ: lòng bàn rỗng 1,85 m cho sa bàn dâng lên, mặt gỗ cao .81 m. Game phóng to 5 lần quanh mặt bàn.
+    h = Hinh('BanSaBan'); a, b = .926, 1.045; g = (a + b) / 2; r = b - a
+    for i in range(4):
+        Z = T(rz=i * pi / 2); h.hop(2 * b - r * 2 + .004, r, .05, GO, '#f0d2b4', Z @ T(0, -g, .76), vat=.014, tho=0)
+        h.hop(2 * b - .09, .03, .41, GO, '#a88468', Z @ T(0, -b + .06, .355), vat=.006, tho=0)                                      # thành hộp
+        h.hop(2 * b - .02, .05, .045, GO, '#d2ad8e', Z @ T(0, -b + .045, .715), vat=.014, tho=0); h.hop(2 * b - .04, .05, .05, GO, '#caa587', Z @ T(0, -b + .05, .345), vat=.016, tho=0)
+        for k in (-1, 0, 1):                                                                                                         # ba ô sơn xanh, hình thoi thếp vàng
+            x = k * .585; h.hop(.5, .02, .235, GO, '#fff0dc', Z @ T(x, -b + .042, .437), vat=.012, tho=0); h.hop(.44, .02, .175, SON, '#1c4a43', Z @ T(x, -b + .035, .467), vat=.004)
+            for q, m, d in ((.062, '#ffd98a', .0), (.036, '#8e2f22', .005)): h.hop(q, .012, q, DONG if d == 0 else SON, m, Z @ T(x, -b + .025 - d, .5545, ry=pi / 4) @ T(0, 0, -q / 2), vat=.004)
+            for u in (-1, 1):
+                h.hop(.026, .012, .026, DONG, '#ffd98a', Z @ T(x + u * .1, -b + .025, .5545, ry=pi / 4) @ T(0, 0, -.013), vat=.003); h.hop(.085, .012, .01, DONG, '#ffd98a', Z @ T(x + u * .165, -b + .025, .5495), vat=.002)
+        for u in (-1, 1): h.hop(.05, .03, .41, GO, '#e2c0a0', Z @ T(u * .2925, -b + .052, .355), vat=.01)
+        C = Z @ T(-g, -g, 0)                                                                                                         # góc: mộng gỗ bịt đồng, chân tiện
+        h.hop(r + .012, r + .012, .056, GO, '#d2ad8e', C @ T(0, 0, .758), vat=.014); h.hop(r - .03, r - .03, .008, DONG, '#ffe2a0', C @ T(0, 0, .811), vat=.004); h.hop(.038, .038, .012, SON, '#8e2f22', C @ T(0, 0, .815, rz=pi / 4), vat=.004)
+        h.hop(.12, .12, .43, GO, '#fff0dc', C @ T(.012, .012, .335), vat=.016); h.tien([(.05, .0), (.058, .015), (.05, .05), (.036, .07), (.042, .17), (.062, .25), (.066, .285), (.048, .31), (.06, .335)], GO, '#caa587', C @ T(.012, .012, 0), n=12); h.tien([(.056, 0), (.062, .02), (.054, .055)], DONG, '#ffe2a0', C @ T(.012, .012, -.001), n=12)
+        for z in (.40, .70): h.hop(.13, .13, .018, DONG, '#ffe2a0', C @ T(.012, .012, z), vat=.005)
+        h.hop(2 * g - .1, .05, .045, GO, '#a88468', Z @ T(0, -g + .012, .16), vat=.012, tho=0)                                       # giằng chân
+    h.hop(2 * a + .05, 2 * a + .05, .02, GO, '#4a3426', T(0, 0, .35), vat=0); h.xong()
 def ban_quet():
     # Bàn quét tài liệu: máy quét, màn hình, chồng giấy
     h = Hinh('BanQuet'); w, d, c = 1.6, .72, .8; h.hop(w, d, .05, GO, '#f0d2b4', T(0, 0, c - .05), vat=.016, tho=0); h.hop(.45, d - .08, c - .05, GO, '#c79f80', T(w / 2 - .26, 0, 0))
@@ -260,7 +279,7 @@ def so_noi(i):
     return dung
 
 DS = {'ThucTapSinh': thuc_tap_sinh, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung, 'MayTinhBang': may_tinh_bang,
-      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
+      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'BanSaBan': ban_sa_ban, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
       **{f'KheDong{i}': khe_dong(i) for i in range(3)}, **{f'ManhDong{i}': manh_dong(i) for i in range(3)}, **{f'SoNoi{i}': so_noi(i) for i in range(3)}}
 
 def chup(ten):

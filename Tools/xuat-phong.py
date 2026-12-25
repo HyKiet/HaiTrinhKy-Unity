@@ -1,5 +1,5 @@
 # Xuất đồ của artist cho Phòng Lưu trữ (ArtSource/*_01/*.blend) sang FBX, ảnh và bảng vật liệu của Unity. Chỉ đọc file .blend, không ghi vào.
-# Chạy: blender -b --factory-startup -P Tools/xuat-phong.py        rồi trong Unity: Hải Trình Ký > Dựng lại cảnh Game
+# Chạy: blender -b --factory-startup -P Tools/xuat-phong.py        rồi trong Unity: Hải Trình Ký > Dựng lại cảnh > Cả game
 import json, os
 import bpy, numpy as np
 from mathutils import Matrix

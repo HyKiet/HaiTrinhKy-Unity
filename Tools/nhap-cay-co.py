@@ -1,7 +1,7 @@
 # Đổi cây, bụi, hoa, đá của gói Stylized Nature MegaKit (Quaternius, CC0) sang quy ước vật liệu của game.
 #   Tải gói Standard (miễn phí) ở https://quaternius.com/packs/stylizednaturemegakit.html rồi giải nén.
 #   blender -b --factory-startup -P Tools/nhap-cay-co.py -- <thư mục gói>
-# Sinh ra Art/Models/ThienNhien/*.fbx (Tan = cây tán rộng, Tron = cây tán tròn, Bui, DaReu) và CoHoa.fbx (cỏ, hoa, dương xỉ để rải hàng nghìn khóm),
+# Sinh ra Art/Models/ThienNhien/*.fbx (Tan = cây tán rộng, Tron = cây tán tròn, Bui, DaReu) và CoHoa.fbx (hoa, dương xỉ để rải hàng nghìn khóm; cỏ do dung-dong-co.py dựng),
 #   Art/Textures/T_{LaTan,LaTron,VoCay,DaReu,CoHoa}.png. Màu lá nằm ở vật liệu trong Unity, màu đỉnh của lá là số liệu như Tools/dung-cay.py.
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -53,21 +53,9 @@ def khom(ten):
     k = Khoi(); ds = doc(ten); z1 = max(d[1][:, 2].max() for d in ds)
     for vl, P, N, U, C in ds: h = vl == 'Flowers'; k.them('CO_HOA', P, np.arange(len(P)).reshape(-1, 3), N * .4 + (0, 0, .9), np.c_[np.clip(P[:, 2] / z1, 0, 1), np.full(len(P), 1. * h), C.mean(1)], np.c_[U[:, 0] * .5 + (.5 if h else 0), U[:, 1]])
     return k
-def co(n, hat, cao, rong, dot, toe=.32):
-    """Khóm cỏ của mình: lá cong, bản rộng dần ở giữa, pháp tuyến hướng lên cho mặt cỏ mịn như ảnh vẽ"""
-    r = np.random.default_rng(hat); k = Khoi(); V, F, C, m = [], [], [], 0
-    for i in range(n):
-        a = i * 2.4 + r.uniform(-.4, .4); xa = .15 * np.sqrt(r.random()); g = np.array([np.cos(a) * xa, np.sin(a) * xa, -.05]); b = a + r.uniform(-.7, .7); h = np.array([np.cos(b), np.sin(b), 0]); ng = np.array([-np.sin(b), np.cos(b), 0]); H = cao * r.uniform(.62, 1.1); T = toe * r.uniform(.5, 1.5); w = rong * r.uniform(.8, 1.2)
-        for j in range(dot + 1):
-            t = j / dot; c = g + h * (T * H * t ** 1.9) + np.array([0, 0, H * (t - .16 * t ** 2.4)]); q = w * (1 - t ** 1.8) * (.72 + .5 * t); s = r.random()
-            if j == dot: V.append(c); C.append((1, i / n, s)); 
-            else: V += [c - ng * q, c + ng * q]; C += [(t, i / n, s)] * 2
-        for j in range(dot - 1): p = m + j * 2; F += [(p, p + 1, p + 3), (p, p + 3, p + 2)]
-        p = m + (dot - 1) * 2; F.append((p, p + 1, p + 2)); m = len(V)
-    k.them('CO_DAY', V, F, np.tile([0, 0, 1.], (len(V), 1)), C); return k
 TN = ART + 'Models/ThienNhien/'
 for i, n in enumerate(('TwistedTree_1', 'TwistedTree_3', 'TwistedTree_5')): k = cay(n, (.66, .66, .47)); xuat(TN + f'CayTan{i + 1}.fbx', {f'CayTan{i + 1}': k})
 for i, n in enumerate(('CommonTree_1', 'CommonTree_3', 'CommonTree_5')): k = cay(n, (1, 1, .82), 'LA_TRON'); xuat(TN + f'CayTron{i + 1}.fbx', {f'CayTron{i + 1}': k})
 k = cay('Bush_Common', (1, 1, .9)); xuat(TN + 'BuiRam.fbx', {'BuiRam': k}); k = cay('Bush_Common_Flowers', (1, 1, .9), 'LA_TRON'); xuat(TN + 'BuiHoa.fbx', {'BuiHoa': k})
 for i in (1, 2, 3): k = cay(f'Rock_Medium_{i}'); xuat(TN + f'DaReu{i}.fbx', {f'DaReu{i}': k})
-xuat(TN + 'CoHoa.fbx', {**{t: k for t, k in (('Co0', co(9, 1, .8, .028, 4)), ('Co1', co(5, 2, .82, .05, 2)), ('Co2', co(3, 3, .8, .1, 1)))}, **{t: khom(n) for t, n in (('HoaCanh', 'Flower_3_Group'), ('HoaChuong', 'Flower_4_Group'), ('HoaDat', 'Clover_2'), ('LaTron', 'Clover_1'), ('DuongXi', 'Fern_1'), ('LaNhon', 'Plant_1'))}})
+xuat(TN + 'CoHoa.fbx', {t: khom(n) for t, n in (('HoaCanh', 'Flower_3_Group'), ('HoaChuong', 'Flower_4_Group'), ('HoaDat', 'Clover_2'), ('LaTron', 'Clover_1'), ('DuongXi', 'Fern_1'), ('LaNhon', 'Plant_1'))})

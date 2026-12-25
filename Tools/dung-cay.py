@@ -23,17 +23,17 @@ def cau_nho(cap):
     return np.array(V), np.array(F)
 CAU = {c: cau_nho(c) for c in (0, 1, 2)}
 
-def cum(k, r, tam, ban, n, co, sac, day_cay, gio, hoa=0, cap=1, slot='LA', phu=1.86):
-    """Một cụm lá: lõi tối đặc ở trong, n mảnh lá chĩa ra quanh mặt cầu dẹt. day_cay = (z thấp, z cao) của cả tán; phu = phủ lá tới đâu (2 = kín cả đáy)."""
-    tam, ban = np.array(tam, float), np.array(ban, float); V, F = CAU[cap]
+def cum(k, r, tam, ban, n, co, sac, day_cay, gio, hoa=0, slot='LA', phu=1.86):
+    """Một cụm lá quanh mặt cầu dẹt: lớp trong là lá to, tối, che kín lòng cụm; lớp ngoài nhiều lá nhỏ hơn, chỗ thò chỗ thụt cho viền tơi. Không có khối đặc ở giữa.
+    n = số mảnh lá lớp ngoài; day_cay = (z thấp, z cao) của cả tán; phu = phủ lá tới đâu (2 = kín cả đáy)."""
+    tam, ban = np.array(tam, float), np.array(ban, float)
     def sang(P, N): t = nhoe(-.75, .95, N[:, 2]); cao = nhoe(*day_cay, P[:, 2]); return np.clip(.62 * t + .38 * cao, 0, 1)
-    P = V * ban * .8 * (1 + .1 * r.standard_normal((len(V), 1))) + tam; N = V / ban; N /= np.linalg.norm(N, axis=1, keepdims=True)
-    s = sang(P, N); k.them(slot, P, F, N, np.c_[s * .55, np.full(len(P), sac), np.full(len(P), gio)], np.full((len(P), 2), .5))
-    i = np.arange(n) + .5; ph = np.arccos(1 - phu * i / n); th = np.pi * (1 + 5 ** .5) * i + r.random() * 6; H = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)] + r.normal(0, .09, (n, 3)); H /= np.linalg.norm(H, axis=1, keepdims=True)
-    for j, h in enumerate(H):
-        c = tam + h * ban * r.uniform(.8, 1.02); nh = h / ban; nh /= np.linalg.norm(nh); huong = nh + r.normal(0, .42, 3); huong /= np.linalg.norm(huong); a = np.cross(huong, r.normal(0, 1, 3)); a /= np.linalg.norm(a); b = np.cross(huong, a)
-        la_hoa = r.random() < hoa and h[2] > -.1; q = co * r.uniform(.8, 1.2) * (.6 if la_hoa else 1); P = np.array([c - a * q - b * q, c + a * q - b * q, c + a * q + b * q, c - a * q + b * q]) + huong * np.array([[-.12], [-.12], [.05], [.05]]) * q
-        s = np.clip(sang(P, np.tile(nh, (4, 1))) + r.normal(0, .06), 0, 1); k.them(slot, P, [(0, 1, 2), (0, 2, 3)], nh + (P - tam) / ban * .35, np.c_[s, np.full(4, 1 if la_hoa else sac), np.full(4, gio)], [(0, 0), (1, 0), (1, 1), (0, 1)])
+    for so, r0, r1, to, dam, nghieng in ((max(5, round(n * .42)), .5, .68, 1.3, .5, .24), (n, .82, 1.07, .92, 1, .46)):
+        i = np.arange(so) + .5; ph = np.arccos(1 - phu * i / so); th = np.pi * (1 + 5 ** .5) * i + r.random() * 6; H = np.c_[np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)] + r.normal(0, .09, (so, 3)); H /= np.linalg.norm(H, axis=1, keepdims=True)
+        for h in H:
+            c = tam + h * ban * r.uniform(r0, r1); nh = h / ban; nh /= np.linalg.norm(nh); huong = nh + r.normal(0, nghieng, 3); huong /= np.linalg.norm(huong); a = np.cross(huong, r.normal(0, 1, 3)); a /= np.linalg.norm(a); b = np.cross(huong, a)
+            la_hoa = dam == 1 and r.random() < hoa and h[2] > -.1; q = co * to * r.uniform(.8, 1.2) * (.65 if la_hoa else 1); P = np.array([c - a * q - b * q, c + a * q - b * q, c + a * q + b * q, c - a * q + b * q]) + huong * np.array([[-.12], [-.12], [.05], [.05]]) * q
+            s = np.clip((sang(P, np.tile(nh, (4, 1))) + r.normal(0, .06)) * dam, 0, 1); k.them(slot, P, [(0, 1, 2), (0, 2, 3)], nh + (P - tam) / ban * .35, np.c_[s, np.full(4, 1 if la_hoa else sac), np.full(4, gio)], [(0, 0), (1, 0), (1, 1), (0, 1)])
 
 def ong(k, diem, bk, m, mau_duoi, mau_tren, r, xoe=0):
     """Thân, cành: ống theo đường cong, gốc xoè rễ"""
@@ -56,16 +56,39 @@ def cay(hat, cum_la, than, goc_chac, r_than, co, n_la, hoa=0, tham=1):
     for _ in range(2): D[1:-1] = (D[:-2] + D[1:-1] * 2 + D[2:]) / 4
     bk = r_than * (1 - .52 * np.linspace(0, 1, n) ** .8); ong(k, D, bk, 9, NAU * .92, NAU2 * .95, r, xoe=goc_chac)
     lo, hi = min(c[2] - c[4] for c in cum_la), max(c[2] + c[4] for c in cum_la)
+    # Rễ bám cát, ngọn tán vươn lệch theo gió. Dùng chung hai vật liệu thân và lá.
+    for theta in np.arange(5)*1.257+r.uniform(0,1):
+        side = np.array([np.cos(theta),np.sin(theta),0])
+        end = side*r.uniform(.68,.98) - [0,0,.14]
+        ong(k,[D[2],side*.33+[0,0,.14],end], [.137,.126,.028],5,NAU2*.72,NAU*.76,r)
     for i, (x, y, z, R, H) in enumerate(cum_la):
-        g = np.array([x, y, z - H * .35]); j = min(n - 1, max(3, int(n * (.42 + .5 * (i % 3) / 2)))); a = D[j]; d = g - a; L = np.linalg.norm(d)
-        if L > .25: ong(k, cong(a, g, (d[0] * .12, d[1] * .12, -L * .14), 6), bk[j] * np.linspace(.68, .22, 6), 6, NAU, NAU2, r)
-        cum(k, r, (x, y, z), (R, R * r.uniform(.88, 1.05), H), int(n_la * (R / 1.2) ** 1.4) + 14, co * (R / 1.2) ** .5, r.uniform(0, .8), (lo, hi), nhoe(0, hi, z) * .9 + .1, hoa)
+        j = min(n-2,max(3,np.searchsorted(D[:,2],z-H*1.6)-1))
+        a = D[j]
+        g = np.array([x,y,z-.15*H])
+        d = g-a
+        lateral = np.array([-d[1],d[0],0])
+        lateral /= max(.25,np.linalg.norm(lateral))
+        branch = cong(a,g,d*[.17,.17,0]+lateral*.19-[0,0,.31],5)
+        ong(k,branch,bk[j]*np.array([.79,.65,.52,.35,.14]),6,NAU*.84,NAU2,r)
+        tone = r.uniform(.03,.73)
+        gust = nhoe(0,hi,z)*.83+.09
+        scale = co*(R/1.2)**.5
+        # Cụm chính hình đĩa rộng, hai cụm phụ thấp hơn ở hai bên.
+        cum(k,r,(x,y,z),(R*1.16,R*1.09,H*.95),int(.74*n_la*R),scale,
+            tone,(lo,hi),gust,hoa*.8)
+        for side in (-1,1):
+            off = lateral*side*.89*R + np.array([.31*R,.07,r.uniform(-.57,-.16)*H])
+            center = np.array([x,y,z])+off
+            fork = cong(branch[2],center,(.06,0,-.26),3)
+            ong(k,fork,[.073,.053,.017],5,NAU,NAU2*.84,r)
+            cum(k,r,center,(R*.76,R*.68,H*.62),24,scale*.8,
+                np.clip(tone+r.uniform(-.21,.21),0,.8),(lo,hi),gust,hoa)
     return k
 
 def cay_nho(hat, n=14):
     """Cây cho sa bàn: cao 1 đơn vị, ba cụm lá, vài chục mặt"""
     r = np.random.default_rng(hat); k = Khoi(); ong(k, cong((0, 0, -.05), (.05, .02, .55), (.08, 0, 0), 4), [.075, .05, .042, .03], 5, NAU, NAU2, r); s = r.uniform(0, .8)
-    for x, y, z, R, H in ((0, .02, .74, .34, .27), (.24, -.08, .52, .25, .19), (-.24, .1, .5, .24, .18)): cum(k, r, (x, y, z), (R, R, H), n, .17, min(.8, s + r.uniform(0, .1)), (.3, 1), 0, cap=1, slot='LA_NHO')
+    for x, y, z, R, H in ((0, .02, .74, .34, .27), (.24, -.08, .52, .25, .19), (-.24, .1, .5, .24, .18)): cum(k, r, (x, y, z), (R, R, H), n, .17, min(.8, s + r.uniform(0, .1)), (.3, 1), 0, slot='LA_NHO')
     return k
 
 def anh_la(n=512):
@@ -78,11 +101,11 @@ def anh_la(n=512):
     gop = lambda a: a.reshape(n, q, n, q).mean((1, 3)); m, a = gop(mau * al), gop(al); m = np.where(a > .01, m / np.maximum(a, .01), .8); return np.clip(np.stack([m, m, m, a], 2)[::-1], 0, 1)
 
 if __name__ == '__main__':
-    ghi_png(ART + 'Textures/T_La.png', anh_la())
+    if "1B" not in sys.argv: ghi_png(ART + 'Textures/T_La.png', anh_la())
     # Cụm: (x, y, cao, rộng, dày). Thân: các điểm gãy từ gốc lên
     # Phong ba: tán xoè rộng như ô, thân cong ngả theo gió
     xuat(ART + 'Models/CayPhongBa.fbx', {'CayPhongBa': cay(11, [(.55, 0, 4.45, 1.3, .92), (2.15, .5, 3.55, 1.05, .7), (-1.15, .95, 3.75, 1.1, .74), (.5, -1.65, 3.4, 1.05, .68), (-1.75, -.75, 2.85, .9, .56), (1.5, 1.85, 2.8, .85, .55)], [(0, 0, -.35), (-.08, 0, .4), (.5, .1, 1.3), (.2, .05, 2.4), (.55, 0, 3.7)], .7, .27, .33, 92)})
     xuat(ART + 'Models/CayPhongBa2.fbx', {'CayPhongBa2': cay(23, [(-1.0, .1, 4.0, 1.2, .88), (.85, -.4, 3.4, 1.1, .72), (-2.45, -.35, 2.95, .95, .6), (.0, 1.45, 2.85, .95, .6), (2.1, .35, 2.4, .75, .5)], [(0, 0, -.35), (.08, 0, .4), (-.65, .05, 1.2), (-.3, .1, 2.2), (-.95, .1, 3.2)], .75, .29, .33, 92)})
     # Bàng vuông: cao hơn, tán xếp tầng, lấm tấm hoa hồng nhạt
     xuat(ART + 'Models/CayBangVuong.fbx', {'CayBangVuong': cay(37, [(.1, .05, 5.65, 1.15, .92), (1.5, .4, 4.65, 1.1, .76), (-1.35, -.45, 4.55, 1.1, .76), (.2, 1.55, 3.95, 1.0, .66), (.1, -1.65, 3.75, 1.0, .68), (2.0, -.9, 3.2, .82, .54), (-1.95, .85, 3.05, .82, .54)], [(0, 0, -.35), (.1, 0, .8), (-.28, .05, 2.0), (.22, 0, 3.3), (.1, .05, 4.9)], .8, .3, .33, 88, hoa=.12)})
-    xuat(ART + 'Models/CayNho.fbx', {'CayNho': cay_nho(3)})     # công trình trồng cây trên sa bàn
+    if "1B" not in sys.argv: xuat(ART + 'Models/CayNho.fbx', {'CayNho': cay_nho(3)})     # công trình trồng cây trên sa bàn

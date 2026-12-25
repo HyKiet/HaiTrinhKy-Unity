@@ -27,12 +27,13 @@ class Hinh:
             n = s.bm.verts.new((M @ v.co) if M else v.co); vs[v] = n
             if xuong:
                 for k, w in ({xuong: 1} if isinstance(xuong, str) else xuong(v.co)).items(): n[s.dw][s._s(s.xuong, k)] = w
+        dao = M is not None and M.determinant() < 0   # ma trận lật gương: đảo chiều mặt, không thì mặt quay vào trong
         for f in b.faces:
-            try: g = s.bm.faces.new([vs[v] for v in f.verts])
+            try: g = s.bm.faces.new([vs[v] for v in (f.verts[:][::-1] if dao else f.verts)])
             except ValueError: continue
             g.material_index = mi; k = s.r.uniform(1 - tran, 1 + tran) * (1.28 if f.index in vien else 1); ax = max(range(3), key=lambda i: abs(f.normal[i])); ngoai = [i for i in range(3) if i != ax]
             vv = tho if tho in ngoai else ngoai[1]; uu = [i for i in ngoai if i != vv][0]
-            for l, m in zip(f.loops, g.loops):
+            for l, m in zip(f.loops[:][::-1] if dao else f.loops, g.loops):
                 q = k * (1 - toi * (1 - (l.vert.co.z - z0) / dz)); m[s.mau] = (*[min(1, c * q) for c in mau], 1)
                 m[s.uv].uv = uv(l.vert.co, f) if uv else (l.vert.co[uu] / cu + du[0], l.vert.co[vv] / cu + du[1])
         b.free()

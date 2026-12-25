@@ -36,10 +36,13 @@ Lần đầu Unity mất nhiều phút để nhập file. Cần có mạng, vì 
 
 ## 3. Chơi thử
 
-1. Trong Unity, ở khung **Project** phía dưới, mở `Assets/HaiTrinhKy/Scenes`, nhấp đúp `Game` (cả game) hoặc `Ch1B_DaoHoangSa` (chỉ Chương 1B).
-2. Bấm nút ▶ ở giữa phía trên. Bấm lại để dừng.
+Trên thanh menu của Unity, chọn **Hải Trình Ký**:
 
-Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở mũi tên, **Cách** để nện vồ và qua lời thoại, giữ **Shift** để ghì cọc khi có sóng lớn, **H** gợi ý, **M** tắt tiếng.
+- **Chơi thử**: vào thẳng một màn hay một hoạt động. Đang chơi mà chọn chỗ khác thì game tự dừng rồi vào chỗ mới. Lưu riêng, không đụng bản lưu thật.
+- **Mở cảnh**: mở cảnh của một màn để nhìn; bấm nút ▶ ở giữa phía trên là chơi đúng màn đó. Bấm lại để dừng.
+- **Góc nhìn các màn**: xem nhanh từng khung cảnh khi chưa chơi.
+
+Phím trong 1B: **W A S D** hoặc nhấp chuột để đi, giữ **chuột phải** để xoay, **E** để làm việc ở vật có viền sáng, **Cách** để nện vồ và qua lời thoại, giữ **Shift** để ghì cọc khi có sóng lớn, **H** gợi ý, **M** tắt tiếng.
 
 Trong Phòng Lưu trữ đi bằng **W A S D** hoặc nhấp chuột, **E** để dùng đồ. Các phần khác chơi bằng chuột; **Cách** để qua lời thoại, **Tab** để mở Sổ Hải Trình, lái ghe bằng **A D**, căng buồm chạy nhanh bằng **W**, thả dây dò bằng **S** (gần rạn thì chuyển sang góc nhìn ngang: **A D** dịch ghe, **S** thả chì, **Cách** về lái ghe khi đã tìm ra luồng sâu).
 
@@ -88,11 +91,13 @@ Sau đó mở Pull Request trên GitHub và nhờ một người khác xem trư�
 | Unity hỏi vào Safe Mode | Code đang lỗi biên dịch. Đọc dòng đỏ trong Console, hoặc nhờ Claude sửa |
 | Unity hỏi "scene(s) have been modified externally" sau khi đổi nhánh | Bấm **Reload** |
 | Claude báo không thấy Editor | Mở project bằng Unity trước, chờ nhập xong |
-| Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh 1B** hoặc **Dựng lại cảnh Game** |
+| Mở cảnh thấy trống hoặc sai | Menu **Hải Trình Ký > Dựng lại cảnh**, chọn đúng màn |
 
 ## Nguồn mô hình cây cỏ
 
 Cây, bụi, hoa, cỏ, đá trên đảo của chương 2 lấy từ gói [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) của Quaternius, giấy phép CC0 (dùng tự do, không bắt buộc ghi nguồn). `Tools/nhap-cay-co.py` đổi sang vật liệu của game.
+
+Hoa đỏ lấy từ gói Lowpoly Environment của Polytope Studio trên Unity Asset Store. Giấy phép Asset Store không cho đăng file gốc ở repo công khai nên thư mục `Assets/Polytope Studio` không có trên GitHub: ai cần thì tự tải gói đó về. Thiếu gói thì game vẫn chạy, chỉ không có hoa đỏ.
 
 ## Nguồn bản đồ
 

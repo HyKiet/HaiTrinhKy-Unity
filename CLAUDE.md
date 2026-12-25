@@ -18,7 +18,8 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | --- | --- |
 | `Assets/HaiTrinhKy/` | Toàn bộ code và nội dung game |
 | `…/Scripts/Ch1B/IslandState.cs` | Luật chơi 1B, không phụ thuộc cảnh 3D nên test được |
-| `…/Scripts/Ch1B/IslandGame.cs` | Nối luật chơi 1B với cảnh và giao diện |
+| `…/Scripts/Ch1B/IslandGame*.cs` | Nối luật chơi 1B với cảnh và giao diện: `.Dung` dựng miếu, bia, trồng cây, đóng cọc có hoạt cảnh; `.Roi` lên ghe và về sa bàn |
+| `…/Scripts/Ch1B/DoiTruong.cs`, `Chung/DangLam.cs` | Chánh đội trưởng đi cùng và làm cùng người chơi; các dáng làm việc (đào, khiêng, trát, giữ cọc) dùng chung cho mọi nhân vật có xương |
 | `…/Scripts/Khung/` | Điều phối cả game (`Game`), hộp thoại, tiến độ, bản lưu, nhật ký thực nghiệm |
 | `…/Scripts/Chuong/` | Từng hoạt động, mỗi lớp một `HoatDong`. Thêm hoạt động: thêm lớp và một dòng ở `Game.TaoHoatDong` |
 | `…/Scripts/TroChoi/`, `SanKhau/` | Luật chơi dùng lại (ghép ô, đối đáp, giữ nhịp); cảnh 3D, máy quay, ánh sáng từng cảnh |
@@ -27,23 +28,34 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
 | `…/Data/loi-choi-moi.json` | Lối chơi mới (GDD mục 17), gộp đè lên `Data/Web` lúc chạy. Đổi thứ tự hoạt động, thêm chữ mới ở đây |
 | `…/Scripts/Chuong/PhongKyUc.cs`, `SanKhau/PhongLuuTru.cs`, `Editor/PhongBuilder.cs` | Hoạt động trong Phòng Lưu trữ; máy quay và đèn của phòng; xếp đồ vào phòng |
-| `…/Scripts/Chuong/Chuong2*.cs`, `SanKhau/DaoTram.cs`, `DongCo.cs`, `Editor/DaoBuilder.cs` | Chương 2 trên đảo đi lại được: từng hoạt động; trời, gió, đi bộ, máy quay của đảo; rải cỏ hoa; xếp đảo vào cảnh |
+| `…/Scripts/Chuong/Chuong2*.cs`, `SanKhau/DaoTram.cs`, `Editor/DaoBuilder.cs` | Chương 2 trên đảo đi lại được: từng hoạt động; trời, gió, đi bộ, máy quay của đảo; xếp đảo vào cảnh |
+| `…/Scripts/Chuong/HaiTrinh.cs`, `HaiTrinh.Bien.cs`, `SanKhau/CanhThuyen.cs`, `LuotMay.cs`, `TroChoi/HangPhim.cs` | Hải trình chương 1: luật và chữ từng chặng; biển, trời, máy quay; sân khấu trên sàn ghe (rương, trải hải đồ, trang ghi chép bay ra); nối hai góc máy bằng cú lướt; hàng phím nhỏ ở đáy màn hình |
+| `…/SanKhau/MatCat.cs`, `Shaders/HTKCat.hlsl`, `HTKDayCat.shader`, `HTKMatCat.shader` | Biển cắt đứng nhìn chéo ở cảnh dò luồng và đo rạn, luật ở `TroChoi/ThaDo.cs`. `MatCat.SoMau` phải bằng cỡ mảng `_MCSauDay` trong shader |
+| `…/SanKhau/DongCo.cs`, `Shaders/HTKCoDay.shader`, `XemDongCo.cs` | Cỏ hoa rải bằng GPU, chung cho đảo 1B và chương 2; ba mức chi tiết chung một bộ cánh nên đổi mức không thấy nhảy. Khóm cỏ và mặt nạ 1B do `Tools/dung-dong-co.py` sinh |
+| `…/SanKhau/SanKhau.cs`: `CacKhi`, `DoiKhi` | Trời của từng cảnh, chuyển dần sang nhau. Sa bàn phải cùng trời với cảnh sắp vào: khai ở `HoatDong.TroiSaBan` |
+| `…/SanKhau/VienSang.cs`, `Shaders/Resources/HTKVien.shader` | Viền sáng quanh vật có việc cần làm. Mỗi `Diem` phải có `vien`; không vẽ vòng tròn hay mũi tên dưới chân vật nữa |
+| `…/SanKhau/MoKyUc.cs`, `SongPhu.cs`, `Khung/Game.KyUc.cs` | Chuyển cảnh có hình: sổ tự mở rồi nước dâng ngập phòng (bước vào ký ức), sóng phủ rồi rút (ra biển, về phòng, sang 1B và ngược lại). Chương 2 dùng trang đêm bão (`TrangBao`) |
+| `…/Khung/KhungPhim.cs`, `SanKhau/MatDien.cs`, `SoSang.cs`, `Shaders/HTKMuaKinh.shader` | Đoạn phim ngắn nối cảnh: khung phim (phụ đề, bấm để xem nhanh), đường máy quay `MocMay`; các đoạn trong phòng (vào phòng, mất điện, ánh sáng sổ tụ vào la bàn, có điện lại). Thêm phim: gọi `Game.Phim`. Không cắt cảnh đột ngột: dùng `Game.HoaCanh` để tan cảnh này vào cảnh kia |
+| `…/SanKhau/SanKhau.LaBan.cs`, `Shaders/HTKSaBanBien.shader` | Sa bàn mở ra từ la bàn (hải đồ giấy loang thành biển) và khép lại |
+| `…/Chuong/ToanDo1838.cs`, `SanKhau/BuiVang.cs`, `SoHien.cs` | Cảnh trải Đại Nam Nhất Thống Toàn Đồ trên ghe với Cai thuyền; bụi vàng và nét mực hiện dần |
+| `…/Shaders/HTKNuoc.hlsl` | Mặt nước chung của mọi biển, trừ sa bàn. `SONG_LON` ở đây và `SanKhau/SongBien.cs` phải trùng số, để thuyền nhấp nhô đúng mặt nước |
+| `…/Editor/DaoBienBuilder.cs`, `Data/dao-bien-cho.json` | Hai hòn đảo và cồn cát ở chặng 3; chỗ cây đá do `Tools/dung-dao-bien.py` sinh |
 | `…/Data/hang-muc.json` | 48 hạng mục của chị Linh. Menu `Hải Trình Ký > Kiểm tra model của artist` báo cái nào đã thay |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
-| `…/Editor/GameBuilder.cs`, `IslandBuilder.cs` | Sinh cảnh Game; sinh cảnh 1B, vật liệu, prefab |
+| `…/Editor/GameBuilder.cs`, `CanhMan.cs`, `IslandBuilder.cs` | Sinh cảnh Game; cảnh riêng từng màn và menu mở cảnh, góc nhìn; sinh cảnh 1B, vật liệu, prefab |
 | `…/HUONG-DAN-ARTIST.md` | **Phong cách chung** của game (stylized vẽ tay, tô bóng kiểu anime): đọc trước khi làm hình. Cách thay model, quy ước xương và vật liệu |
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
 | `…/Data/sa-ban.json` | Chỗ đứng của đảo và công trình trên sa bàn, do `Tools/dung-sa-ban.py` sinh từ bản đồ thật, gộp đè lên `Data/Web`. Không sửa tay |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860, `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `dung-dao-tram.py` dựng đảo chương 2 (đất, mặt nạ cỏ, chỗ cây đá), `nhap-cay-co.py` đổi gói cây CC0 của Quaternius sang vật liệu của game, `dung-do-tram.py` và `dung-ky-thuat-vien.py` dựng đồ và NPC chương 2, `dung-troi.py` vẽ mây, `ve-son.py` vẽ texture nét cọ. Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng của chị Linh, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860, `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `dung-dao-tram.py` dựng đảo chương 2 (đất, mặt nạ cỏ, chỗ cây đá), `nhap-cay-co.py` đổi gói cây CC0 của Quaternius sang vật liệu của game, `dung-do-tram.py` và `dung-ky-thuat-vien.py` dựng đồ và NPC chương 2, `dung-troi.py` vẽ mây, `ve-son.py` vẽ texture nét cọ, `ve-song.py` vẽ ảnh sóng, `dung-dao-bien.py` dựng đảo chặng 3, `dung-do-ghe.py` dựng rương, hải đồ và trang ghi chép trên ghe, `dung-dong-co.py` dựng khóm cỏ, `dung-so-mo.py` cắt cuốn sổ mở được và vẽ trang tranh, `dung-mieu.py` dựng miếu, bình phong, bia, cọc mốc, cây con (tô bóng khuất bằng `to_ao.py`), `dung-toan-do.py` vẽ Toàn Đồ (nét vẽ trên giấy cũ: `giay.py`). Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 
 Điều khiển Editor bằng Unity CLI (skill `unity:unity-cli`), Editor phải đang mở project. Không cài Unity MCP.
 
 - Kiểm tra: `/kiem-tra`. Build: `/build-windows`.
-- Chơi thử từ giữa game: menu `Hải Trình Ký > Chơi thử`, hoặc `HaiTrinhKy.exe -vao ch2` (nhận cả id hoạt động như `ch2.storm`). Lưu riêng, không gửi nhật ký.
-- Dựng lại cảnh: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh 1B"` (hoặc `cảnh Game`)
+- Chơi thử từ giữa game: menu `Hải Trình Ký > Chơi thử` (từng màn, từng hoạt động; thêm hoạt động thì thêm dòng ở `Editor/ChoiThu.cs`), hoặc `HaiTrinhKy.exe -vao ch2` (nhận cả id hoạt động như `ch2.storm`). Lưu riêng, không gửi nhật ký.
+- Dựng lại cảnh: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh/Cả game (nhanh, không nhập lại FBX và ảnh)"` (hoặc tên màn, xem `Editor/CanhMan.cs`). Bản build chỉ dùng `Game` và 1B; cảnh riêng của từng màn để chơi thử và xem bố cục, đổi builder thì dựng lại cả hai
 - Tìm lệnh khác: `unity command --query <từ khóa>`; xem tham số: `unity command <lệnh> --help`
 
 ## Quy tắc
@@ -72,6 +84,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 
 - Editor không ở phía trước thì Play đứng ở khung hình 1. `/kiem-tra` đã lo việc này. Tự Play thì chạy trước `unity command editor set_auto_tick` và `unity command editor.playmode set_run_in_background`, xác nhận `Time.frameCount` có tăng, xong thì chạy lại cả hai với `--enabled false`.
 - Đổi nhánh hay `git restore` làm đổi file cảnh đang mở thì Unity hiện hộp thoại "modified externally" và chặn mọi lệnh `unity command` (mã thoát 18). Nhờ người dùng bấm **Reload** trong Unity.
+- Chơi thử bằng lệnh mà nhảy thẳng tới một hoạt động sẽ ghi đè bản lưu chơi tự do của máy. Đặt `PhienChoi.ThuMucThu` trước (menu Chơi thử và bot đã tự lo).
 - Painter2D: `ClosePath()` sau đường cong vẽ thêm tia về góc (0, 0). Kéo `LineTo` về điểm đầu, như trong `Net.cs`.
 - Lệnh thêm package có thể báo mất kết nối dù đã cài xong, do Editor nạp lại script. Đọc `Packages/manifest.json` và `packages-lock.json` trước khi chạy lại.
 

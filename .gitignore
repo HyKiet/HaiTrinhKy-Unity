@@ -33,3 +33,9 @@ __pycache__/
 
 # Khóa Supabase của buổi thực nghiệm
 /Assets/StreamingAssets/supabase.json*
+
+# Gói Asset Store và lưới trộn từ gói: giấy phép không cho đăng công khai
+/Assets/Polytope Studio/
+/Assets/Polytope Studio.meta
+/Assets/HaiTrinhKy/Art/Nature/
+/Assets/HaiTrinhKy/Art/Nature.meta

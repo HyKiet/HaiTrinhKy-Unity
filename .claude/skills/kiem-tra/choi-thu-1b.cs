@@ -27,7 +27,7 @@ void Bam(string chu)
 IEnumerator Cho(System.Func<bool> xong, float toiDa, string viec)
 {
     float t = Time.time;
-    while (!xong() && Time.time - t < toiDa) yield return null;
+    while (!xong() && Time.time - t < toiDa) { if (g.ChoNhip) g.BamNhip(); yield return null; }
     if (!xong()) Can(false, "quá giờ: " + viec);
 }
 IEnumerator Thoai() { for (int n = 0; ui.Talking && n < 20; n++) { ui.TalkNext(); yield return null; yield return null; } }
@@ -42,11 +42,11 @@ IEnumerator Bot()
 {
     yield return Cho(() => ui.Talking, 8, "lời mở đầu"); yield return Thoai();
     yield return Toi("captain"); yield return null; Chup("1_nhan_lenh"); yield return Thoai();
-    Can(g.State.Ordered, "nhận chỉ dụ");
+    Can(g.State.Ordered && g.doiTruong.Theo, "nhận chỉ dụ, Chánh đội trưởng đi cùng");
 
     foreach (var id in new[] { "mieu", "bia" })
     {
-        yield return Toi(id); yield return Cho(() => Nut("Ghi vào Sổ Hải Trình") != null, 10, "trang ghi " + id);
+        yield return Toi(id); yield return Cho(() => Nut("Ghi vào Sổ Hải Trình") != null, 70, "trang ghi " + id);
         Bam("Ghi vào Sổ Hải Trình"); yield return null; Can(g.State.Recorded.Contains(id), "dựng và ghi " + id);
     }
     Chup("2_mieu_bia");
@@ -74,10 +74,10 @@ IEnumerator Bot()
     Can(g.State.Aground, "thiếu cây thì tàu mắc cạn"); Chup("5_mac_can"); yield return new WaitForSeconds(.3f);
     Bam("Quay lại trồng cây"); yield return Cho(() => !g.Busy, 5, "trở lại đảo");
 
-    for (int i = 1; i <= g.State.TreesNeeded; i++) { yield return Toi("cay:" + i); yield return Cho(() => g.State.Trees.Contains(i) && !g.Busy, 8, "trồng cây " + i); }
+    for (int i = 1; i <= g.State.TreesNeeded; i++) { yield return Toi("cay:" + i); yield return Cho(() => g.State.Trees.Contains(i) && !g.Busy, 14, "trồng cây " + i); }
     yield return DongHet(); Can(g.State.AllDone, "trồng đủ cây"); yield return Cho(() => ui.Talking, 5, "lời kết"); yield return Thoai();
 
-    yield return Toi("ghebau"); yield return Cho(() => Nut(HTK.CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu") != null, 60, "màn kết"); yield return new WaitForSeconds(.5f);
+    yield return Toi("ghebau"); yield return Cho(() => Nut(HTK.CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu") != null, 90, "màn kết"); Can(g.caiThuyen.transform.IsChildOf(g.boats[0].transform) && g.player.transform.IsChildOf(g.boats[0].transform), "cai thuyền và người chơi cùng ở trên ghe"); yield return new WaitForSeconds(.5f);
     Chup("6_ket"); yield return new WaitForSeconds(.5f);
     Application.logMessageReceived -= nghe; Time.timeScale = 1;
     Debug.Log("[BOT] KET QUA 1B: " + (hong == 0 ? "DAT" : "HONG"));

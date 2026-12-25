@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: T_NetSon
+    second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: VC
     second: {fileID: 2100000, guid: 539725fd61b91b9438c99c1c0cdc8f95, type: 2}
   materials:

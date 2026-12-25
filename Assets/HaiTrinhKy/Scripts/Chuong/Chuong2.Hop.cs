@@ -13,7 +13,7 @@ namespace HTK
         static J D => ND.G["ch2"]; static J H => T["hop"]; static J S => T["sua"]; enum B { Xep, Dong, Sua, TinDon } B b; readonly Dictionary<string, int> cho = new(); readonly Dictionary<string, Transform> vat = new(); DoiDap dap; bool sang, daNhac, ranh; Transform hop, nap; VisualElement khung; readonly HashSet<string> daSua = new(); float suaLuc = -9, dongLuc = -9; string dangSua;
         static readonly Dictionary<string, string> Mau3D = new() { ["chau-ban"] = "MonChauBan", ["nghi-dinh"] = "MonNghiDinh", ["so-truc"] = "MonSoTruc", ["toan-do"] = "MonToanDo", ["den-bao"] = "MonDenBao", ["ao-mua"] = "MonAoMua", ["am-tra"] = "MonAmTra" };
         static readonly Quaternion CotNga = Quaternion.Euler(21, 0, 26), ApNga = Quaternion.Euler(0, 0, 38);
-        int Cot => D["BOX_COLS"].I; int Hang => D["BOX_ROWS"].I; public override San San => b == B.TinDon ? San.Ban : San.TramBao; public override string Khi => "ngayTram"; public override string PhimNho => b == B.TinDon ? null : base.PhimNho;
+        int Cot => D["BOX_COLS"].I; int Hang => D["BOX_ROWS"].I; public override San San => b == B.TinDon ? San.Ban : San.TramBao; public override string Khi => "ngayTram"; public override (string, string, string)? TroiSaBan => ("ch2nang", "ch2nang", null); public override string PhimNho => b == B.TinDon ? null : base.PhimNho;
         static J Mon(string id) => D["BOX_ITEMS"].First(x => x["id"].S == id); int Giay => cho.Keys.Count(x => Mon(x)["evidence"].B); int Dung => cho.Keys.Sum(x => Mon(x)["w"].I);
 
         // ---------- 1939: xếp hộp ----------
@@ -25,8 +25,8 @@ namespace HTK
         }
         void XepMon()
         {
-            Buoc = Giay >= 4 ? H["dongHop"].S : string.Format(H["viec"].S, Giay); var ds = new List<Diem>(); foreach (var m in D["BOX_ITEMS"]) { var id = m["id"].S; if (cho.ContainsKey(id)) continue; bool chi = sang && m["evidence"].B; var v = Web.T3(vat[id].position); ds.Add(new Diem { id = id, nhan = m["label"].S, cho = v, cao = 1.1f, r = .62f, gan = !chi, xa = chi, chinh = chi, lam = () => Cat(id) }); }
-            ds.Add(new Diem { id = "hop", nhan = H[cho.Count == 0 ? "ten" : "nhat"].S, cho = Web.T3(hop.position), cao = 1.3f, r = 1, gan = Giay < 4 && cho.Count > 0, xa = Giay >= 4 || cho.Count == 0, chinh = Giay >= 4, mau = Web.Mau("#8dffb0"), lam = DongNap }); sk.XepDiem(ds);
+            Buoc = Giay >= 4 ? H["dongHop"].S : string.Format(H["viec"].S, Giay); var ds = new List<Diem>(); foreach (var m in D["BOX_ITEMS"]) { var id = m["id"].S; if (cho.ContainsKey(id)) continue; bool chi = sang && m["evidence"].B; var v = Web.T3(vat[id].position); ds.Add(new Diem { id = id, nhan = m["label"].S, cho = v, cao = 1.1f, r = .62f, gan = !chi, xa = chi, chinh = chi, lam = () => Cat(id), vien = VienSang.Vat(vat[id]) }); }
+            ds.Add(new Diem { id = "hop", nhan = H[cho.Count == 0 ? "ten" : "nhat"].S, cho = Web.T3(hop.position), cao = 1.3f, r = 1, gan = Giay < 4 && cho.Count > 0, xa = Giay >= 4 || cho.Count == 0, chinh = Giay >= 4, lam = DongNap, vien = VienSang.Vat(hop) }); sk.XepDiem(ds);
         }
         /// <summary>Hộp thu nhỏ ở mép phải: thấy còn mấy ô, nhấp vào món thì lấy ra</summary>
         void VeHop(string loi)
@@ -60,7 +60,7 @@ namespace HTK
             dao.DatNguoi(-4.4f, 3.2f, 320); dao.DatBan(-6, 1.9f, 130); dao.Bay(Duong(7, 46, (new(-30, 11, 14), new(-12, 6, -10)), (new(-14, 7, 15), new(-9, 5, -8)), (new(-2.2f, 4.2f, 8.2f), new(-5.4f, 3.4f, 1)))); VeViecSua(); Hen(1.2f, () => Noi(ND.CacCau(S["mo"]), () => Xem(.6f, () => { ranh = true; DiLai(true); XepCho(); })));
         }
         void VeViecSua() => Viec = S["cho"].Select(x => (string.Format(S["nhan"].S, x["ten"].S), daSua.Contains(x["id"].S))).ToList();
-        void XepCho() => sk.XepDiem(S["cho"].Where(x => !daSua.Contains(x["id"].S)).Select(x => { var c = x; var v = Web.T3(c["cho"][0].F, 0, c["cho"][2].F); return new Diem { id = c["id"].S, nhan = string.Format(S["nhan"].S, c["ten"].S), cho = new(c["cho"][0].F, dao.DoCao(v), c["cho"][2].F), cao = c["cao"].F, r = c["r"].F, chinh = sang, xa = true, lam = () => Sua(c) }; }));
+        void XepCho() => sk.XepDiem(S["cho"].Where(x => !daSua.Contains(x["id"].S)).Select(x => { var c = x; var v = Web.T3(c["cho"][0].F, 0, c["cho"][2].F); return new Diem { id = c["id"].S, nhan = string.Format(S["nhan"].S, c["ten"].S), cho = new(c["cho"][0].F, dao.DoCao(v), c["cho"][2].F), cao = c["cao"].F, r = c["r"].F, chinh = sang, xa = true, lam = () => Sua(c), vien = VienSang.Vat(tram[c["vat"].S], c["vat"].S == "ChenGio" ? tram["ChongChong"] : null) }; }));
         void Sua(J c)
         {
             if (!ranh || b != B.Sua) return; ranh = false; sk.XepDiem(Array.Empty<Diem>()); phim = ""; moNha = c["id"].S == "khi-ap"; var n = c["nhin"]; var toi = new Vector3(n[0].F, n[1].F, n[2].F); float xa = n[3].F * .62f;

@@ -18,8 +18,8 @@ namespace HTK
         {
             hudTrai = U.O(lopHud, "hud-trai"); U.L(hudTrai, "hud-ten b", "HẢI TRÌNH KÝ"); var hc = U.O(hudTrai, "hang"); U.O(hc, "hud-vach"); chuong = U.L(hc, "hud-chuong lora", ""); U.O(hc, "hud-vach");
             hudGiua = U.O(lopHud, "hud-giua"); viecTen = U.L(hudGiua, "hud-viec-ten lora", ""); viecChu = U.L(hudGiua, "hud-viec b", "");
-            hudPhai = U.O(lopHud, "hud-phai"); hudPhai.RegisterCallback<ClickEvent>(_ => MoSo()); var sach = U.O(hudPhai, "hud-sach"); sach.generateVisualContent += c => Net.Ve(c.painter2D, SACH, Matrix4x4.Scale(Vector3.one * (sach.contentRect.width / 32)), null, "#ffe7b8", 2); var a = U.O(hudPhai, ""); U.L(a, "hud-so-ten lora", "Sổ Hải Trình"); var h = U.O(a, "hang giua"); for (int i = 0; i < 3; i++) so[i] = U.L(h, "hud-so b", "?");
-            var b = U.O(hudPhai, "hud-exp"); exp = U.L(b, "b", "0 EXP"); U.L(b, "phim", "Tab");
+            hudPhai = U.O(lopHud, "hud-phai"); hudPhai.RegisterCallback<ClickEvent>(_ => MoSo()); var sach = U.O(hudPhai, "hud-sach"); sach.generateVisualContent += c => Net.Ve(c.painter2D, SACH, Matrix4x4.Scale(Vector3.one * (sach.contentRect.width / 32)), null, "#ffe7b8", 2); var a = U.O(hudPhai, "hud-chi-tiet"); U.L(a, "hud-so-ten lora", "Sổ Hải Trình"); var h = U.O(a, "hang giua"); for (int i = 0; i < 3; i++) so[i] = U.L(h, "hud-so b", "?");
+            var b = U.O(hudPhai, "hud-exp"); exp = U.L(b, "b hud-chi-tiet", "0 EXP"); U.L(b, "phim", "Tab");
             thuong = U.O(lopHud, "thuong"); thuong.pickingMode = PickingMode.Ignore; viec = U.O(lopHud, "giay viec-can hide"); bao = U.L(lopHud, "bao hide", "");
             haiAu = U.O(lopHud, "hai-au hide"); phimNho = U.O(lopHud, "phim-nho hide"); phimNho.pickingMode = PickingMode.Ignore;
         }
@@ -38,13 +38,13 @@ namespace HTK
         void KhungHud()
         {
             bool co = choi && (lopTrang.childCount == 0 || chonMan == td.man) && !(Hd?.AnHud ?? false) && che.resolvedStyle.opacity < .99f && !DangVao;
-            U.Hien(hudTrai, co); U.Hien(hudGiua, co); U.Hien(hudPhai, co); U.Hien(haiAu, false);
+            U.Hien(hudTrai, co && !(Hd?.HudBien ?? false)); U.Hien(hudGiua, co); U.Hien(hudPhai, co); U.Hien(haiAu, false);
             if (co)
             {
                 var m = ND.Man(td.man); chuong.text = ND.TenManh(td.man); var nhac = LoiNhac(); viecChu.text = nhac; var ten = Hd?.def["title"].S; viecTen.text = ten != null && ten != nhac ? ten : m["title"].S; exp.text = td.exp + " EXP";
                 int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; }
             }
-            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); lopHud.EnableInClassList("hud-gon", Hd?.HudGon ?? false); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B);
+            lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); bool tau = Hd?.HudBien ?? false; lopHud.EnableInClassList("hud-bien", tau); lopHud.EnableInClassList("hud-gon", tau || (Hd?.HudGon ?? false)); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B);
             U.Hien(bao, co && bao.text != "" && Time.unscaledTime - baoLuc < 6);
             bool can = co && Hd != null && Hd.CanCanh; KhungPhim(co ? Hd?.PhimNho : null); U.Hien(viec, can && Hd.Viec != null && !Thoai.Dang);
             if (can && Hd.Viec != null)

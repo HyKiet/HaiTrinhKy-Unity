@@ -1,3 +1,4 @@
+@import url("HaiTrinh.uss");
 /* Màu theo HTK-Dinh-huong-my-thuat: giấy #FCF4E4, mực #302C32, son #94382B, biển #244B52, nắng #F4CB92 */
 .root { flex-grow: 1; color: #302C32; font-size: 24px; -unity-font-definition: url("../Fonts/BeVietnamPro-Regular.ttf"); }
 .b { -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); }
@@ -17,7 +18,9 @@
 
 .tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .tag { position: absolute; translate: -50% -100%; background-color: rgba(34,39,51,0.84); color: #FCF4E4; padding: 6px 16px; border-radius: 8px; font-size: 21px; border-width: 1px; border-color: rgba(244,203,146,0.55); }
-.tag-near { background-color: #94382B; border-color: #F4CB92; font-size: 23px; }
+.tag { flex-direction: row; align-items: center; }
+.tag-near { padding: 7px 20px 7px 8px; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 30px; color: #fff4d4; font-size: 24px; }
+.tag-phim { width: 44px; height: 44px; margin-right: 12px; font-size: 27px; -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0; }
 
 .toasts { position: absolute; top: 118px; align-self: center; align-items: center; }
 .toast { background-color: rgba(34,39,51,0.9); color: #FCF4E4; padding: 12px 28px; border-radius: 10px; margin-bottom: 8px; max-width: 900px; font-size: 23px; }
@@ -73,3 +76,15 @@
 .gull { position: absolute; left: 36px; bottom: 34px; flex-direction: row; align-items: flex-end; max-width: 660px; }
 .gull-img { width: 116px; height: 116px; flex-shrink: 0; }
 .gull-text { font-size: 22px; padding: 18px 28px; flex-shrink: 1; }
+
+/* Hai người cùng làm: câu nói tự tắt và nhịp "Hò… dô!" */
+.cau { position: absolute; bottom: 54px; align-self: center; max-width: 1120px; padding: 12px 34px 15px 34px; background-color: rgba(18,34,44,0.82); border-radius: 14px; border-left-width: 5px; border-color: #e9bd64; }
+.cau-cao { bottom: 330px; }
+.cau-ten { font-size: 20px; color: #f1c878; margin-bottom: 2px; }
+.cau-chu { font-size: 26px; color: #FCF4E4; }
+.nhip { position: absolute; bottom: 176px; align-self: center; align-items: center; }
+.nhip-hang { flex-direction: row; align-items: center; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 34px; padding: 8px 28px 8px 10px; }
+.nhip-phim { font-size: 22px; color: #20312f; background-color: #ffe7ae; border-width: 2px 2px 5px 2px; border-color: #c98f3a; border-radius: 22px; padding: 7px 20px; margin-right: 16px; }
+.nhip-chu { font-size: 30px; color: #fff4d4; }
+.nhip-ray { width: 230px; height: 6px; margin-top: 9px; border-radius: 3px; background-color: rgba(9,36,46,0.55); }
+.nhip-thanh { height: 6px; border-radius: 3px; background-color: #f1c878; }

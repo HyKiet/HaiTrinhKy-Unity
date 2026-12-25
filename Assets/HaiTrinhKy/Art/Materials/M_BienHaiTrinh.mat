@@ -23,15 +23,26 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _Song:
+        m_Texture: {fileID: 2800000, guid: cdcd329616f21014ea46fc4a097d6ec5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Strokes:
         m_Texture: {fileID: 2800000, guid: 5db6a584b6ce46145b566cb27f4a37c6, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _BienDo: 1
+    - _Trong: 3
     m_Colors:
+    - _Anh: {r: 0.95, g: 0.62, b: 0.54999995, a: 1}
     - _Boat: {r: 0, g: 0, b: 0, a: 0}
     - _Deep: {r: 0.024, g: 0.21999997, b: 0.40999997, a: 1}
+    - _Dinh: {r: 0.24999997, g: 0.45, b: 0.65, a: 1}
+    - _Foam: {r: 0.95, g: 0.97999996, b: 1, a: 1}
     - _Haze: {r: 1, g: 0.93, b: 0.76, a: 1}
+    - _Mid: {r: 0.04, g: 0.29999998, b: 0.37999994, a: 1}
+    - _Shallow: {r: 0.19999996, g: 0.68, b: 0.65999997, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

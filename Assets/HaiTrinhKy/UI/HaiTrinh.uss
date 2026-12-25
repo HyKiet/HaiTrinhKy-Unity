@@ -1,0 +1,80 @@
+/* Hải Trình Ký — vật liệu chung của Game và đảo Hoàng Sa.
+   Các góc và mép khuyết giữ nguyên tỉ lệ khi thay chiều rộng khung. */
+.root .bang, .root .thoai, .root .to-lon, .root .giay, .root .sheet,
+.root .talk-box, .root .hammer, .root .ve, .root .hs-the, .root .ghep-ban {
+    background-image: url("HaiDo.png");
+    -unity-slice-left: 122; -unity-slice-right: 168;
+    -unity-slice-top: 94; -unity-slice-bottom: 164; -unity-slice-scale: 0.68px;
+    color: #322618;
+}
+.root .hs-the, .root .ve, .root .ghep-ban {
+    background-color: transparent; border-width: 0; border-radius: 0;
+}
+.root .the-dap, .root .the-o, .root .thuong-o, .root .hop-mon, .root .ghep-the,
+.root .mon, .root .bao, .root .gull-text, .root .tide, .root .tu-con-so, .root .viec-o {
+    background-image: url("Phieu.png"); background-color: transparent;
+    -unity-slice-left: 65; -unity-slice-right: 73;
+    -unity-slice-top: 64; -unity-slice-bottom: 62; -unity-slice-scale: 0.58px;
+    border-radius: 0; border-width: 0;
+}
+.root .nut, .root .thoai-ten, .root .bao-buoc-o.dang, .root .btn,
+.root .ghep-toando .ghep-the.chon {
+    background-image: url("SonDo.png"); background-color: transparent; border-width: 0; border-radius: 0;
+    -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 22; -unity-slice-bottom: 22; -unity-slice-scale: 0.56px;
+    color: #fff4d4;
+}
+.root .hud-phai, .root .phim-nho, .root .hop-dao, .root .dao-lam, .root .bao-nhan,
+.root .hud-toi .hud-giua, .root .tu-dem, .root .tu-nhan,
+.root .ghep-toando .ghep-khay, .root .nut-loai, .root .lo-muc, .root .keys, .root .caption,
+.root .toast, .root .tag, .root .hs-dau, .root .the-khoa {
+    background-image: url("VaiBuom.png"); background-color: transparent;
+    -unity-slice-left: 54; -unity-slice-right: 54; -unity-slice-top: 45; -unity-slice-bottom: 45; -unity-slice-scale: 0.48px;
+    border-radius: 0; border-width: 0;
+}
+.root .hud-giua, .root .quest, .root .tieu-phu {
+    background-image: url("Lenh.png"); background-color: transparent;
+    border-width: 0; border-radius: 0; padding: 14px 36px 14px 65px;
+    -unity-slice-left: 108; -unity-slice-right: 71; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.7px;
+    color: #233f40;
+}
+.root .nut-ma, .root .nut-nhe, .root .btn-soft, .root .chip {
+    background-image: none; color: #20484a; background-color: #fff6df;
+    border-width: 1px 1px 3px; border-color: #967242; border-radius: 2px;
+    -unity-background-image-tint-color: white;
+}
+.root .nut-ma:hover, .root .nut-nhe:hover, .root .btn-soft:hover, .root .chip:hover { background-color: #ffdfa1; }
+.root .btn:hover, .root .nut-loai:hover, .root .lo-muc:hover { -unity-background-image-tint-color: #ffdcac; }
+.root .btn-soft:active, .root .chip.chip-on { color: #fff6df; background-color: #903422; }
+.root .tag { padding: 10px 18px; -unity-slice-scale: 0.32px; }
+.root .tag.tag-near { padding: 7px 20px 7px 8px; background-image: none; background-color: rgba(9,36,46,0.88); border-width: 2px; border-radius: 30px; }
+.root .keys { color: #ffedce; }
+.root .quest-text, .root .title, .root .cv-ten, .root .so-ten, .root .the-mo-ten, .root .the-dap-nhan { color: #154c51; }
+.root .talk-name, .root .quest-step { color: #902f1d; }
+.root .ghep-o, .root .slot, .root .bar, .root .bang-chuyen { border-radius: 2px; }
+.root .ghep-the, .root .mon { padding: 14px 22px; }
+.root .ghep-the.chon, .root .ghep-the.ghep-sang, .root .the-dap.ghep-sang { -unity-background-image-tint-color: #ffda8e; }
+.root .ghep-the:hover, .root .viec-o:hover, .root .mon:hover { -unity-background-image-tint-color: #ffe4ab; }
+.root .tieu-phu { letter-spacing: 3px; margin-bottom: 6px; }
+.root .tieu-loi, .root .tieu-muc { text-shadow: 0 2px 4px #142636; }
+.root .hs-dau { margin: 8px 10px 0; padding: 18px 28px; }
+.root .hs-the { padding-bottom: 16px; }
+.root .hs-anh { border-radius: 2px; }
+.root .ve-cuong { margin: 16px; background-color: transparent; border-left-width: 1px; border-color: #a28555; }
+.root .hud-toi .hud-giua { padding: 14px 30px; color: #ffedc9; }
+.root .hud-ten { -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); letter-spacing: 0; font-size: 36px; }
+.root .hud-gon .hud-ten { font-size: 28px; }
+.root .hud-gon .hud-viec { color: #ffedc9; }
+.root .hud-gon .hud-phai { padding: 15px 24px; }
+.root .phim-nho { padding: 15px 21px; }
+.root .phim-nut { border-radius: 2px; }
+.root .thuong-o { padding: 13px 24px; }
+.root .bang { padding: 32px 42px 34px; }
+.root .thoai { padding-bottom: 26px; }
+.root .thoai-chu { font-size: 27px; }
+.root .thoai-vai, .root .so-nho { color: #884125; }
+.root .dau-de { color: #185358; letter-spacing: 0.65px; border-color: #ac8956; }
+.root .phu-de-chu { -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); text-shadow: 0 2px 3px #1c1411; }
+.root .tu-con-so.tu-tram { background-image: none; }
+.root .bang-bao { width: 620px; padding: 30px 36px; }
+.root .hop-dao { padding: 22px 26px; }
+.root .dao-lam { padding: 26px 40px; }

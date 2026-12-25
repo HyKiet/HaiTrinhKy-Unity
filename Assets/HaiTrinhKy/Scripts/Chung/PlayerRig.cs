@@ -9,7 +9,8 @@ namespace HTK
         public Transform model;
         public GameObject mallet, hoe;
         [HideInInspector] public float speed; /// <summary>Dáng riêng của hoạt động (dang tay, quay máy, giữ dây): chạy sau dáng đi nên đè lên được</summary>
-        public System.Action<Rig> them;
+        public System.Action<Rig> them; /// <summary>Dáng làm việc phủ lên dáng đi (khiêng, kéo dây, giữ cọc…)</summary>
+        public readonly DangLam dang = new();
         Rig rig; Tool tool; Transform chanR, chanL; CharacterController cc; float deR, deL; float swingAt = -9, phase, armR, armL, lean, legR, legL, side; Vector3 modelRest;
         float dat = -999; const float Lun = .012f;   // lún nhẹ cho đế giày ăn vào cỏ, cát
         const float VoReady = -1.94f, VoStrike = -1.17f, CuocRest = -.55f, CuocUp = -2.08f, CuocDown = -.35f;
@@ -26,6 +27,8 @@ namespace HTK
             }
         }
         public void Hold(Tool t) { tool = t; if (mallet) mallet.SetActive(t == Tool.Mallet); if (hoe) hoe.SetActive(t == Tool.Hoe); }
+        /// <summary>Điểm giữa hai bàn tay, để buộc dây hay đặt đồ đang cầm</summary>
+        public Vector3 GiuaTay { get { var a = rig?.Bone("HandR"); var b = rig?.Bone("HandL"); return a && b ? (a.position + b.position) / 2 : transform.position + Vector3.up; } }
         public void Swing() => swingAt = Time.time;
         float Cao(Transform t) => Vector3.Dot(t.position - model.position, Vector3.up);
         /// <summary>Độ cao mặt đất ngay dưới chân</summary>
@@ -56,7 +59,7 @@ namespace HTK
             float elbow = tool == Tool.None ? -.12f - swing * .5f : -.18f;
             rig.Set("ForeR", elbow); rig.Set("ForeL", elbow);
             rig.Set("ThighR", legR); rig.Set("ThighL", legL);
-            rig.Set("ShinR", Mathf.Max(0, Mathf.Cos(phase)) * swing * 1.1f); rig.Set("ShinL", Mathf.Max(0, -Mathf.Cos(phase)) * swing * 1.1f); them?.Invoke(rig);
+            rig.Set("ShinR", Mathf.Max(0, Mathf.Cos(phase)) * swing * 1.1f); rig.Set("ShinL", Mathf.Max(0, -Mathf.Cos(phase)) * swing * 1.1f); dang.Chay(rig, Time.deltaTime); them?.Invoke(rig);
             if (!chanR || !chanL) { model.localPosition = modelRest; return; }
             // Bàn chân thấp hơn luôn chạm đất: hạ cả người theo đúng phần chân bị nhấc lên khi bước
             float nhac = Mathf.Min(Cao(chanR) - deR, Cao(chanL) - deL); var p = transform.TransformPoint(modelRest); dat = Mathf.Abs(dat - MatDat()) > .6f ? MatDat() : Damp(dat, MatDat(), 22); p.y = dat - nhac - Lun; model.position = p;

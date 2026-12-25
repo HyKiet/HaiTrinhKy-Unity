@@ -18,6 +18,7 @@ Shader "HTK/SaBanBien"
         _ZonePulse("Vùng nhấp nháy", Float) = -1
         _ZoneShow("Hiện vùng", Float) = 0
         _ZoneColor("Màu vùng", Color) = (1,0.83,0.42,1)
+        _Lo("Hải đồ thành biển tới bán kính", Float) = 99
     }
     SubShader
     {
@@ -35,7 +36,7 @@ Shader "HTK/SaBanBien"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Field); SAMPLER(sampler_Field); TEXTURE2D(_Paper); SAMPLER(sampler_Paper); TEXTURE2D(_Day); SAMPLER(sampler_Day);
             CBUFFER_START(UnityPerMaterial)
-                half4 _Shallow, _Mid, _Deep, _Foam, _SunColor, _ZoneColor; float4 _Sun; float _Chop, _ZoneLevel, _ZonePulse, _ZoneShow;
+                half4 _Shallow, _Mid, _Deep, _Foam, _SunColor, _ZoneColor; float4 _Sun; float _Chop, _ZoneLevel, _ZonePulse, _ZoneShow, _Lo;
             CBUFFER_END
             static const float3 RANGE = float3(0.6, 4.5, 0.35);
             static const float EDGES[5] = { 0.12, 0.34, 0.56, 2.05, 2.95 };
@@ -47,6 +48,7 @@ Shader "HTK/SaBanBien"
                 float h = sin(p.x * 2.1 + t * 0.9) * 0.012 + sin(-p.y * 2.7 - t * 0.7) * 0.01 + sin((p.x - p.y) * 5.0 + t * 1.6) * 0.004;
                 float2 s = SAMPLE_TEXTURE2D_LOD(_Field, sampler_Field, FieldUV(p), 0).rb;
                 h *= _Chop * lerp(0.16, 1.0, smoothstep(0.05, 0.68, min(s.x, s.y)));
+                float xa = length(p) - _Lo; h = h * smoothstep(.2, -.8, xa) + .075 * exp(-pow((xa + .25) * 2.6, 2)) * smoothstep(.02, .25, s.x); // ngoài vòng loang là giấy phẳng, mép vòng là một gờ sóng
                 w.y += h; o.w = w; o.p = p; o.wave = h; o.hcs = TransformWorldToHClip(w); o.fog = ComputeFogFactor(o.hcs.z); return o;
             }
             float Layer(float d, float at) { float w = fwidth(d) * 0.75 + 1e-5; return 1 - smoothstep(at - w, at + w, d); }
@@ -81,7 +83,7 @@ Shader "HTK/SaBanBien"
                 float3 L = normalize(_Sun.xyz); col *= 0.93 + 0.12 * max(dot(facet, L), 0);
                 float3 n = normalize(float3((sin(p.x * 11 + t * 1.7) + sin(p.y * 7 - t * 1.3)) * 0.05 * _Chop, 1, (cos(p.y * 13 + t * 1.5) + cos(p.x * 6 + t)) * 0.05 * _Chop));
                 float3 H = normalize(L + normalize(_WorldSpaceCameraPos - i.w));
-                col += _SunColor.rgb * smoothstep(0.35, 0.45, pow(max(dot(n, H), 0), 180)) * 0.55;
+                col += _SunColor.rgb * smoothstep(0.35, 0.45, pow(max(dot(n, H), 0), 180)) * 0.55 * saturate(2.2 - _Chop); // trời giông thì không có đốm nắng
                 float2 sw = p * float2(2.2, 5.5) + float2(t * 0.05, t * 0.02); float stroke = PaperTex(sw * 0.18).g;
                 float band = abs(frac(sw.y * 0.5 + stroke * 1.6) - 0.5);
                 col = lerp(col, 1, (1 - smoothstep(0.012, 0.03, band)) * smoothstep(0.62, 0.7, stroke) * smoothstep(0.45, 0.8, depth) * 0.4 * smoothstep(0.003, 0.008, fwidth(p.x) + fwidth(p.y)));
@@ -103,6 +105,15 @@ Shader "HTK/SaBanBien"
                         col = lerp(col, _ZoneColor.rgb, (lit * (0.32 + 0.1 * (4 - idx) / 4) + pulse) * _ZoneShow);
                         col = lerp(col, float3(1, 0.93, 0.7), edge * 0.6 * _ZoneShow * step(idx, _ZoneLevel));
                     }
+                }
+                [branch] if (_Lo < 90)
+                {
+                    // Chưa loang tới: tấm hải đồ giấy cổ, bờ đảo và đường đồng mức vẽ bằng nét mực nâu
+                    float loe = (PaperTex(p * .33).g - .5) * .9 + (PaperTex(p * 1.3 + .2).r - .5) * .3, x = length(p) + loe - _Lo, giay = smoothstep(-.10, .10, x);
+                    float3 to = float3(.80, .66, .43) * (.72 + .5 * paper.g + wash * .5); float dm = frac(depth * 5 - .02), wd = fwidth(depth * 5) + 1e-4, dong = (1 - smoothstep(wd * .8, wd * 2, min(dm, 1 - dm))) * .35;
+                    float bo = 1 - smoothstep(.004, .010 + fwidth(dLand), abs(dLand - .010)), dat = 1 - smoothstep(0, .006, dLand), muc = saturate(max(max(bo, dong), max(ruling * .30, reefRing * .5))); to = lerp(to, to * float3(.80,.72,.56), dat * .8); float g2 = length(p - float2(3.15,-3.15)); if (g2 < .61) { float a2 = atan2(-(p.y + 3.15), p.x - 3.15); muc = max(muc, (1 - smoothstep(.004, .010, min(abs(g2 - .46), abs(g2 - .39)))) * .7); muc = max(muc, (1 - smoothstep(.060, .070, g2 * (abs(frac(a2 * 1.27323954 + .5) - .5) + .16))) * (1 - smoothstep(.31, .33, g2)) * .7); }
+                    to = lerp(to, float3(.23, .13, .07), muc); to = lerp(to, float3(1.5, 1.0, .42), muc * smoothstep(1.3, 0, x) * step(.001, _Lo)); // nét mực rực lên ngay trước khi hóa thành nước
+                    col = lerp(col, to, giay); col += float3(2.1, 1.35, .55) * exp(-pow(x * 9, 2)) * step(.001, _Lo) + float3(.10, .55, .55) * smoothstep(-1.5, 0, x) * (1 - giay) * .8;
                 }
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w)); col *= lerp(0.72, 1, l.shadowAttenuation);
                 return half4(MixFog(col, i.fog), 1);

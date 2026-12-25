@@ -15,6 +15,17 @@ namespace HTK.EditorTools
     /// </summary>
     static class DaoBuilder
     {
+        /// <summary>Loài cỏ dày ba mức chi tiết (Tools/dung-dong-co.py), đảo 1B và đảo chương 2 dùng chung</summary>
+        internal static DongCo.Loai CoDay(float cach, float xa, float cao0, float cao1)
+        {
+            var l = Load<GameObject>("Art/Models/ThienNhien/CoDay.fbx").GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name, f => f.sharedMesh);
+            return new() { ten = "Co", luoi = new[] { l["Co0"], l["Co1"], l["Co2"] }, vat = Mat("M_CoDay", "HTK/CoDay", null), cach = cach, xa = xa, cao0 = cao0, cao1 = cao1 };
+        }
+        internal static DongCo.Loai HoaDo(float cach, float xa, float nguong) => new()
+        {
+            ten = "HoaDo", luoi = new[] { AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Polytope Studio/Lowpoly_Environments/Prefabs/Flowers/PT_Poppy_02.prefab") is { } hoa ? hoa.GetComponentsInChildren<MeshFilter>(true).Single(f => f.name.EndsWith("_LOD1")).sharedMesh : null }, // máy chưa có gói thì chỉ thiếu hoa đỏ
+            vat = Load<Material>("Art/Materials/M_HoaDoTram.mat"), cach = cach, xa = xa, cao0 = .58f, cao1 = .94f, hoa = true, nguong = nguong
+        };
         internal static DaoTram Dung(Canh canh, Camera cam)
         {
             var goc = canh.transform; var d = goc.gameObject.AddComponent<DaoTram>(); Transform Nhom(string n) { var t = new GameObject(n).transform; t.SetParent(goc, false); return t; }
@@ -41,13 +52,13 @@ namespace HTK.EditorTools
 
             // Đồng cỏ
             var co = new GameObject("DongCo", typeof(DongCo)).GetComponent<DongCo>(); co.transform.SetParent(goc, false); co.so = Load<TextAsset>("Data/dao-tram.bytes"); var luoi = Load<GameObject>("Art/Models/ThienNhien/CoHoa.fbx").GetComponentsInChildren<MeshFilter>(true).ToDictionary(f => f.name, f => f.sharedMesh); Mesh[] L(params string[] n) => n.Select(x => luoi[x]).ToArray();
-            var vCo = Mat("M_CoDay", "HTK/CoDay", null); var vHoa = Mat("M_CoHoa", "HTK/CoDay", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_CoHoa.png")); m.SetFloat("_Anh", 1); m.EnableKeyword("_ANH"); });
+            var vHoa = Mat("M_CoHoa", "HTK/CoDay", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_CoHoa.png")); m.SetFloat("_Anh", 1); m.EnableKeyword("_ANH"); });
             co.loai = new[]
             {
-                new DongCo.Loai { ten = "Co", luoi = L("Co0", "Co1", "Co2"), vat = vCo, cach = .3f, xa = 170, cao0 = .8f, cao1 = 1.25f },
-                new DongCo.Loai { ten = "HoaCanh", luoi = L("HoaCanh"), vat = vHoa, cach = .8f, xa = 48, cao0 = .42f, cao1 = .66f, hoa = true, nguong = .08f },
-                new DongCo.Loai { ten = "HoaChuong", luoi = L("HoaChuong"), vat = vHoa, cach = 2.6f, xa = 34, cao0 = .5f, cao1 = .72f, hoa = true, nguong = .35f },
-                new DongCo.Loai { ten = "HoaDat", luoi = L("HoaDat"), vat = vHoa, cach = 1.1f, xa = 42, cao0 = .55f, cao1 = .85f, hoa = true, nguong = .04f },
+                CoDay(.37f, 94, .44f, .72f),
+                HoaDo(.87f, 48, .08f),
+                new DongCo.Loai { ten = "HoaChuong", luoi = L("HoaChuong"), vat = vHoa, cach = 2.6f, xa = 34, cao0 = .23f, cao1 = .38f, hoa = true, nguong = .35f },
+                new DongCo.Loai { ten = "HoaDat", luoi = L("HoaDat"), vat = vHoa, cach = 1.65f, xa = 42, cao0 = .28f, cao1 = .44f, hoa = true, nguong = .04f },
                 new DongCo.Loai { ten = "LaTron", luoi = L("LaTron"), vat = vHoa, cach = 2.2f, xa = 40, cao0 = .5f, cao1 = .8f, hoa = true, nguong = .12f },
                 new DongCo.Loai { ten = "DuongXi", luoi = L("DuongXi"), vat = vHoa, cach = 2.8f, xa = 40, cao0 = .5f, cao1 = .8f, hoa = true, nguong = .2f },
                 new DongCo.Loai { ten = "LaNhon", luoi = L("LaNhon"), vat = vHoa, cach = 2.4f, xa = 48, cao0 = .55f, cao1 = .9f, hoa = true, nguong = .1f },

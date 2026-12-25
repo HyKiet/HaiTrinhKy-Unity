@@ -4,7 +4,6 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
-using Object = UnityEngine.Object;
 
 namespace HTK
 {
@@ -12,14 +11,13 @@ namespace HTK
     /// 2B: đêm bão, ba đợt gió. Mỗi đợt người chơi đội gió ra vườn đọc máy đo, xoay người quay lưng về phía gió để tay trái chỉ tâm bão,
     /// rồi báo tin cho một con tàu bằng một việc khác nhau: gõ mã, quay máy phát, giữ dây néo ăng-ten. Không tính giờ, không thua.
     /// </summary>
-    public class DemBao : CanhDao
+    public partial class DemBao : CanhDao
     {
-        class Tau { public Transform t; public Material den, quang; public Vector2 cho; public float huong; public int chang; public Vector2[] duong; }
-        static readonly (Vector2 dau, Vector2[] duong, bool hoi, float co)[] Hinh3 = { (new(-85, -92), new Vector2[] { new(-124, -35), new(-122, 24), new(-78, 64) }, false, 1.2f), (new(-138, -40), new Vector2[] { new(-128, 18), new(-98, 48) }, true, 1), (new(-96, -64), new Vector2[] { new(-127, -12), new(-116, 40), new(-58, 80) }, false, 1.6f) };
+        static readonly (Vector2 dau, Vector2[] duong)[] Hinh3 = { (new(-85, -92), new Vector2[] { new(-124, -35), new(-122, 24), new(-78, 64) }), (new(-138, -40), new Vector2[] { new(-128, 18), new(-98, 48) }), (new(-96, -64), new Vector2[] { new(-127, -12), new(-116, 40), new(-58, 80) }) };
         enum P { Phim, RaVuon, DoGio, Xoay, TamBao, ToiViec, Lam } P p; static J D => T["bao"]; static J Vong(int k) => D["vong"][k]; static J Viec1(int k) => D["viec"][k]; static string Huong(string ma) => D["huong"][ma].S;
-        public override string Khi => "baoDao"; public override bool DungGoiY => p is P.Phim or P.RaVuon or P.ToiViec; public override J GoiY => D[p == P.DoGio ? "goiDo" : p == P.Lam ? "goiLam" : "goiTam"]; public const int SoGo = 3;
+        public override string Khi => "baoDao"; public override (string, string, string)? TroiSaBan => ("ch2nang", "ch2", T["troi"]["keo"].S); public override bool DungGoiY => p is P.Phim or P.RaVuon or P.ToiViec; public override J GoiY => D[p == P.DoGio ? "goiDo" : p == P.Lam ? "goiLam" : "goiTam"]; public const int SoGo = 3;
         int i, go; bool sang, giu, capXong, huongXong, matDien; float phatLuc = -99, phuong, dienMay = .5f, tayDan, xoayTay, dungLuc, damLuc = -9; VisualElement b; Label chuMa, tieng, dan; readonly List<(string ma, bool cap, Button n)> nut = new(); BanDoBao banDo; KimDien kim; KimNhip nhip; GiuDay day;
-        Transform banhDa, chen, chong; Vector3 nha, gocMay, gocCot; Quaternion gocCotQ; readonly List<Tau> tau = new(); readonly HashSet<int> daBao = new(); readonly List<MeshRenderer> song = new(), cuaSo = new(), vet = new(); Transform xoay; readonly List<Material> xoayVl = new(); readonly List<(Transform t, float goc)> tia = new(); MeshRenderer tru, tiaTay, vongChan;
+        Transform banhDa, chen, chong; Vector3 nha, gocMay, gocCot; Quaternion gocCotQ; readonly List<Tau> tau = new(); readonly HashSet<int> daBao = new(); readonly List<MeshRenderer> song = new(), cuaSo = new(); readonly List<(Transform t, float goc)> tia = new(); MeshRenderer tru, tiaTay, vongChan;
         /// <summary>Tâm bão theo quy tắc quay lưng về phía gió: lùi một phần tư vòng bên tay trái, tức phương gió cộng 90 độ</summary>
         public static string TamBao(string gio) => Phuong8[(Array.IndexOf(Phuong8, gio) + 2) % 8]; public static readonly string[] Phuong8 = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }; static float Do(string ma) => Array.IndexOf(Phuong8, ma) * 45; static string Doi(string ma) => Phuong8[(Array.IndexOf(Phuong8, ma) + 4) % 8];
         static string Ma(J v) => $"{v["ma"].S}-{v["gio"].S}-{TamBao(v["gio"].S)}";
@@ -33,23 +31,18 @@ namespace HTK
         }
         void DungTauVaDen()
         {
-            foreach (var (dau, duong, hoi, co) in Hinh3)
-            {
-                var g0 = new GameObject("Tau").transform; g0.SetParent(sk.Tam, false); var th = Object.Instantiate(hoi ? tram["TauHoi"] : sk.ghe, g0); th.gameObject.SetActive(true); foreach (var x in th.GetComponentsInChildren<BoatBob>()) x.enabled = false; th.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity); th.localScale = Vector3.one * co;
-                var d = HTK.Hinh.Tao("Den", HTK.Hinh.Cau, sk.vatSang, Web.Mau("#ffb347") * 2, g0); d.transform.localPosition = Vector3.up * (hoi ? 8.5f : 7); d.transform.localScale = Vector3.one * 2.2f; var q = HTK.Hinh.Tao("Quang", HTK.Hinh.Vong(.88f), sk.vatMo, Web.Mau("#ffb347", .4f), g0); q.transform.localPosition = Vector3.up * .6f; q.transform.localScale = Vector3.one * 13;
-                tau.Add(new Tau { t = g0, den = d.material, quang = q.material, cho = dau, duong = duong, huong = Mathf.Atan2(duong[0].x - dau.x, duong[0].y - dau.y) + Mathf.PI * .6f });
-            }
+            DungTau();
             MeshRenderer Mo(string ten, Mesh m, string mau) => HTK.Hinh.Tao(ten, m, sk.vatMo, Web.Mau(mau, 0), sk.Tam);
             for (int k = 0; k < 3; k++) { var r = Mo("Song", HTK.Hinh.Vong(.97f, 64), "#ffd36b"); r.transform.position = tram["CotSong"].position + Vector3.up * 16; song.Add(r); }
             foreach (var x in new[] { 0f, 180 }) { var t = HTK.Hinh.Tao("TiaDen", HTK.Hinh.Non(.02f, 18), sk.vatMo, Web.Mau("#fff1b8", .005f), sk.Tam); t.material.SetFloat("_Dst", 1); t.transform.position = tram["HaiDang"].position + Vector3.up * 17.1f; t.transform.localScale = new(9, 140, 9); tia.Add((t.transform, x)); }
             foreach (var (x, z) in new[] { (-5.2f, 3.86f), (-2.7f, 3.86f), (2.7f, 3.86f), (5.2f, 3.86f), (-6.86f, -1.9f), (-6.86f, 1.9f), (6.86f, -1.9f), (6.86f, 1.9f) }) { var s = HTK.Hinh.Tao("CuaSo", HTK.Hinh.Hop, sk.vatSang, Color.black, sk.Tam); s.transform.position = Web.T3(nha + new Vector3(x, 2.13f, z)); s.transform.localScale = z > 3 ? new(1.1f, 1.54f, .02f) : new(.02f, 1.54f, 1.1f); cuaSo.Add(s); }
-            tru = Mo("ChoTru", HTK.Hinh.Vong(.82f), "#7dff9a"); tru.transform.localScale = Vector3.one * 11; for (int k = 0; k < 16; k++) vet.Add(Mo("VetGio", HTK.Hinh.Hop, "#dfeaff")); tiaTay = Mo("TiaTay", HTK.Hinh.Hop, "#8dffb0"); vongChan = Mo("VongChan", HTK.Hinh.Vong(.93f, 64), "#8dffb0"); DungXoay();
+            tru = Mo("ChoTru", HTK.Hinh.Vong(.82f), "#7dff9a"); tru.transform.localScale = Vector3.one * 11; DungGio(); tiaTay = Mo("TiaTay", HTK.Hinh.Hop, "#8dffb0"); vongChan = Mo("VongChan", HTK.Hinh.Vong(.93f, 64), "#8dffb0");
         }
         static Vector3 ChoVuon => new(-14.1f, 2.42f, -2.2f);
         void VaoVong()
         {
             p = P.Phim; matDien = false; if (i > 0) { dao.DatNguoi(-3.4f, -4.3f, 100); dao.DatBan(-.9f, -4.7f, 280); } DiLai(true); Buoc = null;
-            Noi(ND.CacCau(D["noi"][i]), () => { p = P.RaVuon; Buoc = D["viecDo"].S; Sfx("card"); sk.XepDiem(new[] { new Diem { id = "do", nhan = D["mayDo"].S, cho = ChoVuon, cao = 3, r = 1.2f, xa = true, lam = DocGio } }); });
+            Noi(ND.CacCau(D["noi"][i]), () => { p = P.RaVuon; Buoc = D["viecDo"].S; Sfx("card"); sk.XepDiem(new[] { new Diem { id = "do", nhan = D["mayDo"].S, cho = ChoVuon, cao = 3, r = 1.2f, xa = true, lam = DocGio, vien = VienSang.Vat(new Bounds(new(15, 6.2f, -5), new(2.6f, 7, 2.2f)), tram["KhiTuong"], tram["ChenGio"], tram["ChongChong"]) } }); });
         }
 
         // ---------- 1. Đọc máy đo ----------
@@ -59,7 +52,9 @@ namespace HTK
         }
         void DocGio()
         {
-            if (p != P.RaVuon) return; p = P.DoGio; moNha = false; sk.XepDiem(Array.Empty<Diem>()); phim = ""; dao.DatNguoi(ChoVuon.x, ChoVuon.z, 330); dao.Phim(new(-11.2f, 3.5f, 2.2f), new(-14.2f, 5.4f, -5), 52, 3); Buoc = null; capXong = huongXong = false; DauBang(0); var v = Vong(i); U.L(b, "nho serif giua-chu", v["dau"].S);
+            if (p != P.RaVuon) return;
+            TatTamBao();
+            p = P.DoGio; moNha = false; sk.XepDiem(Array.Empty<Diem>()); phim = ""; dao.DatNguoi(ChoVuon.x, ChoVuon.z, 330); dao.Phim(new(-11.2f, 3.5f, 2.2f), new(-14.2f, 5.4f, -5), 52, 3); Buoc = null; capXong = huongXong = false; DauBang(0); var v = Vong(i); U.L(b, "nho serif giua-chu", v["dau"].S);
             var h = U.O(b, "hang chia"); var a = U.O(h, "bao-o"); var dh = U.O(a, "bao-mat"); dh.generateVisualContent += c => VeDongHo(c.painter2D, dh.contentRect); for (int n = 0; n <= 12; n += 2) ChuMat(dh, n.ToString(), -135 + n * 22.5f, .33f); U.L(a, "nho b giua-chu", D["hoiCap"].S);
             var cap = D["cap"].ToList(); int dung = cap.FindIndex(x => x["ma"].S == v["ma"].S), kia = dung == 1 ? i % 2 * 2 : 1; foreach (var x in cap.Where((_, n) => n == dung || n == kia)) Chip(a, x["ma"].S, true, $"{x["chu"].S}  ·  <b>{x["ma"].S}</b>");
             var o = U.O(h, "bao-o"); var lb = U.O(o, "bao-mat"); lb.generateVisualContent += c => VeLaBan(c.painter2D, lb.contentRect, phuong); foreach (var (m, chu) in new[] { ("N", "B"), ("E", "Đ"), ("S", "N"), ("W", "T") }) ChuMat(lb, chu, Do(m), .41f); U.L(o, "nho b giua-chu", D["hoiHuong"].S); var gio = v["gio"].S; foreach (var m in new[] { gio, Doi(gio) }.OrderBy(m => (Do(m) + i * 180) % 360)) Chip(o, m, false, $"{Huong(m)}  ·  <b>{m}</b>");
@@ -95,15 +90,17 @@ namespace HTK
             if (p != P.TamBao || banDo == null || banDo.tam >= 0) return; var tam = TamBao(Vong(i)["gio"].S); if (ma != tam) { Sfx("bad"); Sai($"storm:center:{i + 1}:{ma}"); U.Rung(n); BaoSai(b, D["saiTam"].S); return; }
             Sfx("card"); banDo.tam = Do(ma); BaoSai(b, null); foreach (var x in nut) U.Hien(x.n, false);
             // Máy quay lia theo cánh tay ra khơi, nơi xoáy bão hiện lên
-            var h = Web.T3(DaoTram.HuongLa(Do(tam))); var c = Web.T3(dao.ChoNguoi); Hen(1.1f, () => { Lop.Clear(); dao.Phim(c - h * 4.6f + Vector3.up * 3.1f, c + h * 60 + Vector3.up * 13, 50, 2.6f); Sfx("thunder", .8f); sk.may.Rung(.05f, 1.2f); Xem(3, ToiViec); });
+            var h = Web.T3(DaoTram.HuongLa(Do(tam))); var c = Web.T3(dao.ChoNguoi); Hen(1.1f, () => { Lop.Clear(); LiaTam(c,h); Sfx("thunder", .8f); sk.may.Rung(.05f, 1.2f); Xem(3, ToiViec); });
         }
 
         // ---------- 3. Báo tin ----------
         void ToiViec()
         {
             var x = Viec1(i); var kieu = x["kieu"].S; p = P.Phim; if (kieu != "go") { matDien = kieu == "quay"; Sfx("thunder"); sk.may.Rung(.1f, .5f); } dao.DatBan(-1.6f, -11.2f, 180); if (i < 3 && kieu != "day") dao.DatNguoi(-14.6f, 1.1f, 62); else dao.DatNguoi(-14.6f, 1.1f, 320); DiLai(true);
-            Noi(ND.CacCau(D["suCo"][i]), () => { p = P.ToiViec; Buoc = x["viec"].S; var c = x["cho"]; var v = Web.T3(c[0].F, 0, c[1].F); sk.XepDiem(new[] { new Diem { id = "viec", nhan = x["ten"].S, cho = new(c[0].F, dao.DoCao(v), c[1].F), cao = 2.4f, r = 1, xa = true, lam = Lam } }); });
+            Noi(ND.CacCau(D["suCo"][i]), () => { p = P.ToiViec; Buoc = x["viec"].S; var c = x["cho"]; var v = Web.T3(c[0].F, 0, c[1].F); sk.XepDiem(new[] { new Diem { id = "viec", nhan = x["ten"].S, cho = new(c[0].F, dao.DoCao(v), c[1].F), cao = 2.4f, r = 1, xa = true, lam = Lam, vien = VienViec(x["kieu"].S) } }); });
         }
+        /// <summary>Viền quanh cái máy phải tới: máy phát tin nằm chung lưới với căn nhà nên lấy phần trong hộp</summary>
+        VienSang VienViec(string kieu) => kieu == "go" ? VienSang.Vat(new Bounds(new(-.7f, 3.9f, -12.9f), new(1.9f, 1.5f, 1.5f)), tram["Tram"]) : kieu == "quay" ? VienSang.Vat(tram["MayPhat"], tram["BanhDa"]) : VienSang.Vat(tram["CotSong"]);
         void Lam()
         {
             if (p != P.ToiViec) return; p = P.Lam; sk.XepDiem(Array.Empty<Diem>()); var x = Viec1(i); var v = Vong(i); var c = x["cho"]; dao.DatNguoi(c[0].F, c[1].F, c[2].F); Quay6(x["may"], true, 46); moNha = DaoTram.TrongNhaTai(dao.ChoNguoi); Buoc = null; giu = false; kim = null; nhip = null; day = null; go = 0;
@@ -126,7 +123,16 @@ namespace HTK
         void DaPhat()
         {
             if (p != P.Lam) return; var v = Vong(i); p = P.Phim; kim = null; day = null; nhip = null; matDien = false; Sfx("radio"); phatLuc = Time.time; td.Ghi("storm_sent", id, $"{{\"bulletin\":{i + 1},\"code\":{J.Viet(Ma(v))}}}"); int h = v["hinh"].I; var s = tau[h]; s.chang = 0; daBao.Add(h); tru.transform.position = Web.T3(s.duong[^1].x, .8f, s.duong[^1].y); i++; Lop.Clear(); Nhan(string.Format(D["nhan"].S, v["tau"].S), 0); phim = ""; moNha = false;
-            var giua = new Vector3(s.cho.x, 6, s.cho.y); var ra = (giua - new Vector3(-20, 0, 0)).normalized; dao.Bay(t => (new Vector3(-24, 34, 6) + ra * (t * 3), Vector3.Lerp(new(-13, 14, -12), new(tau[h].cho.x, 4, tau[h].cho.y), Mathf.SmoothStep(0, 1, t / 2.2f)), 40)); Xem(6, SauPhat);
+            // Giữ đoạn lia từ trạm, sau đó tiến gần mạn tàu ở phía đảo.
+            var ra=(new Vector3(s.cho.x,6,s.cho.y)-new Vector3(-20,0,0)).normalized;
+            dao.Bay(t => {
+                float gan=Mathf.SmoothStep(0,1,(t-1.75f)/2.85f);
+                var tam=new Vector3(s.cho.x,3.2f,s.cho.y);
+                var tu=Vector3.Lerp(new Vector3(-24,34,6)+ra*(t*3),tam+new Vector3(21,6,-11),gan);
+                var toi=Vector3.Lerp(new(-13,14,-12),tam,Mathf.SmoothStep(0,1,t/2.2f));
+                return (tu,toi,40);
+            });
+            Xem(6,SauPhat);
         }
         void SauPhat()
         {
@@ -156,6 +162,7 @@ namespace HTK
             chen.Rotate(Vector3.up, -cap * 95 * dt, Space.World); chong.rotation = Quaternion.LookRotation(DaoTram.HuongLa(phuong + 7 * Mathf.Sin(t * 2.3f) + 4 * Mathf.Sin(t * 5.1f)));
             if (kim == null) dienMay = Web.Bam(dienMay, matDien ? 0 : .5f, matDien ? 4 : 1, dt); banhDa.Rotate(Vector3.forward, (matDien && kim == null ? 0 : 60 + dienMay * 330) * dt, Space.World); tram["MayPhat"].position = gocMay + Vector3.right * (Mathf.Sin(t * 60) * .008f * dienMay);
             float k = (matDien ? kim == null ? .03f : Mathf.Clamp01(kim.Xong * 1.3f) : 1) * (.8f + .2f * Mathf.PerlinNoise(t * 5, 0)); if (kim is { Trung: false }) k *= .55f + .45f * Mathf.Abs(Mathf.Sin(t * 31) * Mathf.Sin(t * 11)); if (!bao) k *= .5f;
+            dao.BatDenTram(!matDien || k>.25f);
             sk.DatDen(moNha ? new(-1.4f, 5.6f, -8.2f) : new(-2, 4.2f, -2.6f), Web.Mau("#ffd08a"), (moNha ? 30 : 9) * k); foreach (var s in cuaSo) s.material.SetColor("_BaseColor", Web.Mau("#ffb85c") * (.85f * k)); for (int s = 0; s < 4; s++) cuaSo[s].enabled = !moNha;
             foreach (var (x, goc) in tia) x.rotation = Quaternion.Euler(0, goc - t * 31.5f, -92); VeGio(t); VeTayChi(t, dt);
             // Cột ăng-ten chao theo gió, giữ dây thì đứng lại
@@ -165,27 +172,82 @@ namespace HTK
         }
         bool matCot;
         /// <summary>Vệt gió trắng lướt qua quanh người chơi, để thấy gió đang thổi về đâu</summary>
+        // Các luồng khí có đầu mảnh, uốn theo gió. Dùng chung một vật liệu cho tất cả vệt.
+        readonly List<LineRenderer> vet = new();
+        void DungGio()
+        {
+            var rong=new AnimationCurve(new Keyframe(0,0),new Keyframe(.42f,.023f),new Keyframe(.86f,.044f),new Keyframe(1,0));
+            for(int j=0;j<12;j++) {
+                var l=new GameObject("LuongGio",typeof(LineRenderer)).GetComponent<LineRenderer>();
+                l.transform.SetParent(sk.Tam,false);
+                l.sharedMaterial=sk.vatMo;
+                l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+                l.receiveShadows=false;
+                l.widthCurve=rong;
+                l.positionCount=11;
+                l.enabled=false;
+                vet.Add(l);
+            }
+        }
+
+        static readonly Color SuongGio=new Color(.68f,.88f,1,1);
         void VeGio(float t)
         {
-            var h = dao.HuongThoi; var ngang = Vector3.Cross(Vector3.up, h); bool co = !dao.TrongNha && dao.DangTroi == "bao" && p != P.Phim; float manh = p == P.Xoay ? 1.5f : 1;
-            for (int k = 0; k < vet.Count; k++) { var r = vet[k]; r.enabled = co; if (!co) continue; float s = Mathf.Repeat(t * (.9f + .07f * (k % 5)) + k * .377f, 1), lech = (k * .618f % 1 - .5f) * 13, cao = .5f + k * .37f % 1 * 2.9f; var c = dao.ChoNguoi + h * (s * 20 - 10) + ngang * (lech + .5f * Mathf.Sin(s * 6 + k)) + Vector3.up * cao; r.transform.SetPositionAndRotation(c, Quaternion.LookRotation(h)); r.transform.localScale = new(.014f, .014f, 2.2f + k % 3); r.material.SetColor("_BaseColor", Web.Mau("#e8f1ff", .3f * manh * Mathf.Sin(s * Mathf.PI))); }
+            var h=dao.HuongThoi;
+            var ngang=Vector3.Cross(Vector3.up,h);
+            bool co=!dao.TrongNha && dao.DangTroi=="bao" && p!=P.Phim;
+            bool doGio=p is P.Xoay or P.DoGio;
+            for(int k=0;k<vet.Count;k++) {
+                var l=vet[k]; l.enabled=co;
+                if(!co) continue;
+                float u=Mathf.Repeat(t*(.79f+.058f*(k%5))+k*.377f,1);
+                float lech=(k*.618f%1-.5f)*12, cao=.36f+k*.37f%1*2.42f;
+                float a=(doGio ? .75f : .39f)*Mathf.Sin(u*Mathf.PI);
+                l.startColor=new Color(.48f,.73f,.94f,.045f*a);
+                l.endColor=new Color(SuongGio.r,SuongGio.g,SuongGio.b,a);
+                var c=dao.ChoNguoi+h*(u*21-10)+ngang*lech+Vector3.up*cao;
+                for(int j=0;j<11;j++) {
+                    float v=j*.1f;
+                    float w=(u*1.6f+v*.45f)*5+k;
+                    l.SetPosition(j,c+h*((v-.5f)*(3.1f+k%4))+
+                        ngang*(.39f*Mathf.Sin(w)) + Vector3.up*(.16f*Mathf.Cos(w*1.59f)));
+                }
+            }
         }
-        /// <summary>Tay trái dang ra, vệt sáng kéo dài theo cánh tay tới chỗ xoáy bão ngoài khơi</summary>
         void VeTayChi(float t, float dt)
         {
             bool chi = p == P.TamBao; tayDan = Web.Bam(tayDan, chi ? 1 : 0, chi ? 6 : 4, dt); var n = dao.nguoi.transform; var h = -n.right; bool on = tayDan > .02f; tiaTay.enabled = on; vongChan.enabled = on || p == P.Xoay; tiaTay.transform.SetPositionAndRotation(n.position + Vector3.up * 1.66f + h * (.75f + 45 * tayDan), Quaternion.LookRotation(h)); tiaTay.transform.localScale = new(.09f, .09f, 90 * tayDan); tiaTay.material.SetColor("_BaseColor", Web.Mau("#8dffb0", .7f * tayDan));
             vongChan.transform.position = n.position + Vector3.up * .12f; vongChan.transform.localScale = Vector3.one * 1.7f; vongChan.material.SetColor("_BaseColor", chi ? Web.Mau("#8dffb0", .9f) : Web.Mau("#ffffff", .5f)); bool co = chi && banDo is { tam: >= 0 }; hienXoay = Web.Bam(hienXoay, co ? 1 : 0, 1.6f, dt);
-            xoay.gameObject.SetActive(hienXoay > .02f); if (co) xoay.position = dao.ChoNguoi + h * 260 + Vector3.up * 62; xoay.rotation = Quaternion.LookRotation(h) * Quaternion.Euler(-32, 0, 0) * Quaternion.Euler(0, -t * 34, 0); foreach (var m in xoayVl) m.SetColor("_BaseColor", Web.Mau("#d3defb", hienXoay * .5f));
+            if(co) {
+                if(lucHien<0) lucHien=t;
+                huongTam=DaoTram.HuongLa(banDo.tam);
+            }
+            if(lucHien>=0) {
+                dao.DatTamBao(huongTam,hienXoay,t-lucHien);
+                if(!co && hienXoay<.003f) TatTamBao();
+            }
         }
-        float hienXoay;
-        /// <summary>Xoáy mây của cơn bão ngoài khơi: năm dải xoắn quanh mắt bão, quay ngược chiều kim đồng hồ như bão Bắc bán cầu</summary>
-        void DungXoay()
+        float hienXoay,lucHien=-1;
+        Vector3 huongTam;
+
+        void LiaTam(Vector3 c,Vector3 h)
         {
-            xoay = new GameObject("XoayBao").transform; xoay.SetParent(sk.Tam, false); for (int k = 0; k < 10; k++)
-            {
-                var g0 = new GameObject("Dai", typeof(LineRenderer)); g0.transform.SetParent(xoay, false); var l = g0.GetComponent<LineRenderer>(); l.useWorldSpace = false; l.alignment = LineAlignment.TransformZ; g0.transform.localRotation = Quaternion.Euler(90, 0, 0); l.positionCount = 40; float dau = k * 36, to = k % 2 == 0 ? 1 : .8f; for (int j = 0; j < 40; j++) { float u = j / 39f, a = (dau - u * 250) * Mathf.Deg2Rad, r = (9 + 62 * u * to); l.SetPosition(j, new(Mathf.Cos(a) * r, Mathf.Sin(a) * r, (1 - u) * -5)); }
-                l.widthCurve = new AnimationCurve(new(0, 4), new(.3f, k % 2 == 0 ? 11 : 6), new(.75f, k % 2 == 0 ? 8 : 4), new(1, 0)); l.material = sk.vatMo; l.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; xoayVl.Add(l.material);
-            } xoay.gameObject.SetActive(false);
+            // Nâng máy vượt trạm đo rồi bám theo đúng phương vị của bản tin.
+            dao.Bay(t=>{
+                float u=Mathf.SmoothStep(0,1,t/2.65f);
+                var tu=c+h*Mathf.Lerp(-4.6f,4.5f,u)+Vector3.up*Mathf.Lerp(4.4f,10.4f,u);
+                return (tu,tu+h*60+Vector3.up*Mathf.Lerp(10,15.6f,u),Mathf.Lerp(54,48,u));
+            },false);
+        }
+        void TatTamBao()
+        {
+            lucHien=-1; hienXoay=0;
+            if(dao) dao.DatTamBao(Vector3.zero,0,0);
+        }
+        public override void Roi()
+        {
+            TatTamBao();
+            base.Roi();
         }
         /// <summary>Dáng theo việc: dang tay trái, hai tay quay bánh đà, ghì dây, gõ máy; đi ngược gió thì chúi người</summary>
         void Dang(Rig r)
@@ -199,12 +261,32 @@ namespace HTK
         void ChayTau(Tau s, bool bao, int k, float dt)
         {
             bool cuoi = s.chang >= s.duong.Length - 1; var dich = s.duong[s.chang]; float xa = Vector2.Distance(s.cho, dich); if (bao && !cuoi && xa < 10) s.chang++; bool chay = bao && (!cuoi || xa > 2);
-            if (chay) { float muon = Mathf.Atan2(dich.x - s.cho.x, dich.y - s.cho.y); s.huong += Mathf.DeltaAngle(s.huong * Mathf.Rad2Deg, muon * Mathf.Rad2Deg) * Mathf.Deg2Rad * Mathf.Min(1, dt * 1.2f); s.cho += new Vector2(Mathf.Sin(s.huong), Mathf.Cos(s.huong)) * ((cuoi ? Mathf.Min(14, xa * .5f + 4) : 14) * dt); }
-            float t = Time.time + k * 1.7f, manh = bao && !chay ? .35f : 1; s.t.SetPositionAndRotation(Web.T3(s.cho.x, Mathf.Sin(t * 1.3f) * .6f * manh, s.cho.y), Web.Q(Mathf.Sin(t * .9f) * .09f * manh, s.huong - Mathf.PI / 2, Mathf.Sin(t * 1.3f + 1) * .16f * manh)); var mau = bao && !chay ? "#7dff9a" : "#ffb347"; s.den.SetColor("_BaseColor", Web.Mau(mau) * 2); s.quang.SetColor("_BaseColor", Web.Mau(mau, .28f));
+            float toc = chay ? (cuoi ? Mathf.Min(14, xa * .5f + 4) : 14) : 0;
+            if (chay) { float muon = Mathf.Atan2(dich.x - s.cho.x, dich.y - s.cho.y); s.huong += Mathf.DeltaAngle(s.huong * Mathf.Rad2Deg, muon * Mathf.Rad2Deg) * Mathf.Deg2Rad * Mathf.Min(1, dt * 1.2f); s.cho += new Vector2(Mathf.Sin(s.huong), Mathf.Cos(s.huong)) * (toc * dt); }
+            DatThanTau(s, bao && !chay, toc, k, dt);
         }
 
         // ---------- Mặt đồng hồ ----------
-        static void Mat(Painter2D p, Vector2 c, float r) { p.fillColor = Web.Mau("#b8803f"); p.BeginPath(); p.Arc(c, r, 0, 360); p.Fill(); p.fillColor = Web.Mau("#fff8e6"); p.BeginPath(); p.Arc(c, r * .93f, 0, 360); p.Fill(); }
+        static void Mat(Painter2D p, Vector2 c, float r)
+        {
+            void Dia(float f, string mau) {
+                p.fillColor=Web.Mau(mau); p.BeginPath(); p.Arc(c,r*f,0,360); p.Fill();
+            }
+            Dia(1,"#55391e"); Dia(.98f,"#d8a356"); Dia(.94f,"#ffdf92");
+            Dia(.92f,"#305356"); Dia(.89f,"#fff2ce");
+            for(int k=0;k<72;k++) {
+                p.strokeColor=Web.Mau("#82653d"); p.lineWidth=k%3==0?1.7f:1;
+                p.BeginPath(); p.MoveTo(Tren(c,r*.887f,k*5)); p.LineTo(Tren(c,r*(k%3==0?.816f:.856f),k*5)); p.Stroke();
+            }
+            for(int k=0;k<8;k++) {
+                var tip=Tren(c,r*(k%2==0?.58f:.43f),k*45);
+                for(int j=-1;j<=1;j+=2) {
+                    p.fillColor=Web.Mau(j==1?"#d0b983":"#a2b6a1");
+                    p.BeginPath(); p.MoveTo(c); p.LineTo(tip);
+                    p.LineTo(Tren(c,r*.16f,k*45+22.5f*j)); p.ClosePath(); p.Fill();
+                }
+            }
+        }
         static Vector2 Tren(Vector2 c, float r, float do_) => c + new Vector2(Mathf.Sin(do_ * Mathf.Deg2Rad), -Mathf.Cos(do_ * Mathf.Deg2Rad)) * r;
         void VeDongHo(Painter2D p, Rect o)
         {
@@ -277,7 +359,11 @@ namespace HTK
             p.strokeColor = Web.Mau("#2f5b8f"); p.lineWidth = R * .1f; p.lineCap = LineCap.Round; p.BeginPath(); p.MoveTo(c + n * R * .08f); p.LineTo(c - n * R * .08f); p.Stroke(); Tron(c + g * R * .02f, R * .065f, "#3b2a22"); Tron(c + g * R * .075f, R * .026f, "#f2c79c");
         }
         /// <summary>Xoáy bão Bắc bán cầu: quay ngược chiều kim đồng hồ</summary>
-        static void Xoay(Painter2D p, Vector2 c, float r, float t, float mo) { p.lineCap = LineCap.Round; for (int k = 0; k < 3; k++) { p.strokeColor = Web.Mau("#91291b", mo); p.lineWidth = r * .2f; p.BeginPath(); for (int j = 0; j <= 10; j++) { float u = j / 10f, a = k * 2.094f - t * 2.4f + u * 2.6f, q = r * (.22f + .78f * u); var x = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * q; if (j == 0) p.MoveTo(x); else p.LineTo(x); } p.Stroke(); } }
+        static void Xoay(Painter2D p, Vector2 c, float r, float t, float mo) {
+            p.fillColor=Web.Mau("#bbe4ee",mo*.68f);
+            p.BeginPath(); p.Arc(c,r*.94f,0,360); p.Fill();
+            p.lineCap = LineCap.Round;
+            for (int k = 0; k < 4; k++) { p.strokeColor = Web.Mau(k%2==0 ? "#942c21" : "#c55230", mo); p.lineWidth = r * .164f; p.BeginPath(); for (int j = 0; j <= 10; j++) { float u = j / 10f, a = k * 1.570796f - t * 1.76f + u * 2.3f, q = r * (.22f + .78f * u); var x = c + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * q; if (j == 0) p.MoveTo(x); else p.LineTo(x); } p.Stroke(); } }
     }
 
 }

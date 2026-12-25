@@ -12,6 +12,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: T_CocGo1836
+    second: {fileID: 2100000, guid: 6206f8a94b723dc44ab369339088ed70, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_GoToi
+    second: {fileID: 2100000, guid: c47d78ebef2e9db438cdb16dac30351a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_NetSon
+    second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: VC
     second: {fileID: 2100000, guid: 539725fd61b91b9438c99c1c0cdc8f95, type: 2}
   materials:

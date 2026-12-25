@@ -31,7 +31,7 @@ namespace HTK
             if (cam)
             {
                 var d = cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = q > 0; d.renderShadows = q > 0;
-                cam.allowMSAA = q == 2;
+                cam.allowMSAA = q == 2; Shader.SetGlobalFloat("_HTKMsaa", q == 2 ? 1 : 0);
             }
             if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset && !Application.isEditor) ((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline).renderScale = net;
         }

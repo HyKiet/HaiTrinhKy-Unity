@@ -72,7 +72,7 @@ namespace HTK
             foreach (var m in ND.CacMan)
             {
                 t.man = m; if (m == dich) return t; t.daDocNhatKy.Add(m);
-                for (var c = t.LamDuoc(); c.Count > 0; c = t.LamDuoc()) { if (c.Contains(dich)) return t; if (ND.HoatDong(c[0])["kind"].S == "optional") t.XongTuyChon(c[0], "", true); else t.Xong(c[0]); }
+                for (var c = t.LamDuoc(); c.Count > 0; c = t.LamDuoc()) { if (c.Contains(dich)) { if (ND.HoatDong(dich)["truocNhatKy"].B) t.daDocNhatKy.Remove(m); return t; } if (ND.HoatDong(c[0])["kind"].S == "optional") t.XongTuyChon(c[0], "", true); else t.Xong(c[0]); }
             }
             return null;
         }

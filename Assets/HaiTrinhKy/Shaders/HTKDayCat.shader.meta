@@ -1,0 +1,11 @@
+fileFormatVersion: 2
+guid: fcc5bfc9a153df344a853e6bdf2c8105
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures:
+  - _Song: {fileID: 2800000, guid: cdcd329616f21014ea46fc4a097d6ec5, type: 3}
+  ignoreFastBuildMode: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -7,8 +7,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: SANG
+    second: {fileID: 2100000, guid: 08527ec4b0e38a640be6c696a3a087f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_GoToi
+    second: {fileID: 2100000, guid: c47d78ebef2e9db438cdb16dac30351a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: T_Mieu
     second: {fileID: 2100000, guid: 3da399e7f40aee848bfaf44cf7bb7471, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_NetSon
+    second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

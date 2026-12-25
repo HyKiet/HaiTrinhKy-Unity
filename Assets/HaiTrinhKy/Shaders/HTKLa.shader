@@ -32,21 +32,41 @@ Shader "HTK/La"
         float3 World(A v)
         {
             float3 w = TransformObjectToWorld(v.pos.xyz); float t = _Time.y, k = _Gio * v.col.b;
+            if (v.uv.y > 1.5)
+            {
+                // Vạt cỏ cát 1B: cùng hướng gió biển, cố định chân.
+                float wave = sin(dot(w.xz, float2(.84,.36)) - 1.9*t);
+                w.xz += float2(.92,-.38) * k * (.54 + .78*wave + .24*sin(w.z*3.1 - t*4.6));
+                return w;
+            }
             w.x += k * (sin(t * 1.5 + w.x * 0.4 + w.z * 0.3) + 0.35 * sin(t * 3.7 + w.z * 1.9 + w.y * 1.3));
             w.z += k * 0.7 * sin(t * 1.2 + w.z * 0.5 + w.y * 0.8);
             w.y += k * 0.25 * sin(t * 2.6 + (w.x + w.z) * 1.4);
             // Đảo chương 2 có gió thật: tán nghiêng và rung theo cùng luồng gió với cỏ
-            w.xz += _HTKGio.xy * v.col.b * _HTKGio.z * (0.10 + 0.34 * LuongGio(w.xz)) + _HTKGio.z * v.col.b * 0.07 * float2(sin(t * 7 + w.y * 3 + w.z), sin(t * 6.1 + w.x * 2.3));
+            [branch] if (_HTKGio.z>0)
+            {
+                float gust=LuongGio(w.xz);
+                float weight=v.col.b*_HTKGio.z;
+                float2 flutter=float2(sin(t*1.9+w.y*1.1+w.z*.7),sin(t*1.5+w.x*.8+w.y*.6));
+                w.xz+=weight*(_HTKGio.xy*(.08+.14*gust)+.045*flutter);
+                float flex=_HTKBao*weight;
+                flutter=float2(sin(t*7+w.y*3+w.z),sin(t*6.1+w.x*2.3));
+                w.xz+=flex*(_HTKGio.xy*(.16+.32*gust)+.09*flutter);
+                w.y-=flex*(.046+.083*gust+.033*flutter.y);
+            }
             return w;
         }
-        void CatLa(float2 uv) { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a - _Cat); }
+        void CatLa(float2 uv) { if (uv.y < 1.5) clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a - _Cat); }
         // Lá sát ống kính tan dần để không che người chơi
         void CatGan(float4 hcs) { clip(saturate((hcs.w - 1.0) / 2.4) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * 0.99 - 0.005); }
+        float _HTKMsaa; // CaiDat.cs đặt: 1 = đang khử răng cưa, khi đó lá tan mịn bằng AlphaToMask chứ không lấm tấm
+        half PhuGan(float4 hcs) { half k = lerp(1, .25, _HTKMsaa); return saturate(saturate((hcs.w - 1.0) / 2.4) * (1 + k) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * k); }
         ENDHLSL
 
         Pass
         {
             Name "ForwardLit" Tags { "LightMode"="UniversalForward" }
+            AlphaToMask On // mép lá mịn theo MSAA thay vì răng cưa
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert
@@ -55,7 +75,8 @@ Shader "HTK/La"
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float3 n:TEXCOORD1; float2 uv:TEXCOORD2; half3 col:COLOR; half fog:TEXCOORD3; half cay:TEXCOORD4; };
+            // centroid: lá nhỏ hơn một điểm ảnh thì MSAA lấy số liệu ngoài mép tam giác, vọt lên thành đốm sáng
+            struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; centroid float3 n:TEXCOORD1; centroid float2 uv:TEXCOORD2; centroid half3 col:COLOR; half fog:TEXCOORD3; half cay:TEXCOORD4; };
             V vert(A v)
             {
                 V o; UNITY_SETUP_INSTANCE_ID(v); o.w = World(v); o.hcs = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(v.n); o.uv = v.uv; o.col = v.col.rgb; o.fog = ComputeFogFactor(o.hcs.z);
@@ -63,18 +84,50 @@ Shader "HTK/La"
             }
             half4 frag(V i):SV_Target
             {
-                half4 la = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); clip(la.a - _Cat); CatGan(i.hcs);
+                // Cỏ 1B đã có biên dạng bằng hình học. Không đọc atlas hay tính bóng mây chương 2.
+                [branch] if (i.uv.y > 1.5)
+                {
+                    CatGan(i.hcs);
+                    half r = i.col.r, sac = saturate(i.col.g * 2.5h - .5h);
+                    half3 root = lerp(half3(.024,.18,.11),half3(.095,.287,.055),sac);
+                    half3 tip = lerp(half3(.127,.603,.185),half3(.667,.86,.18),sac);
+                    half3 blade = lerp(root,tip,r*(.46h+.54h*r));
+                    Light sun = GetMainLight(TransformWorldToShadowCoord(i.w));
+                    half3 amb = SampleSH(half3(0,1,0));
+                    half3 lighting = lerp(half3(.62,.74,.88)*(amb*1.05h+.1h),sun.color*.98h+amb*.32h,
+                                          .25h+.75h*sun.shadowAttenuation);
+                    half back = saturate(dot(normalize(GetWorldSpaceViewDir(i.w)),-sun.direction));
+                    half3 glow = tip*sun.color*(_Xuyen*back*back*back*r*(.3h+.7h*sun.shadowAttenuation));
+                    return half4(MixFog(min(blade*lighting+glow,.88h),i.fog),1);
+                }
+                half4 la = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); half phu = saturate((la.a - _Cat) / max(fwidth(la.a), .001) + .5); phu = min(phu, PhuGan(i.hcs)); clip(phu - .1);
                 half hoa = step(0.92, i.col.g), sac = saturate(lerp(0.5, i.cay, _LoangCay) + (min(i.col.g, 0.8) / 0.8 - 0.5) * 2 * _LoangCum);
                 half r = saturate(i.col.r); half3 dinh = lerp(_Sang1.rgb, _Sang2.rgb, sac), day = lerp(_Toi1.rgb, _Toi2.rgb, sac);
                 half3 alb = lerp(day, dinh, r) * (0.62 + 0.42 * la.r); alb = lerp(alb, _Hoa.rgb * (0.55 + 0.5 * r) * la.r, hoa);
+                // Tán cây đảo: ngọn non bắt nắng, phần khuất lạnh hơn, hoa giữ nguyên sắc.
+                if (_LoangCay > .5 && _Gio > .001 && hoa < .5)
+                {
+                    half layer = smoothstep(.17h,.84h,r);
+                    day *= half3(1.02,.90,.62); // xanh lá sẫm, không ngả lam
+                    dinh = lerp(half3(.695,.865,.132),half3(.165,.59,.14),sac);
+                    alb = lerp(day,dinh,layer)*(.32h+.75h*la.r);
+                }
                 float3 n = normalize(i.n), v = normalize(GetWorldSpaceViewDir(i.w));
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
-                half ndl = dot(n, l.direction), lit = smoothstep(-0.35, 0.55, ndl) * lerp(0.25, 1, l.shadowAttenuation) * BongMay(i.w.xz);
+                half ndl = dot(n, l.direction), lit = smoothstep(-0.35, 0.55, ndl) * lerp(0.25, 1, l.shadowAttenuation);
+                [branch] if (_HTKMay.x > 0) lit *= BongMay(i.w.xz);
                 half3 amb = SampleSH(n);
-                half3 c = alb * lerp(half3(0.62,0.74,0.88) * (amb * 1.05 + 0.1), l.color * 0.98 + amb * 0.32, lit);
+                half3 c = alb * lerp(half3(.67,.77,.72) * (amb * 1.05 + 0.1), l.color * 0.98 + amb * 0.32, lit);
+                if (_LoangCay > .5 && _Gio > .001)
+                {
+                    half rim = 1-saturate(abs(dot(n,v)));
+                    c += half3(.95,.92,.46)*rim*rim*lit*r*.155h;
+                }
                 // Ngược nắng: lá mỏng ở mép tán sáng vàng lên
                 c += dinh * l.color * (_Xuyen * pow(saturate(dot(v, -l.direction)), 3) * r * lerp(0.3, 1, l.shadowAttenuation));
-                return half4(MixFog(c, i.fog), 1);
+                half edge=1-saturate(dot(n,v));
+                c+=_HTKBao*half3(.037,.084,.102)*edge*edge*r*(.48+_HTKChop);
+                return half4(MixFog(min(c, .94h), i.fog), phu);
             }
             ENDHLSL
         }

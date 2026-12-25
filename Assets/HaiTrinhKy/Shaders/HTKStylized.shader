@@ -68,6 +68,7 @@ Shader "HTK/Stylized"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
+            #include "HTKDao.hlsl"
             struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float3 n:TEXCOORD1; float2 uv:TEXCOORD2; half4 col:COLOR; half fog:TEXCOORD3; float3 p:TEXCOORD4; float3 no:TEXCOORD5; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A v)
             {
@@ -95,9 +96,26 @@ Shader "HTK/Stylized"
                 if (_Tan > 0) clip(frac(52.9829189 * frac(dot(floor(i.hcs.xy), float2(0.06711056, 0.00583715)))) - _Tan);
                 half3 alb = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * i.col.rgb * _BaseColor.rgb;
                 float3 n = normalize(i.n) * (face ? 1 : -1);
-                half3 net = NetCo(i.p, i.no); alb *= (1 + net.r * 0.55) * lerp(half3(1,1,1), half3(1.16,1,0.84), net.g);
                 #ifdef _FLATUP
+                // T_Cat: lấy độ phủ trước khi pha màu. Cỏ vàng vẫn có kênh lam thấp.
+                half3 net = (SAMPLE_TEXTURE2D(_NetCo, sampler_NetCo, i.w.xz/_NetTo).rgb-.5h)*_Net;
+                half3 base = SAMPLE_TEXTURE2D_BIAS(_BaseMap, sampler_BaseMap, i.uv, 1.5).rgb;
+                half meadow = (1-smoothstep(.159h,.298h,base.b))*smoothstep(.35h,.44h,base.g)*(1-smoothstep(.59h,.73h,base.r));
+                // Làm tròn chỗ tiếp giáp sân miếu với hai nhánh đường (UV đảo 160 x 128 m).
+                float2 junction = (i.uv-.5)*float2(160,128)+float2(0,3.18);
+                junction.x *= .68;
+                half yard = 1-smoothstep(2.14,4.42,dot(junction,junction)+net.r*1.6);
+                meadow *= 1-yard;
+                half tint = smoothstep(.26h,.59h,base.r);
+                half3 grass = lerp(half3(.054,.277,.102),half3(.218,.43,.088),tint);
+                // Cảnh có đồng cỏ GPU (DongCo.cs): đất dưới cỏ lấy đúng màu gốc cỏ, nhìn xa dần về màu chung
+                [branch] if (_HTKCoNgon.a > 0) { half xaCo = DoXaCo(distance(_WorldSpaceCameraPos, i.w)); grass = lerp(MauGocCo(i.w.xz), MauCoXa(MauNgonCo(i.w.xz)), xaCo * .88h); }
+                half3 sand = lerp(alb,half3(.85,.673,.414)*i.col.rgb,smoothstep(.42,.7,base.g)*.75);
+                sand = lerp(sand,half3(.889,.704,.431)*i.col.rgb,yard);
+                alb = lerp(sand,grass*i.col.rgb,meadow)*(1 + net.r*.7h + net.g*.22h);
                 n = normalize(lerp(n, float3(0,1,0), 0.8));
+                #else
+                half3 net = NetCo(i.p, i.no); alb *= (1 + net.r * 0.55) * lerp(half3(1,1,1), half3(1.16,1,0.84), net.g);
                 #endif
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
                 half ndl = dot(n, l.direction) + net.b * 0.34;

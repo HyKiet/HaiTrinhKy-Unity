@@ -35,6 +35,14 @@ namespace HTK
             var q = Quaternion.Euler(x * Mathf.Rad2Deg, y * Mathf.Rad2Deg, z * Mathf.Rad2Deg);
             j.t.localRotation = Quaternion.Inverse(j.toRoot) * q * j.toRoot * j.rest;
         }
+        /// <summary>Như Set nhưng chỉ phủ một phần w (0..1) lên tư thế khung hình này đang có</summary>
+        public void Pha(string bone, float w, float x, float y = 0, float z = 0)
+        {
+            if (!joints.TryGetValue(bone, out var j)) return;
+            var q = Quaternion.Euler(x * Mathf.Rad2Deg, y * Mathf.Rad2Deg, z * Mathf.Rad2Deg); j.t.localRotation = Quaternion.Slerp(j.t.localRotation, Quaternion.Inverse(j.toRoot) * q * j.toRoot * j.rest, w);
+        }
+        /// <summary>Trả mọi khớp về tư thế gốc</summary>
+        public void VeGoc() { foreach (var j in joints.Values) if (j.t != root) j.t.localRotation = j.rest; }
         /// <summary>Lấy tay phải soi gương sang tay trái (model Phạm Hữu Nhật có tay trái co lại để cầm cuộn chỉ dụ)</summary>
         public void MirrorLeftArm()
         {

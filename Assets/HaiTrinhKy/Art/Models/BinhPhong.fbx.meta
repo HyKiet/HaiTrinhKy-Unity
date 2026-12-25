@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: T_Mieu
     second: {fileID: 2100000, guid: 3da399e7f40aee848bfaf44cf7bb7471, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_NetSon
+    second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

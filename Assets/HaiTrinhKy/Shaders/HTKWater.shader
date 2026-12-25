@@ -1,8 +1,9 @@
-// Biển Hoàng Sa: màu theo ảnh đầm san hô (T_Lagoon) và độ sâu thật của đảo (HeightMap), bọt lan vào bờ, nắng lấp lánh.
+// Biển quanh các đảo (1B, trạm 48860, dựng bia 1956, đảo xanh 2026): mặt nước chung HTKNuoc.hlsl, thêm màu đầm san hô (T_Lagoon), độ sâu thật của đảo (HeightMap), sóng bão và vết tàu.
 Shader "HTK/Water"
 {
     Properties
     {
+        [NonModifiableTextureData][NoScaleOffset] _Song("Ảnh sóng", 2D) = "gray" {}
         _Lagoon("Màu đầm san hô", 2D) = "white" {}
         _HeightMap("Độ cao đảo (m)", 2D) = "black" {}
         _Bounds("Vùng bản đồ (tâm x z, rộng, dài)", Vector) = (0,0,280,220)
@@ -10,8 +11,19 @@ Shader "HTK/Water"
         _Mid("Nước vừa", Color) = (0.133,0.651,0.847,1)
         _Deep("Nước sâu", Color) = (0.082,0.29,0.51,1)
         _Sky("Trời phản chiếu", Color) = (0.79,0.925,1,1)
+        _Dinh("Đỉnh trời phản chiếu", Color) = (0.30,0.58,0.90,1)
         _Foam("Bọt", Color) = (1,1,1,1)
+        _Trong("Nhìn xuyên (m)", Range(0.5,8)) = 2.6
         _SunDir("Hướng mặt trời", Vector) = (0.78,0.16,0.6,0)
+        [HideInInspector] _DaoTram("Nắng trên đảo trạm", Float) = -1
+        [HideInInspector] _DayTram("Đáy biển trạm", 2D) = "black" {}
+        [HideInInspector] _VungTram("Vùng đáy biển", Vector) = (0,0,1,1)
+        [HideInInspector] _Tau0("Tâm và hướng", Vector) = (0,0,0,0)
+        [HideInInspector] _Co0("Kích thước và tốc độ", Vector) = (0,0,0,0)
+        [HideInInspector] _Tau1("Tâm và hướng", Vector) = (0,0,0,0)
+        [HideInInspector] _Co1("Kích thước và tốc độ", Vector) = (0,0,0,0)
+        [HideInInspector] _Tau2("Tâm và hướng", Vector) = (0,0,0,0)
+        [HideInInspector] _Co2("Kích thước và tốc độ", Vector) = (0,0,0,0)
         [Toggle] _TheoCanh("Lấy độ sâu từ vật trong cảnh (không có ảnh độ cao)", Float) = 0
     }
     SubShader
@@ -20,7 +32,7 @@ Shader "HTK/Water"
         Pass
         {
             Name "Water" Tags { "LightMode"="UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Off
+            Blend One Zero ZWrite Off Cull Off
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert
@@ -29,14 +41,43 @@ Shader "HTK/Water"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "HTKNuoc.hlsl"
             TEXTURE2D(_Lagoon); SAMPLER(sampler_Lagoon);
+            TEXTURE2D(_DayTram); SAMPLER(sampler_DayTram);
             TEXTURE2D(_HeightMap); SAMPLER(sampler_HeightMap);
             CBUFFER_START(UnityPerMaterial)
-                float4 _Bounds; half4 _Shallow, _Mid, _Deep, _Sky, _Foam; float4 _SunDir; float _TheoCanh;
+                float4 _Bounds; half4 _Shallow, _Mid, _Deep, _Sky, _Dinh, _Foam; float4 _SunDir; float _TheoCanh, _DaoTram, _Trong; float4 _VungTram;
+                float4 _Tau0, _Tau1, _Tau2, _Co0, _Co1, _Co2;
             CBUFFER_END
             struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float fog:TEXCOORD1; };
-            V vert(float4 p:POSITION) { V o; o.w = TransformObjectToWorld(p.xyz); o.hcs = TransformWorldToHClip(o.w); o.fog = ComputeFogFactor(o.hcs.z); return o; }
+            float4 _HTKGio, _HTKSet;
+            float _HTKBao, _HTKChop;
+            float3 Swell(float2 p)
+            {
+                float2 d=_HTKGio.xy, b=float2(-d.y,d.x);
+                float2 k=d*.46+b*.19, j=d*.71-b*.39;
+                float3 phase=float3(dot(p,d)*.31,dot(p,k),dot(p,j))
+                    -_Time.y*float3(1.84,2.19,2.93);
+                float3 a,beta;
+                sincos(phase,a,beta);
+                float2 slope=d*(.31*.52*beta.x)+k*(.245*beta.y)+j*(.126*beta.z);
+                return float3(slope,dot(a,float3(.52,.245,.126)));
+            }
+            V vert(float4 p:POSITION)
+            {
+                V o; o.w = TransformObjectToWorld(p.xyz);
+                [branch] if(_DaoTram>=0 && _HTKBao>0) {
+                    float2 st=(-o.w.xz-_VungTram.xy)/_VungTram.zw;
+                    float edge=min(min(st.x,st.y),min(1-st.x,1-st.y));
+                    float bed=SAMPLE_TEXTURE2D_LOD(_DayTram,sampler_DayTram,saturate(st),0).r;
+                    float depth=lerp(9,-bed,smoothstep(0,.045,edge));
+                    float amp=(.08+.92*smoothstep(.15,4.4,depth))*(1-smoothstep(155,205,max(abs(o.w.x),abs(o.w.z))));
+                    o.w.y+=Swell(o.w.xz).z*_HTKBao*amp;
+                }
+                o.hcs=TransformWorldToHClip(o.w);
+                o.fog=ComputeFogFactor(o.hcs.z);
+                return o;
+            }
 
             float hash(float2 p) { p = frac(p * float2(123.34, 456.21)); p += dot(p, p + 45.32); return frac(p.x * p.y); }
             float noise(float2 p)
@@ -44,61 +85,72 @@ Shader "HTK/Water"
                 float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f);
                 return lerp(lerp(hash(i), hash(i + float2(1,0)), f.x), lerp(hash(i + float2(0,1)), hash(i + 1), f.x), f.y);
             }
-            float2 grad(float2 p, float t)
+            // Dải bọt nằm trên chính lưới sóng. pose = tâm, hướng mũi. size = nửa dài, nửa rộng, vận tốc, bão.
+            float Wake(float2 p,float4 pose,float4 size,float lace,float spray,float t)
             {
-                float2 a = normalize(float2(1,.3)), b = normalize(float2(-.4,1)), c = normalize(float2(.7,-.8)), d = normalize(float2(-.9,-.2));
-                return a * .024 * cos(dot(p,a) * .35 + t * 1.1) + b * .026 * cos(dot(p,b) * .6 + t * 1.6)
-                     + c * .024 * cos(dot(p,c) * 1.3 + t * 2.3) + d * .020 * cos(dot(p,d) * 2.7 + t * 3.1);
+                float2 v=p-pose.xy;
+                float reach=size.x+3+size.z*26;
+                [branch] if(dot(v,v)>reach*reach || size.x<=0) return 0;
+                float z=dot(v,pose.zw);
+                float x=dot(v,float2(pose.w,-pose.z));
+                float u=z/size.x, speed=size.z;
+                float aft=max(0,-z-size.x);
+                float width=size.y*(.93-.32*smoothstep(.51,1,-u))*(1-pow(saturate(u),3.15));
+                float churn=noise(float2(x*1.53,z*.87+t*(1.3+speed*3))+spray);
+                float froth=.45*churn+.36*lace+.19*spray;
+                float jitter=(froth-.5)*1.21;
+                float side=abs(x)-width+jitter;
+                float hull=max(side,abs(z)-size.x+jitter);
+                float bow=smoothstep(.23,.96,u);
+                float band=.6+.51*size.w+.49*speed+.55*bow;
+                float cuff=1-smoothstep(.04,band,hull);
+                float rim=1-smoothstep(.038,.18,abs(hull-band*.92+.17*sin(t*3+z)));
+                float foam=max(cuff*(.82+.18*bow),rim*.7)*(.24+.76*smoothstep(.21,.61,froth));
+                [branch] if(speed>.005) {
+                    float s=max(0,size.x*.84-z);
+                    float arm=abs(x)-.34*size.y-s*.252+jitter*1.9;
+                    float ridge=1-smoothstep(.22,.81+s*.045,abs(arm));
+                    float trail=1-smoothstep(.54,2.07+aft*.26,abs(x)+jitter*2);
+                    float churnLine=max(ridge*smoothstep(0,2,s),trail*smoothstep(-size.x,-size.x+1.2,-z));
+                    float fade=1-smoothstep(0,25*speed,aft);
+                    foam=max(foam,churnLine*fade*speed*(.31+.69*smoothstep(.25,.59,froth)));
+                }
+                return foam;
             }
             half4 frag(V i):SV_Target
             {
-                float t = _Time.y; float2 p = i.w.xz;
-                float2 uv = (p - _Bounds.xy) / _Bounds.zw + .5;
-                float2 e = smoothstep(0, .06, uv) * smoothstep(0, .06, 1 - uv); float inside = e.x * e.y;
-                float ground = lerp(-9, SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, saturate(uv)).r, inside);
-                if (_TheoCanh > .5)
+                float t = _Time.y; float2 p = i.w.xz; float dist = distance(i.w, _WorldSpaceCameraPos);
+                // Độ sâu: bản đồ độ cao của đảo, rồi vật thấy qua mặt nước (đá, cọc, mạn ghe) để bọt ôm đúng chân vật
+                float2 uv = (p - _Bounds.xy) / _Bounds.zw + .5, e = smoothstep(0, .06, uv) * smoothstep(0, .06, 1 - uv); float inside = _TheoCanh > .5 ? 0 : e.x * e.y, zNhin; float2 suv = GetNormalizedScreenSpaceUV(i.hcs);
+                float ground = _TheoCanh > .5 ? -40 : lerp(-9, SAMPLE_TEXTURE2D(_HeightMap, sampler_HeightMap, saturate(uv)).r, inside);
+                if (_DaoTram >= 0) { float2 st = (-p - _VungTram.xy) / _VungTram.zw, fade = smoothstep(0, .036, min(st, 1 - st)); ground = max(ground, lerp(-9, SAMPLE_TEXTURE2D(_DayTram, sampler_DayTram, saturate(st)).r, fade.x * fade.y)); }
+                ground = max(ground, DayNhin(suv, zNhin));
+
+                float bao = _DaoTram >= 0 ? _HTKBao : 0; Gon g = GonSong(p, t, dist); float3 lon = SongLon(p, t) * (.55 * (1 - bao) * (1 - smoothstep(120, 420, dist))), swell = 0; [branch] if (bao > 0) swell = Swell(p);
+                Nuoc k; k.w = i.w; k.sau = max(0, i.w.y - ground); k.doc = g.doc * (.36 + .26 * bao) + lon.xy + bao * swell.xy * (1 - smoothstep(75, 164, dist)); k.lap = g.lap; k.n = normalize(float3(-k.doc.x, 1, -k.doc.y)); k.v = normalize(_WorldSpaceCameraPos - i.w); k.suv = suv; k.bot = g.bot; k.botTo = g.botTo; k.rong = g.rong; k.cao = saturate(g.cao * .74 + .13 + lon.z * .30 + bao * swell.z * .42);
+                Light ml = GetMainLight(TransformWorldToShadowCoord(i.w)); k.bongMat = lerp(.35, 1, ml.shadowAttenuation); k.nangMau = ml.color * lerp(1, .55, bao); k.nang = normalize(_SunDir.xyz);
+                MauNuoc m; m.can = _Shallow.rgb; m.vua = _Mid.rgb; m.sau = _Deep.rgb; m.chan = _Sky.rgb; m.dinh = _Dinh.rgb; m.trong_ = _Trong * (1 - .45 * bao);
+                if (inside > 0) { half3 dam = SAMPLE_TEXTURE2D(_Lagoon, sampler_Lagoon, saturate(1 - uv)).rgb; m.can = lerp(m.can, dam, .34 * inside); m.vua = lerp(m.vua, dam, .50 * inside); m.sau = lerp(m.sau, dam, .40 * inside); }
+                half3 col = ToNuoc(k, m); half3 nang = NangNuoc(k, dist);
+
+                // Bọt ven bờ và đầu sóng bạc
+                float foam = BotBo(k.sau, t, g.bot, g.botTo, g.rong), wake = 0; foam = max(foam, BotTan(g.bot, smoothstep(.74, .95, k.cao + (g.rong - .5) * .2) * (1 - smoothstep(90, 260, dist)) * smoothstep(.6, 2.5, k.sau) * .52));
+                [branch] if (bao > 0)
                 {
-                    inside = 0; float2 suv = GetNormalizedScreenSpaceUV(i.hcs); float z = SampleSceneDepth(suv);
-                    ground = z == UNITY_RAW_FAR_CLIP_VALUE ? -9 : ComputeWorldSpacePosition(suv, z, UNITY_MATRIX_I_VP).y;
+                    float live = bao * (1 - smoothstep(80, 175, dist)), along = dot(p, _HTKGio.xy), crossWind = dot(p, float2(-_HTKGio.y, _HTKGio.x)); float4 vet = SAMPLE_TEXTURE2D(_Song, sampler_Song, float2(along * .052 - t * .20, crossWind * .021)); float spray = vet.b * .55 + vet.a * .45;
+                    float comb = swell.z + spray * .34 + .20 * g.cao, cap = BotTan(g.bot, smoothstep(.50, .86, comb) * smoothstep(.07, 1.35, k.sau) * .86); float lip = 1 - smoothstep(.02, .06 + fwidth(comb), abs(comb - .72)); cap = max(cap, lip * smoothstep(.32, .56, spray) * .72);
+                    foam = max(foam, live * max(cap, smoothstep(.58, .80, vet.a) * smoothstep(-.25, .6, swell.z) * .30 * smoothstep(.5, 2, k.sau))); // vệt bọt kéo dài theo chiều gió
+                    col *= 1 + live * swell.z * .38; col += live * half3(.012,.074,.098) * smoothstep(.22, .70, comb);
+                    [branch] if (_Co0.x > 0 && dist < 195)
+                    {
+                        // Ưu tiên tàu gần nhất
+                        float2 d0 = p - _Tau0.xy, d1 = p - _Tau1.xy, d2 = p - _Tau2.xy; float a0 = dot(d0, d0), a1 = dot(d1, d1), a2 = dot(d2, d2); bool first = a0 < a1, third = a2 < min(a0, a1);
+                        wake = Wake(p, third ? _Tau2 : (first ? _Tau0 : _Tau1), third ? _Co2 : (first ? _Co0 : _Co1), g.bot, spray, t) * (1 - smoothstep(160, 195, dist)); col += half3(.04,.19,.22) * wake; foam = max(foam, wake);
+                    }
+                    float gleam = dot(normalize(p - _WorldSpaceCameraPos.xz + .0001), _HTKSet.xy); col += bao * _HTKChop * half3(.35,.53,.81) * (.075 + smoothstep(.94, 1, gleam) * (.35 + .48 * spray + k.doc.x));
                 }
-                float depth = max(0, i.w.y - ground);
-                float dist = length(_WorldSpaceCameraPos.xz - p);
-                float2 g = grad(p, t) * saturate(1.05 - dist / 240) + (noise(p * 1.6 + t * .7) - .5) * .05 * saturate(1 - dist / 90);
-                float3 n = normalize(float3(-g.x, 1, -g.y)), v = normalize(_WorldSpaceCameraPos - i.w);
-                float fres = pow(1 - saturate(dot(n, v)), 4);
-                float shallow = 1 - smoothstep(0, 3.5, depth);
-                half3 col = lerp(lerp(_Deep.rgb, _Mid.rgb, smoothstep(.10, .30, shallow)), _Shallow.rgb, smoothstep(.45, .75, shallow));
-                col = lerp(col, SAMPLE_TEXTURE2D(_Lagoon, sampler_Lagoon, saturate(1 - uv)).rgb, .82 * inside);
-                float wash = noise(p * .06 + t * .02) - .5;
-                // Dải sóng vẽ tay: các mảng xanh uốn lượn, mép sáng như vệt cọ
-                float2 q = float2(dot(p, float2(.94,.34)), dot(p, float2(-.34,.94))); float uon = noise(q * float2(.035, .09) + t * .03) * 5 + noise(q * float2(.12, .3) - t * .05) * 1.4;
-                float dai = frac(q.y * .13 + uon * .42 - t * .035), fd2 = fwidth(q.y * .13 + uon * .42) + .003, xaDan = 1 - smoothstep(90, 420, dist);
-                float mang = smoothstep(0, .5 + fd2, dai) * (1 - smoothstep(1 - fd2 * 1.5, 1, dai));
-                col *= 1 + wash * .16 + (mang - .5) * .26 * xaDan * (1 - .6 * shallow);
-                col = lerp(col, lerp(col, _Sky.rgb, .55), smoothstep(.86, .93, dai) * (1 - smoothstep(1 - fd2, 1, dai)) * .5 * xaDan * smoothstep(.35, .6, noise(q * float2(.09, .4) + 7)) * (1 - shallow));
-                col = lerp(col, _Sky.rgb, smoothstep(.2, .96, fres) * .32);
-                // nét sóng trắng, trôi chậm theo gió
-                float w = noise(p * float2(.10, .26) + float2(t * .16, t * .10)) * .65 + noise(p * float2(.31,.62) - t * .12) * .35;
-                float fw = fwidth(w) + .004;
-                float stroke = smoothstep(.60 - fw, .60 + fw, w) - smoothstep(.635 - fw, .635 + fw, w);
-                col = lerp(col, _Foam.rgb, stroke * .26 * smoothstep(.45, .7, noise(p * .13 - t * .05)) * (1 - smoothstep(60, 260, dist)));
-                // bọt lan từ rạn vào bờ
-                float lace = noise(p * 1.9 + t * .15);
-                float dd = depth + (noise(p * .7) - .5) * .16;
-                float crest = sin(dd * 13 + t * 2.356 + wash * 6);
-                float fd = fwidth(dd) + .001;
-                float edge = (1 - smoothstep(.05 - fd, .05 + fd, dd + .045 * crest)) * lerp(.55, 1, smoothstep(.25, .6, lace));
-                float foam = max(edge, smoothstep(.56, .95, crest) * (1 - smoothstep(.18, .76, dd)) * smoothstep(.3, .7, lace));
-                col = lerp(col, _Foam.rgb * (.92 + .08 * lace), foam);
-                // nắng
-                float3 r = reflect(-v, n); float s = saturate(dot(r, normalize(_SunDir.xyz)));
-                float light = .55 * smoothstep(.988, .996, s) + .16 * smoothstep(.86, 1, s);
-                Light ml = GetMainLight(TransformWorldToShadowCoord(i.w));
-                col *= lerp(.80, 1, ml.shadowAttenuation);
-                col += half3(1, .86, .56) * light * (1 - foam);
-                float a = lerp(.5, .96, smoothstep(.05, .9, depth));
-                a = saturate(max(max(a, fres), max(foam * .97, .7 * light)));
-                return half4(MixFog(col, i.fog), a);
+                col += nang * (1 - foam); half3 sangBot = ml.color * .62 * k.bongMat + lerp(.40, .52, bao) + .08 * g.cao; col = lerp(col, _Foam.rgb * sangBot, foam); col = lerp(col, half3(.81,.965,1), wake * .80);
+                return half4(MixFog(col, i.fog), 1);
             }
             ENDHLSL
         }

@@ -56,6 +56,24 @@ namespace HTK.Tests
         }
         [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
 
+        // ---------- Đoạn phim nối cảnh ----------
+        [Test] public void MayQuayPhimDiQuaDungMocVaKhongGiat()
+        {
+            var m = new List<MocMay> { new(0, new(0, 1, -4), new(0, 1, 0), 44), new(2, new(1, 2, -2), new(0, 1, 1), 40), new(3, new(1.4f, 1.6f, 0), new(0, 1, 2), 36), new(6, new(0, 1.2f, 2), new(0, 1, 5), 30) };
+            foreach (var k in m) { MocMay.Tinh(k.luc, m, out var c, out var n, out var goc); Assert.Less((c - k.cho).magnitude, 1e-3f); Assert.Less((n - k.nhin).magnitude, 1e-3f); Assert.AreEqual(k.goc, goc, 1e-3f); }
+            const float dt = 1 / 60f; MocMay.Tinh(-1, m, out var truoc, out _, out _); var v0 = Vector3.zero; for (float t = 0; t < 7; t += dt) { MocMay.Tinh(t, m, out var c, out _, out _); var v = (c - truoc) / dt; Assert.Less((v - v0).magnitude, .35f, "giật ở giây " + t); truoc = c; v0 = v; }
+        }
+        [Test] public void PhuDePhimNoiDuoiNhauVaDuGioDoc()
+        {
+            var cau = ND.CacCau(ND.G["phim"]["matDien"]); Assert.AreEqual(3, cau.Count); var ds = KhungPhim.Xep(1.5f, cau); for (int i = 0; i < ds.Count; i++) { Assert.GreaterOrEqual(ds[i].Item2 - ds[i].Item1, 2); if (i > 0) Assert.Greater(ds[i].Item1, ds[i - 1].Item2); }
+            Assert.IsNotEmpty(ND.G["phim"]["nhanh"].S); Assert.IsNotEmpty(ND.G["toanDo"]["sau"].S); Assert.AreEqual(4, ND.G["saBanBuoc"].Count());
+        }
+        [Test] public void CauDaNoiTrongPhimKhongLapLaiKhiVaoTram()
+        {
+            var phim = ND.CacCau(ND.G["narration"]["SCENE_ENTRY"]["ch2"]).Where(c => c.nguoi == "intern").Select(c => c.chu).ToList(); Assert.IsNotEmpty(phim, "phim sổ bão không có câu nào để nói");
+            var vao = ND.LoiVao(ND.HoatDong("ch2.station"), true).Select(c => c.chu).ToList(); CollectionAssert.IsSubsetOf(phim, vao); Assert.IsNotEmpty(vao.Except(phim), "vào trạm rồi thì không còn câu nào");
+        }
+
         // ---------- Lối chơi mới (Data/loi-choi-moi.json) ----------
         [Test] public void GopNoiDungGiuCuThemMoi()
         {
@@ -135,6 +153,44 @@ namespace HTK.Tests
         }
         [Test] public void XoayNuocHatGheRaChuKhongGiuLai() { var g = Ghe(1); var o = g.Nay.xoay[0]; g.x = o.x + 6; g.d = g.Dau + o.d; bool hat = false; for (int i = 0; i < 60 * 25 && g.Tai < LaiGhe.Ran - 10; i++) { g.Buoc(1 / 60f); hat |= g.vua == LaiGhe.Vua.Xoay; g.vua = LaiGhe.Vua.Khong; } Assert.IsTrue(hat || g.Tai > o.d + o.r); Assert.Greater(Vector2.Distance(new(g.x, g.Tai), new(o.x, o.d)), o.r * .5f); }
 
+        /// <summary>Qua rạn cuối, đứng đâu trong luồng và mũi hướng nào ghe cũng tự lượn êm vào bến: không nhảy chỗ, không bẻ gắt, không đè lên đảo</summary>
+        [Test] public void QuaRanCuoiGheTuTapVaoBen()
+        {
+            var ben = Ghe(2).Nay.ben; Assert.IsTrue(ben.HasValue, "chặng 3 chưa có bến"); Assert.IsNull(Ghe(0).Nay.ben); Assert.IsNull(Ghe(1).Nay.ben); var dao = ND.G["haiTrinh"]["chang"][2]["dao"];
+            foreach (float lech in new[] { -7.5f, -4, 0, 4, 7.5f }) foreach (float mui in new[] { -.6f, 0, .6f })
+            {
+                var g = Ghe(2); g.x = LaiGhe.XLuong[g.LuongSau] + lech; g.d = g.Dau + LaiGhe.Ran + 5.95f; g.toc = 9; g.huong = mui; g.Buoc(1 / 60f); Assert.AreEqual(LaiGhe.Pha.Cap, g.pha); int khung = 0;
+                while (g.pha == LaiGhe.Pha.Cap && khung++ < 60 * 20)
+                {
+                    float x = g.x, d = g.d, h = g.huong; g.Buoc(1 / 60f); Assert.Less(Vector2.Distance(new(x, d), new(g.x, g.d)), .5f, "ghe nhảy chỗ"); if (khung > 1) Assert.Less(Mathf.Abs(Mathf.DeltaAngle(h * Mathf.Rad2Deg, g.huong * Mathf.Rad2Deg)), 2.5f, $"bẻ lái gắt, x {x:F0} d {d - g.Dau:F0}");
+                    foreach (var o in dao) Assert.Greater(Vector2.Distance(new(o["x"].F, o["d"].F), new(g.x, g.Tai)), o["r"].F + 2, "ghe đè lên đảo");
+                }
+                Assert.AreEqual(LaiGhe.Pha.Cho, g.pha); Assert.Less(khung, 60 * 12, "cặp bến lâu quá"); Assert.AreEqual(ben.Value.x, g.x, .05f); Assert.AreEqual(ben.Value.y, g.Tai, .05f); Assert.AreEqual(ben.Value.z * Mathf.Rad2Deg, g.huong * Mathf.Rad2Deg, 1.5f); Assert.AreEqual(1, g.capBen);
+            }
+        }
+        /// <summary>Sa bàn chương 2 phải cùng trời với hòn đảo sắp vào: chỉ Đêm bão mới mưa</summary>
+        [Test] public void TroiSaBanKhopVoiCanhSapVao()
+        {
+            var khi = (System.Collections.IDictionary)typeof(SanKhau).GetField("CacKhi", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).GetValue(null); bool Bao(string ten) { Assert.IsTrue(khi.Contains(ten), ten); var k = khi[ten]; return (bool)k.GetType().GetField("bao").GetValue(k); }
+            foreach (var id in ND.Man("ch2")["activities"].Select(a => a["id"].S)) { var h = Game.TaoHoatDong(id); Assert.IsTrue(h.TroiSaBan.HasValue, id); var (tu, toi, chu) = h.TroiSaBan.Value; Assert.AreEqual(Bao(h.Khi), Bao(toi), id); Bao(tu); if (tu != toi) Assert.IsNotEmpty(chu, id); }
+        }
+        /// <summary>Game đổi tầm bóng đổ lúc ở sa bàn và trong phòng; dừng Play phải trả lại, nếu không cảnh ngoài trời mở lên mất bóng ở xa</summary>
+        [Test] public void TamBongDoConDungTamNgoaiTroi() => Assert.AreEqual(170, new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/HaiTrinhKy/Settings/HTK_RP.asset")).FindProperty("m_ShadowDistance").floatValue);
+        /// <summary>Nhịp lắc của cỏ không được nhân thời gian với sức gió đang đổi: pha sẽ nhảy, cỏ rung bần bật</summary>
+        [Test] public void NhipCoKhongPhuThuocSucGioDangDoi()
+        {
+            var s = File.ReadAllText("Assets/HaiTrinhKy/Shaders/HTKDao.hlsl"); int i = s.IndexOf("float nhip ="); Assert.Greater(i, 0); StringAssert.DoesNotContain("_HTKGio.z", s[i..s.IndexOf(';', i)]); StringAssert.DoesNotContain("* m", s[i..s.IndexOf(';', i)]);
+        }
+        [Test] public void CoThuaDanTheoKhoangCach()
+        {
+            foreach (bool hoa in new[] { false, true }) { float truoc = 9; for (float d = 0; d <= 120; d += 2) { float k = DongCo.ConLai(d, 120, hoa); Assert.LessOrEqual(k, truoc); Assert.Greater(k, .3f); truoc = k; } Assert.GreaterOrEqual(DongCo.ConLai(0, 120, hoa), 1); }
+        }
+        /// <summary>Khối biển cắt: C# và shader dùng chung độ dày khối và số mẫu đáy</summary>
+        [Test] public void SoLieuKhoiBienCatTrungVoiShader()
+        {
+            var s = File.ReadAllText("Assets/HaiTrinhKy/Shaders/HTKCat.hlsl"); StringAssert.Contains($"return lerp({MatCat.Khoi},", s); StringAssert.Contains($"_MCSauDay[{MatCat.SoMau}]", s); StringAssert.Contains($"* {MatCat.SoMau - 1}; int i = min((int)u, {MatCat.SoMau - 2})", s);
+        }
+
         static ThaDo.Vua ThaTai(ThaDo t, float x) { t.x = x; t.v = 0; Assert.IsTrue(t.Tha()); for (int i = 0; i < 60 * 6; i++) { t.Buoc(1 / 60f); if (t.vua != ThaDo.Vua.Khong) { var v = t.vua; t.vua = ThaDo.Vua.Khong; while (t.pha != ThaDo.Pha.Cho) t.Buoc(1 / 60f); return v; } } return ThaDo.Vua.Khong; }
         [Test] public void DoNgangRaDungDoSauCuaTungLuong()
         {
@@ -152,6 +208,11 @@ namespace HTK.Tests
         {
             foreach (var m in ND.CacMan) { var x = TienDo.NhayToi(m); Assert.AreEqual(m, x.man); Assert.AreEqual(ND.CacMan.IndexOf(m), x.manXong.Count, m); Assert.IsFalse(x.xong.Any(v => ND.ManCua(v) == m), m); }
             var b = TienDo.NhayToi("ch2.storm"); Assert.AreEqual("ch2", b.man); Assert.Contains("ch2.storm", b.LamDuoc()); Assert.Contains("ch2.station", b.xong); Assert.IsNull(TienDo.NhayToi("khong-co"));
+        }
+        [Test] public void ChoiThuDuMoiHoatDong()
+        {
+            var ma = System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText("Assets/HaiTrinhKy/Editor/ChoiThu.cs"), "=> Vao\\(\"(.+?)\"\\)").Select(x => x.Groups[1].Value).ToList(); CollectionAssert.AllItemsAreUnique(ma);
+            foreach (var x in ma) Assert.IsNotNull(TienDo.NhayToi(x), x + " không vào được"); foreach (var m in ND.CacMan) { Assert.Contains(m, ma); foreach (var a in ND.Man(m)["activities"]) Assert.Contains(a["id"].S, ma, "menu Chơi thử thiếu"); }
         }
         [Test] public void VanhRanCoDuSauMomThaTrungDuoc()
         {

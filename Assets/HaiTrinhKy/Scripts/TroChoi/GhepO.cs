@@ -24,7 +24,7 @@ namespace HTK
         public GhepO(HoatDong h, VisualElement cha, J cau, Kieu kieu, string ma, string loi, Action xong, Action<string> dung = null)
         {
             this.h = h; this.cha = cha; this.cau = cau; this.kieu = kieu; this.ma = ma; this.loi = loi; this.xong = xong; this.dung = dung; goc = U.O(cha, "ghep ghep-" + kieu.ToString().ToLower());
-            ban = U.O(goc, kieu == Kieu.Hang ? "ghep-cac-cot" : "ghep-ban"); if (kieu == Kieu.HaiDo) { ban.generateVisualContent += BanDo.VeChepTay; U.L(ban, "chu-chep-tay lora", "Hải đồ chép tay"); } if (kieu == Kieu.ToanDo) { ban.generateVisualContent += BanDo.Ve1838; BanDo.Chu1838(ban); }
+            ban = U.O(goc, kieu == Kieu.Hang ? "ghep-cac-cot" : "ghep-ban"); if (kieu == Kieu.HaiDo) { ban.style.backgroundImage = new StyleBackground((Texture2D)h.g.sanKhau.vatHaiDo.GetTexture("_BaseMap")); ban.AddToClassList("to-hai-do"); U.L(ban, "chu-chep-tay lora", "Hải đồ chép tay"); } if (kieu == Kieu.ToanDo) { ban.style.backgroundImage = new StyleBackground((Texture2D)h.g.sanKhau.vatToanDo.GetTexture("_BaseMap")); ban.AddToClassList("to-hai-do"); }
             duong = U.O(ban, "phu-ve"); duong.pickingMode = PickingMode.Ignore; duong.generateVisualContent += VeDuong; duong.schedule.Execute(duong.MarkDirtyRepaint).Every(60);
             foreach (var s in cau["slots"])
             {
@@ -70,6 +70,8 @@ namespace HTK
         {
             float t = Time.unscaledTime - duongLuc; if (t < 0 || !duongDung && t > 2.4f || duongLuc < 0) return; float a = duongDung ? .85f : 1 - t / 2.4f; Net.Dut(c.painter2D, tu, Vector2.Lerp(tu, den, Mathf.Clamp01(t / .8f)), Web.Mau(duongDung ? "#302C32" : "#b3261e", a), 4);
         }
+        /// <summary>Tấm bản đồ đã trải hết ra, các ô rộng đúng cỡ (lúc mở nó cuộn từ giữa ra hai bên)</summary>
+        public bool DaTrai => ban.worldBound.width > ban.layout.width * .99f; public bool DuCa => o.All(x => x.co != null);
         /// <summary>Đáp án: cặp (thẻ, ô), dùng cho bot chơi thử và hải âu</summary>
         public void DatDung() { var x = o.FirstOrDefault(x => x.co == null); if (x == null) return; var r = x.e.worldBound; if (r.width < 90 || r.height < 40) Debug.LogError($"Ô ghép {ma}:{x.id} chỉ còn {r.width:F0}x{r.height:F0}, người chơi không thả thẻ vào được"); Dat(the.First(t => t.id == x.nhanDung), x); }
     }

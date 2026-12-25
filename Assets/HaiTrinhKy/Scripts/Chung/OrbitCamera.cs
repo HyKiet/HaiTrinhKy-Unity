@@ -15,7 +15,7 @@ namespace HTK
         public float Intro { get; private set; } = 1;
         float? turnTo; float zoom = 1, zoomTarget = 1, clear = 99;
         Vector3 introPos; Quaternion introRot;
-        bool shot; System.Func<(Vector3 pos, Vector3 look, float fov)> shotPose; float shotBlend; Vector3 shotFrom; Quaternion shotRot; float shotFov;
+        bool shot; System.Func<(Vector3 pos, Vector3 look, float fov)> shotPose; float shotBlend; Vector3 shotFrom; Quaternion shotRot; float shotFov, shotGiay = 1.6f;
         Camera cam;
 
         void Awake() => cam = GetComponent<Camera>();
@@ -29,9 +29,9 @@ namespace HTK
         /// <summary>Xoay máy để nhìn về một chỗ; người chơi giữ chuột phải thì thôi</summary>
         public void LookToward(Vector3 p) { var d = p - target.position; turnTo = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
         public void StopLook() => turnTo = null;
-        public void Shot(System.Func<(Vector3, Vector3, float)> pose)
+        public void Shot(System.Func<(Vector3, Vector3, float)> pose, float giay = 1.6f)
         {
-            shot = pose != null; shotPose = pose; shotBlend = 0; shotFrom = transform.position; shotRot = transform.rotation; shotFov = cam.fieldOfView;
+            shotGiay = giay; shot = pose != null; shotPose = pose; shotBlend = 0; shotFrom = transform.position; shotRot = transform.rotation; shotFov = cam.fieldOfView;
         }
 
         void LateUpdate()
@@ -50,7 +50,7 @@ namespace HTK
             }
             if (shot)
             {
-                shotBlend = Mathf.Min(1, shotBlend + dt / 1.6f);
+                shotBlend = Mathf.Min(1, shotBlend + dt / shotGiay);
                 float s = Mathf.SmoothStep(0, 1, shotBlend);
                 var (p, look, f) = shotPose();
                 transform.SetPositionAndRotation(Vector3.Lerp(shotFrom, p, s), Quaternion.Slerp(shotRot, Quaternion.LookRotation(look - p), s));
@@ -59,7 +59,7 @@ namespace HTK
             }
             if (!target) return;
             zoom = Mathf.Lerp(zoom, zoomTarget, 1 - Mathf.Exp(-4 * dt));
-                        if (turnTo.HasValue) { yaw = Mathf.LerpAngle(yaw, turnTo.Value, 1 - Mathf.Exp(-3 * dt)); if (mouse != null && mouse.rightButton.isPressed) turnTo = null; }
+            if (turnTo.HasValue) { yaw = Mathf.LerpAngle(yaw, turnTo.Value, 1 - Mathf.Exp(-3 * dt)); if (mouse != null && mouse.rightButton.isPressed) turnTo = null; }
             // lại gần thì hạ điểm nhìn, để nhân vật không bị bảng ở mép dưới che
             var head = target.position + Vector3.up * lookHeight; var aim = Vector3.down * Mathf.Max(0, 1 - zoom) * 3.2f;
             var rot = Quaternion.Euler(pitch, yaw, 0); float want = distance * zoom;

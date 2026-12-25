@@ -54,19 +54,32 @@ Shader "HTK/DatDao"
             {
                 float2 xz = i.w.xz, uv = (float2(-i.w.x, -i.w.z) - _Vung.xy) / _Vung.zw; half4 m = SAMPLE_TEXTURE2D(_MatNa, sampler_MatNa, uv); float xa = length(_WorldSpaceCameraPos - i.w);
                 half3 k1 = SAMPLE_TEXTURE2D(_NetCo, sampler_NetCo, xz * .21).rgb, k2 = SAMPLE_TEXTURE2D(_NetCo, sampler_NetCo, xz.yx * .067 + .3).rgb; half net = (k1.r + k2.r) - 1, soi_ = (k1.b + k2.g) - 1;
-                half co = smoothstep(.2, .42, m.r + net * .3), lo = smoothstep(.38, .56, m.g + net * .28 - co * .1);
+                half lo = smoothstep(.14, .47, m.g + net * .14);
+                half co = smoothstep(.15, .48, m.r + net * .16) * (1-lo);
                 // Cát, lối mòn có vệt chân đi và sỏi
-                half3 cat = _Cat.rgb * (1 + net * .16) * lerp(half3(1,1,1), half3(1.04,1,.92), k2.g); half3 duong = lerp(_LoiToi.rgb, _Loi.rgb, smoothstep(.32, .95, m.g + soi_ * .35)) * (1 + net * .2);
-                float gan = 1 - smoothstep(14, 34, xa); if (gan > 0) { float3 a = Vien(xz * 2.3, .34), b = Vien(xz * 5.7 + 5, .3); half3 da = _Soi.rgb * (.86 + .2 * a.z); float ria = smoothstep(.75, .3, m.g); half pa = a.x * gan * saturate(.35 + ria), pb = b.x * gan * .8;
-                    duong = lerp(duong, _Loi.rgb * .82 * (1 + .25 * b.y), pb); duong *= 1 - .28 * gan * saturate(Vien(xz * 2.3 + float2(.05, .07), .34).x - a.x); duong = lerp(duong, da * (1 + .28 * a.y), pa); cat = lerp(cat, da * (1 + .2 * b.y), pb * .35); }
+                half3 cat = _Cat.rgb * (1 + net * .16) * lerp(half3(1,1,1), half3(1.04,1,.92), k2.g); half3 duong = lerp(_LoiToi.rgb, _Loi.rgb, smoothstep(.14, .8, m.g + soi_ * .21)) * (1 + net * .2);
+                float gan = 1 - smoothstep(14, 34, xa); [branch] if (gan > 0 && co < .98) { float3 a = Vien(xz * 2.3, .34), b = Vien(xz * 5.7 + 5, .3); half3 da = _Soi.rgb * (.86 + .2 * a.z); float ria = 1-smoothstep(.3, .75, m.g); half pa = a.x * gan * saturate(.35 + ria), pb = b.x * gan * .8;
+                    duong = lerp(duong, _Loi.rgb * .82 * (1 + .25 * b.y), pb); duong *= 1 - .15 * pa * saturate(-a.y); duong = lerp(duong, da * (1 + .28 * a.y), pa); cat = lerp(cat, da * (1 + .2 * b.y), pb * .35); }
+                // Giữ cát liền màu ở các ngã rẽ.
                 half3 alb = lerp(cat, duong, lo);
-                half3 cot = MauGocCo(xz) * (1 + net * .3); alb = lerp(alb, cot, co);
+                half dx = DoXaCo(xa); half3 cot = lerp(MauGocCo(xz) * (1 + net * .28 + soi_ * .13), MauCoXa(MauNgonCo(xz)) * (.95 + net * .1), dx * .88); alb = lerp(alb, cot, co);
                 // Mép nước: cát ướt sẫm lại
                 alb *= lerp(half3(1,1,1), half3(.74,.72,.72), (1 - smoothstep(.12, .5, i.w.y + net * .12)) * (1 - co));
-                alb *= 1 - .42 * m.a * lerp(1, .6, lo);
+                alb *= 1 - .33 * m.a * lerp(1, .6, lo);
                 float3 n = normalize(i.n); Light l = GetMainLight(TransformWorldToShadowCoord(i.w)); half ndl = dot(normalize(lerp(n, float3(0,1,0), .35)), l.direction), lit = smoothstep(-.05, .45, ndl + soi_ * .1) * l.shadowAttenuation * BongMay(xz);
                 half3 amb = SampleSH(n), c = alb * lerp(_Bong.rgb * (amb * 1.05 + .08), l.color * lerp(.9, 1.06, saturate(ndl)) + amb * .32, lit);
                 float3 den = _HTKDenViTri.xyz - i.w; float dd = length(den); c += alb * _HTKDenMau.rgb * (pow(saturate(1 - pow(dd / 13, 4)), 2) / (3.14159 * pow(max(dd, .3), 1.8)));
+                [branch] if(_HTKBao>0 && co<.96 && xa<47) {
+                    float wet=_HTKBao*(1-co)*(1-smoothstep(26,47,xa))*smoothstep(.72,.96,n.y);
+                    float pool=smoothstep(.45,.69,k2.g+.22*net);
+                    float2 cell=xz*2.35;
+                    float seed=DaoBam(floor(cell));
+                    float t=frac(_Time.y*2.65+seed*12);
+                    float r=length(frac(cell)-.5);
+                    float ring=(1-smoothstep(.008,.036+fwidth(r),abs(r-t*.46)))*(1-t);
+                    c*=1-wet*(.24+.27*pool);
+                    c+=wet*half3(.106,.178,.234)*(.21*pool+ring*(.21+pool)*step(.35,seed))*(.57+_HTKChop);
+                }
                 return half4(MixFog(c, i.fog), 1);
             }
             ENDHLSL

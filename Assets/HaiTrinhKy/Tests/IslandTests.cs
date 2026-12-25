@@ -53,6 +53,18 @@ namespace HTK.Tests
             foreach (var id in new[] { "open", "order1", "order2", "order3", "done" }) Assert.LessOrEqual(c.LineOf(id).text.Split(' ').Length, 40);
             foreach (var id in new[] { "trai", "khac", "mieu", "bia" }) Assert.IsNotNull(c.NoteOf(id));
         }
+        [Test] public void DoiTruongCungLamCoLoiChoTungViec()
+        {
+            var c = Content(); foreach (var id in new[] { "nhat_cung", "nhat_mieu", "nhat_ganh", "nhat_ngoi", "nhat_mieu_xong", "nhat_bia", "nhat_bia_xong", "nhat_cay", "nhat_coc", "nhat_song", "nhat_coc_xong", "nhat_ngoai_nhin", "cai_len_ghe" })
+            {
+                var l = c.LineOf(id); Assert.IsNotNull(l, id); Assert.IsNotEmpty(l.text, id); Assert.LessOrEqual(l.text.Split(' ').Length, 40, id); Assert.IsFalse(l.text.Any(char.IsDigit), id + ": lời mới không tự thêm năm hay số liệu");
+            }
+        }
+        [Test] public void DoiTruongCoTayKhongDeLam()
+        {
+            var tay = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/HaiTrinhKy/Art/Models/PhamHuuNhat_TayKhong.asset"); Assert.IsNotNull(tay);
+            foreach (var ten in new[] { "Mieu", "BinhPhong", "BiaDa", "CocGo", "CayCon", "DoXay" }) Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HaiTrinhKy/Art/Models/{ten}.fbx"), ten);
+        }
         [Test] public void CarveReportsWrongBlanks()
         {
             var c = Content(); var s = new IslandState(4);

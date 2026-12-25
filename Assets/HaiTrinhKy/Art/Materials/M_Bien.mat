@@ -23,6 +23,10 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _DayTram:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _HeightMap:
         m_Texture: {fileID: 2800000, guid: dde533a6357991542a4d679ff1aeaa59, type: 2}
         m_Scale: {x: 1, y: 1}
@@ -31,15 +35,30 @@ Material:
         m_Texture: {fileID: 2800000, guid: 3da3aa7ff967f5c44af6e58ff47284fc, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Song:
+        m_Texture: {fileID: 2800000, guid: cdcd329616f21014ea46fc4a097d6ec5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _DaoTram: -1
+    - _TheoCanh: 0
+    - _Trong: 2.6
     m_Colors:
     - _Bounds: {r: 0, g: 0, b: 280, a: 220}
+    - _Co0: {r: 0, g: 0, b: 0, a: 0}
+    - _Co1: {r: 0, g: 0, b: 0, a: 0}
+    - _Co2: {r: 0, g: 0, b: 0, a: 0}
     - _Deep: {r: 0.082, g: 0.29, b: 0.51, a: 1}
+    - _Dinh: {r: 0.29999998, g: 0.58, b: 0.9, a: 1}
     - _Foam: {r: 1, g: 1, b: 1, a: 1}
     - _Mid: {r: 0.13299996, g: 0.651, b: 0.847, a: 1}
     - _Shallow: {r: 0.37299994, g: 0.878, b: 0.824, a: 1}
     - _Sky: {r: 0.78999996, g: 0.925, b: 1, a: 1}
     - _SunDir: {r: 0.65453845, g: 0.5591929, b: 0.50880533, a: 0}
+    - _Tau0: {r: 0, g: 0, b: 0, a: 0}
+    - _Tau1: {r: 0, g: 0, b: 0, a: 0}
+    - _Tau2: {r: 0, g: 0, b: 0, a: 0}
+    - _VungTram: {r: 0, g: 0, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

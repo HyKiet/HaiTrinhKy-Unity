@@ -1,3 +1,4 @@
+@import url("HaiTrinh.uss");
 /* Giao diện của cảnh Game. Màu: giấy #FCF4E4, mực #291b15, son #91291b, biển #244B52, nắng #F4CB92. Kích thước tính trên màn 1920 × 1080. */
 .root { flex-grow: 1; color: #291b15; font-size: 24px; -unity-font-definition: url("../Fonts/BeVietnamPro-Regular.ttf"); }
 .b { -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); }
@@ -117,6 +118,10 @@
 .nhan-giay { position: absolute; translate: -50% -100%; font-size: 21px; white-space: nowrap; color: #291b15; background-image: url("Web/khung/nhan-dao.png"); -unity-slice-left: 10; -unity-slice-right: 10; -unity-slice-top: 10; -unity-slice-bottom: 10; -unity-slice-scale: 0.5px; border-width: 1px; border-color: #a5603a; border-radius: 3px; padding: 8px 16px; }
 .nhan-giay:hover { -unity-background-image-tint-color: #FFF1D0; }
 .nhan-chinh { border-width: 3px; border-color: #f2c14e; }
+.nhan-chu { white-space: nowrap; }
+/* Đứng cạnh vật có viền sáng: phím E nổi lên bên trái tên việc */
+.nhan-giay.nhan-e { padding: 7px 20px 7px 8px; font-size: 24px; color: #fff4d4; background-image: none; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 30px; }
+.nhan-e .nhan-phim { width: 44px; height: 44px; margin-right: 12px; font-size: 27px; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0; }
 .nhan-dong { -unity-background-image-tint-color: #F0C070; }
 .bien { position: absolute; }
 .bien-chu { font-size: 20px; color: #172f33; -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); letter-spacing: -0.3px; }
@@ -194,6 +199,19 @@
 .phu-de-chu { font-size: 34px; color: #fff0d1; -unity-text-align: middle-center; max-width: 1400px; }
 .phu-de-nho { font-size: 18px; color: rgba(252,244,228,0.6); margin-top: 10px; }
 
+/* Phim bước vào ký ức, và trang giấy lật đi trước khi đổi trang */
+.dien { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.dien-dai { position: absolute; left: 0; right: 0; height: 9%; background-color: #06090c; transition-property: translate; transition-duration: 0.9s; transition-timing-function: ease-in-out-cubic; }
+.dien-tren { top: -4px; }
+.dien-duoi { bottom: -4px; }
+.dien-tren.dien-an, .dien-het .dien-tren { translate: 0 -100%; }
+.dien-duoi.dien-an, .dien-het .dien-duoi { translate: 0 100%; }
+.dien-chu { position: absolute; left: 12%; right: 12%; bottom: 12.5%; max-width: none; font-size: 38px; text-shadow: 0 2px 10px rgba(0,0,0,0.9); transition-duration: 0.8s; }
+.dien-nhac { position: absolute; right: 40px; bottom: 28px; font-size: 18px; color: rgba(252,244,228,0.55); }
+.dien-het .dien-nhac { opacity: 0; }
+.dien-loa { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+.cat-trang { opacity: 0; translate: -120px 26px; rotate: -4deg; transition-property: opacity, translate, rotate; transition-duration: 0.38s; transition-timing-function: ease-in-cubic; }
+
 /* Đèn pin */
 .den-pin { position: absolute; width: 5200px; height: 5200px; margin-left: -2600px; margin-top: -2600px; }
 .tu-kinh { position: absolute; top: 15%; width: 24%; height: 54%; translate: -50% 0; align-items: center; }
@@ -203,18 +221,24 @@
 .tu-dem { position: absolute; bottom: 5%; align-self: center; color: #ffe5af; font-size: 23px; background-color: #0c232a; border-width: 1px; border-color: #d5a363; padding: 12px 44px; }
 
 /* Lái ghe */
-.lai-so { position: absolute; left: 38px; bottom: 150px; width: 370px; padding: 12px 18px; background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; }
-.lai-so .thanh-khung { flex-grow: 0; margin: 8px 0; }
-.lai-ban { position: absolute; bottom: 32px; align-self: center; flex-direction: row; align-items: center; padding: 12px 18px; background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; }
 .luong-sau { background-image: none; background-color: #d9efcf; border-color: #2C6E4B; color: #1d4a32; }
 .luong-can { background-image: none; background-color: #f5cdbd; border-color: #91291b; color: #7a1d12; }
 .ten-chang { position: absolute; left: 70px; bottom: 170px; flex-direction: row; align-items: center; }
 .ten-chang-la-ban { width: 132px; height: 132px; margin-right: 26px; }
 .ten-chang-nho { font-size: 27px; letter-spacing: 7px; color: #ffd98a; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
 .ten-chang-to { font-size: 68px; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); color: #fff4d6; text-shadow: 0 3px 12px rgba(0,0,0,0.65); }
-.lai-tin { min-width: 400px; -unity-text-align: middle-center; font-size: 26px; }
-.lai-nut { background-image: url("Web/khung/bang-lai.png"); -unity-slice-left: 12; -unity-slice-right: 12; -unity-slice-top: 12; -unity-slice-bottom: 12; -unity-slice-scale: 0.5px; color: #fff2d4; color: #ffe8ae; padding: 12px 30px; -unity-background-image-tint-color: #FFFFFF; }
-.lai-phu { position: absolute; right: 24px; bottom: 28px; align-items: flex-end; }
+
+/* Cuối chặng: hỏi có ghé cồn cát lấy nước ngọt không, giữa màn hình */
+.truoc-nho { opacity: 0; scale: 0.86; translate: 0 26px; }
+.hoi-nuoc-nen { position: absolute; left: 0; top: 0; right: 0; bottom: 0; align-items: center; justify-content: center; background-color: rgba(6,24,34,0.52); }
+.hoi-nuoc { width: 760px; align-items: center; padding: 74px 58px 34px 58px; margin-top: 40px; }
+.hoi-nuoc-hinh { position: absolute; top: -66px; align-self: center; width: 128px; height: 128px; }
+.hoi-nuoc-nho { font-size: 22px; color: #902f1d; letter-spacing: 2px; -unity-text-align: middle-center; }
+.hoi-nuoc-to { font-size: 42px; -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); color: #154c51; -unity-text-align: middle-center; margin: 4px 0 10px 0; }
+.hoi-nuoc-ta { font-size: 24px; -unity-text-align: middle-center; margin-bottom: 20px; }
+.hoi-nuoc .thanh { align-self: stretch; margin-bottom: 22px; }
+.ruot-nuoc { background-color: #2c93a6; transition-property: width; transition-duration: 0.95s; transition-timing-function: ease-out-cubic; }
+.hoi-nuoc-nut { flex-direction: row; align-items: center; justify-content: center; }
 
 /* Thẩm định công văn */
 .ban-tham-dinh { flex-direction: row; }
@@ -274,7 +298,7 @@
 .tieu-gach { width: 224px; height: 18px; margin: 2px 0 22px 4px; }
 .tieu-loi { font-size: 27px; width: 600px; color: #FBEBCB; }
 .tieu-giua { margin-top: 38px; align-items: flex-start; }
-.tieu-chinh { font-size: 36px; padding: 18px 64px 20px 64px; margin: 0 0 22px 0; }
+.tieu-chinh { font-size: 36px; padding: 10px 64px 12px 64px; margin: 0 0 16px 0; }
 .tieu-dang-do { font-size: 19px; color: #FFDDB0; -unity-font-definition: url("../Fonts/BeVietnamPro-Regular.ttf"); -unity-text-align: middle-center; }
 .tieu-muc { background-color: transparent; border-width: 0 0 0 3px; border-color: rgba(242,180,90,0); color: #F7E9CB; font-size: 27px; padding: 6px 0 6px 0; margin: 2px 0; -unity-text-align: middle-left; transition-property: color, padding-left, border-color; transition-duration: 0.18s; }
 .tieu-muc:hover { color: #FFD36B; padding-left: 18px; border-color: #F2B45A; }
@@ -417,7 +441,6 @@
 .bien-dinh { position: absolute; width: 10px; height: 10px; rotate: 45deg; background-color: #ffe5a1; border-width: 1px; border-color: #614129; }
 .ghep-toando .ghep-khay .son { color: #e8bf83; }
 .ghep-toando .ghep-the.chon { background-image: url("Web/khung/ten.png"); color: #fff3d9; }
-.lai-nut:hover { background-image: none; background-color: #913921; }
 .tu-nhan { position: absolute; top: 102%; flex-direction: row; align-items: center; background-color: #0c232a; border-width: 1px; border-color: #d5a363; padding: 13px 27px; }
 .tu-quet { position: absolute; left: 0; bottom: 0; height: 4px; background-color: #ffe187; }
 .tu-tram { background-image: none; color: #ffe2ae; text-shadow: 1px 2px 1px #20180e; }
@@ -479,10 +502,48 @@
 .la-ban-cham { position: absolute; bottom: 26px; align-self: center; flex-direction: row; }
 .cham { width: 18px; height: 18px; margin: 0 9px; rotate: 45deg; border-width: 2px; border-color: #f0c471; background-color: rgba(8,24,32,0.6); transition-property: background-color, scale; transition-duration: 0.35s; }
 .cham-xong { background-color: #ffd36b; scale: 1.25; }
+/* Bốn việc làm quen sa bàn: một dải mảnh ở đáy, việc nào xong thì hạt thoi sáng lên */
+.sa-ban-buoc { position: absolute; bottom: 30px; align-self: center; flex-direction: row; padding: 12px 26px; background-color: rgba(9,36,46,0.82); border-width: 1px; border-color: rgba(233,189,100,0.7); border-radius: 28px; }
+.sb-buoc { align-items: center; margin: 0 16px; }
+.sb-buoc > .cham { margin: 0 14px 0 0; }
+.sb-buoc > .b { font-size: 21px; color: #cfe0dc; white-space: nowrap; margin: 0; padding: 0; }
+.sb-buoc.sb-xong > .b { color: #ffe3a0; }
 .la-ban-bao { position: absolute; top: 300px; right: 26px; width: 400px; }
 .la-ban-bao .bao-sai { background-color: rgba(253,240,214,0.96); border-radius: 10px; padding: 10px 20px; }
+/* Trên biển: một dòng việc, đường hải trình mảnh, hàng phím nhỏ */
+.hud-bien .hud-chi-tiet { display: none; }
+.hud-bien .hai-au { max-width: 430px; }
+.hud-bien .hai-au-anh { width: 66px; height: 66px; }
+.hud-bien .hai-au-hop { padding: 11px 18px; }
+.hud-bien .hai-au-hop .son { font-size: 18px; }
+.hud-bien .hai-au-hop .nho { font-size: 18px; }
+.hud-bien .hud-exp { border-left-width: 0; margin-left: 0; padding-left: 0; }
+.hud-bien .hud-sach { width: 32px; height: 32px; margin-right: 12px; }
+.hud-bien .phim { margin-top: 0; }
+.root .hud-bien .hud-phai { padding: 9px 18px; top: 14px; }
+.tuyen { position: absolute; top: 74px; align-self: center; flex-direction: row; align-items: center; }
+.tuyen-ve { width: 400px; height: 40px; }
+.tuyen-giot { width: 20px; height: 22px; margin: 6px 7px 0 20px; }
+.tuyen-so { font-size: 20px; color: #fff2d4; text-shadow: 0 1px 5px rgba(0,0,0,0.85); margin-top: 6px; min-width: 56px; }
+.bao-lai { position: absolute; top: 132px; align-self: center; font-size: 28px; color: #fff4d6; padding: 8px 26px; border-radius: 24px; background-color: rgba(8,24,32,0.66); white-space: nowrap; }
+.hang-phim { position: absolute; bottom: 26px; align-self: center; flex-direction: row; align-items: center; transition-property: opacity; transition-duration: 0.8s; }
+.hang-phim-mo { opacity: 0.66; }
+.hang-phim:hover { opacity: 1; }
+.phim-bam { flex-direction: row; align-items: center; background-color: rgba(8,24,32,0.78); border-width: 0; border-radius: 9px; padding: 7px 13px; margin: 0 4px; }
+.phim-bam:hover { background-color: rgba(145,57,33,0.85); }
+.phim-bam .phim-nut { font-size: 21px; min-width: 38px; margin: 0; }
+.phim-bam .phim-chu { font-size: 20px; margin-left: 10px; text-shadow: 0 1px 4px rgba(0,0,0,0.8); }
+.nho-lai { position: absolute; right: 24px; bottom: 26px; margin: 0; }
+.anh-cu { -unity-background-scale-mode: stretch-to-fill; }
+/* Bảng ghép mở ra ngay trên tấm bản đồ ở sàn ghe */
+.ban-trong { background-color: rgba(9,7,6,0.12); }
+.trai-ra { transform-origin: 0% 50%; transition-property: scale, opacity; transition-duration: 0.75s; transition-timing-function: ease-out-cubic; }
+.root .ghep-ban.to-hai-do { -unity-slice-left: 0; -unity-slice-right: 0; -unity-slice-top: 0; -unity-slice-bottom: 0; -unity-background-scale-mode: stretch-to-fill; }
+.cuon-lai { scale: 0.05 1; opacity: 0.4; }
+.bay-len { opacity: 0; translate: 0 90px; rotate: 7deg; }
+.cat-bang { opacity: 0; translate: 0 70px; scale: 0.9; }
+
 /* Góc ngang thả dây dò */
-.do-ban { position: absolute; bottom: 24px; align-self: center; flex-direction: row; align-items: center; }
 .do-ve { position: absolute; bottom: 24px; right: 30px; opacity: 0.8; }
 .do-ve-sang { opacity: 1; background-color: #2C6E4B; color: #fff2d4; scale: 1.08; }
 .thuoc { position: absolute; left: 22px; translate: 0 -50%; font-size: 18px; color: rgba(255,244,214,0.6); text-shadow: 0 1px 4px rgba(0,0,0,0.8); white-space: nowrap; }
@@ -494,8 +555,6 @@
 .do-tot { background-color: #dff3d3; border-color: #2C6E4B; color: #1d4a32; }
 .do-xau { background-color: #f9d7c8; border-color: #91291b; color: #7a1d12; }
 .ban-nho { position: absolute; right: 22px; top: 96px; width: 190px; height: 190px; border-radius: 95px; background-color: rgba(8,30,42,0.72); border-width: 2px; border-color: rgba(240,196,113,0.6); }
-.man-chuyen { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: #071c28; opacity: 0; transition-property: opacity; transition-duration: 0.28s; }
-.man-toi { opacity: 1; }
 .dang-tai { position: absolute; right: 60px; bottom: 44px; font-size: 28px; color: #F2D9A8; }
 
 /* Chú thích phím ở góc trái, dưới tên game */
@@ -545,3 +604,12 @@
 .hop-dao { position: absolute; right: 24px; top: 150px; width: 380px; padding: 16px 20px; }
 .hop-dao .hop-luoi { height: 190px; margin-top: 8px; }
 .hop-dao .mon-anh { width: 72px; height: 72px; }
+/* Máy đo và vị trí thông báo riêng của trạm. */
+.tram-48860 .nut-ma.ghep-sang { background-color: #ffe6a4; border-color: #bb631e; }
+.tram-48860 .nut-ma.bao-dung { background-color: #c5e3c6; color: #15472b; border-color: #277158; }
+.tram-48860 .bao-hai-do { background-image: url("LuoiDo.png"); background-color: #9fcac0; border-width: 3px; border-color: #9b6b38; border-radius: 2px; }
+.tram-48860 .bao-o > .giua-chu { min-height: 52px; -unity-text-align: middle-center; }
+.tram-48860 .bao-chu { font-size: 17px; color: #45311e; }
+.tram-48860 .bao-buoc-o { border-radius: 0; color: #624528; }
+.tram-48860 .bao-buoc-o.roi { color: #1b5748; }
+.tram-48860 .thuong { right: auto; left: 23px; top: 310px; align-items: flex-start; }

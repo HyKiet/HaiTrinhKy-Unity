@@ -24,6 +24,84 @@
    "id": "done",
    "expr": "proud",
    "text": "Cọc cắm xong, cây cũng bén đất rồi. Ra ghe bầu thôi bây, nước sắp lên tới nơi!"
+  },
+  {
+   "id": "nhat_cung",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Có thêm người đỡ một tay là quý. Đi, ta với cậu làm cho kịp con nước."
+  },
+  {
+   "id": "nhat_mieu",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Nền đá trước, cột sau, mái lợp cuối. Nghe ta hò thì cùng ráng một nhịp."
+  },
+  {
+   "id": "nhat_ganh",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Khiêng cây xà này với ta. Bước đều, đừng để nó chúi xuống cát."
+  },
+  {
+   "id": "nhat_ngoi",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cậu tung ngói lên đây, ta lợp cho."
+  },
+  {
+   "id": "nhat_mieu_xong",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Đứng vững rồi. Gió biển có thổi cũng khó mà lay được."
+  },
+  {
+   "id": "nhat_bia",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Phiến đá này nặng dữ. Cậu một dây, ta một dây, hễ ta hô là kéo."
+  },
+  {
+   "id": "nhat_bia_xong",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Ngay ngắn rồi đó. Nào, đứng lại cúi đầu một cái rồi hãy đi."
+  },
+  {
+   "id": "nhat_cay",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cậu cuốc hố, ta đặt cây. Cây còn non, vun đất cho chặt gốc."
+  },
+  {
+   "id": "nhat_coc",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Ta giữ cọc cho thẳng, cậu cứ nện. Đừng lo trúng tay ta."
+  },
+  {
+   "id": "nhat_song",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Sóng vô đó, ghì lại với ta!"
+  },
+  {
+   "id": "nhat_coc_xong",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Đủ mười cọc. Từ nay ai đi ngang cũng biết đảo này có chủ."
+  },
+  {
+   "id": "cai_len_ghe",
+   "ai": "cai",
+   "expr": "calm",
+   "text": "Lên đủ cả rồi hén? Nhổ neo thôi bây!"
+  },
+  {
+   "id": "nhat_ngoai_nhin",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Ngoái lại coi. Từ ngoài này vẫn thấy rõ hàng cọc."
   }
  ],
  "notes": [
@@ -168,13 +246,16 @@
   "title": "Tấm toàn đồ đang chờ",
   "text": "Mọi số đo, mọi cọc mốc từ Hoàng Sa đã về kinh. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai khoảng trống."
  },
+ "nhip": "Hò… dô!",
+ "nhipPhim": "Phím Cách",
+ "cayLon": "Trên đảo, hàng cây non cứ mỗi mùa một cao.",
  "hints": {
-  "order": "Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Đi theo mũi tên vàng để nhận chỉ dụ.",
-  "mieu": "Mũi tên giữa đảo là chỗ đặt miếu.",
-  "bia": "Bia đá dựng bên tả miếu, ngay dưới mũi tên cạnh miếu.",
+  "order": "Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Tới chỗ đang sáng viền vàng để nhận chỉ dụ.",
+  "mieu": "Bóng ngôi miếu sáng mờ ở giữa đảo là chỗ sẽ dựng miếu.",
+  "bia": "Bia đá dựng bên tả miếu, ngay chỗ cái bóng sáng cạnh miếu.",
   "trees": "Mầm cây quanh miếu đang chờ được trồng.",
-  "inscribe": "Quay lại trại để khắc chữ lên cọc.",
-  "stakes": "Còn cọc chưa đóng ở bờ đông. Đi dọc bãi cát theo các mũi tên.",
+  "inscribe": "Về trại, tới đống gỗ để khắc chữ lên cọc.",
+  "stakes": "Còn cọc chưa đóng ở bờ đông. Đi dọc bãi cát, chỗ nào sáng là chỗ đóng.",
   "record": "Còn miếu hoặc bia đá chưa ghi chép vào Sổ. Nhấp vào nhãn của nó.",
   "leave": "Xong việc rồi, ra ghe bầu để trở về."
  },

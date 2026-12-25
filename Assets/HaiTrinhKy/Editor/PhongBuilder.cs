@@ -80,7 +80,37 @@ namespace HTK.EditorTools
 
             // Đại diện phản biện hiện qua màn chiếu, đứng giữa bàn và tủ kính
             var bdt = new GameObject("DoiThu").transform; bdt.SetParent(goc, false); bdt.localPosition = new(.77f, .12f, 2.35f); bdt.localRotation = Quaternion.Euler(0, 180, 0); var dt = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("DaiDienPhanBien"), bdt); var pose = dt.AddComponent<NpcPose>(); pose.model = dt.transform; pose.gestures = true; p.bongDoiThu = bdt; p.doiThu = dt.GetComponentsInChildren<Renderer>(); foreach (var r in p.doiThu) r.shadowCastingMode = ShadowCastingMode.Off;
-            p.vatBongMuc = Mat("M_BongMuc", "HTK/BongMuc", null); return p;
+            p.vatBongMuc = Mat("M_BongMuc", "HTK/BongMuc", null); ChoSaBan(p); ChoKyUc(p); ChoMua(p); return p;
+        }
+
+        /// <summary>Tấm mưa ngay ngoài kính cửa sổ, tắt sẵn; đêm mở đầu mới bật (PhongLuuTru.Bao)</summary>
+        internal static void ChoMua(PhongLuuTru p)
+        {
+            p.troiDem = p.transform.Find("TroiDem").GetComponent<Renderer>(); var t = p.transform.Find("MuaKinh"); if (!t) { t = GameObject.CreatePrimitive(PrimitiveType.Quad).transform; UnityEngine.Object.DestroyImmediate(t.GetComponent<Collider>()); t.name = "MuaKinh"; t.SetParent(p.transform, false); }
+            t.SetLocalPositionAndRotation(new(5.53f, 1.95f, 0), Quaternion.Euler(0, 90, 0)); t.localScale = new(3.1f, 2, 1); p.muaKinh = t.GetComponent<Renderer>(); p.muaKinh.shadowCastingMode = ShadowCastingMode.Off; p.muaKinh.receiveShadows = false; p.muaKinh.sharedMaterial = Mat("M_MuaKinh", "HTK/MuaKinh", null); t.gameObject.SetActive(false);
+        }
+
+        /// <summary>Cuốn sổ mở được nằm trùng chỗ cuốn sổ đóng, với hai ngọn đèn ánh biển. Chạy lại trên cảnh đã dựng thì chỉ gắn lại, không sinh thêm.</summary>
+        internal static void ChoKyUc(PhongLuuTru p)
+        {
+            var so = p.transform.Find("DoDac/SoHaiTrinh"); var k = p.kyUc; if (!k) { k = p.kyUc = new GameObject("SoMo", typeof(MoKyUc)).GetComponent<MoKyUc>(); k.transform.SetParent(p.transform, false); }
+            k.transform.SetLocalPositionAndRotation(so.localPosition, so.localRotation); k.phong = p; k.soDong = so.gameObject;
+            Transform Mieng(string ten, Vector3 cho) { var t = k.transform.Find(ten); if (!t) { t = ((GameObject)PrefabUtility.InstantiatePrefab(Prefab(ten), k.transform)).transform; } t.localPosition = cho; t.gameObject.SetActive(false); return t; }
+            k.than = Mieng("SoMoThan", Vector3.zero); k.bia = Mieng("SoMoBia", new(.143f, .054f, 0));
+            Light Den(string ten, LightType kieu, Vector3 cho, float xa) { var t = k.transform.Find(ten); var l = t ? t.GetComponent<Light>() : new GameObject(ten, typeof(Light)).GetComponent<Light>(); l.transform.SetParent(k.transform, false); l.transform.localPosition = cho; l.type = kieu; l.range = xa; l.shadows = LightShadows.None; l.enabled = false; return l; }
+            k.denSo = Den("DenSo", LightType.Point, new(0, .52f, .05f), 3.6f); var b = k.denBien = Den("DenBien", LightType.Spot, new(0, .10f, 0), 9); b.transform.rotation = p.transform.rotation * Quaternion.LookRotation(new Vector3(.12f, 1, .55f)); b.spotAngle = 142; b.innerSpotAngle = 100; b.color = Hex("#7FF0E6");
+            k.giay = Mat("M_TrangSo", "HTK/TrangSo", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_TrangSo.png")));
+            k.tranhBao = Load<Texture2D>("Art/Textures/T_TrangSo2.png");
+            k.hat = Mat("M_HatKyUc", "HTK/HaoQuang", m => { m.SetFloat("_Tia", 0); m.SetFloat("_Manh", 1.6f); m.SetColor("_Mau", new Color(.55f, 1.5f, 1.45f)); });
+            k.nuoc = Mat("M_NuocKyUc", "HTK/Water", m => { m.SetFloat("_TheoCanh", 1); m.SetFloat("_Trong", 1.5f); m.SetColor("_Shallow", Hex("#4FD6C8")); m.SetColor("_Mid", Hex("#1E93A0")); m.SetColor("_Deep", Hex("#0E4A66")); m.SetColor("_Sky", Hex("#7FB9B4")); m.SetColor("_Dinh", Hex("#2E6E80")); m.SetColor("_Foam", Hex("#A9E2DA")); m.SetVector("_SunDir", new(-.62f, .62f, .5f)); });
+        }
+
+        /// <summary>Cái bàn rỗng lòng để sa bàn dâng lên, và danh sách đồ phải cất khi sa bàn mở. Chạy lại trên cảnh đã dựng không sinh thêm bàn.</summary>
+        internal static void ChoSaBan(PhongLuuTru p)
+        {
+            var do_ = p.transform.Find("DoDac"); if (!p.banSaBan) { p.banSaBan = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BanSaBan"), do_); p.banSaBan.transform.localPosition = new(0, 0, .1f); p.banSaBan.SetActive(false); }
+            var ten = new HashSet<string> { "BanNghienCuu", "SoHaiTrinh", "LaBanKy", "TaiLieu", "But", "LoMuc", "CuonGiay", "MayTinhBang" }; var con = do_.Cast<Transform>().ToArray();
+            p.doCat = con.Where(t => ten.Contains(t.name) || t.name == "DenTreo" && t.localPosition.x == 0).Select(t => t.gameObject).ToArray(); p.vo = con.First(t => t.name == "PhongLuuTru").GetComponentsInChildren<Renderer>();
         }
     }
 }

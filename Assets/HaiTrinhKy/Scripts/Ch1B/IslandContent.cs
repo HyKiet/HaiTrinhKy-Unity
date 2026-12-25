@@ -7,7 +7,8 @@ namespace HTK
     [Serializable]
     public class IslandContent
     {
-        [Serializable] public class Line { public string id, expr, text; }
+        [Serializable] public class Line { public string id, expr, text; /// <summary>"nhat" = Chánh đội trưởng nói, bỏ trống = cai thuyền</summary>
+            public string ai; }
         [Serializable] public class Note { public string id, title, source, text; public int card; }
         [Serializable] public class Option { public string text, why; public bool ok; }
         [Serializable] public class Blank { public string id, meaning; public Option[] options; }
@@ -21,7 +22,7 @@ namespace HTK
         public Blank[] blanks;
         public Part[] parts;
         public Card aground, leaveCard;
-        public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold;
+        public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold, nhip, nhipPhim, cayLon;
         public string[] leaveLines;
         public Hints hints;
         public int trees;

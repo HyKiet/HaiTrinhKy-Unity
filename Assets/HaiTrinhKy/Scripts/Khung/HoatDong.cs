@@ -23,10 +23,16 @@ namespace HTK
 
         public virtual San San => def["stage"].S == "desk" ? San.Ban : San.SaBan;
         public virtual string Khi => ND.ManCua(id);
+        /// <summary>Trời trên sa bàn lúc bay tới hoạt động này, phải khớp với cảnh sắp vào: từ trời nào sang trời nào (CacKhi) và câu kể lúc trời đổi. null: theo trời chung của màn</summary>
+        public virtual (string tu, string toi, string chu)? TroiSaBan => null;
         public bool CanCanh => San is San.TramBao or San.DungBia or San.DaoXanh;
-        /// <summary>Ảnh nền khi làm việc trên bàn; null thì theo màn</summary>
-        public virtual string CanhNen => null;
+        /// <summary>Vừa từ ký ức trở về: sóng phủ rồi rút thay cho tối dần</summary>
+        public virtual bool TuKyUc => false;
+        /// <summary>Tự mở đầu bằng một đoạn phim nối tiếp cảnh đang có trong phòng, nên không che màn hình lúc vào</summary>
+        public virtual bool MoBangPhim => false;
         public abstract void Vao();
+        /// <summary>Ngắm cảnh bao nhiêu giây rồi nhân vật mới nói câu dẫn; 0 là theo kiểu chuyển cảnh</summary>
+        public virtual float LucNoi => 0;
         public virtual void Khung(float dt) { }
         /// <summary>Chạy cả khi nhân vật đang nói hay sổ đang mở (vẽ lại cảnh)</summary>
         public virtual void Ve(float dt) { }
@@ -43,6 +49,11 @@ namespace HTK
         public virtual bool AnHud => false;
         /// <summary>Thu băng nhiệm vụ thành một dòng nhỏ, nhường chỗ cho cảnh</summary>
         public virtual bool HudGon => false;
+
+        /// <summary>Đang trên biển: băng trên cùng chỉ còn một dòng việc và nút sổ, phần còn lại nhường cho cảnh</summary>
+        public virtual bool HudBien => false;
+        /// <summary>Có bảng mở đè lên cảnh sống: làm mờ cảnh phía sau</summary>
+        public virtual bool NenMo => false;
 
         /// <summary>Chú thích phím ở góc trái (khóa trong "phimNho" của loi-choi-moi.json); null thì không hiện</summary>
         public virtual string PhimNho => ND.G["phimNho"].Has(id) ? id : CanCanh ? "canCanh" : null;
@@ -71,6 +82,13 @@ namespace HTK
         }
         /// <summary>Bàn làm việc: nội dung xếp giữa màn hình trên tranh nền của màn</summary>
         protected VisualElement Ban(string lop = "") { Lop.Clear(); var b = U.O(Lop, ("ban " + lop).Trim()); b.pickingMode = PickingMode.Ignore; return b; }
+        /// <summary>Bảng ghép mở ra như trải giấy ngay trên cảnh, thẻ trong khay lần lượt bay lên</summary>
+        protected void BangMo(VisualElement o)
+        {
+            Sfx("paper"); if (o.Q(className: "ghep-ban") is { } to) { to.AddToClassList("trai-ra"); U.Vao(to, "cuon-lai"); } int n = 0; foreach (var e in o.Query(className: "ghep-cot").ToList()) U.Vao(e, "duoi", 90 * n++); foreach (var e in o.Query(className: "ghep-the").ToList()) U.Vao(e, "bay-len", 260 + 110 * n++);
+        }
+        /// <summary>Bảng thu lại, trả cảnh về cho người xem</summary>
+        protected void BangDong(Action sau) { Sfx("paper", .7f); foreach (var e in Lop.Children()) { e.AddToClassList("dong"); e.AddToClassList("cat-bang"); } Hen(.45f, () => { Lop.Clear(); sau(); }); }
         /// <summary>Báo sai kèm chân dung nhân vật dẫn chuyện đang lo; thay câu báo cũ trong cùng bảng</summary>
         public void BaoSai(VisualElement cha, string chu, bool mat = true)
         {

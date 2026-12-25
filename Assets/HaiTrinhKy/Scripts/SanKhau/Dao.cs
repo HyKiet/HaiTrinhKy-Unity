@@ -3,22 +3,9 @@ using UnityEngine;
 
 namespace HTK
 {
-    /// <summary>Dựng đảo và cụm đá stylized bằng mã cho cảnh hải trình (tọa độ Unity). Mỗi hạt giống cho một hình, lượt nào cũng giống nhau.</summary>
+    /// <summary>Dựng cụm đá stylized bằng mã cho cảnh hải trình (tọa độ Unity). Mỗi hạt giống cho một hình, lượt nào cũng giống nhau. Đảo thì là prefab, xem DaoBienBuilder.cs.</summary>
     public static class DungDao
     {
-        static float Nhieu(float a, int hat, float to) => 1 + to * (.55f * Mathf.Sin(a * 2 + hat * 1.7f) + .3f * Mathf.Sin(a * 3 + hat * .9f) + .25f * Mathf.Sin(a * 5 + hat * 2.3f));
-        /// <summary>Đảo: bãi cát thoải, bên trong là cỏ. co = 0 thì chỉ có cồn cát. Mặt cong mềm, màu loang từ vòng này sang vòng kia</summary>
-        public static Mesh Dao(float r, int hat, bool co)
-        {
-            var rng = new System.Random(hat); const int N = 40; float R() => (float)rng.NextDouble();
-            (float r, float y, string mau)[] vong = co ? new (float r, float y, string mau)[] { (1.10f, -1.6f, "#b9935c"), (1, .25f, "#dcbb80"), (.88f, .95f, "#f3dfab"), (.78f, 1.2f, "#eed79c"), (.72f, 1.6f, "#8db84e"), (.5f, 2.4f, "#79ab45"), (.24f, 2.95f, "#93c355") } : new (float r, float y, string mau)[] { (1.10f, -1.6f, "#c49f68"), (1, .2f, "#dfbf86"), (.8f, .75f, "#f1dcaa"), (.5f, 1.15f, "#f8eac4"), (.24f, 1.4f, "#f4e3b6") };
-            var v = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); int K = vong.Length;
-            for (int k = 0; k < K; k++) { var m = Web.Mau(vong[k].mau); for (int i = 0; i < N; i++) { float a = i * Mathf.PI * 2 / N, x = r * vong[k].r * Nhieu(a, hat, .13f), s = .95f + R() * .08f; v.Add(new(Mathf.Cos(a) * x, vong[k].y + (k > 1 ? .22f * Mathf.Sin(a * 3 + hat + k) : 0), Mathf.Sin(a) * x)); c.Add(new(m.r * s, m.g * s, m.b * s, 1)); } }
-            for (int k = 0; k + 1 < K; k++) for (int i = 0; i < N; i++) { int j = (i + 1) % N, a = k * N, b = a + N; t.AddRange(new[] { a + i, b + i, a + j, a + j, b + i, b + j }); }
-            v.Add(Vector3.up * (vong[K - 1].y + .12f)); c.Add(c[^1]); for (int i = 0; i < N; i++) t.AddRange(new[] { (K - 1) * N + i, K * N, (K - 1) * N + (i + 1) % N });
-            var me = new Mesh { name = "Dao" }; me.SetVertices(v); me.SetColors(c); me.SetTriangles(t, 0); me.SetUVs(0, new Vector2[v.Count]); me.RecalculateNormals(); me.RecalculateBounds(); return me;
-        }
-
         static (Vector3[] v, int[] t) cau;
         /// <summary>Mặt cầu đều chia nhỏ hai lần, dùng chung cho mọi tảng đá</summary>
         static (Vector3[] v, int[] t) Cau()

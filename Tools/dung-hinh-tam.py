@@ -107,12 +107,12 @@ def cuon_day_thung():
     for i in range(7): h.vong(.17 + h.r.uniform(-.012, .012), .019, SON, h.r.choice(['#cda463', '#b98d4d', '#d9b577']), T(h.r.uniform(-.01, .01), 0, .02 + i * .03, rx=h.r.uniform(-.06, .06)), n=22, m=6)
     for a in (0, 2.1, 4.2): h.vong(.05, .012, SON, '#8a5a2c', T(.17 * math.cos(a), .17 * math.sin(a), .11, rz=a, rx=pi / 2), n=12, m=5, bet=2.1)
     h.xong()
-def may_tinh_bang():
-    h = Hinh('MayTinhBang'); h.hop(.25, .18, .014, SON, '#2a2d33', vat=.005); h.hop(.262, .192, .009, SON, '#c8792e', T(0, 0, -.002), vat=.004); h.tam([(-.112, -.077, .0145), (.112, -.077, .0145), (.112, .077, .0145), (-.112, .077, .0145)], SANG, '#7fd3cf')
-    for i in range(4): h.hop(.16 - i * .025, .008, .001, SANG, '#eafffb', T(-.015, .045 - i * .028, .0148), vat=0)
-    h.xong()
+# Dùng cùng nguồn với FBX chi tiết khi xuất lại toàn bộ phòng.
+def do_so_hoa(mon):
+    import runpy
+    runpy.run_path(os.path.join(GOC,'Tools','phong-2026.py'))[mon]()
 def den_ban():
-    h = Hinh('DenBan'); h.tien([(.11, 0), (.115, .015), (.06, .035), (.022, .06), (.028, .2), (.018, .24), (.018, .36)], DONG, '#ffe2a0', n=14); h.ong([((-.17, 0, .4), .06, .03), ((-.14, 0, .4), .085, .05), ((.14, 0, .4), .085, .05), ((.17, 0, .4), .06, .03)], SON, '#1f6e58', n=10); h.ong([((-.14, -.0, .358), .05, .022), ((.14, 0, .358), .05, .022)], SANG, '#ffd890', n=8); h.xong()
+    do_so_hoa('lamp')
 def den_treo():
     h = Hinh('DenTreo'); h.tien([(.012, 0), (.012, .9)], DONG, '#a87a40', T(0, 0, .3), n=6); h.tien([(.27, 0), (.255, .03), (.12, .17), (.06, .24), (.04, .32)], DONG, '#ffe2a0', n=16, nap=False); h.tien([(.25, .012), (.1, .15), (.05, .2)], SON, '#fff2d0', n=16, nap=False); h.cau(.07, .07, .08, SANG, '#ffe2a6', T(0, 0, .06), u=10, v=8); h.xong()
 def ghe_go():
@@ -121,35 +121,8 @@ def ghe_go():
     h.hop(.46, .44, .045, GO, '#fff0dc', T(0, 0, .45), vat=.015); h.hop(.38, .36, .03, SON, '#7c2f22', T(0, -.01, .488), vat=.013); h.hop(.42, .03, .12, GO, '#fff0dc', T(0, .235, .9, rx=-.06), vat=.012, tho=0)
     for x in (-.1, 0, .1): h.hop(.035, .02, .4, GO, '#d2ad8e', T(x, .215, .5, rx=-.06))
     h.hop(.34, .03, .03, GO, '#a88468', T(0, -.18, .2), tho=0); h.xong()
-def ban_sa_ban():
-    # Bàn trải sa bàn giữa Phòng Lưu trữ: lòng bàn rỗng 1,85 m cho sa bàn dâng lên, mặt gỗ cao .81 m. Game phóng to 5 lần quanh mặt bàn.
-    h = Hinh('BanSaBan'); a, b = .926, 1.045; g = (a + b) / 2; r = b - a
-    for i in range(4):
-        Z = T(rz=i * pi / 2); h.hop(2 * b - r * 2 + .004, r, .05, GO, '#f0d2b4', Z @ T(0, -g, .76), vat=.014, tho=0)
-        h.hop(2 * b - .09, .03, .41, GO, '#a88468', Z @ T(0, -b + .06, .355), vat=.006, tho=0)                                      # thành hộp
-        h.hop(2 * b - .02, .05, .045, GO, '#d2ad8e', Z @ T(0, -b + .045, .715), vat=.014, tho=0); h.hop(2 * b - .04, .05, .05, GO, '#caa587', Z @ T(0, -b + .05, .345), vat=.016, tho=0)
-        for k in (-1, 0, 1):                                                                                                         # ba ô sơn xanh, hình thoi thếp vàng
-            x = k * .585; h.hop(.5, .02, .235, GO, '#fff0dc', Z @ T(x, -b + .042, .437), vat=.012, tho=0); h.hop(.44, .02, .175, SON, '#1c4a43', Z @ T(x, -b + .035, .467), vat=.004)
-            for q, m, d in ((.062, '#ffd98a', .0), (.036, '#8e2f22', .005)): h.hop(q, .012, q, DONG if d == 0 else SON, m, Z @ T(x, -b + .025 - d, .5545, ry=pi / 4) @ T(0, 0, -q / 2), vat=.004)
-            for u in (-1, 1):
-                h.hop(.026, .012, .026, DONG, '#ffd98a', Z @ T(x + u * .1, -b + .025, .5545, ry=pi / 4) @ T(0, 0, -.013), vat=.003); h.hop(.085, .012, .01, DONG, '#ffd98a', Z @ T(x + u * .165, -b + .025, .5495), vat=.002)
-        for u in (-1, 1): h.hop(.05, .03, .41, GO, '#e2c0a0', Z @ T(u * .2925, -b + .052, .355), vat=.01)
-        C = Z @ T(-g, -g, 0)                                                                                                         # góc: mộng gỗ bịt đồng, chân tiện
-        h.hop(r + .012, r + .012, .056, GO, '#d2ad8e', C @ T(0, 0, .758), vat=.014); h.hop(r - .03, r - .03, .008, DONG, '#ffe2a0', C @ T(0, 0, .811), vat=.004); h.hop(.038, .038, .012, SON, '#8e2f22', C @ T(0, 0, .815, rz=pi / 4), vat=.004)
-        h.hop(.12, .12, .43, GO, '#fff0dc', C @ T(.012, .012, .335), vat=.016); h.tien([(.05, .0), (.058, .015), (.05, .05), (.036, .07), (.042, .17), (.062, .25), (.066, .285), (.048, .31), (.06, .335)], GO, '#caa587', C @ T(.012, .012, 0), n=12); h.tien([(.056, 0), (.062, .02), (.054, .055)], DONG, '#ffe2a0', C @ T(.012, .012, -.001), n=12)
-        for z in (.40, .70): h.hop(.13, .13, .018, DONG, '#ffe2a0', C @ T(.012, .012, z), vat=.005)
-        h.hop(2 * g - .1, .05, .045, GO, '#a88468', Z @ T(0, -g + .012, .16), vat=.012, tho=0)                                       # giằng chân
-    h.hop(2 * a + .05, 2 * a + .05, .02, GO, '#4a3426', T(0, 0, .35), vat=0); h.xong()
 def ban_quet():
-    # Bàn quét tài liệu: máy quét, màn hình, chồng giấy
-    h = Hinh('BanQuet'); w, d, c = 1.6, .72, .8; h.hop(w, d, .05, GO, '#f0d2b4', T(0, 0, c - .05), vat=.016, tho=0); h.hop(.45, d - .08, c - .05, GO, '#c79f80', T(w / 2 - .26, 0, 0))
-    for i in range(3): h.hop(.39, .02, .2, GO, '#fff0dc', T(w / 2 - .26, -d / 2 + .035, .06 + i * .23), tho=0); nut_dong(h, w / 2 - .26, -d / 2 + .02, .16 + i * .23)
-    for y in (-1, 1): h.hop(.06, .06, c - .05, GO, '#a88468', T(-w / 2 + .06, y * (d / 2 - .07), 0))
-    h.hop(.52, .4, .09, SON, '#c9c4b8', T(-.42, .05, c), vat=.02); h.hop(.46, .34, .01, SANG, '#6fc9c4', T(-.42, .05, c + .086), vat=0); h.hop(.52, .03, .36, SON, '#aaa498', T(-.42, .26, c + .08, rx=-.25), vat=.012)
-    h.hop(.24, .16, .02, SON, '#3a3d44', T(.3, .16, c)); h.hop(.04, .03, .16, SON, '#3a3d44', T(.3, .18, c)); h.hop(.56, .035, .36, SON, '#2a2d33', T(.3, .16, c + .13), vat=.012); h.tam([(.05, .141, c + .16), (.55, .141, c + .16), (.55, .141, c + .46), (.05, .141, c + .46)], SANG, '#1d5a60')
-    for i in range(5): h.hop(.08 + .3 * h.r.random(), .002, .014, SANG, '#9fe6dc', T(.22, .139, c + .4 - i * .045), vat=0)
-    for i in range(6): h.hop(.3, .21, .012, GIAY, '#fff4d6', T(.62 + h.r.uniform(-.02, .02), -.17, c + i * .012, rz=h.r.uniform(-.15, .15)), vat=.002)
-    h.xong()
+    do_so_hoa('desk')
 def hop_tai_lieu():
     h = Hinh('HopTaiLieu')
     for x, y, z, w, m, a in ((0, 0, 0, .5, '#b98d5a', .05), (.03, .02, .32, .46, '#a87a48', -.12), (.5, .06, 0, .4, '#c29a66', .25)): M = T(x, y, z, rz=a); h.hop(w, .36, .26, SON, m, M, vat=.012); h.hop(w + .03, .39, .07, SON, m, M @ T(0, 0, .25), vat=.012); h.hop(.16, .01, .08, GIAY, '#fff4d6', M @ T(0, -.184, .1), vat=.002)
@@ -278,8 +251,8 @@ def so_noi(i):
     def dung(): h = Hinh(f'SoNoi{i}'); chu_noi(h, ('10', '48860', '1838')[i], .21, .74, .035, 'SO', '#ffffff', T(rx=pi / 2), vat=.16, uv01=True); h.xong(goc=30)
     return dung
 
-DS = {'ThucTapSinh': thuc_tap_sinh, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung, 'MayTinhBang': may_tinh_bang,
-      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'BanSaBan': ban_sa_ban, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
+DS = {'ThucTapSinh': thuc_tap_sinh, 'KeHoSo': ke_ho_so, 'CuonDayThung': cuon_day_thung,
+      'DenBan': den_ban, 'DenTreo': den_treo, 'GheGo': ghe_go, 'BanQuet': ban_quet, 'HopTaiLieu': hop_tai_lieu, 'CuonBanDo': cuon_ban_do, 'QuaDiaCau': qua_dia_cau, 'Tham': tham, 'KhungTranh': khung_tranh, 'PhongLuuTru': phong,
       **{f'KheDong{i}': khe_dong(i) for i in range(3)}, **{f'ManhDong{i}': manh_dong(i) for i in range(3)}, **{f'SoNoi{i}': so_noi(i) for i in range(3)}}
 
 def chup(ten):

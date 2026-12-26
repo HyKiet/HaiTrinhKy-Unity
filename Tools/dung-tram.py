@@ -6,6 +6,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hinh import *
 from tram_chitiet import bo_sung, thap
 import tram_noithat as nt
+from tram_cau import cau_tau as dung_cau
+from trung_mat import tim
 
 class LuoiTram(Hinh):
     # Giữ vát ở cạnh nhìn rõ. Mỗi thanh mảnh bỏ vát tiết kiệm 32 tam giác.
@@ -72,24 +74,24 @@ def cua(h, M, rong, cao, day, mo=.32, di=False):
 
 def tuong(h, M, dai, cao, day, lo, mau=VOI):
     """Tường dọc theo x (gốc giữa chân tường), lo: [(x, rong, z0, cao)]"""
-    x0 = -dai / 2
+    x0 = -dai / 2; dinh = cao - .1   # tường dừng trong lòng gờ mái: cao bằng mặt gờ là hai mặt chồng khít, nhấp nháy khi máy quay đi
     def o(a, b, c, d):
         if b - a > .01 and d - c > .01: h.hop(b - a, day, d - c, SON, mau, M @ T((a + b) / 2, 0, c), vat=0, toi=.1, tran=.015)
     for x, w, z0, c in sorted(lo):
         left, right = x-w/2, x+w/2
-        o(x0, left, 0, cao)
+        o(x0, left, 0, dinh)
         # Bậu dày 12 cm, đà trên dày 16 cm. Kết thúc tường trong khối
         # đá để cả hai mặt nằm ngang đều khuất, kể cả khi nhìn sát từ dưới.
         if z0 > 0:
             o(left, right, 0, z0-.10)
-        o(left, right, z0+c+.14, cao)
+        o(left, right, z0+c+.14, dinh)
         x0 = right
-    o(x0, dai / 2, 0, cao)
+    o(x0, dai / 2, 0, dinh)
     if any(z == 0 for _,_,z,_ in lo):
         for sign in (-1,1):
-            h.hop(dai/2-.72,day+.1,.42,SON,DAN,M@T(sign*(dai/4+.39)),vat=.04)
+            h.hop(dai/2-.72,day+.07,.42,SON,DAN,M@T(sign*(dai/4+.39)),vat=.04)
     else:
-        h.hop(dai+.06,day+.1,.42,SON,DAN,M,vat=.04)
+        h.hop(dai+.06,day+.07,.42,SON,DAN,M,vat=.04)
     h.hop(dai + .1, day + .16, .2, SON, KEM, M @ T(0, 0, cao - .2), vat=.05)
 def cot(h, x, y, z, cao, r=.2, mau=KEM):
     M = T(x, y, z); h.hop(r * 3, r * 3, .22, SON, VIEN, M, vat=.05); h.tien([(r * 1.25, .2), (r * 1.3, .3), (r, .38), (r * 1.06, cao * .4), (r * .84, cao - .34), (r * 1.15, cao - .3), (r * 1.3, cao - .2)], SON, mau, M, n=14); h.hop(r * 3.1, r * 3.1, .2, SON, VIEN, M @ T(0, 0, cao - .2), vat=.05)
@@ -97,7 +99,7 @@ F = .35; TC = 3.45   # mặt sàn, chiều cao tường
 def nen():
     h = LuoiTram('Nen'); hop2(h, -7.5, 7.5, -6.7, 4.5, -1.1, F - .1, SON, DA, vat=.1); hop2(h, -7.62, 7.62, -6.82, 4.62, F - .16, F, SON, '#e9d7b4', vat=.06)
     for i in range(11):   # đá ốp chân nền
-        for z in (-.62, -.3): x = -6.9 + i * 1.38 + (.4 if z > -.5 else 0); h.hop(1.2, .1, .27, SON, ('#cbbda5', '#a99b86', '#bfb09a')[(i + (z > -.5)) % 3], T(min(x, 6.7), -6.74, z), vat=.05)
+        for z in (-.62, -.3): x = -6.9 + i * 1.38 + (.4 if z > -.5 else 0); h.hop(1.2 if x < 6.8 else .8, .1, .27, SON, ('#cbbda5', '#a99b86', '#bfb09a')[(i + (z > -.5)) % 3], T(min(x, 6.93), -6.74, z), vat=.05)
     for i in range(3): hop2(h, -1.5 - i * .14, 1.5 + i * .14, -7.15 - i * .36, -6.6, -1.0, F - .13 - i * .15, SON, '#e9d7b4', vat=.05)
     r = random.Random(4)
     for i in range(15):   # lối đi lát đá ra sân
@@ -110,9 +112,9 @@ def nha():
     for s in (-1, 1):
         W = T(s * 6.88, 0, F, rz=s * pi / 2); tuong(h, W, 7.6, TC, .24, [(-1.9, 1.1, 1.0, 1.55), (1.9, 1.1, 1.0, 1.55)])
         for y in (-1.9, 1.9): cua(h, W @ T(y, 0, 1), 1.1, 1.55, .24)
-        for y in (-3.9, 3.9): h.hop(.5, .5, TC, SON, KEM, T(s * 6.85, y, F), vat=.07)
+        for y in (-3.9, 3.9): h.hop(.5, .5, TC + .05, SON, KEM, T(s * 6.85, y, F), vat=.07)   # trụ góc cao hơn gờ, che chỗ hai gờ gặp nhau
     # vách ngăn thấp giữa buồng máy và buồng trực
-    hop2(h, -2.35, -2.2, .9, 3.76, F, F + TC - .1, SON, VOI, vat=0); hop2(h, -2.42, -2.13, .78, .92, F, F + TC - .1, SON, KEM, vat=.04)
+    hop2(h, -2.35, -2.2, .9, 3.76, F, F + TC - .1, SON, VOI, vat=0); hop2(h, -2.42, -2.12, .78, .92, F, F + TC - .1, SON, KEM, vat=.04)
     # tường trong ốp gỗ chân
     hop2(h, -2.1, 6.72, 3.66, 3.75, F, F + .9, GO, '#c98d55', vat=.02); hop2(h, -2.1, 6.72, 3.6, 3.76, F + .9, F + .98, GO, '#8a5a36', vat=.02)
     nt.truc(h)
@@ -172,7 +174,7 @@ def mai():
     # lót mái và diềm
     for s in (-1, 1): h.tam([(-X, s * Y, Z0), (X, s * Y, Z0), (S, 0, Z1), (-S, 0, Z1)][::-s], SON, '#a9553a'); h.tam([(s * X, -Y, Z0), (s * X, Y, Z0), (s * S, 0, Z1)][::s], SON, '#a9553a')
     h.tam([(-X, -Y, Z0), (-X, Y, Z0), (X, Y, Z0), (X, -Y, Z0)], SON, '#8a6a4c')
-    for s in (-1, 1): h.hop(2 * X + .1, .1, .24, SON, KEM, T(0, s * Y, Z0 - .16), vat=.03); h.hop(.1, 2 * Y + .1, .24, SON, KEM, T(s * X, 0, Z0 - .16), vat=.03)
+    for s in (-1, 1): h.hop(2 * X + .1, .1, .24, SON, KEM, T(0, s * Y, Z0 - .16), vat=.03); h.hop(.1, 2 * Y - .1, .24, SON, KEM, T(s * X, 0, Z0 - .16), vat=.03)
     n = 38
     for i in range(n):
         x = -X + (i + .5) * 2 * X / n; k = min(1, (X - abs(x)) / dX)
@@ -263,7 +265,13 @@ def khi_tuong():
 def chen_gio():
     h = LuoiTram('ChenGio'); h.tien([(.07, -.05), (.09, .05), (.03, .14)], DONG, '#ffe09a', n=10)
     for i in range(4):
-        g = i * pi / 2; c, s = math.cos(g), math.sin(g); thanh(h, (0, 0, .04), (c * .72, s * .72, .04), .022, SON, THEP); h.cau(.19, .19, .19, SON, DO if i % 2 == 0 else TRANG, T(c * .76, s * .76, .04, rz=g), u=12, v=7, meo=lambda p: (p.x, min(p.y, .03), p.z))
+        g=i*pi/2; c,s=math.cos(g),math.sin(g)
+        thanh(h,(0,0,.04),(c*.72,s*.72,.04),.025,SON,THEP2)
+        # Cốc rỗng, môi cuốn, sơn sẫm ở lòng cốc.
+        m=T(c*.74,s*.74,.04,rz=g) @ T(0,0,0,rx=-pi/2)
+        h.tien([(.042,-.177),(.124,-.13),(.18,-.064),(.19,.018),(.172,.022)],SON,DO if i%2==0 else TRANG,m,n=12,nap=False)
+        h.tien([(.172,.022),(.155,-.064),(.082,-.126),(.004,-.142)],SON,'#804335' if i%2==0 else '#939590',m,n=12,nap=False)
+        h.tien([(.192,.001),(.192,.018),(.176,.026)],DONG,VANGD,m,n=12,nap=False)
     return h
 def chong_chong():
     """Mũi tên gió: đầu nhọn chỉ -Y khi góc xoay bằng 0 (chỉ về phía gió thổi tới)"""
@@ -283,20 +291,9 @@ def hai_dang():
     h.tien([(1.55, 18.0), (1.6, 18.12), (1.35, 18.6), (.85, 19.05), (.3, 19.3), (.22, 19.5)], SON, DO, n=24); h.cau(.24, .24, .24, DONG, '#ffe09a', T(0, 0, 19.62), u=10, v=7); thanh(h, (0, 0, 19.8), (0, 0, 21.0), .03, SON, THEP)
     return h
 def cau_tau():
-    """Cầu tàu gỗ, tâm ở mép bờ, vươn ra +Y"""
-    h = LuoiTram('CauTau'); L = 19; r = random.Random(3)
-    for i in range(int(L / .42)): h.hop(2.5 + r.uniform(-.1, .1), .38, .1, GO, ('#c98d55', '#b87c48', '#d79f66')[r.randrange(3)], T(r.uniform(-.04, .04), i * .42, 1.12 + r.uniform(-.012, .012), rz=r.uniform(-.015, .015)), vat=.025)
-    for x in (-1.0, 1.0): h.hop(.18, L, .2, GO, '#8a5a36', T(x, L / 2 - .2, .92), vat=.03)
-    for i in range(7):
-        y = .4 + i * 3.0
-        for x in (-1.22, 1.22): top = 2.0 if i % 2 == 0 else 1.5; h.ong([((x, y, -2.4), .16, .16), ((x, y, top), .14, .14)], GO, '#94603a', n=9); h.ong([((x, y, top - .02), .17, .17), ((x, y, top + .07), .15, .15)], SON, TRANG, n=9)
-        h.hop(2.7, .14, .16, GO, '#8a5a36', T(0, y, .78), vat=.02)
-    for i in range(3):
-        for x in (-1.22, 1.22): day_vong(h, (x, .4 + i * 6, 1.85), (x, 6.4 + i * 6, 1.85), .32, .035, '#e6cf9c')
-    h.ong([((-1.22, 18.4, 1.9), .07, .07), ((-1.22, 18.4, 3.9), .055, .055), ((-.8, 18.4, 4.05), .045, .045)], SON, '#3f4a55', n=8); h.tien([(.05, 0), (.15, .08), (.16, .32), (.05, .42)], 'SANG', DEN, T(-.8, 18.4, 3.6), n=10, toi=0); h.tien([(.2, 0), (.04, .16)], SON, '#3f4a55', T(-.8, 18.4, 4.0), n=10)
-    for x, y, s, g in ((.7, 15.6, .7, .2), (.75, 14.7, .6, -.3), (.72, 15.3, .5, .6)): z = 1.22 if s > .55 else 1.92; h.hop(s, s, s, GO, '#d0985e', T(x, y, z, rz=g), vat=.03); [h.hop(s + .03, s + .03, .07, GO, '#8a5a36', T(x, y, z + k * (s - .07), rz=g), vat=.012) for k in (0, 1)]
-    h.tien([(.3, 0), (.36, .25), (.36, .5), (.3, .75)], GO, '#b87c48', T(-.65, 13.6, 1.22), n=14); [h.vong(.345, .025, SON, THEP2, T(-.65, 13.6, 1.22 + z), n=16, m=4) for z in (.14, .6)]
-    h.vong(.3, .05, SON, '#e6cf9c', T(.4, 17.6, 1.27), n=16, m=5); h.vong(.24, .05, SON, '#d8bd86', T(.42, 17.6, 1.35), n=14, m=5)
+    """Cầu tàu gỗ nối liền vào bãi, tâm ở mép nước, vươn ra +Y"""
+    h = LuoiTram('CauTau')
+    dung_cau(h)
     return h
 VAT = {'Nen': nen, 'Tram': nha, 'TuongTruoc': tuong_truoc, 'Mai': mai, 'MayPhat': may_phat, 'BanDien': ban_dien, 'BanhDa': banh_da, 'PhongVuBieu': phong_vu_bieu, 'CotSong': cot_song, 'DayDien': day_dien, 'KhiTuong': khi_tuong, 'ChenGio': chen_gio, 'ChongChong': chong_chong, 'HaiDang': hai_dang, 'CauTau': cau_tau}
 
@@ -326,6 +323,7 @@ def luu_nguon(folder):
     groups['BanTruc'] = ['BanTruc']
     objects = {obj.name:obj for obj in scene.objects}
     for name,names in groups.items():
+        if '--vuon' in a and name not in ('Tram48860','VuonKhiTuong'): continue
         origin = Vector((0,0,0)) if name == 'Tram48860' else Vector(positions[names[0]])
         if name == 'BanTruc': origin += Vector((3.16,2.789,.362))
         for key,obj in objects.items():
@@ -362,15 +360,20 @@ for t, f in VAT.items():
     bo_sung(h)
     o = h.xong(t, 40); o.location = CHO[t]; n = sum(len(p.vertices) - 2 for p in o.data.polygons); tong += n; print('[tram]', t, n, len(o.data.materials))
 print('[tram] tổng', tong)
+bpy.context.view_layer.update(); trung = tim([o for o in bpy.data.objects if o.name not in ('ChenGio', 'ChongChong', 'BanhDa')])   # vật đứng yên: không được có hai mặt chồng khít, trong game sẽ nhấp nháy
+print('[tram] mặt trùng nhau:', len(trung), 'chỗ,', round(sum(t[0] for t in trung), 3), 'm²'); [print('   ', round(t[0], 4), *t[1:]) for t in trung[:int(os.environ.get('TRUNG', 12))]]
 if '--anh' in a:
     s = bpy.context.scene; s.render.engine = 'BLENDER_WORKBENCH'; s.display.shading.light = 'STUDIO'; s.display.shading.color_type = 'VERTEX'; s.display.shading.show_cavity = True; s.display.shading.show_shadows = True; s.view_settings.view_transform = 'Standard'; s.render.resolution_x, s.render.resolution_y = 900, 620
     cam = bpy.data.objects.new('m', bpy.data.cameras.new('m')); s.collection.objects.link(cam); s.camera = cam; cam.data.clip_end = 500; cam.data.lens = 40
-    for i, (c, n, an) in enumerate((((12, -14, 12), (-3, 9, 4), ()), ((4, -6, 14), (-2.5, 10.5, 3), ('Mai', 'TuongTruoc')), ((-5.6, 5.2, 5.6), (-5.6, 10.5, 3.6), ('Mai', 'TuongTruoc')), ((4, 6, 5.2), (1, 13, 4), ('Mai', 'TuongTruoc')), ((-9, -8, 9), (-16, 6, 4), ()), ((-8, 2, 14), (-26, 24, 9), ()), ((24, 28, 9), (8, 43, 1), ()))):
+    for i, (c, n, an) in enumerate((((12, -14, 12), (-3, 9, 4), ()), ((4, -6, 14), (-2.5, 10.5, 3), ('Mai', 'TuongTruoc')), ((-5.6, 5.2, 5.6), (-5.6, 10.5, 3.6), ('Mai', 'TuongTruoc')), ((4, 6, 5.2), (1, 13, 4), ('Mai', 'TuongTruoc')), ((-9, -8, 9), (-16, 6, 4), ()), ((-8, 2, 14), (-26, 24, 9), ()), ((24, 28, 9), (8, 43, 1), ()), ((3, 22, 5.2), (10.5, 31, .8), ()), ((17, 22.5, 4), (9.5, 30, .8), ()), ((3.5, 47, 4.6), (11, 51, 1.6), ()))):
         for o in bpy.data.objects: o.hide_render = o.name in an
         cam.location = c; cam.rotation_euler = (V(n) - V(c)).to_track_quat('-Z', 'Y').to_euler(); s.render.filepath = os.path.join(GOC, 'Screenshots', f'tram_{i}.png'); bpy.ops.render.render(write_still=True)
 else:
     folder = os.path.abspath(os.path.join(GOC, 'ArtSource', 'Ch2', 'Buildings'))
     os.makedirs(folder, exist_ok=True)
+    if '--vuon' in a:
+        folder = os.path.join(GOC,'ArtSource','Ch2','QuanTrac')
+        os.makedirs(folder,exist_ok=True)
     luu_nguon(folder)
     if '--nguon' not in a:
         bpy.ops.export_scene.fbx(filepath=os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Art', 'Models', 'Tram48860.fbx'), object_types={'MESH'}, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='OFF', colors_type='LINEAR', bake_anim=False, add_leaf_bones=False)

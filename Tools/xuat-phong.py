@@ -1,17 +1,19 @@
 # Xuất đồ của artist cho Phòng Lưu trữ (ArtSource/*_01/*.blend) sang FBX, ảnh và bảng vật liệu của Unity. Chỉ đọc file .blend, không ghi vào.
-# Chạy: blender -b --factory-startup -P Tools/xuat-phong.py        rồi trong Unity: Hải Trình Ký > Dựng lại cảnh > Cả game
-import json, os
+# Chạy: blender -b --factory-startup -P Tools/xuat-phong.py [-- DenPin TuKinh ...]   (ghi tên thì chỉ xuất mấy món đó)   rồi trong Unity: Hải Trình Ký > Dựng lại cảnh > Cả game
+import json, os, sys
 import bpy, numpy as np
 from mathutils import Matrix
 
 GOC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); NGUON = os.path.join(GOC, 'ArtSource'); ART = os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Art')
 # FBX trong Unity: (file .blend, các bộ sưu tập). Tên theo danh sách hạng mục của artist.
 DS = {
-    'TuKinh': ('TuKinh_01/TuKinh', ['TuKinh_Asset']), 'CocGo1836': ('CocGo_01/CocGo_1836', ['HS_CocGo_GiaDo']), 'Bien48860': ('Tram48860_01/Bien48860', ['Tram48860_Model']), 'BanDo1838': ('BanDo1838_01/DaiNamNhatThongToanDo', ['Map1838_Model']),
-    'BanNghienCuu': ('BanLuuTru_01/BanVaDaoCu', ['LT_BanLuuTru']), 'SoHaiTrinh': ('BanLuuTru_01/BanVaDaoCu', ['LT_SoDa']), 'LaBanKy': ('BanLuuTru_01/BanVaDaoCu', ['LT_LaBanDong']), 'TaiLieu': ('BanLuuTru_01/BanVaDaoCu', ['LT_TaiLieu']),
+    'TuKinh': ('TuKinh_01/TuKinh', ['TuKinh_Asset']), 'CocGo1836': ('CocGo_01/CocGo_1836', ['HS_CocGo_GiaDo']), 'Bien48860': ('Tram48860_01/Bien48860', ['Tram48860_Model']), 'BanDo1838': ('BanDo1838_01/ToanDo1838_TrucV2', ['Map1838_Model']),
+    'BanNghienCuu': ('BanLuuTru_01/BanVaDaoCu', ['LT_BanLuuTru']), 'SoHaiTrinh': ('BanLuuTru_01/BanVaDaoCu', ['LT_SoDa']), 'TaiLieu': ('BanLuuTru_01/BanVaDaoCu', ['LT_TaiLieu']),
     'CuonGiay': ('BanLuuTru_01/BanVaDaoCu', ['LT_CuonGiay']), 'LoMuc': ('BanLuuTru_01/BanVaDaoCu', ['LT_LoMuc']), 'But': ('BanLuuTru_01/BanVaDaoCu', ['LT_But']),
 }
-vl, anh = {}, {}
+CHI = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+def lam(ten): return not CHI or ten in CHI
+BANG = os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Data', 'vat-lieu-phong.json'); vl, anh = json.load(open(BANG, encoding='utf-8')) if CHI else {}, {}
 def ten_goc(s): return s.rsplit('.', 1)[0] if s[-4:-3] == '.' and s[-3:].isdigit() else s
 def srgb(c): return [round(min(1, 12.92 * x if x <= .0031308 else 1.055 * max(x, 0) ** (1 / 2.4) - .055), 4) for x in c]
 def luu_anh(im, ten, doi=None, canh=2048):
@@ -64,11 +66,18 @@ def gom(ten, chon, M=Matrix()):
     b = np.array([v.co for v in o.data.vertices]); print('[xuat]', ten, tg, 'tg', b.min(0).round(2).tolist(), b.max(0).round(2).tolist())
 
 for ten, (f, bst) in DS.items():
+    if not lam(ten): continue
     bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, f + '.blend')); c = [bpy.data.collections[x] for x in bst]; vat = {o.name for x in c for o in x.all_objects}
     # chỉ lấy vật gốc, không lấy bản nhân qua empty; đặt collection vào một cảnh sạch
     s = bpy.data.scenes.new('nguon'); [s.collection.children.link(x) for x in c]; bpy.context.window.scene = s; bpy.context.view_layer.update(); gom(ten, lambda o: o.name in vat)
+# La bàn và bàn tách được do Tools/dung-la-ban.py xuất; ở đây chỉ ghi vật liệu của la bàn vào bảng
+if lam('LaBanKy'): bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, 'BanLuuTru_01/BanVaDaoCu.blend')); [vat_lieu(k.material) for o in bpy.data.collections['LT_LaBanDong'].all_objects for k in o.material_slots if k.material]
+# Đèn pin rời để nhân vật cầm trong tay: thân chạy dọc trục nhìn (+Z của Unity), nút bật ngửa lên trên, gốc ở giữa thân
+if lam('DenPin'):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, 'DenPin_01/DenPin.blend')); vat = {o.name for o in bpy.data.collections['DenPin_Model'].all_objects}; s = bpy.data.scenes.new('nguon'); s.collection.children.link(bpy.data.collections['DenPin_Model']); bpy.context.window.scene = s; bpy.context.view_layer.update(); gom('DenPin', lambda o: o.name in vat, Matrix.Rotation(np.pi / 2, 4, 'X'))
 # Tay phải cầm đèn pin: đặt theo máy quay của artist, sang Unity gắn thẳng vào máy quay (nhìn về +Z)
-bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, 'TayPhai_01/TayPhai_FPS.blend')); vat = {o.name for x in ('DenPin_Model', 'HTK_RightHand') for o in bpy.data.collections[x].all_objects}; bpy.context.view_layer.update()
-cam = bpy.context.scene.camera; M = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ cam.matrix_world.normalized().inverted(); den = [(M @ o.matrix_world).translation for o in bpy.context.scene.objects if o.type == 'LIGHT' and 'Core' in o.name]
-print('[may quay]', cam.name, 'goc doc', round(np.degrees(cam.data.angle_y), 1), cam.data.type, 'den (Unity):', [(round(-d.x, 3), round(d.z, 3), round(-d.y, 3)) for d in den]); gom('TayCamDen', lambda o: o.name in vat, M)
-json.dump(vl, open(os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Data', 'vat-lieu-phong.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+if lam('TayCamDen'):
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, 'TayPhai_01/TayPhai_FPS.blend')); vat = {o.name for x in ('DenPin_Model', 'HTK_RightHand') for o in bpy.data.collections[x].all_objects}; bpy.context.view_layer.update()
+    cam = bpy.context.scene.camera; M = Matrix(((-1, 0, 0, 0), (0, 0, 1, 0), (0, 1, 0, 0), (0, 0, 0, 1))) @ cam.matrix_world.normalized().inverted(); den = [(M @ o.matrix_world).translation for o in bpy.context.scene.objects if o.type == 'LIGHT' and 'Core' in o.name]
+    print('[may quay]', cam.name, 'goc doc', round(np.degrees(cam.data.angle_y), 1), cam.data.type, 'den (Unity):', [(round(-d.x, 3), round(d.z, 3), round(-d.y, 3)) for d in den]); gom('TayCamDen', lambda o: o.name in vat, M)
+json.dump(vl, open(BANG, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

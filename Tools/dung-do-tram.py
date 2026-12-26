@@ -1,4 +1,4 @@
-# Dựng đồ cầm tay của chương 2: giấy bay, hộp chống nước, bảy món của nhiệm vụ cất hồ sơ, cọc giăng dây chỗ sắp dựng trạm. Mỗi món một FBX trong Art/Models, chị Linh thay từng món được.
+# Dựng đồ cầm tay của chương 2: giấy bay, bảy món của nhiệm vụ cất hồ sơ, cọc giăng dây chỗ sắp dựng trạm. Mỗi món một FBX trong Art/Models, chị Linh thay từng món được.
 # Chạy: blender -b --factory-startup -P Tools/dung-do-tram.py -- [--anh]     (--anh: chỉ chụp thử vào Screenshots/do_tram.png)
 import os, sys, math
 import bpy, bmesh
@@ -18,17 +18,7 @@ def to_giay(h, w, d, cong, M=None, dong=9, dau=True, mau='#fff6df'):
         h.tam([(-l, y - e, z2(y - e)), (l, y - e, z2(y - e)), (l, y + e, z2(y + e)), (-l, y + e, z2(y + e))], SON, '#6d5a48', M)
     if dau:
         c = (w * .24, d * (.13 - .5)); r = w * .11; h.tam([(c[0] + r * math.cos(t * pi / 5), c[1] + r * math.sin(t * pi / 5), z(.13) + .012) for t in range(10)], SON, DO_, M)
-def giay_bay(): h = Hinh('GiayBay'); to_giay(h, .62, .86, .09); return h
-def hop_chong_nuoc():
-    h = Hinh('HopChongNuoc'); h.hop(.92, .6, .34, SON, '#3f6f6a', vat=.03)
-    for x in (-.32, .32): h.hop(.07, .625, .35, SON, '#c9963f', T(x), vat=.01)
-    h.hop(.95, .63, .035, SON, '#2f5450', T(0, 0, .33), vat=.012); h.hop(.8, .48, .02, SON, '#e8d6ac', T(0, 0, .352), vat=.004)
-    for s in (-1, 1): h.vong(.075, .012, SON, '#c9963f', T(s * .475, 0, .2, ry=pi / 2), n=14); h.hop(.02, .07, .1, SON, '#c9963f', T(s * .462, 0, .17), vat=.004)
-    return h
-def nap_hop():
-    h = Hinh('NapHop'); h.hop(.96, .64, .09, SON, '#4a7f79', T(0, -.32, 0), vat=.028)
-    for x in (-.32, .32): h.hop(.075, .655, .098, SON, '#c9963f', T(x, -.32, -.002), vat=.01)
-    h.hop(.12, .02, .12, SON, '#d8ab52', T(0, -.65, -.05), vat=.006); return h
+from phieu_tram import giay_bay, phieu
 def chau_ban():
     h = Hinh('MonChauBan'); to_giay(h, .4, .62, .02, T(0, 0, .02), dong=8, mau='#f6e2b0')
     for y in (-.33, .33): h.ong([((-.27, y, .035), .034, .034), ((.27, y, .035), .034, .034)], SON, '#e9cf95', n=12); [h.ong([((s * .27, y, .035), .02, .02), ((s * .31, y, .035), .026, .026)], SON, DO_, n=10) for s in (-1, 1)]
@@ -64,8 +54,9 @@ def bang_go():
     h = Hinh('BangGo'); h.hop(.1, .1, 1.35, GO, '#c99868', T(0, .03, -.15), vat=.015); h.hop(.95, .06, .5, GO, '#e6b783', T(0, -.04, .72), vat=.02); h.hop(.5, .01, .34, SON, '#fff3d6', T(0, -.075, .8), vat=.002)
     for k in range(4): h.hop(.34, .004, .018, SON, '#8a7560', T(0, -.082, .86 + k * .06), vat=0)
     return h
-MON = [giay_bay, hop_chong_nuoc, nap_hop, chau_ban, nghi_dinh, so_truc, toan_do, den_bao, ao_mua, am_tra, coc_moc, bang_go]
-os_ = [f().xong() for f in MON]
+MON = [giay_bay, chau_ban, nghi_dinh, so_truc, toan_do, den_bao, ao_mua, am_tra, coc_moc, bang_go]
+chi_giay = '--giay' in sys.argv
+os_ = [f().xong() for f in ([giay_bay] if chi_giay else MON)]
 if anh:
     s = bpy.context.scene; s.render.engine = 'BLENDER_WORKBENCH'; s.display.shading.light = 'STUDIO'; s.display.shading.color_type = 'VERTEX'; s.display.shading.show_shadows = True; s.view_settings.view_transform = 'Standard'; s.world = bpy.data.worlds.new('w'); s.world.color = (.3, .4, .45)
     for i, o in enumerate(os_): o.location = ((i % 6) * 1.35, -(i // 6) * 1.9, 0); o.scale = (1,) * 3
@@ -74,3 +65,4 @@ else:
     for o in os_:
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.ops.export_scene.fbx(filepath=os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Art', 'Models', o.name + '.fbx'), use_selection=True, object_types={'MESH'}, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='OFF', colors_type='LINEAR', bake_anim=False)
 print('[do-tram]', {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in os_})
+if chi_giay: phieu(GOC)

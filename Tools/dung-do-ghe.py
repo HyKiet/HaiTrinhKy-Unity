@@ -39,28 +39,8 @@ def con_chan():
 os_ = [ruong().xong(), nap().xong(), con_chan().xong()]
 
 # ---------- Ảnh ----------
-def hai_do():
-    """Khung 160 x 100. Dùng cho cả tấm bản đồ trải trên ghe lẫn bảng ghép; chỗ các ô ghép tính theo khung này"""
-    k = 7; g = Giay(160 * k, 100 * k, '#f1dcaa', 4); P = lambda ds: [(x * k, y * k) for x, y in ds]; MUC = '#5b3d24'
-    bo = bac2((28, 0), (27, 14), (28.5, 26)) + bac2((28.5, 26), (30, 38), (27, 40)) + bac2((27, 40), (23, 48), (25, 60)) + bac2((25, 60), (27, 72), (26, 82)) + bac2((26, 82), (25, 92), (24, 100)) + [(24, 100)]
-    g.to(P([(0, 0)] + bo + [(0, 100)]), '#cfae74', .85); g.net(P(bo), 5, MUC, .9, .8)
-    for i in range(1, 5): g.net([(x + i * 9, y) for x, y in P(bo)], 1.6, MUC, .42 - i * .08, .6)
-    for x, y in ((8, 12), (15, 22), (7, 34), (14, 66), (8, 78), (17, 88), (12, 5), (5, 55)):   # núi vẽ kiểu xưa
-        g.net(P([(x - 4, y + 2.6), (x - 1.6, y - 1.5), (x, y - 3), (x + 1.7, y - .8), (x + 4.4, y + 2.6)]), 3, MUC, .8, 1); g.net(P([(x + .3, y - 2.4), (x + .8, y), (x + .4, y + 2)]), 1.8, MUC, .5, .8)
-    for a, b in (((0, 47), (26, 50)), ((0, 74), (25, 66))): g.net(P(bac2(a, ((a[0] + b[0]) / 2, a[1] - 5), b)), 3.4, '#6f8f8a', .7, 1.2)
-    for j in range(5):
-        for i in range(6):
-            x, y = 40 + i * 20 + (j % 2) * 9, 10 + j * 19
-            if x < 150 and not (x > 126 and y > 66): g.net(P(bac2((x, y), (x + 2, y - 2), (x + 4, y), 6) + bac2((x + 4, y), (x + 6, y + 2), (x + 8, y), 6)), 2, MUC, .33, .5)
-    g.to(P([(36 + 2.6 * math.cos(t) * (1 + .15 * math.sin(3 * t)), 44 + 2.3 * math.sin(t)) for t in (q * pi / 12 for q in range(24))]), '#cfae74'); g.vong(36 * k, 44 * k, 2.6 * k, 3, MUC, .8)
-    for q in range(70):   # dải cát lấm tấm ngoài khơi
-        t = g.r.uniform(0, 1); x, y = 110 + t * 22 + g.r.normal(0, 2), 20 + t * 26 + g.r.normal(0, 3.2); g.vong(x * k, y * k, g.r.uniform(1.5, 4), 2.4, MUC, .5, 8)
-    c = (142, 82); g.vong(c[0] * k, c[1] * k, 9 * k, 3, MUC, .8); g.vong(c[0] * k, c[1] * k, 7.6 * k, 1.5, MUC, .6)
-    for q in range(8):
-        a, d = q * pi / 4, 9 if q % 2 == 0 else 5.4
-        for s_, m in ((-1, '#c2563c'), (1, '#8d3524')): g.to(P([c, (c[0] + d * math.sin(a), c[1] - d * math.cos(a)), (c[0] + 2 * math.sin(a + s_ * pi / 8), c[1] - 2 * math.cos(a + s_ * pi / 8))]), m, .85)
-    for x in (54, 107): g.net(P([(x, 0), (x, 100)]), 7, '#c9ab72', .35)   # nếp gấp
-    m = 2.2; g.net(P([(m, m), (160 - m, m), (160 - m, 100 - m), (m, 100 - m), (m, m)]), 2.4, '#a24a30', .7); return g
+from hai_do import hai_do
+
 def hai_trang():
     """Hai trang nằm cạnh nhau trong một ảnh: trái là lá thư, phải là trang ghi chép có gạch lề"""
     g = Giay(1024, 720, '#f0dfb8', 9); r = g.r

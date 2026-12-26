@@ -1,5 +1,5 @@
 # Dựng miếu Hoàng Sa, bình phong, bia đá (1835) và cọc mốc, cây con, đồ xây dựng (1836) cho cảnh 1B.
-# Chạy: blender -b --factory-startup -P Tools/dung-mieu.py -- [mieu|binhphong|bia|coc|cay|doxay ...] [--anh]     (--anh: chỉ chụp thử vào Screenshots/dung_<tên>.png)
+# Chạy: blender -b --factory-startup -P Tools/dung-mieu.py -- [mieu|binhphong|bia|coc|coctrong|cay|doxay ...] [--anh]     (--anh: chỉ chụp thử vào Screenshots/dung_<tên>.png)
 #
 # Căn cứ: Đại Nam Thực Lục chính biên đệ nhị kỷ q.154 và Hội điển sự lệ q.207 (ảnh mộc bản trong ArtSource/Ch1_Stylized): miếu một gian theo thể thức nhà đá, bia đá bên tả, bình phong phía trước.
 # Kết cấu hiên, cột, cửa thượng song hạ bản, ngói âm dương, đĩa sứ, cổ diêm, trụ búp sen: theo ảnh miếu Cây Dông, Cù Lao Chàm. Cọc là bài gỗ dẹt, chữ khắc lấy từ ArtSource/CocGo_01/Khac.png của chị Linh.
@@ -53,6 +53,17 @@ def day_da(h, a, b, z, cao, day=.3, to=.62, mau=(DA, DA2, DA3), lo=.03):
     while x < L - .05:
         w = min(L - x, to * r.uniform(.7, 1.35)); w = L - x if L - x - w < .22 else w; c = a + d * ((x + w / 2) / L)
         h.hop(w - .022, day * r.uniform(.96, 1.06), cao - .02 + r.uniform(-.008, .008), SON, r.choice(mau), T(c.x, c.y, c.z, rz=g) @ T(0, r.uniform(-lo, lo) * .5), vat=.035, tran=.08, toi=.14); x += w
+def tuong_tron(h, M, ys, zs, R, day, n=40):
+    """Mảng tường dày, đứng trong mặt phẳng yz, khoét lỗ tròn bán kính R ở gốc: hai mặt và lòng lỗ, chia vòng để màu đỉnh loang được"""
+    g = [math.atan2(z, y) for y in ys for z in zs]; goc = sorted([2 * pi * i / n for i in range(n) if min(abs((2 * pi * i / n - x + pi) % (2 * pi) - pi) for x in g) > .07] + [x % (2 * pi) for x in g])
+    def bien(a): c, s = math.cos(a), math.sin(a); return min((ys[c > 0] / c) if abs(c) > 1e-6 else 9e9, (zs[s > 0] / s) if abs(s) > 1e-6 else 9e9)
+    b = bmesh.new(); mat = []
+    for x in (-day / 2, day / 2): mat.append([[b.verts.new((x, math.cos(a) * d, math.sin(a) * d)) for a in goc for d in ((R + (bien(a) - R) * t),)] for t in (0, .3, .62, 1)])
+    def noi(p, q):
+        for i in range(len(p)): j = (i + 1) % len(p); b.faces.new((p[i], p[j], q[j], q[i]))
+    for v in mat:
+        for p, q in zip(v, v[1:]): noi(p, q)
+    noi(mat[0][0], mat[1][0]); noi(mat[0][3], mat[1][3]); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.normal_update(); b.faces.index_update(); h.nhap(b, SON, VOI, M, tran=.012)
 def xoan(h, M, R, day, mau, vongs=1.35, n=14, slot=SON, dep=.8, goc=0):
     """Vân mây xoắn: ống thuôn cuộn vào trong, nằm trong mặt phẳng xz"""
     ds = []
@@ -176,13 +187,13 @@ def mieu():
     h = Hinh('Tuong'); loang = '#e9dabd'
     for s in (-1, 1):
         for z in (0, .27, .54): day_da(h, (s * HX, -.95), (s * HX, 2.2), ZN + z, .27, day=.4, to=.5)
-        # tường khoét cửa tròn: tám miếng quanh ô vuông rồi vành tròn che mép
-        for x0, x1, z0, z1 in ((-.93, .28, .81, 2.72), (1.32, 2.2, .81, 2.72), (.28, 1.32, .81, 1.28), (.28, 1.32, 2.24, 2.72)): hop_min(h, .3, x1 - x0, z1 - z0, SON, VOI, T(s * HX, (x0 + x1) / 2, ZN + z0), o=.3)
-        Q = T(s * (HX + .02), .8, ZN + 1.76, ry=pi / 2); h.vong(.56, .085, SON, DA3, Q, n=28, m=6); h.vong(.56, .05, SON, NGOC, Q @ T(0, 0, s * .06), n=28, m=5); h.vong(.24, .03, GO, GOS, Q, n=18, m=5)
-        for k in range(8): a = k * pi / 4; h.ong([((math.cos(a) * .24, math.sin(a) * .24, 0), .024, .024), ((math.cos(a + .25) * .4, math.sin(a + .25) * .4, 0), .034, .024), ((math.cos(a) * .55, math.sin(a) * .55, 0), .022, .022)], GO, GOS, Q, n=5)
-        sen(h, Q @ T(0, 0, s * .03) @ Matrix.Diagonal((1, 1, s, 1)), .1, .05, '#d98f78', 8, '#efc2a6')
-        for k in range(4):   # bốn góc còn hở ngoài vành: nêm vữa
-            a = pi / 4 + k * pi / 2; h.hop(.24, .36, .26, SON, VOI, Q @ T(math.cos(a) * .66, math.sin(a) * .66, -.13, rz=a), vat=.01, toi=0)
+        # cửa sổ tròn: một mảng tường liền khoét lỗ tròn thật, khung đá nổi ra ngoài, trong lòng là nan hoa sen
+        tuong_tron(h, T(s * HX, .8, ZN + 1.77), (-1.73, 1.4), (-.96, .96), .6, .3)
+        for m in (-1, 1): Q = T(s * HX + m * .145, .8, ZN + 1.77, ry=pi / 2); h.vong(.645, .075, SON, DA3, Q, n=32, m=6); h.vong(.565, .034, SON, NGOC, Q, n=32, m=5)
+        Q = T(s * HX, .8, ZN + 1.77, ry=pi / 2); h.vong(.27, .034, GO, GOS, Q, n=20, m=5); h.vong(.585, .04, GO, GOD, Q, n=32, m=5)
+        for k in range(8): a = k * pi / 4; h.ong([((math.cos(a) * .27, math.sin(a) * .27, 0), .026, .026), ((math.cos(a + .2) * .43, math.sin(a + .2) * .43, 0), .036, .026), ((math.cos(a) * .585, math.sin(a) * .585, 0), .024, .024)], GO, GOS, Q, n=5)
+        for m in (-1, 1): sen(h, Q @ T(0, 0, m * .02) @ Matrix.Diagonal((1, 1, m, 1)), .12, .06, '#d98f78', 8, '#efc2a6')
+        h.cau(.092, .092, .062, SON, '#e9c56c', Q, u=14, v=7)   # đài sen bịt giữa bông, nhìn từ bên nào cũng kín
         for z, y in ((.9, -.8), (1.2, -.75), (2.2, 2.04), (1.86, 2.1), (1.1, 1.98), (2.42, -.78)): h.hop(.36, r.uniform(.24, .42), .24, SON, r.choice((DA, DA3, DA2)), T(s * HX, y, ZN + z), vat=.04)
         hop_min(h, .33, 3.1, .07, SON, LAM, T(s * HX, .64, ZN + 2.5), o=.5, vat=.01)
     for z in (0, .27, .54): day_da(h, (-HX, 2.1), (HX, 2.1), ZN + z, .27, day=.4, to=.55)
@@ -336,8 +347,9 @@ def bia():
     b = h.xong('Bia'); b.location.z = .42; bpy.context.view_layer.update(); to_ao.to([be, b], tam=.6, reu=reu_da(.9, .55)); xuat('BiaDa', [be, b])
 
 # ---------- Cọc mốc: bài gỗ dẹt khắc chữ ----------
-def anh_coc():
-    im = bpy.data.images.load(os.path.join(GOC, 'ArtSource', 'CocGo_01', 'Khac.png')); w0, h0 = im.size; k = np.empty(w0 * h0 * 4, np.float32); im.pixels.foreach_get(k); k = k.reshape(h0, w0, 4)[::-1, :, 0]; W, H = 384, 2048; khac = np.zeros((H, W)); khac[:min(H, h0), :min(W, w0)] = k[:H, :W]
+def anh_coc(trong=False):
+    """trong: cùng vân gỗ ấy nhưng chưa có chữ, để cảnh khắc cọc hiện chữ dần"""
+    im = bpy.data.images.load(os.path.join(GOC, 'ArtSource', 'CocGo_01', 'Khac.png')); w0, h0 = im.size; k = np.empty(w0 * h0 * 4, np.float32); im.pixels.foreach_get(k); k = k.reshape(h0, w0, 4)[::-1, :, 0]; W, H = 384, 2048; khac = np.zeros((H, W)); khac[:min(H, h0), :min(W, w0)] = k[:H, :W]; khac *= not trong; ten = 'T_CocGoTrong' if trong else 'T_CocGo1836'
     q = np.random.default_rng(5); y, x = np.mgrid[0:H, 0:W].astype(float); tho = np.zeros((H, W))
     def on(ky, kx, bien):
         g = q.normal(0, 1, (ky + 2, kx + 2)); v, u = y / H * ky, x / W * kx; i, j = v.astype(int), u.astype(int); f, e = v - i, u - j; f, e = f * f * (3 - 2 * f), e * e * (3 - 2 * e); return bien * ((g[i, j] * (1 - e) + g[i, j + 1] * e) * (1 - f) + (g[i + 1, j] * (1 - e) + g[i + 1, j + 1] * e) * f)
@@ -348,7 +360,7 @@ def anh_coc():
         for _ in range(n): a = (a + np.roll(a, 1, 0) + np.roll(a, -1, 0) + np.roll(a, 1, 1) + np.roll(a, -1, 1)) / 5
         return a
     m = mo(khac, 2); xuong = np.clip(m - np.roll(m, (4, 4), (0, 1)), 0, 1); len_ = np.clip(np.roll(m, (-4, -4), (0, 1)) * 0 + np.roll(m, (4, 4), (0, 1)) - m, 0, 1); c = c * (1 - m[..., None] * np.array([.62, .68, .72])) * (1 - .35 * xuong[..., None]) + len_[..., None] * np.array([.22, .18, .12]); c *= (1 - .14 * mo(khac, 14))[..., None]
-    a = np.concatenate([np.clip(c[::-1], 0, 1), np.ones((H, W, 1))], 2).astype(np.float32); o = bpy.data.images.new('T_CocGo1836', W, H, alpha=False); o.pixels.foreach_set(a.ravel()); o.filepath_raw = os.path.join(ART, 'Textures', 'T_CocGo1836.png'); o.file_format = 'PNG'; o.save()
+    a = np.concatenate([np.clip(c[::-1], 0, 1), np.ones((H, W, 1))], 2).astype(np.float32); o = bpy.data.images.new(ten, W, H, alpha=False); o.pixels.foreach_set(a.ravel()); o.filepath_raw = os.path.join(ART, 'Textures', ten + '.png'); o.file_format = 'PNG'; o.save()
 def coc():
     if not thu or not os.path.exists(os.path.join(ART, 'Textures', 'T_CocGo1836.png')): anh_coc()
     h = Hinh('CocGo'); w, d, z1, zc = .155, .05, 1.36, .13; O_UV['T_CocGo1836'] = 1
@@ -424,6 +436,20 @@ def do_xay():
         for z in (1.2, 2.4, 3.7): tre((x, -2.6, z), (x, 2.6, z + .03), .038); tre((x + s * .78, -2.6, z), (x + s * .78, 2.6, z), .038)
         tre((x, -2.2, .1), (x, 0, 2.35), .035)
         for k in range(4): h.hop(.2, 4.7, .035, GO, '#c99a62', T(x + s * (.1 + k * .2), 0, 2.4), vat=.008, tho=1)
-    os_.append(h.xong('GianGiao')); to_ao.to(os_[2:4], tam=.4); xuat('DoXay', os_)
+    os_.append(h.xong('GianGiao')); h = Hinh('Duc')   # đục: mũi thép chạm gốc, cán hướng lên
+    h.ong([((0, 0, 0), .017, .003), ((0, 0, .05), .017, .007), ((0, 0, .13), .011, .011)], SON, '#aab4ba', n=8, toi=.25); h.tien([(.018, .12), (.021, .13), (.018, .15)], SON, '#d8a94c', n=10); h.tien([(.017, .15), (.024, .2), (.019, .26), (.024, .29), (.017, .305)], GO, '#a8683c', n=10, tho=2)
+    os_.append(h.xong('Duc')); h = Hinh('VoNho')   # vồ đục: tay cầm ở gốc, cán dọc trục z, đầu vồ ở 0,26
+    h.tien([(.014, -.09), (.019, -.07), (.015, 0), (.015, .27)], GO, '#c08a56', n=8, tho=2); h.tien([(.043, -.085), (.052, -.07), (.047, 0), (.052, .07), (.043, .085)], GO, '#8a5230', T(0, 0, .26, rx=pi / 2), n=12, tho=2)
+    for q in (-.055, .055): h.tien([(.051, -.008), (.0535, 0), (.051, .008)], SON, '#d9bd85', T(0, q, .26, rx=pi / 2), n=12)
+    os_.append(h.xong('VoNho')); h = Hinh('GiaKe')   # một cái giá chữ X, mặt kê cao 0,42, thanh ngang dọc trục x
+    for x in (-.24, .24):
+        for q in (-1, 1): h.ong([((x, q * .24, 0), .032, .032), ((x, 0, .3), .03, .03), ((x, -q * .15, .5), .026, .026)], GO, '#a87548', n=7, tho=2)
+        h.vong(.045, .014, SON, '#d9bd85', T(x, 0, .3, ry=pi / 2), n=12, m=5)
+    h.ong([((-.36, 0, .385), .034, .034), ((.36, 0, .385), .034, .034)], GO, '#b98052', n=8, tho=0)
+    os_.append(h.xong('GiaKe')); h = Hinh('DonKhieng')   # đòn tre khiêng cọc, gốc ở giữa đòn, dọc trục y; hai vòng dây ôm bó cọc treo bên dưới
+    n = 9; h.ong([((0, -1.75 + 3.5 * i / n, -.03 * math.sin(pi * i / n)), .036, .036) for i in range(n + 1)], SON, TRE, n=8, toi=0)
+    for i in range(1, n): y = -1.75 + 3.5 * i / n; h.ong([((0, y - .012, -.03 * math.sin(pi * i / n)), .043, .043), ((0, y + .012, -.03 * math.sin(pi * i / n)), .043, .043)], SON, '#a98743', n=8, toi=0)
+    for y in (-.52, .52): h.ong([((0, y, .045), .015, .015), ((-.05, y, -.02), .015, .015), ((-.34, y, -.52), .015, .015), ((-.345, y, -1.02), .015, .015), ((0, y, -1.055), .015, .015), ((.345, y, -1.02), .015, .015), ((.34, y, -.52), .015, .015), ((.05, y, -.02), .015, .015), ((0, y, .045), .015, .015)], SON, '#d9bd85', n=6, toi=.1); h.vong(.05, .018, SON, '#c9a86c', T(0, y, -.01, rx=pi / 2), n=12, m=5)
+    os_.append(h.xong('DonKhieng')); to_ao.to(os_[2:4], tam=.4); xuat('DoXay', os_)
 
-for x in viec: moi(); r.seed(7); {'mieu': mieu, 'binhphong': binh_phong, 'bia': bia, 'coc': coc, 'cay': cay, 'doxay': do_xay}[x]()
+for x in viec: moi(); r.seed(7); {'mieu': mieu, 'binhphong': binh_phong, 'bia': bia, 'coc': coc, 'cay': cay, 'doxay': do_xay, 'coctrong': lambda: anh_coc(True)}[x]()

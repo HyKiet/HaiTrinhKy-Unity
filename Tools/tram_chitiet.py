@@ -49,7 +49,7 @@ def thap(h):
             p=lambda x,z: m @ V((x,-r(z),z))
             doc(h,p(-a,za),p(-b,zb),.167,c,6)
             doc(h,p(-a,za),p(b,zb),.089,c)
-            doc(h,p(a,za),p(-b,zb),.089,c)
+            doc(h,m@V((a,-a-.022,za)),m@V((-b,-b-.022,zb)),.089,c)     # thanh chéo thứ hai nằm nhích ra ngoài, chỗ bắt chéo khỏi chồng khít
             hop(h,m@T(0,-b,zb-.11),b*2+.14,.18,.22,c)
             hop(h,m@T(-a,-a,za-.13),.36,.36,.29,SAT)
             hop(h,m@T(0,-r((za+zb)/2),(za+zb)/2-.15,ry=pi/4),.27,.19,.27,c)
@@ -118,7 +118,80 @@ def mai(h):
     for i in range(3):
         hop(h,T(-5.3,1.2,5.51+i*.25),.84,.84,.055,'#a44c36')
 
+def tram_quan_trac(h):
+    # Lều khí tượng sơn vôi, diềm mái bằng đồng, then gài và thanh chớp.
+    for z in (1.32,2.09):
+        hop(h,T(-1.7,-1.04,z),1.09,.07,.052,NGOC)
+    for x in (-1.94,-1.46):
+        for n in range(7):
+            hop(h,T(x,-1.071,1.405+.094*n),.383,.035,.019,'#bfbb9d')
+    for x in (-2.12,-1.28):
+        for z in (1.48,1.96):
+            for off in (-.05,.05):
+                h.tien([(.012,0),(.012,.013)],DONG,DONG_VANG,T(x+off,-1.086,z+.023,rx=pi/2),n=6)
+        for y in (-.94,-.26):
+            hop(h,T(x,y,.1),.21,.21,.17,'#b39f81')
+            hop(h,T(x,y,.26),.13,.13,.1,NGOC)
+    for j in range(-3,4):
+        hop(h,T(-1.7+j*.182,-.6,2.345-j*.0182,ry=.1),.026,1.19,.022,DAM)
+    for y in (-1.187,-.013):
+        hop(h,T(-1.7,y,2.26,ry=.1),1.44,.04,.05,DAM)
+    for x in (-2.19,-1.21):
+        for y,z in [(-1.81,.34),(-1.38,.53)]:
+            doc(h,(x,y,z),(x,y,z+.53),.018,NGOC,6)
+        doc(h,(x,-1.83,.86),(x,-1.32,1.08),.024,NGOC,6)
+    # Vành chia độ đồng hồ nắng và các chốt la bàn.
+    for i in range(24):
+        a=pi*i/12
+        length=.07 if i%3==0 else .041
+        hop(h,T(.5+.247*math.cos(a),-1.7+.247*math.sin(a),1.179,rz=a),length,.012,.008,DAM)
+    h.tien([(.132,.1),(.129,.18),(.072,.23),(.073,.27)],DONG,DONG_VANG,T(.5,-1.7),n=12)
+    # Chảo bốc hơi, phao đo và khung giữ đồng hồ.
+    m=T(1.91,.82,.1)
+    for z in (.16,.366):
+        h.tien([(.592,z),(.601,z+.012),(.593,z+.025)],SON,DAM,m,n=16,nap=False)
+    for x in (-.49,.49):
+        doc(h,(1.91+x,.82,.54),(1.91+x,.82,.66),.019,SAT)
+    hop(h,m@T(0,0,.56),1.09,.046,.035,NGOC)
+    h.tien([(.025,.36),(.026,.72),(.048,.724),(.048,.768)],DONG,DONG_VANG,m,n=10)
+    for z in (.17,.63,.752):
+        h.tien([(.202,0),(.209,.013),(.202,.029)],SON,DAM,T(1.9,-1.3,z),n=16,nap=False)
+    # Thang, đai leo và bánh căng cáp.
+    for z in (.46,1.58,2.67,3.76,4.51):
+        hop(h,T(0,1.705,z),.51,.06,.055,NGOC)
+        for x in (-.2,.2):
+            h.tien([(.022,0),(.022,.021)],DONG,DONG_VANG,T(x,1.65,z+.027,rx=pi/2),n=6)
+    for z in (3.27,4.45,5,5.92,6.41):
+        h.tien([(.118,z),(.118,z+.065)],SON,DAM,T(0,1.8),n=10)
+    for j in range(4):
+        a=j*pi/2
+        doc(h,(0,1.8,5.41),(.58*math.cos(a),1.8+.58*math.sin(a),5.41),.017,DAM,6)
+        h.tien([(.046,0),(.042,.105)],DONG,DONG_VANG,T(.56*math.cos(a),1.8+.56*math.sin(a),5.36),n=8)
+    for x,y in ((-2.6,2.3),(2.6,2.3),(0,-.9)):
+        a=V((x,y,.1)); b=V((0,1.8,5))
+        for f in (.044,.122): doc(h,a.lerp(b,f),a.lerp(b,f+.038),.033,NGOC,6)
+    # Giá đặt nhiệt kế sát đất ở góc tây bắc.
+    for x in (-2.42,-1.28):
+        for y in (.72,1.27):
+            hop(h,T(x,y,.08),.064,.064,.55,NGOC)
+            hop(h,T(x,y,.592),.102,.102,.063,NGA)
+        hop(h,T(x,.995,.54),.11,.79,.055,GO)
+    for j in range(4):
+        y=.76+j*.156
+        doc(h,(-2.55,y,.616),(-1.09,y,.616),.028,NGA,8)
+        doc(h,(-2.58,y,.616),(-2.44,y,.616),.038,SON_DO if j<2 else DAM,8)
+        doc(h,(-2.37,y-.02,.634),(-1.39,y-.02,.634),.009,SAT,5)
+    # Cụm cỏ ở sát tường bao, tránh lối đi và mặt đo.
+    for j in range(26):
+        x=(-1 if j%2 else 1)*h.r.uniform(2.67,2.93)
+        y=h.r.uniform(-2.37,1.9)
+        for n in range(6):
+            a=n*2.4+j
+            dx=.032*math.cos(a); dy=.032*math.sin(a)
+            h.tam([(x-dy,y+dx,.1),(x+dy,y-dx,.1),(x+4*dx,y+4*dy,h.r.uniform(.18,.35))],SON,h.r.choice(['#6e9649','#8aad54','#bdc762']))
+
 def vuon(h):
+    tram_quan_trac(h)
     # Cửa lều, giằng chân, đường lát từ cổng tới bậc đọc số
     for x in (-2.12,-1.28):
         doc(h,(x,-.94,.24),(x,-.26,1.2),.042,NGOC)
@@ -155,37 +228,6 @@ def vuon(h):
     h.tien([(.068,.33),(.068,.52)],DONG,DONG_VANG,m@T(.34,.1),n=8)
 
 
-def ben(h):
-    for s in (-1,1):
-        x=s*1.22
-        for j in range(7):
-            y=.4+j*3
-            h.tien([(.166,.14),(.16,.59)],SON,'#485e57',T(x,y),n=8,nap=False)
-            h.tien([(.16,1.28),(.16,1.42)],SON,SAT,T(x,y),n=8,nap=False)
-            if j<6:
-                doc(h,(x,y,.08),(x,y+1.31,.99),.098,GO)
-                doc(h,(x,y+3,.08),(x,y+1.69,.99),.098,GO)
-        for y in (6.4,12.4):
-            # Bốn dải phản quang quấn trên phao
-            q=T(x+s*.22,y,1.24,rx=pi/2,rz=pi/2)
-            h.vong(.41,.104,SON,'#f34e22',q,n=20,m=6)
-            for i in range(4):
-                h.vong(.41,.113,SON,NGA,q@T(rz=pi*.5*i-.21),n=2,m=6,cung=.42)
-            hop(h,T(x+s*.12,y,1.59),.32,.07,.11,SAT)
-        for y in (.4,18.4):
-            for z in (1.66,1.745):
-                h.vong(.177,.044,SON,'#deb977',T(x,y,z),n=8,m=4)
-    for y in (9.15,9.86):
-        hop(h,T(1.39,y,-.12),.07,.08,1.62,SAT)
-        hop(h,T(1.23,y,1.39),.35,.08,.1,SAT)
-    for i in range(5):
-        hop(h,T(1.39,9.5,.13+i*.265),.075,.77,.07,DONG_VANG)
-    for x,y,size,angle in ((.7,15.6,.7,.2),(.75,14.7,.6,-.3),(.72,15.3,.5,.6)):
-        for dx in (-.29,.29):
-            m=T(x,y,1.22 if size>.55 else 1.92,rz=angle)@T(dx*size,0,-.01)
-            hop(h,m,.042,size+.052,size+.021,SAT)
-
-
 def nen(h):
     # Dải gạch viền, thảm gạch hình thoi dẫn vào cửa.
     for y in (-6.69,-4.26):
@@ -207,8 +249,8 @@ def cot_song(h):
     for i in range(4):
         m=T(rz=i*pi/2)
         hop(h,m@T(0,-.45,10.91),1.01,.19,.115,SAT)
-        hop(h,m@T(.44,-.44,10.93),.061,.058,.71,SON_DO)
-        hop(h,m@T(0,-.44,11.6),.93,.061,.058,NGA)
+        hop(h,m@T(.44,-.44,10.93),.066,.066,.72,SON_DO)
+        hop(h,m@T(0,-.44,11.58),.85,.05,.05,NGA)
     for x in (-1.12,1.12):
         for z in (12.32,14.12):
             h.tien([(.086,0),(.134,.073),(.084,.14),(.114,.195),(.046,.29)],SON,'#66acaa',T(x,0,z-.08),n=6)
@@ -217,6 +259,6 @@ def cot_song(h):
 def bo_sung(h):
     fn = {'Nen': nen, 'CotSong': cot_song,
           'TuongTruoc': mat_tien, 'Mai': mai, 'KhiTuong': vuon,
-          'HaiDang': phong_den, 'CauTau': ben}.get(h.ten)
+          'HaiDang': phong_den}.get(h.ten)
     if fn:
         fn(h)

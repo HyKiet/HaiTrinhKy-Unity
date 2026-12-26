@@ -9,7 +9,9 @@ namespace HTK
         public PhongLuuTru phong;
         /// <summary>Phòng hiện ở hai cảnh: để đi lại, và phóng to quanh sa bàn vì sa bàn mở ra ngay trên bàn trong phòng này</summary>
         void HienPhong(San s) { if (phong.kyUc) phong.kyUc.DonDep(); phong.gameObject.SetActive(s is San.Phong or San.SaBan); if (s is San.Phong or San.SaBan) phong.LamPhongSaBan(s == San.SaBan); }
-        void MoPhong(string khiSac) { may.tuDat = phong.DatMay; may.Cam.nearClipPlane = .05f; may.Cam.farClipPlane = 40; may.phimXoay = false; phong.Vao(may, khiSac != "phongToi"); }
+        void MoPhong(string khiSac) { may.tuDat = phong.DatMay; may.Cam.nearClipPlane = .05f; may.Cam.farClipPlane = 40; may.phimXoay = false; phong.Vao(may, khiSac != "phongToi"); phong.manhLaBan.SetActive(DaGanLaBan()); }
+        /// <summary>Ba mảnh đồng đã nằm trong la bàn chưa: la bàn trên bàn phải giống hệt lúc người chơi rời nó</summary>
+        public System.Func<bool> DaGanLaBan = () => false;
         /// <summary>Trời của phòng ở giữa hai kiểu (CacKhi), cộng tia chớp ngoài cửa sổ. Tính thẳng từ bảng nên gọi mỗi khung cũng không dồn sai số.</summary>
         public void PhaPhong(string tu, string toi, float k, float chop = 0)
         {

@@ -17,6 +17,8 @@ namespace HTK
         public readonly DangLam dang = new(); bool coDang; static readonly string[] KhopDang = { "UpperR", "ForeR", "ThighR", "ShinR", "ThighL", "ShinL" };
         Rig rig; float talk, restYaw;
 
+        /// <summary>Điểm giữa hai bàn tay (thế giới)</summary>
+        public Vector3 GiuaTay { get { var a = rig?.Bone("HandR"); var b = rig?.Bone("HandL"); return a && b ? (a.position + b.position) / 2 : transform.position + Vector3.up; } }
         void Start() { rig = new Rig(model); restYaw = transform.eulerAngles.y; }
         /// <summary>Vừa được dời chỗ: lấy hướng đang đứng làm hướng nghỉ</summary>
         public void DatGoc() => restYaw = transform.eulerAngles.y;

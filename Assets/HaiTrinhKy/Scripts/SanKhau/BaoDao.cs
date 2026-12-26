@@ -107,10 +107,15 @@ namespace HTK
         static readonly int[] ViTriTau = {Shader.PropertyToID("_Tau0"),Shader.PropertyToID("_Tau1"),Shader.PropertyToID("_Tau2")};
         static readonly int[] KichCoTau = {Shader.PropertyToID("_Co0"),Shader.PropertyToID("_Co1"),Shader.PropertyToID("_Co2")};
 
-        public void VetTau(int k, Vector4 viTri, Vector4 kichCo)
+        static readonly int LechLai = Shader.PropertyToID("_LechLai");
+        Vector4 lechLai;
+
+        public void VetTau(int k, Vector4 viTri, Vector4 kichCo, float lech)
         {
             nuoc.SetVector(ViTriTau[k],viTri);
             nuoc.SetVector(KichCoTau[k],kichCo);
+            lechLai[k] = lech;
+            if (k == ViTriTau.Length - 1) nuoc.SetVector(LechLai, lechLai);
         }
 
         void XoaVetTau()

@@ -9,7 +9,7 @@ namespace HTK
     /// Đêm mở đầu ở Phòng Lưu trữ, hai đoạn phim nối liền nhau.
     /// VaoPhong: khuya, bão tới gần, thực tập sinh đi quét tài liệu rồi thấy cuốn Sổ cũ. Tat: sét đánh, đèn tắt từng ngọn, lần tìm đèn pin rồi chuyển sang góc nhìn thứ nhất.
     /// </summary>
-    public class MatDien
+    public partial class MatDien
     {
         readonly SanKhau sk; readonly PhongLuuTru P; readonly List<MocMay> may = new(); float t, chop, rung; int tieng; GameObject quet; Light denQuet;
         // Chỗ đứng (tọa độ phòng): trước máy quét, trước cuốn sổ trên bàn
@@ -50,13 +50,24 @@ namespace HTK
         /// <summary>Thực tập sinh đứng cúi đọc sổ, tư thế nối giữa hai đoạn</summary>
         void DungDoc() { var ng = P.nguoi; P.DatNguoi(true, ChoDoc, 0); ng.Quay(Quaternion.identity); ng.rig.dang.Lam(DangLam.Kieu.Cui, .55f); }
 
+        /// <summary>Đèn pin nằm trong lòng bàn tay phải, chĩa về phía ngam. Gọi sau khi đã đặt xong tư thế tay.</summary>
+        void CamDen(Rig r, Vector3 ngam)
+        {
+            var h = r.Bone("HandR").position; var long_ = h + (h - r.Bone("ForeR").position).normalized * .075f; var q = Quaternion.LookRotation(ngam - long_); P.denPinTay.SetPositionAndRotation(long_ + q * new Vector3(0, 0, .03f), q); // chỗ tay nắm trên thân đèn lùi về sau tâm 3 cm
+        }
+
         // ---------- Đoạn 2: mất điện ----------
         const float LucSet = 1.75f, LucTat = 3.35f, LucNoi = 4.0f; float lucBat = 8, dai = 9;
         public IEnumerator Tat(KhungPhim k, IReadOnlyList<Cau> loi)
         {
             var c = sk.may.Cam; P.Bao(true); may.Clear(); float noi = Mathf.Max(3.9f, loi.Sum(x => KhungPhim.DocXong(x.chu))); lucBat = LucNoi + noi; dai = lucBat + .62f;
             may.AddRange(new[] { GocDoc(0), new(LucSet + .1f, new(-.02f, 1.62f, 2.72f), new(-.30f, 1.12f, -.2f), 50), new(LucTat, new(.10f, 1.72f, 2.95f), new(-.32f, 1.14f, -.4f), 52), new(lucBat - .7f, new(.02f, 1.58f, 2.30f), new(-.55f, 1.18f, .1f), 40), new(dai, new(-.18f, 1.48f, 1.55f), new(-.58f, 1.20f, .15f), 40) });
-            t = 0; tieng = 0; P.Phim(May); DungDoc(); MayQuet(true); var ng = P.nguoi; var chu = KhungPhim.Xep(LucNoi, loi); float nhinNgang = 0, nhinLen = 0; ng.rig.them = r => { if (Mathf.Abs(nhinNgang) + Mathf.Abs(nhinLen) > .001f) r.Pha("Head", 1, nhinLen, nhinNgang); };
+            t = 0; tieng = 0; P.Phim(May); DungDoc(); MayQuet(true); var ng = P.nguoi; var chu = KhungPhim.Xep(LucNoi, loi); float nhinNgang = 0, nhinLen = 0; var pin = P.denPinTay;
+            ng.rig.them = r =>
+            {
+                if (Mathf.Abs(nhinNgang) + Mathf.Abs(nhinLen) > .001f) r.Pha("Head", 1, nhinLen, nhinNgang); float len = Mathf.SmoothStep(0, 1, (t - lucBat + .75f) / .6f); if (len <= 0) return; // nhấc đèn pin lên ngang ngực, chĩa về phía ống kính
+                r.Voi("R", ng.transform.position + new Vector3(.20f, 1.10f, .34f), new Vector3(.5f, -.8f, -.4f), len); if (!pin.gameObject.activeSelf) pin.gameObject.SetActive(true); CamDen(r, Vector3.Lerp(ng.transform.position + new Vector3(.2f, .6f, 1.2f), c.transform.position, len));
+            };
             // Mỗi ngọn: bắt đầu chập chờn lúc nào, tắt hẳn lúc nào
             var tat = new (float chap, float tat)[P.den.Length]; tat[0] = (1.95f, 3.10f); tat[1] = (1.85f, 2.35f); tat[2] = (1.90f, 2.70f); tat[3] = (2.1f, 2.9f); for (int i = 4; i < tat.Length; i++) tat[i] = (2.0f, 2.52f + .12f * (i - 4)); bool het = false; MeshRenderer loaDen = null;
             while (t < dai && !k.Nhanh)
@@ -71,18 +82,18 @@ namespace HTK
                 // Đèn pin bật, rọi thẳng vào ống kính rồi loá trắng: nối sang góc nhìn thứ nhất
                 if (t >= lucBat)
                 {
-                    float u = (t - lucBat) / (dai - lucBat); if (!loaDen) { loaDen = Hinh.Tao("LoaDen", Hinh.Tam, sk.vatQuang, Color.white, P.transform); loaDen.material.SetColor("_Mau", new Color(1.6f, 1.35f, .95f)); loaDen.material.SetFloat("_Tia", .3f); } var tay = ng.rig.GiuaTay; loaDen.transform.position = Vector3.MoveTowards(tay, c.transform.position, .25f); loaDen.transform.rotation = c.transform.rotation; loaDen.transform.localScale = Vector3.one * Mathf.Lerp(.5f, 6, u * u); loaDen.material.SetFloat("_Manh", Mathf.Lerp(1, 3, u)); k.Loa(M(.35f, 1, u), Web.Mau("#fff1d2"));
+                    float u = (t - lucBat) / (dai - lucBat); if (!loaDen) { loaDen = Hinh.Tao("LoaDen", Hinh.Tam, sk.vatQuang, Color.white, P.transform); loaDen.material.SetColor("_Mau", new Color(1.6f, 1.35f, .95f)); loaDen.material.SetFloat("_Tia", .3f); } var tay = pin.TransformPoint(0, 0, .13f); loaDen.transform.position = Vector3.MoveTowards(tay, c.transform.position, .25f); loaDen.transform.rotation = c.transform.rotation; loaDen.transform.localScale = Vector3.one * Mathf.Lerp(.5f, 6, u * u); loaDen.material.SetFloat("_Manh", Mathf.Lerp(1, 3, u)); k.Loa(M(.35f, 1, u), Web.Mau("#fff1d2"));
                 }
                 yield return null;
             }
-            if (loaDen) Object.Destroy(loaDen.gameObject); ng.rig.them = null; ng.rig.dang.Lam(DangLam.Kieu.Khong); if (k.Nhanh) sk.am.Sfx("click"); MayQuet(false); P.DatDen(false); sk.PhaPhong("phong", "phongToi", 1);
+            if (loaDen) Object.Destroy(loaDen.gameObject); pin.gameObject.SetActive(false); ng.rig.them = null; ng.rig.dang.Lam(DangLam.Kieu.Khong); if (k.Nhanh) sk.am.Sfx("click"); MayQuet(false); P.DatDen(false); sk.PhaPhong("phong", "phongToi", 1);
         }
 
         // ---------- Đoạn 3: ba con số bay vào la bàn ----------
         /// <summary>Ba con số trong tủ kính tan thành ba đốm sáng, bay một vòng qua phòng rồi xoáy xuống la bàn trên bàn. Khung cuối trùng góc máy lúc la bàn mở (SanKhau.MoLaBan) nên hai cảnh nối liền trong một ánh vàng.</summary>
         public IEnumerator SoVaoLaBan(KhungPhim k)
         {
-            const float Bay = 2.7f, Xoay = 1.15f, Dai = 5.5f; var c = sk.may.Cam; may.Clear(); may.AddRange(new[] { MocMay.Tu(c, 0, 3.6f), new(1.0f, new(0, 1.60f, -.55f), new(0, 1.35f, 3.1f), 46), new(2.7f, new(1.05f, 1.86f, -.30f), new(.05f, 1.12f, 1.55f), 46), new(4.2f, new(.72f, 1.74f, .28f), new(.03f, .88f, .98f), 38), new(Dai, new(.42f, 1.64f, .45f), new(.05f, .80f, .89f), 30) });
+            const float Bay = 2.7f, Xoay = 1.15f, Dai = 5.5f; var c = sk.may.Cam; may.Clear(); may.AddRange(new[] { MocMay.Tu(c, 0, 3.6f), new(1.0f, new(0, 1.60f, -.55f), new(0, 1.35f, 3.1f), 46), new(2.7f, new(1.05f, 1.86f, -.30f), new(.05f, 1.12f, 1.55f), 46), new(4.2f, new(.40f, 1.80f, .06f), new(.01f, .88f, .95f), 38), new(Dai, new(0, 1.710f, .261f), new(0, .802f, .882f), 30) });
             t = 0; tieng = 0; P.Phim(May); P.DatNguoi(false, new Vector3(0, 0, -1.6f), 0); var tam = P.Do("LaBanKy").position + Vector3.up * .11f; var goc = new GameObject("SoBay").transform; goc.SetParent(P.transform, false); var bui = BuiVang.Tao(sk, goc, new Color(1.6f, 1.05f, .42f)); var dom = new MeshRenderer[3]; var den = new Light[3]; var tu = new Vector3[3]; var roi = new bool[3];
             for (int i = 0; i < 3; i++) { tu[i] = P.so[i].transform.position; dom[i] = Hinh.Tao("DomSo", Hinh.Tam, sk.vatQuang, Color.white, goc); dom[i].material.SetColor("_Mau", new Color(1.7f, 1.15f, .5f)); dom[i].material.SetFloat("_Tia", .5f); den[i] = new GameObject("Den", typeof(Light)).GetComponent<Light>(); den[i].transform.SetParent(dom[i].transform, false); den[i].type = LightType.Point; den[i].color = Web.Mau("#FFC060"); den[i].range = 2.4f; den[i].shadows = LightShadows.None; dom[i].gameObject.SetActive(false); }
             var vong = Hinh.Tao("VongSang", Hinh.Tam, sk.vatQuang, Color.white, goc); vong.transform.position = tam + Vector3.down * .04f; vong.transform.rotation = Quaternion.Euler(90, 0, 0); vong.transform.localScale = Vector3.one * .62f; vong.material.SetColor("_Mau", new Color(1.5f, .95f, .38f)); vong.material.SetFloat("_Rong", .55f); vong.material.SetFloat("_Tia", .4f); float dem = 0;

@@ -42,7 +42,7 @@ namespace HTK
         {
             ["intro"] = new() { nen = "#120d09", amb = "#6b4c32", a = .35f, troi = "#e8c48f", dat = "#2a1a10", h = .35f, nang = "#ffd7a0", n = 1.6f, huong = new(3, 9, 4), den = "#ffc77a", d = 30, denCho = new(0, 6, 0), nong = "#80e4cd", vua = "#188eaa", sau = "#103961", chop = .8f },
             // Chưa có điện: la bàn chỉ có trăng qua cửa sổ và ánh ba mảnh đồng; sa bàn mở ra thì biển tự sáng giữa căn phòng tối
-            ["introToi"] = new() { nen = "#050a14", amb = "#34507c", a = .22f, troi = "#4a6da0", dat = "#1b2433", h = .22f, nang = "#a9c2ee", n = 1.1f, huong = new(.8f, .6f, .25f), den = "#ffc77a", d = 31, denCho = new(0, 1.5f, 0), nong = "#80e4cd", vua = "#188eaa", sau = "#103961", chop = .8f, tieng = "nen_archive" },
+            ["introToi"] = new() { nen = "#050a14", amb = "#34507c", a = .22f, troi = "#4a6da0", dat = "#1b2433", h = .22f, nang = "#a9c2ee", n = 1.1f, huong = new(.8f, .6f, .25f), den = "#ffd08c", d = 110, denCho = new(0, 1.7f, .7f), nong = "#80e4cd", vua = "#188eaa", sau = "#103961", chop = .8f, tieng = "nen_archive" },
             ["introBien"] = new() { nen = "#050b14", amb = "#4b8296", a = .30f, troi = "#a7dbe0", dat = "#1c3038", h = .30f, nang = "#e6f2ff", n = 1.5f, huong = new(3, 9, 4), den = "#7fe9e0", d = 27, denCho = new(0, 2.5f, 0), nong = "#80e4cd", vua = "#188eaa", sau = "#103961", chop = .8f, tieng = "nen_sea" },
             ["ch1"] = new() { nen = "#1a120c", amb = "#ffe8c8", a = .35f, troi = "#cde4ee", dat = "#e6d5b8", h = .7f, nang = "#fff1d6", n = 2.6f, N = .29f, huong = new(-6, 5, -3), nong = "#80e4cd", vua = "#188eaa", sau = "#103961" },
             ["ch2"] = new() { nen = "#070b14", amb = "#3a4f7a", a = .35f, troi = "#4d6699", dat = "#0b0f18", h = .4f, nang = "#9fb4e0", n = .7f, huong = new(4, 7, -2), nong = "#519e98", vua = "#1f4c66", sau = "#101f3b", suong = "#0d1626", chop = 2.4f, bao = true },
@@ -175,7 +175,10 @@ namespace HTK
                 ApAmb(0);
             }
             if (!mua.activeSelf) { Chop = 0; return; } bool dao = canh == San.HaiTrinh; float s = dao ? 7 : 1; var tam = dao ? may.transform.position + may.transform.forward * 22 - Vector3.up * 14 : Vector3.up * .1f; var q = Web.Q(.25f, 0, .15f); var co = new Vector3(.004f, .16f, .004f) * s; if (dao) co = new(.013f, 1.15f, .013f); int n = CaiDat.DoHoa == 0 ? 250 : 700; if (muaMuc < 1) n = (int)(n * muaMuc); if (n == 0) { Chop = 0; return; }
-            var mat = may.transform.position; for (int i = 0; i < n; i++) { var d = giotCho[i]; var o = tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s; giot[i] = Matrix4x4.TRS(o, q, dao && (o - mat).sqrMagnitude < 81 ? Vector3.zero : co); }
+            var mat = may.transform.position;
+            // Biển đang bị cắt đứng: máy đứng xa hơn và nhìn vào lòng nước, nên giọt mưa to hơn và chỉ rơi xuống mặt biển phía sau lát cắt
+            if (dao && MatCat.CatNay is { } cat) { co = new(.032f, 2.6f, .032f); for (int i = 0; i < n; i++) { var d = giotCho[i]; giot[i] = Matrix4x4.TRS(new(mat.x + d.x * 15, 1.3f + 32 - (d.y * 8 + Time.time * 46) % 32, cat - 1.2f - (d.z + 4.5f) * 7.5f), q, co); } }
+            else for (int i = 0; i < n; i++) { var d = giotCho[i]; var o = tam + new Vector3(-d.x, 4 - (d.y + Time.time * 6) % 4, d.z) * s; giot[i] = Matrix4x4.TRS(o, q, dao && (o - mat).sqrMagnitude < 81 ? Vector3.zero : co); }
             muaVl.SetColor("_BaseColor", Web.Mau("#b9cbe8", dao ? .3f : .45f)); Graphics.RenderMeshInstanced(new RenderParams(muaVl) { worldBounds = new Bounds(Vector3.zero, Vector3.one * 900) }, Hinh.Hop, 0, giot, n);
             if (muaMuc > .5f && (chopKe -= Time.deltaTime) < 0) { chopKe = UnityEngine.Random.Range(4f, 10f); chopLuc = Time.time; sam = true; samLuc = Time.time + UnityEngine.Random.Range(.3f, .9f); }
             if (sam && Time.time > samLuc) { sam = false; am.Sfx("thunder", .7f); }
@@ -194,7 +197,11 @@ namespace HTK
         }
         public IReadOnlyList<Diem> CacDiem => diem;
         Ray Tia(Vector2 p) => may.Cam.ScreenPointToRay(p);
-        public Vector2 LenPanel(Vector3 unity) => RuntimePanelUtils.CameraTransformWorldToPanel(lopNhan.panel, unity, may.Cam);
+        public Vector2 LenPanel(Vector3 unity)
+        {
+            var v = may.Cam.WorldToViewportPoint(unity);
+            return new Vector2(v.x * lopNhan.layout.width, (1 - v.y) * lopNhan.layout.height);
+        }
         /// <summary>Tia chuột cắt mặt phẳng ngang ở độ cao y; trả về tọa độ web</summary>
         public Vector3? TrenMat(Vector2 p, float y) { var r = Tia(p); if (Mathf.Abs(r.direction.y) < 1e-5f) return null; float t = (y - r.origin.y) / r.direction.y; return t > 0 ? Web.T3(r.GetPoint(t)) : null; }
         /// <summary>Tia chuột có chạm hình trụ đứng (chân ở a, cao h, bán kính r) không</summary>
@@ -217,6 +224,8 @@ namespace HTK
             {
                 var d = i < 0 ? canh : diem[i]; if (!d.hien || i >= 0 && d == canh) continue; var co = d.tam.layout.size;
                 for (int lan = 0; lan < 6; lan++) { bool dung = false; for (int j = canh != null ? -1 : 0; j < i; j++) { var k = j < 0 ? canh : diem[j]; if (!k.hien || k == d || j >= 0 && k == canh) continue; var ck = k.tam.layout.size; if (Mathf.Abs(d.oMan.x - k.oMan.x) < (co.x + ck.x) / 2 + 6 && Mathf.Abs(d.oMan.y - k.oMan.y) < (co.y + ck.y) / 2 + 6) { d.oMan.y = k.oMan.y - (co.y + ck.y) / 2 - 7; dung = true; } } if (!dung) break; }
+                if (co.y > 0 && lopNhan.layout.height > co.y + 16)
+                    d.oMan.y = Mathf.Clamp(d.oMan.y, co.y + 8, lopNhan.layout.height - 8);
                 d.tam.style.left = d.oMan.x; d.tam.style.top = d.oMan.y;
             }
         }

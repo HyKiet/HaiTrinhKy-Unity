@@ -53,19 +53,19 @@ IEnumerator Bot()
 
     yield return Toi("trai"); yield return Cho(() => ui.HasModal, 3, "bảng khắc chữ");
     yield return Khac(false); Can(g.State.Mistakes == g.Content.blanks.Length, "khắc sai thì bị báo sai");
-    yield return Khac(true); Chup("3_khac_chu"); yield return new WaitForSeconds(.3f);
-    Bam("Mang cọc ra bờ đông"); yield return null; Can(g.State.Inscribed, "khắc đúng");
+    yield return Khac(true); yield return Cho(() => Nut("Mang cọc ra bờ đông") != null, 40, "hai người khắc xong chữ"); Chup("3_khac_chu"); yield return new WaitForSeconds(.3f);
+    Bam("Mang cọc ra bờ đông"); yield return Cho(() => g.State.Inscribed && !g.Busy, 40, "khiêng cọc ra bờ đông"); Can(g.State.Inscribed, "khắc đúng, cọc đã rải dọc bờ");
 
     bool trat = false, ghi = false; yield return DongHet();
     IEnumerator DongHet() { while (g.State.Planted.Count < HTK.IslandState.Stakes)
     {
         int i = Enumerable.Range(1, HTK.IslandState.Stakes).First(n => !g.State.Planted.Contains(n));
-        yield return Toi("coc:" + i); yield return Cho(() => g.State.HammerSlot == i, 2, "mở cọc " + i);
+        yield return Toi("coc:" + i); yield return Cho(() => g.State.HammerSlot == i, 3, "mở cọc " + i); // đóng xong một cây thì game tự sang cây kế bên
         for (float s = Time.time; g.State.HammerSlot == i && Time.time - s < 20;) { // Con sóng đầu bỏ mặc cho cọc trồi, các con sau thì ghì
             g.BotHold = g.WaveStep == 2 && trat; if (g.WaveStep == 2) { if (trat) ghi = true; else { while (g.WaveStep == 2) yield return null; trat = true; } }
-            if (Mathf.Abs(g.Needle - .5f) < .1f) g.Strike(); yield return null; }
+            if (g.WaveStep == 0 && Mathf.Abs(g.Needle - .5f) < .1f) g.Strike(); yield return null; }
         g.BotHold = false;
-        yield return Cho(() => !ui.HasModal, 3, "đóng xong cọc " + i);
+        yield return Cho(() => g.State.HammerSlot != i, 3, "đóng xong cọc " + i);
     } }
     Can(trat && ghi, "gặp sóng lớn, cả lúc bỏ mặc lẫn lúc ghì cọc");
     Can(g.State.Planted.Count == HTK.IslandState.Stakes, "đóng đủ cọc"); Chup("4_hang_coc");

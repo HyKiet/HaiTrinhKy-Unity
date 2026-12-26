@@ -58,7 +58,7 @@
 .hud-trai { position: absolute; left: 60px; top: 14px; width: 340px; align-items: center; }
 .hud-ten { font-size: 44px; color: #ffdfab; letter-spacing: -1.5px; text-shadow: 1px 2px 4px #000000; margin: 0; padding: 0; white-space: nowrap; }
 .hud-chuong { font-size: 26px; color: #ffdfab; text-shadow: 1px 2px 4px #000000; margin: 0 12px; }
-.hud-giua { position: absolute; top: 16px; left: 23.9%; right: 23.9%; min-height: 92px; padding: 10px 30px 14px 30px; align-items: center; justify-content: center; background-image: url("Web/khung/viec.png"); }
+.hud-giua { position: absolute; top: 16px; left: 50%; translate: -50% 0; width: 1000px; min-height: 92px; padding: 10px 30px 14px 30px; align-items: center; justify-content: center; background-image: url("Web/khung/viec.png"); }
 .hud-viec-ten { font-size: 20px; color: #802c1a; }
 .hud-viec { font-size: 27px; letter-spacing: -0.5px; -unity-text-align: middle-center; }
 .hud-phai { position: absolute; right: 22px; top: 17px; padding: 13px 24px; flex-direction: row; align-items: center; background-image: url("Web/khung/so.png"); color: #ffdfb7; }
@@ -76,15 +76,6 @@
 .hai-au-hop { flex-shrink: 1; align-items: flex-start; padding: 18px 26px; }
 
 /* Khung thoại */
-.thoai { position: absolute; bottom: 30px; align-self: center; width: 1402px; min-height: 212px; padding: 40px 40px 14px 245px; background-image: url("Web/khung/bang.png"); -unity-slice-left: 33; -unity-slice-right: 33; -unity-slice-top: 33; -unity-slice-bottom: 33; -unity-slice-scale: 0.95px; }
-.thoai-phai { padding: 40px 245px 14px 40px; }
-.thoai-mat { position: absolute; left: -60px; bottom: 12px; width: 286px; height: 300px; -unity-background-scale-mode: scale-to-fit; background-position-y: bottom; }
-.thoai-phai .thoai-mat { left: auto; right: -60px; }
-.thoai-hop { flex-grow: 1; flex-shrink: 1; min-height: 210px; padding: 24px 44px 20px 60px; background-image: url("Web/khung/giay.png"); -unity-slice-left: 60; -unity-slice-right: 60; -unity-slice-top: 60; -unity-slice-bottom: 60; -unity-slice-scale: 0.5px; }
-.thoai-ten { position: absolute; top: -22px; left: 245px; padding: 10px 32px; font-size: 24px; color: #ffe7bc; background-image: url("Web/khung/ten.png"); white-space: nowrap; }
-.thoai-chu { font-size: 28px; margin-top: 6px; flex-grow: 1; }
-.thoai-duoi { flex-direction: row; align-items: center; margin-top: 6px; flex-shrink: 0; }
-.thoai-tiep { color: #91291b; margin-left: 18px; font-size: 21px; }
 
 /* Bảng của hoạt động */
 .lop-viec { transition-property: opacity, translate; transition-duration: 0.3s; }
@@ -341,8 +332,7 @@
 .qua-cua-chu { position: absolute; bottom: 40px; align-self: center; color: #FCE9C8; font-size: 20px; }
 
 /* Ảnh cuốn sổ có cả mặt bàn quanh nó: phóng ảnh lên rồi cắt đúng mép bìa, để thấy cảnh 3D phía sau */
-.so-mo { position: absolute; left: 4%; top: 3%; right: 4%; bottom: 3%; background-size: 106% 105.8%; background-position-x: left 48.3%; background-position-y: top 32%; border-radius: 22px; }
-.nhat-ky .so-mo { left: 11%; right: 11%; top: 10%; bottom: 10%; }
+.so-mo { position: absolute; background-size: 106% 105.8%; background-position-x: left 48.3%; background-position-y: top 32%; border-radius: 22px; }
 .so-trai { position: absolute; left: 8%; top: 9%; bottom: 10%; width: 38%; }
 .so-phai { position: absolute; right: 7%; top: 9%; bottom: 10%; width: 39%; }
 .so-ten { font-size: 40px; }
@@ -426,12 +416,6 @@
 .viec-dong { flex-direction: row; align-items: center; border-top-width: 1px; border-color: rgba(135,68,33,0.41); padding: 8px 0; margin-top: 6px; }
 .viec-hop { width: 20px; height: 20px; border-width: 1px; border-color: rgba(41,27,21,0.45); border-radius: 3px; margin-right: 10px; flex-shrink: 0; font-size: 14px; -unity-text-align: middle-center; color: #ffffff; }
 .viec-xong { background-color: #2f7a4b; }
-.thoai-tron { width: 218px; height: 218px; left: -26px; bottom: 20px; border-width: 4px; border-color: #edd09a; border-radius: 109px; -unity-background-scale-mode: scale-and-crop; background-color: #fbefd6; }
-.thoai-phai .thoai-tron { right: -26px; }
-.thoai-phai .thoai-ten { left: auto; right: 245px; }
-.thoai-vai { font-size: 20px; color: #723726; }
-.thoai-gach { flex-grow: 1; height: 1px; background-color: rgba(135,68,33,0.41); margin: 0 16px; }
-.thoai-phim { border-width: 1px; border-color: #91291b; border-radius: 3px; padding: 1px 8px; margin-left: 10px; font-size: 19px; color: #91291b; }
 .bien-reef { background-color: #c7f2dd; border-width: 1px; border-color: #255e60; border-radius: 3px; padding: 3px 11px; }
 .bien-place { background-color: #274334; border-width: 1px; border-color: #ffe9ac; border-radius: 3px; padding: 3px 11px; }
 .bien-group .bien-sao { color: #ffd47a; padding-right: 12px; margin-right: 12px; border-right-width: 1px; border-color: rgba(223,186,124,0.53); }

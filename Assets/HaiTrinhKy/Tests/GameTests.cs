@@ -43,6 +43,12 @@ namespace HTK.Tests
         [Test] public void BuoiThucNghiemKhoaThuTha() { PhienChoi.Mo("P03"); var a = new TienDo { thuTha = true }; PhienChoi.Luu(a); Assert.IsFalse(PhienChoi.Mo("P03").thuTha); }
         [TestCase(" p01 ", "P01")] [TestCase("a", null)] [TestCase("Nguyễn", null)] [TestCase("a b", null)] public void ChuanHoaMa(string vao, string ra) => Assert.AreEqual(ra, PhienChoi.ChuanHoa(vao));
 
+        /// <summary>Bản gửi nhóm chơi thử đọc màn dừng từ file; thiếu file hay file hỏng thì là bản đủ game</summary>
+        [Test] public void BanThuDungDungMan()
+        {
+            var f = Path.Combine(thu, "ban-thu.json"); Assert.IsNull(PhienChoi.DocBanThu(f)); File.WriteAllText(f, "{\"dungSau\":\"ch2\"}"); Assert.AreEqual("ch2", PhienChoi.DocBanThu(f));
+            CollectionAssert.Contains(ND.CacMan, "ch2"); Assert.AreNotEqual("", ND.G["banThu"]["loi"].S); File.WriteAllText(f, "hỏng"); Assert.IsNull(PhienChoi.DocBanThu(f));
+        }
         [Test] public void NhatKyConNguyenSauKhiMoLai()
         {
             PhienChoi.Mo("P04"); var n = new NhatKy(thu); t.Ghi = n.Ghi; t.BatDau("ch2.station"); t.Sai("ch2.station", "lỗi \"lạ\""); n.Cat(); var m = new NhatKy(thu); Assert.AreEqual(2, m.ConLai); Assert.IsFalse(m.DaNoi);

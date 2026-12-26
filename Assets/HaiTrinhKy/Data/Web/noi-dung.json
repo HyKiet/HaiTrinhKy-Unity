@@ -942,8 +942,8 @@
   "OLD_MAP_ROUTE": {
    "item": "bai-cat-vang",
    "from": {
-    "x": 22.5,
-    "y": 44
+    "x": 38,
+    "y": 33
    }
   },
   "SAFE_DEPTH": 5,

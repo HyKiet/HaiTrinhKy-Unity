@@ -12,8 +12,9 @@ namespace HTK
         public override San San => San.Phong; public override string Khi => "phong"; protected PhongLuuTru P => sk.phong; protected J D => ND.G["loiChoi"];
         /// <summary>Một vật có việc: vat là tên món đồ trong phòng, u là chỗ đứng cạnh nó (tọa độ Unity)</summary>
         protected void Cho(string id, string nhan, string vat, Vector3 u, System.Action lam) => sk.XepDiem(new[] { new Diem { id = id, nhan = nhan, cho = Web.T3(u), r = .36f, cao = 1.12f, chinh = true, gan = true, lam = lam, vien = VienSang.Vat(P.Do(vat)) } });
-        protected void NhinDoiThu() { sk.DonTam(); P.HienDoiThu(true); P.CanVat(new(.5f, 1.62f, -.5f), new(.77f, 1.18f, 2.35f), 42); }
-        protected void NhinBan() { sk.DonTam(); P.CanVat(new(-.1f, 1.95f, -.35f), new(-.1f, .72f, 1.1f), 44); }
+        /// <summary>Máy tính bảng chiếu Đại diện phản biện ra giữa phòng, xong thì làm tiếp</summary>
+        protected void NhinDoiThu(System.Action xong) { sk.DonTam(); g.Phim(k => MayChieu.Hien(sk, k), xong); }
+        protected void NhinBan() { sk.DonTam(); P.CanVat(new(-.1f, 1.95f, -.35f), new(-.1f, .72f, 1.1f), 44); P.HienNguoi(false); }
         protected static List<int> Tron(int n, int hat) { var r = new System.Random(hat); return Enumerable.Range(0, n).OrderBy(_ => r.Next()).ToList(); }
         public override void Roi() => P.HienDoiThu(false, true); public override string PhimNho => P.Kieu == PhongLuuTru.Nhin.DiBo ? "phong" : P.Kieu == PhongLuuTru.Nhin.SoiDen ? "soiDen" : null;
     }
@@ -23,11 +24,11 @@ namespace HTK
     {
         readonly HashSet<int> thay = new(); VisualElement vong; Label dem; float dung; int tro = -1; bool het, dangHien;
         public override string Khi => "phong"; public override bool MoBangPhim => true; public override bool DungGoiY => het || vong == null; float chopKe = 7, chopLuc = -9; bool sam; J Tu(int i) => Nhom("intro", "VITRINES")[i]; static float Giu => Nhom("intro", "REVEAL_MS").F / 1000 * 1.4f;
-        /// <summary>Sét đánh, đèn tắt từng ngọn, tìm được đèn pin rồi mới soi. Câu "mất điện à" nói ngay trong bóng tối nên không nhắc lại.</summary>
-        public override void Vao() => g.Phim(k => new MatDien(sk).Tat(k, ND.CacCau(Nhom("narration", "SCENE_ENTRY")["intro"])), BatDauSoi);
+        /// <summary>Sét đánh, đèn tắt từng ngọn, tìm được đèn pin; ba đốm sáng rời cuốn Sổ chui vào ba tủ kính, nên mới phải soi từng tủ. Câu "mất điện à" nói ngay trong bóng tối nên không nhắc lại.</summary>
+        public override void Vao() => g.Phim(k => new MatDien(sk).TatRoiBaDom(k, ND.CacCau(Nhom("narration", "SCENE_ENTRY")["intro"])), BatDauSoi);
         void BatDauSoi()
         {
-            P.SoiDen(); Lop.Clear(); Hen(.5f, () => Noi(ND.LoiVao(def, false)));
+            Lop.Clear(); Hen(.5f, () => Noi(ND.LoiVao(def, false)));
             vong = U.O(Lop, "soi-vong"); vong.pickingMode = PickingMode.Ignore; vong.generateVisualContent += c => { float a = Mathf.Clamp01(dung / Giu); if (a <= 0) return; var p = c.painter2D; p.lineWidth = 6; p.strokeColor = Web.Mau("#ffd98a"); p.BeginPath(); p.Arc(vong.contentRect.center, vong.contentRect.width / 2 - 4, -90, -90 + 360 * a); p.Stroke(); };
             dem = U.L(Lop, "tu-dem lora", ""); dem.pickingMode = PickingMode.Ignore; Dem();
         }
@@ -47,7 +48,7 @@ namespace HTK
         }
         void Lo(int k)
         {
-            if (dangHien || !thay.Add(k)) return; dangHien = true; P.so[k].Mo(); Hen(1.9f, () => P.ThapTu(k)); dung = 0; tro = -1; Sfx("ok"); Sfx("rise", .55f); Dem(); Hen(2.7f, () => { dangHien = false; Ke(k); });
+            if (dangHien || !thay.Add(k)) return; dangHien = true; P.so[k].Mo(); DomTu.Tan(P, k); Hen(1.9f, () => P.ThapTu(k)); dung = 0; tro = -1; Sfx("ok"); Sfx("rise", .55f); Dem(); Hen(2.7f, () => { dangHien = false; Ke(k); });
         }
         /// <summary>Lời kể đợi con số bừng lên xong mới bắt đầu</summary>
         void Ke(int k)
@@ -60,10 +61,11 @@ namespace HTK
     }
 
     /// <summary>Nhịp 1: Sổ sáng lên, Diễn đàn đưa luận điệu, người chơi chọn loại chứng cứ phải đi tìm</summary>
-    public class ThachThuc : TrongPhong
+    public partial class ThachThuc : TrongPhong
     {
         int buoc; readonly List<VisualElement> o = new(); VisualElement b; bool dung;
         public override bool DungGoiY => dung;
+        public override bool AnHud => buoc is 2 or 3 or 4;
         public override void Vao() => g.Phim(k => new MatDien(sk).CoDien(k, ND.Nhip("thachThucVao")), () => g.HoaCanh(() => { P.DiBo(); P.NhayMay(); buoc = 1; Cho("so", D["so"].S, "SoHaiTrinh", ChoSo, MoSo); }, () => { }, .9f)); // máy quay đang ở bên kia bàn: hòa cảnh, đừng quét ngang nửa vòng
         void MoSo()
         {
@@ -71,15 +73,35 @@ namespace HTK
             foreach (var v in ND.G["ch4Forum"]["FORUM_ROUNDS"]) { bool nay = i++ == 0; var h = U.O(t, "nam-dong" + (nay ? " nam-nay" : "")); U.L(h, "nam-so lora", $"{i}"); U.L(h, "gian-ra lora", nay ? "“" + v["claim"].S + "”" : D["khoa"].S); U.L(h, "b", nay ? "0/3" : "?"); }
             U.Nut(t, "nut giua-nut", D["goi"].S, Nghe);
         }
-        void Nghe() { if (buoc != 2) return; buoc = 3; Lop.Clear(); Sfx("rise", .6f); NhinDoiThu(); Noi("thachThucNghe", Hoi); }
+        void Nghe() { if (buoc != 2) return; buoc = 3; Lop.Clear(); NhinDoiThu(() => Noi("thachThucNghe", Hoi)); }
         void Hoi()
         {
-            var d = D["thachThuc"]; buoc = 4; b = Bang("bang-dap"); Buoc = d["hoi"].S; U.L(b, "tua lora", d["hoi"].S); var h = U.O(b, "hang chia"); foreach (var c in d["chon"]) { var e = U.O(h, "the-dap"); U.L(e, "the-dap-nhan b", c["nhan"].S); U.L(e, "the-dap-chu", c["chu"].S); e.RegisterCallback<ClickEvent>(_ => Chon(c, e)); o.Add(e); }
+            var d = D["thachThuc"]; buoc = 4; Buoc = d["hoi"].S;
+            Lop.Clear();
+            b = U.O(Lop, "bang bang-duoi thu-thach");
+            U.Vao(b, "duoi");
+            U.L(b, "tua lora", Buoc);
+            var hang = U.O(b, "hang chia");
+            foreach (var c in d["chon"])
+            {
+                var e = U.O(hang, "the-dap");
+                U.L(e, "ma-dap lora", ((char)('A' + o.Count)).ToString());
+                var cot = U.O(e, "cot-dap");
+                U.L(cot, "the-dap-nhan lora", c["nhan"].S);
+                U.L(cot, "the-dap-chu", c["chu"].S);
+                e.RegisterCallback<ClickEvent>(_ => Chon(c, e));
+                o.Add(e);
+            }
         }
         void Chon(J c, VisualElement e)
         {
             if (dung || !e.enabledSelf) return; if (!c["dung"].B) { Sai("thachThuc:" + c["id"].S); Sfx("bad"); e.SetEnabled(false); U.Rung(e); BaoSai(b, c["vi"].S); return; }
-            dung = true; Sfx("card"); BaoSai(b, null); foreach (var x in o) U.Hien(x, x == e); var k = U.O(b, "ket-tot"); U.L(k, "", "✓ " + c["vi"].S); U.Nut(b, "nut phai-nut", D["thachThuc"]["nut"].S, Ve1836);
+            dung = true; Sfx("card"); BaoSai(b, null);
+            b.Clear();
+            U.L(b, "da-dap lora", "✓  " + c["nhan"].S);
+            var row = U.O(b, "hang");
+            U.L(row, "cot-dap", c["vi"].S);
+            U.Nut(row, "nut", D["thachThuc"]["nut"].S, Ve1836);
         }
         void Ve1836() { if (buoc != 4) return; buoc = 5; Lop.Clear(); var loi = ND.Nhip("thachThucXong"); Noi(loi.Where(c => c.nguoi != "narrator"), () => g.VaoKyUc(loi.Where(c => c.nguoi == "narrator").ToList(), () => Xong())); }
         public override void DoiGoiY(int muc) { for (int i = 0; i < o.Count; i++) o[i].EnableInClassList("ghep-sang", muc == 2 && D["thachThuc"]["chon"][i]["dung"].B); }
@@ -142,7 +164,7 @@ namespace HTK
     {
         PhanDon t; J d; VisualElement b, ruot; bool mo, cho; readonly List<VisualElement> nut = new(); List<int> thuTu;
         public override bool DungGoiY => !mo || t.pha is PhanDon.Pha.Dap or PhanDon.Pha.Het;
-        public override void Vao() { d = D["phanDon"]; t = new PhanDon(d["vong"]); Cho("goi", D["goi"].S, "MayTinhBang", ChoGoi, () => { if (mo) return; mo = true; Sfx("rise", .6f); NhinDoiThu(); Noi("phanDonVao", Vong); }); }
+        public override void Vao() { d = D["phanDon"]; t = new PhanDon(d["vong"]); Cho("goi", D["goi"].S, "MayTinhBang", ChoGoi, () => { if (mo) return; mo = true; NhinDoiThu(() => Noi("phanDonVao", Vong)); }); }
         void Vong() { Lop.Clear(); Noi(new Cau("phanBien", t.LanSai > 0 || t.Vong == 0 ? "calm" : "flustered", t.Nay["noi"].S), Ve); }
         void Ve()
         {

@@ -115,7 +115,7 @@ namespace HTK
             var vong = Nhom("ch4Forum", "FORUM_ROUNDS").Select(r => new VongDap { luanDieu = r["claim"].S, traLoi = r["reply"].S, the = r["options"].Select(o => new TheDap { id = o["id"].S, nhan = o["basis"].S == "legal" ? "Căn cứ pháp lý" : "Căn cứ lịch sử", chu = o["text"].S, dung = o["correct"].B, vi = o["why"].S }).ToList() }).ToList(); var ten = ND.Nguoi("phanBien")["name"].S;
             dap = new DoiDap(this, b, vong, ten, td.thuTha ? 0 : 30, TraLoi, (r, t) => { Sai($"debate:r{r + 1}:{t.id}"); Mat("worried", "calm"); }, r => Sai($"debate:r{r + 1}:timeout"), () => Noi("forumDone", () => Xong())); dap.VaoVong = _ => Mat("calm", "calm"); dap.BatDau();
         }
-        void Mat(string a, string c) { ta.style.backgroundImage = new StyleBackground(g.Anh("ban-than/khao-sat-vien-" + a)); phan.style.backgroundImage = new StyleBackground(g.Anh("ban-than/phan-bien-" + c)); }
+        void Mat(string a, string c) { ta.style.backgroundImage = new StyleBackground(g.AnhMat("khaoSatVien", a)); phan.style.backgroundImage = new StyleBackground(g.Anh("ban-than/phan-bien-" + c) ?? g.AnhMat("phanBien", c)); }
         void TraLoi(int r, TheDap t)
         {
             td.Ghi("debate_answer", id, $"{{\"round\":{r + 1},\"cardChosen\":{J.Viet(t.id)},\"correct\":{(t.dung ? "true" : "false")}}}"); if (!t.dung) return; Mat("proud", "flustered"); sk.vungSang = r + 1; tin.text = $"✦ {Nhom("ch4Forum", "FORUM_ZONES")[r].S} sáng lên trên sa bàn";

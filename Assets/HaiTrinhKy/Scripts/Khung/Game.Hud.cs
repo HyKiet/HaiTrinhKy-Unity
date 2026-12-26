@@ -20,6 +20,19 @@ namespace HTK
             hudGiua = U.O(lopHud, "hud-giua"); viecTen = U.L(hudGiua, "hud-viec-ten lora", ""); viecChu = U.L(hudGiua, "hud-viec b", "");
             hudPhai = U.O(lopHud, "hud-phai"); hudPhai.RegisterCallback<ClickEvent>(_ => MoSo()); var sach = U.O(hudPhai, "hud-sach"); sach.generateVisualContent += c => Net.Ve(c.painter2D, SACH, Matrix4x4.Scale(Vector3.one * (sach.contentRect.width / 32)), null, "#ffe7b8", 2); var a = U.O(hudPhai, "hud-chi-tiet"); U.L(a, "hud-so-ten lora", "Sổ Hải Trình"); var h = U.O(a, "hang giua"); for (int i = 0; i < 3; i++) so[i] = U.L(h, "hud-so b", "?");
             var b = U.O(hudPhai, "hud-exp"); exp = U.L(b, "b hud-chi-tiet", "0 EXP"); U.L(b, "phim", "Tab");
+            // Dùng kích thước đã dàn trang, kể cả khi EXP tăng chữ số hoặc vừa đổi cỡ chữ.
+            void CanThanh(GeometryChangedEvent _)
+            {
+                float w = lopHud.layout.width;
+                if (!(w > 0)) return;
+                float trai = hudTrai.layout.width > 0 ? hudTrai.layout.xMax : 0;
+                float phai = hudPhai.layout.width > 0 ? w - hudPhai.layout.xMin : 0;
+                float trong = w - 2 * (Mathf.Max(trai, phai) + 18);
+                hudGiua.style.maxWidth = Mathf.Clamp(trong, 320, 1040);
+            }
+            lopHud.RegisterCallback<GeometryChangedEvent>(CanThanh);
+            hudTrai.RegisterCallback<GeometryChangedEvent>(CanThanh);
+            hudPhai.RegisterCallback<GeometryChangedEvent>(CanThanh);
             thuong = U.O(lopHud, "thuong"); thuong.pickingMode = PickingMode.Ignore; viec = U.O(lopHud, "giay viec-can hide"); bao = U.L(lopHud, "bao hide", "");
             haiAu = U.O(lopHud, "hai-au hide"); phimNho = U.O(lopHud, "phim-nho hide"); phimNho.pickingMode = PickingMode.Ignore;
         }

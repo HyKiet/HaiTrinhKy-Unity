@@ -34,8 +34,13 @@ namespace HTK
         public Texture2D AnhMat(string nguoi, string ve)
         {
             string Kieu(string s) => string.Concat(s.Select(c => char.IsUpper(c) ? "-" + char.ToLowerInvariant(c) : c.ToString()));
-            var ds = nguoi == "intern" ? new[] { $"chan-dung/gio-{td.avatar}", $"ban-than/intern-{td.avatar}" } : new[] { "ban-than/" + Kieu(nguoi), "chan-dung/" + Kieu(nguoi) }; if (nguoi == "caiThuyen") Array.Reverse(ds);
-            foreach (var v in new[] { ve, "calm" }) foreach (var d in ds) if (Anh(d + "-" + v) is { } t) return t; return null;
+            string key = nguoi == "intern" ? "gio-" + td.avatar : Kieu(nguoi);
+            string bust = nguoi == "intern" ? "intern-" + td.avatar : key;
+            // Phản biện có chân dung in màu riêng cho khung thoại.
+            if (nguoi == "khaoSatVien")
+                return Anh($"ban-than/{key}-{ve}") ?? Anh($"ban-than/{key}-calm") ?? Anh($"chan-dung/{key}-calm");
+            return Anh($"chan-dung/{key}-{ve}") ?? Anh($"chan-dung/{key}-calm")
+                ?? Anh($"ban-than/{bust}-{ve}") ?? Anh($"ban-than/{bust}-calm");
         }
 
         void Awake()
@@ -52,7 +57,7 @@ namespace HTK
             VisualElement Lop(string lop) { var e = U.O(r, "lop " + lop); e.pickingMode = PickingMode.Ignore; return e; }
             lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopPhim = Lop("lop-phim"); lopSo = Lop("lop-so"); anhCu = Lop("anh-cu hide"); che = Lop("che");
             Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
-            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.Mo(San.Ban, "intro");
+            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.DaGanLaBan = () => td.xong.Contains("intro.compass"); sanKhau.Mo(San.Ban, "intro");
             if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); }
             else if (PhienChoi.VaoThang is { } dich)
             {
@@ -66,7 +71,7 @@ namespace HTK
         void OnApplicationPause(bool p) { if (p) nk?.Cat(); }
         void ApDungCaiDat()
         {
-            CaiDat.ApDung(sanKhau.may.Cam); am.nenVolume = .55f * CaiDat.Nhac; am.Volume(CaiDat.HieuUng, CaiDat.Giong); bang.referenceResolution = Vector2Int.RoundToInt(new Vector2(1920, 1080) / CaiDat.CoChu);
+            CaiDat.ApDung(sanKhau.may.Cam); am.nenVolume = .55f * CaiDat.Nhac; am.Volume(CaiDat.HieuUng, CaiDat.Giong); U.CoGiaoDien(bang, lopHud.parent, CaiDat.CoChu);
         }
         void NoiTienDo() { td.avatar = "a"; td.Ghi = nk.Ghi; td.Thuong += KhiThuong; }
         void DoiNguoi(string ma) { td.Thuong -= KhiThuong; td = PhienChoi.Mo(ma); daKe.Clear(); NoiTienDo(); }
@@ -107,7 +112,17 @@ namespace HTK
             var h = id == "ch1.markers" ? null : TaoHoatDong(id); if (h != null) { h.g = this; h.def = def; }
             var tieu = def["focus"].S; var troi = h?.TroiSaBan; string khiSa = troi?.tu ?? man; bool doiTroi = troi is { } dt && dt.tu != dt.toi;
             void SaBan(bool luot) { if (sanKhau.Dang != San.SaBan) luot = false; sanKhau.Mo(San.SaBan, khiSa); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(tieu, luot); if (troi != null) am.Nen(sanKhau.TiengTroi); }
-            if (h is { CanCanh: true } && sanKhau.TenNen != null && sanKhau.CanhDang == h.San)
+            // Hai ca trực nối nhau trên cùng đảo. Giữ máy quay hiện tại trong lúc mây kéo tới.
+            if (sanKhau.Dang == San.TramBao && h is DemBao or HopHoSo)
+            {
+                if (h is DemBao)
+                {
+                    sanKhau.dao.DoiKhi(h.Khi, 3.2f);
+                    PhuDe(troi.Value.chu, 2.6f);
+                    yield return new WaitForSeconds(3.5f);
+                }
+            }
+            else if (h is { CanCanh: true } && sanKhau.TenNen != null && sanKhau.CanhDang == h.San)
             {
                 // Trang nhật ký vừa mở ngay trên hòn đảo này: trời đổi tại chỗ, không vòng qua sa bàn nữa
                 yield return new WaitForSeconds(.5f); if (doiTroi) { PhuDe(troi.Value.chu, 3.4f); sanKhau.dao.DoiKhi(h.Khi, 3.2f); yield return new WaitForSeconds(3.4f); }

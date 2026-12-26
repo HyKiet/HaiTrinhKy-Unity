@@ -7,6 +7,33 @@ namespace HTK
     /// <summary>Hàm ngắn để dựng giao diện UI Toolkit bằng mã. Hình thức nằm trong file .uss, đặt bằng tên lớp.</summary>
     public static class U
     {
+        // Expand giữ nguyên tỉ lệ cả hai trục. Chừa chỗ cho hải đồ 1666px và bảng lập luận.
+        public static void CoGiaoDien(PanelSettings panel, VisualElement root, float coChu)
+        {
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.screenMatchMode = PanelScreenMatchMode.Expand;
+            float zoom = Mathf.Min(coChu, 1920f / 1800);
+            panel.referenceResolution = Vector2Int.RoundToInt(new Vector2(1920, 1080) / zoom);
+            root.EnableInClassList("chu-lon", coChu > 1);
+            root.EnableInClassList("chu-rat-lon", coChu > 1.15f);
+        }
+
+        // Giữ gáy sổ ở giữa. Hai trang chia theo phần trăm của sổ, không theo tỉ lệ màn hình.
+        public static VisualElement SoMo(VisualElement cha, bool nhatKy = false)
+        {
+            var so = O(cha, "so-mo");
+            void Can(Rect r)
+            {
+                if (r.width <= 0 || r.height <= 0) return;
+                float k = Mathf.Min(r.width / 1920f, r.height / 1080f);
+                float w = (nhatKy ? 1498 : 1766) * k, h = (nhatKy ? 864 : 1015) * k;
+                so.style.width = w; so.style.height = h;
+                so.style.left = (r.width - w) / 2; so.style.top = (r.height - h) / 2;
+            }
+            cha.RegisterCallback<GeometryChangedEvent>(e => Can(e.newRect));
+            return so;
+        }
+
         public static T El<T>(VisualElement cha, string lop, string chu = null) where T : VisualElement, new()
         {
             var e = new T(); if (lop != null) foreach (var c in lop.Split(' ')) e.AddToClassList(c); if (chu != null && e is TextElement t) t.text = chu; cha?.Add(e); return e;

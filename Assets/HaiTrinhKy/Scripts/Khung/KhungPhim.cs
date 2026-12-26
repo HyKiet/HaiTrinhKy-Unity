@@ -35,6 +35,8 @@ namespace HTK
             if (i == dang) return; dang = i; if (i < 0) { chu.AddToClassList("truoc"); return; }
             var c = ds[i].cau; chu.text = c.nguoi is null or "narrator" ? c.chu : "“" + c.chu + "”"; chu.RemoveFromClassList("truoc"); if (daNoi.Add(i) && !Nhanh) g.am.Voice(ND.KhoaGiong(c, g.td.avatar));
         }
+        /// <summary>Đoạn phim nối thêm có danh sách câu riêng: đếm lại từ đầu</summary>
+        public void CauMoi() { dang = -1; daNoi.Clear(); chu.AddToClassList("truoc"); }
         /// <summary>Ánh sáng loá che ống kính, 0..1</summary>
         public void Loa(float k, Color mau) { loaMuc = k; mau.a = 1; loa.style.backgroundColor = mau; loa.style.opacity = k; }
         /// <summary>Kéo hai dải đen ra, chữ tắt</summary>

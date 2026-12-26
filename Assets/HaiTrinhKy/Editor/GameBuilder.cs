@@ -55,6 +55,20 @@ namespace HTK.EditorTools
             UnityEngine.Object.DestroyImmediate(h);
         }
 
+        /// <summary>
+        /// La bàn lúc gắn ba mảnh đồng: đúng cái la bàn trên bàn trong phòng (prefab LaBanKy), phóng cùng tỉ lệ với cả phòng quanh sa bàn. Thêm ba khe và ba mảnh rời.
+        /// Chỗ khe lấy theo mẫu của artist (Tools/dung-la-ban.py in ra), cỡ khe .185 khớp với bản gắn sẵn LaBanKhe, LaBanManh.
+        /// </summary>
+        static Canh LapLaBan(Transform cha)
+        {
+            const float to = PhongLuuTru.ToSaBan * PhongBuilder.LaBanTo, khe = .185f; var goc = new GameObject("LaBan", typeof(Canh)); goc.transform.SetParent(cha, false); var c = goc.GetComponent<Canh>(); var ds = new List<Transform>();
+            Transform Nut(string ten, Vector3 cho) { var t = new GameObject(ten).transform; t.SetParent(goc.transform, false); t.localPosition = cho; ds.Add(t); return t; }
+            var h = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("LaBanKy"), Nut("LaBan", Vector3.zero)); h.transform.localScale = Vector3.one * to; foreach (var t in h.GetComponentsInChildren<Transform>()) if (t.name.StartsWith("LaBan_")) ds.Add(t);
+            var cho = new[] { new Vector3(0, .0752f, -.103f), new Vector3(.0892f, .0752f, .0515f), new Vector3(-.0892f, .0752f, .0515f) };
+            void Khoi(string ten, Transform nut) { var g = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(ten), nut); g.transform.localScale = Vector3.one * (to * khe); }
+            for (int i = 0; i < 3; i++) { Khoi("KheDong" + i, Nut("LaBan_Khe" + i, cho[i] * to)); Khoi("ManhDong" + i, Nut("LaBan_Manh" + i, new((1 - i) * .56f, .03f, 1.44f))); }
+            c.vat = ds.ToArray(); return c;
+        }
         /// <summary>Đặt FBX rồi gắn mỗi vật vào một nút rỗng ở đúng tâm xoay, để script xoay và dời được</summary>
         static Canh Canh(string ten, Transform cha)
         {
@@ -68,14 +82,6 @@ namespace HTK.EditorTools
                 nut.SetLocalPositionAndRotation(Web.T3(p["pos"][0].F, p["pos"][1].F, p["pos"][2].F), new Quaternion(q[0].F, -q[1].F, -q[2].F, q[3].F));
                 if (con.TryGetValue(n, out var v)) { v.SetParent(nut, true); v.name = "Hinh"; }
                 if (ten == "SaBan") DatLaiSaBan(nut, p);
-                // Hốc và mảnh đồng của la bàn: thay khối của bản web bằng khối chạm nổi (Tools/dung-hinh-tam.py)
-                if (n.StartsWith("LaBan_Khe") || n.StartsWith("LaBan_Manh"))
-                {
-                    for (int i = nut.childCount - 1; i >= 0; i--) UnityEngine.Object.DestroyImmediate(nut.GetChild(i).gameObject);
-                    var h = (GameObject)PrefabUtility.InstantiatePrefab(Prefab((n.StartsWith("LaBan_Khe") ? "KheDong" : "ManhDong") + n[^1]), nut); h.name = "Hinh"; h.transform.localScale = Vector3.one * 1.25f;
-                    // Khe nhô hẳn lên mặt la bàn và dạt ra ngoài một chút cho đủ chỗ
-                    if (n.StartsWith("LaBan_Khe")) { h.transform.localPosition = Vector3.up * .022f; var cu = nut.localPosition; var ra = new Vector3(cu.x, 0, cu.z).normalized * .575f; nut.localPosition = new(ra.x, cu.y, ra.z); }
-                }
                 if (n == "Cay" && ten != "TramBao")
                 {
                     // Bụi, hoa, cỏ, đá: bỏ khối của bản web, dùng khối của Tools/dung-co-da.py
@@ -111,7 +117,7 @@ namespace HTK.EditorTools
         internal static void DungCanh(CanhMan.Man man)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var canh = new GameObject("Canh").transform; var ds = CacCanh.ToDictionary(x => x, x => Canh(x, canh));
+            var canh = new GameObject("Canh").transform; var ds = CacCanh.ToDictionary(x => x, x => x == "LaBan" ? LapLaBan(canh) : Canh(x, canh));
 
             // Giữ chỉnh sửa của artist ở cấp tâm xoay, trước khi dựng collider.
             foreach (string ten in new[] { "MayPhat", "BanhDa" })
@@ -154,7 +160,7 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh", "GiayBay", "HopChongNuoc", "NapHop", "MonChauBan", "MonNghiDinh", "MonSoTruc", "MonToanDo", "MonDenBao", "MonAoMua", "MonAmTra", "CocMoc", "BangGo", "DaoLon", "DaoNho", "ConCat", "RuongGo", "NapRuong", "ConChan", "SoHaiTrinh", "SoNoi0", "SoNoi2" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh", "GiayBay", "HopChongNuoc", "NapHop", "KhoaHop", "MonChauBan", "MonNghiDinh", "MonSoTruc", "MonToanDo", "MonDenBao", "MonAoMua", "MonAmTra", "CocMoc", "BangGo", "DaoLon", "DaoNho", "ConCat", "DaoHoangSa", "RuongGo", "NapRuong", "ConChan", "SoHaiTrinh", "SoNoi0", "SoNoi2" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });

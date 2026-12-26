@@ -74,6 +74,18 @@
    "text": "Cậu cuốc hố, ta đặt cây. Cây còn non, vun đất cho chặt gốc."
   },
   {
+   "id": "nhat_khac",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cậu một hàng, ta một hàng. Khắc sâu tay vô, nét cạn là gió biển nó mài mất."
+  },
+  {
+   "id": "nhat_vac",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Ghé vai khiêng với ta. Ra bờ đông, mỗi chỗ thả một cây."
+  },
+  {
    "id": "nhat_coc",
    "ai": "nhat",
    "expr": "calm",
@@ -229,9 +241,9 @@
  ],
  "aground": {
   "title": "Tàu buôn mắc cạn",
-  "text": "Chiều tối, một tàu buôn lướt qua. Không có hàng cây làm mốc, họ không nhận ra đảo và đâm thẳng vào rạn. Quay lại trồng đủ cây đã."
+  "text": "Chiều tối, một tàu buôn nước ngoài lướt qua. Không có hàng cây làm mốc, họ không nhận ra đảo và đâm thẳng vào rạn. Quay lại trồng đủ cây đã."
  },
- "safePass": "Chiều tối, một tàu buôn lướt qua. Thấy hàng cây và cọc mốc từ xa, họ bẻ lái tránh rạn an toàn.",
+ "safePass": "Chiều tối, một tàu buôn nước ngoài lướt qua. Thấy hàng cây và cọc mốc từ xa, họ bẻ lái tránh rạn an toàn.",
  "tideTopple": "Sóng đánh đổ {0} cọc ngoài cùng. Ra đóng lại trước khi rời đảo.",
  "waveWarning": "Sóng lớn! Giữ Shift để ghì cọc",
  "waveHeld": "Ghì được rồi!",
@@ -248,13 +260,15 @@
  },
  "nhip": "Hò… dô!",
  "nhipPhim": "Phím Cách",
+ "rai": "Cọc đã rải đủ dọc bờ đông. Tới cây đầu tiên mà đóng.",
+ "tauHien": "Chiều tối, một tàu buôn nước ngoài hiện ra ngoài khơi…",
  "cayLon": "Trên đảo, hàng cây non cứ mỗi mùa một cao.",
  "hints": {
   "order": "Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Tới chỗ đang sáng viền vàng để nhận chỉ dụ.",
   "mieu": "Bóng ngôi miếu sáng mờ ở giữa đảo là chỗ sẽ dựng miếu.",
   "bia": "Bia đá dựng bên tả miếu, ngay chỗ cái bóng sáng cạnh miếu.",
   "trees": "Mầm cây quanh miếu đang chờ được trồng.",
-  "inscribe": "Về trại, tới đống gỗ để khắc chữ lên cọc.",
+  "inscribe": "Về trại, tới chỗ cọc kê trên giá để khắc chữ.",
   "stakes": "Còn cọc chưa đóng ở bờ đông. Đi dọc bãi cát, chỗ nào sáng là chỗ đóng.",
   "record": "Còn miếu hoặc bia đá chưa ghi chép vào Sổ. Nhấp vào nhãn của nó.",
   "leave": "Xong việc rồi, ra ghe bầu để trở về."

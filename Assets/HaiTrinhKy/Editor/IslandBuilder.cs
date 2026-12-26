@@ -18,9 +18,9 @@ namespace HTK.EditorTools
     public static class IslandBuilder
     {
         internal const string Root = "Assets/HaiTrinhKy/", Scene = Root + "Scenes/Ch1B_DaoHoangSa.unity";
-        [Serializable] class Item { public string m; public float[] p, f, u, s; }
+        [Serializable] internal class Item { public string m; public float[] p, f, u, s; }
         [Serializable] class Items { public Item[] items; }
-        static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
+        internal static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
         internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
         static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien", "KyThuatVien" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien", "CayCon" };
@@ -67,7 +67,7 @@ namespace HTK.EditorTools
             if (model == "VomTroi") return Mat("M_Troi", "HTK/Unlit", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_May.png")));
             // LA = tán lá (Tools/dung-cay.py). Vật xuất từ bản web: SANG = tự sáng, S_/L_ + tên ảnh = tự sáng / nhận nắng có ảnh
             if (slot == "LA") return Mat("M_La", "HTK/La", m => m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")));
-            if (slot == "LA_NHO") return Mat("M_LaSaBan", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_Gio", 0); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
+            if (slot == "LA_NHO") return Mat("M_LaSaBan", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_Gio", 0); m.SetFloat("_TanGan", 0); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
             if (slot == "LA_BUI") return Mat("M_LaBui", "HTK/La", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_La.png")); m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); });
             if (slot == "CO") return Mat("M_Co", "HTK/La", m => { m.SetFloat("_LoangCay", 0); m.SetFloat("_LoangCum", 1); m.SetFloat("_Gio", .16f); m.SetFloat("_Xuyen", .3f); m.SetColor("_Sang1", Hex("#D9E26E")); m.SetColor("_Toi1", Hex("#8FA544")); m.SetColor("_Sang2", Hex("#B4D65E")); m.SetColor("_Toi2", Hex("#7C9C44")); });
             // Đảo chương 2 (Tools/nhap-cay-co.py, dung-dao-tram.py): cây tán xanh lam đậm, cây tròn, bụi hoa, đá rêu, mặt đất
@@ -134,6 +134,18 @@ namespace HTK.EditorTools
             p = PrefabUtility.SaveAsPrefabAsset(g, path); UnityEngine.Object.DestroyImmediate(g); return p;
         }
 
+        // ---------- Phần đảo dùng chung: cảnh 1B và bến cuối hải trình phải là cùng một hòn đảo ----------
+        internal static Item[] Vat1B() => JsonUtility.FromJson<Items>(Load<TextAsset>("Data/Ch1B/ch1b_vitri.json").text).items;
+        /// <summary>Chỗ ghe đậu, chân cầu gỗ trên cát, chỗ bước lên mạn ghe</summary>
+        internal static (Matrix4x4 ghe, Vector3 dock, Vector3 deck) Ben(Item[] items) { var g = items.First(i => i.m == "GheBau"); var ghe = Matrix4x4.TRS(V(g.p), Quaternion.LookRotation(V(g.f)), Vector3.one); var deck = ghe.MultiplyPoint3x4(new(0, 1.3f, -2.02f)); return (ghe, new(deck.x, .24f, 34), deck); }
+        /// <summary>Bỏ những cây chắn chỗ vung vồ ở các cọc và lối ra cầu gỗ</summary>
+        internal static bool BoCay(Item x, IslandContent c, Vector3 dock) { var p = V(x.p); return x.m.StartsWith("Cay") && (p.z > 28 && p.z < 39 && p.x < dock.x + 3 && p.x > dock.x - 12 || c.StakeSlots().Any(s => Vector2.Distance(new(p.x, p.z), new(s.Pos.x, s.Pos.z)) < 3.1f)); }
+        internal static DongCo DongCo1B(Transform cha)
+        {
+            var co = new GameObject("DongCo", typeof(DongCo)).GetComponent<DongCo>(); co.transform.SetParent(cha, false); co.so = Load<TextAsset>("Data/Ch1B/dong-co-1b.bytes"); co.loai = new[] { DaoBuilder.CoDay(.33f, 80, .42f, .68f), DaoBuilder.HoaDo(.7f, 52, .1f) };
+            co.rieng = new() { bat = true, ngon = Hex("#B9D95A"), kho = Hex("#D9DE66"), goc = Hex("#3F8F52"), phuongGio = 60, manhGio = .42f }; return co;
+        }
+
         static void Scene1B()
         {
             var content = IslandContent.Load(Load<TextAsset>("Data/Ch1B/ch1b.json")); var items = JsonUtility.FromJson<Items>(Load<TextAsset>("Data/Ch1B/ch1b_vitri.json").text).items;
@@ -144,22 +156,19 @@ namespace HTK.EditorTools
             {
                 var g = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(x.m), parent); g.transform.SetPositionAndRotation(V(x.p), Quaternion.LookRotation(V(x.f), V(x.u))); g.transform.localScale = V(x.s); return g;
             }
-            var stakes = content.StakeSlots(); var boat0 = V(items.First(i => i.m == "GheBau").p); var ghe0 = Matrix4x4.TRS(boat0, Quaternion.LookRotation(V(items.First(i => i.m == "GheBau").f)), Vector3.one); Vector3 deck = ghe0.MultiplyPoint3x4(new(0, 1.3f, -2.02f)), dock = new(deck.x, .24f, 34); // cầu ván gác lên mạn ghe
+            var (ghe0, dock, deck) = Ben(items);
             var made = new Dictionary<string, List<GameObject>>();
             foreach (var x in items)
             {
                 if (x.m is "CoCat" or "MuongBien") continue; // cỏ và hoa do DongCo rải, xem dưới
-                var p = V(x.p); bool tree = x.m.StartsWith("Cay");
-                // chừa chỗ vung vồ ở các cọc và lối ra cầu ván
-                if (tree && (p.z > 28 && p.z < 39 && p.x < dock.x + 3 && p.x > dock.x - 12 || stakes.Any(s => Vector2.Distance(new(p.x, p.z), new(s.Pos.x, s.Pos.z)) < 3.1f))) continue;
+                bool tree = x.m.StartsWith("Cay"); if (BoCay(x, content, dock)) continue;
                 var parent = tree || Plants.Contains(x.m) ? plants : Rigged.Contains(x.m) ? people : x.m is "DiaHinh" or "SanHo" or "VomTroi" ? env : props;
                 if (!made.TryGetValue(x.m, out var l)) made[x.m] = l = new(); if (x.m == "CayPhongBa" && l.Count % 2 == 1) x.m = "CayPhongBa2"; l.Add(Put(x, parent));
             }
             foreach (var g in made["VomTroi"]) g.transform.localScale = Vector3.one;
 
             // Đồng cỏ: cùng hệ với đảo chương 2, mặt nạ do Tools/dung-dong-co.py đọc từ T_Cat
-            var co = new GameObject("DongCo", typeof(DongCo)).GetComponent<DongCo>(); co.transform.SetParent(plants); co.so = Load<TextAsset>("Data/Ch1B/dong-co-1b.bytes"); co.loai = new[] { DaoBuilder.CoDay(.33f, 80, .42f, .68f), DaoBuilder.HoaDo(.7f, 52, .1f) };
-            co.rieng = new() { bat = true, ngon = Hex("#B9D95A"), kho = Hex("#D9DE66"), goc = Hex("#3F8F52"), phuongGio = 60, manhGio = .42f };
+            var co = DongCo1B(plants);
             var xem = new GameObject("XemDongCo", typeof(XemDongCo)) { tag = "EditorOnly" }; xem.transform.SetParent(co.transform); xem.GetComponent<XemDongCo>().dong = co;
 
             // Nắng, trời, sương
@@ -181,7 +190,7 @@ namespace HTK.EditorTools
             var seaR = sea.GetComponent<MeshRenderer>(); seaR.shadowCastingMode = ShadowCastingMode.Off;
             seaR.sharedMaterial = Mat("M_Bien", "HTK/Water", m => { m.SetTexture("_Lagoon", Load<Texture2D>("Art/Textures/T_Lagoon.png")); m.SetTexture("_HeightMap", tex); m.SetVector("_SunDir", sunDir); });
 
-            Gangway(dock, deck, props);
+            ((GameObject)PrefabUtility.InstantiatePrefab(Prefab("CauGo"), props)).transform.position = dock;
 
             // Hậu kỳ
             var prof = Load<VolumeProfile>("Settings/HauKy_1B.asset");
@@ -233,13 +242,13 @@ namespace HTK.EditorTools
             var panel = Load<PanelSettings>("Settings/GiaoDien.asset");
             if (!panel) { panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.themeStyleSheet = Load<ThemeStyleSheet>("UI/HTK.tss"); panel.scaleMode = PanelScaleMode.ScaleWithScreenSize; panel.referenceResolution = new Vector2Int(1920, 1080); panel.match = .5f; AssetDatabase.CreateAsset(panel, Root + "Settings/GiaoDien.asset"); }
             var uiGo = new GameObject("GiaoDien", typeof(UIDocument), typeof(IslandUI)); uiGo.transform.SetParent(game); uiGo.GetComponent<UIDocument>().panelSettings = panel; var ui = uiGo.GetComponent<IslandUI>();
-            ui.style = Load<StyleSheet>("UI/Island.uss"); ui.faceCalm = Load<Texture2D>("UI/CaiThuyen_calm.png"); ui.faceProud = Load<Texture2D>("UI/CaiThuyen_proud.png"); ui.faceWorried = Load<Texture2D>("UI/CaiThuyen_worried.png"); ui.faceOng = Load<Texture2D>("UI/PhamHuuNhat.png"); ui.gull = Load<Texture2D>("UI/HaiAu.png");
+            ui.style = Load<StyleSheet>("UI/Island.uss"); ui.faceCalm = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-calm.png"); ui.faceProud = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-proud.png"); ui.faceWorried = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-worried.png"); ui.faceOng = Load<Texture2D>("UI/PhamHuuNhat.png"); ui.gull = Load<Texture2D>("UI/HaiAu.png");
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
             var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.transform.SetParent(game); au.voices = Clips("Audio/Voice/Ch1B"); au.sfx = Clips("Audio/Sfx"); au.sea = Load<AudioClip>("Audio/Sfx/sea_loop.wav");
 
             var ig = new GameObject("DieuPhoi", typeof(IslandGame)).GetComponent<IslandGame>(); ig.transform.SetParent(game);
             ig.data = Load<TextAsset>("Data/Ch1B/ch1b.json"); ig.player = pc; ig.cam = orbit; ig.ui = ui; ig.sound = au; ig.caiThuyen = cai; ig.captain = nhat.transform; ig.doiTruong = dt; ig.cayConPrefab = Prefab("CayCon"); ig.doXayPrefab = Prefab("DoXay"); ig.bui = bu; ig.vatDay = Mat("M_MauDinh", "HTK/Stylized", null); ig.dongCoc = made["DongGo"].OrderBy(g => Vector3.Distance(g.transform.position, nhat.transform.position)).First().transform; ig.water = sea.transform;
-            ig.mieu = made["Mieu"][0]; ig.binhPhong = made["BinhPhong"][0]; ig.bia = made["BiaDa"][0]; ig.stakePrefab = Prefab("CocGo"); ig.treePrefab = Prefab("CayPhongBa"); ig.shipPrefab = Prefab("GheBau"); ig.boats = boats; ig.sand = ps; ig.dock = dock; ig.deck = deck; ig.sun = sun; ig.sky = made["VomTroi"][0].GetComponentInChildren<Renderer>();
+            ig.mieu = made["Mieu"][0]; ig.binhPhong = made["BinhPhong"][0]; ig.bia = made["BiaDa"][0]; ig.stakePrefab = Prefab("CocGo"); ig.treePrefab = Prefab("CayPhongBa"); ig.shipPrefab = Prefab("TauNuocNgoai"); ig.gocCocTrong = Load<Texture2D>("Art/Textures/T_CocGoTrong.png"); ig.boats = boats; ig.sand = ps; ig.dock = dock; ig.deck = deck; ig.sun = sun; ig.sky = made["VomTroi"][0].GetComponentInChildren<Renderer>();
 
             EditorSceneManager.SaveScene(scene, Scene);
             var list = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); list.Add(new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = list.ToArray();
@@ -270,13 +279,6 @@ namespace HTK.EditorTools
         static GameObject Solid(string name, Transform parent, Mesh m)
         {
             var g = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)); g.transform.SetParent(parent, false); g.GetComponent<MeshFilter>().sharedMesh = m; g.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_MauDinh", "HTK/Stylized", null); return g;
-        }
-        static void Gangway(Vector3 dock, Vector3 deck, Transform parent)
-        {
-            float run = deck.z - dock.z, rise = deck.y - dock.y; var parts = new List<(Vector3, Quaternion, Vector3, Color)>(); var wood = Hex("#B88753");
-            for (int i = 0; i < 34; i++) { float t = (i + .5f) / 34; parts.Add((new(0, rise * t - .08f, run * t), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0, 0), new(1.68f + .05f * Mathf.Sin(i * 4), .15f, run / 34 - .018f), wood * (.8f + .16f * Mathf.Cos(i * 1.7f)))); }
-            for (int i = 0; i < 8; i++) { float t = (i / 2 + .5f) / 4; parts.Add((new(i % 2 == 0 ? -.77f : .77f, rise * t - 1.3f, run * t), Quaternion.identity, new(.16f, 3.4f, .16f), wood * .5f)); }
-            Solid("CauVan", parent, Combine("CauVan", parts, true)).transform.position = dock;
         }
         /// <summary>Dụng cụ: cán chĩa ra trước (+z) từ bàn tay</summary>
         static GameObject Tool(string name, Transform parent, bool mallet)

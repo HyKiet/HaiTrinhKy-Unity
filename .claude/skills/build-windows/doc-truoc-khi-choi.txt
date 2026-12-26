@@ -1,0 +1,22 @@
+HẢI TRÌNH KÝ - BẢN CHƠI THỬ (tới hết chương 2)
+
+CÁCH CHƠI
+1. Giải nén cả thư mục ra ổ đĩa, đừng mở thẳng trong file zip.
+2. Mở HaiTrinhKy.exe.
+3. Nếu Windows báo "Windows protected your PC", bấm More info rồi Run anyway.
+   Game chưa có chữ ký số nên máy nào mở lần đầu cũng có thể gặp.
+
+ĐIỀU KHIỂN
+- Đi: W A S D
+- Làm việc: E
+- Nhìn quanh: giữ chuột phải
+- Đọc câu tiếp theo: Space
+- Mở Sổ Hải Trình và cài đặt: Tab
+- Trong từng cảnh, phím cần dùng hiện ở góc màn hình.
+
+Game tự lưu. Thoát ra rồi mở lại, bấm "Chơi tiếp" là chơi tiếp được.
+
+GÓP Ý
+Gặp lỗi hay chỗ nào khó hiểu, bạn chụp màn hình và ghi lại đang làm gì lúc đó.
+Nếu game tự tắt, gửi kèm file này:
+%USERPROFILE%\AppData\LocalLow\DefaultCompany\HaiTrinhKy\Player.log

@@ -63,12 +63,10 @@ namespace HTK
             var p = new GameObject("Phao").transform; p.SetParent(Tam, false); p.localPosition = Web.T3(x, SEA, z); var th = Hinh.Tao("Than", Hinh.Non(.75f, 8), vatLieu, Web.Mau(mau), p).transform; th.localScale = new(.024f, .03f, .024f); th.localPosition = Vector3.down * .015f;
             var d = Hinh.Tao("Den", Hinh.Cau, vatSang, Web.Mau("#fff0b0") * 1.3f, p).transform; d.localScale = Vector3.one * .018f; d.localPosition = Vector3.up * .03f; phao.Add(p); GoiSong(x, z, "#f7f3e6");
         }
+        /// <summary>Đo xong vành rạn: cờ mốc cắm xuống từng điểm rồi đường sáng chạy khép kín cả vành</summary>
+        public void SangVanhRan(IList<Vector2> vanh, IList<Vector2> diem) => VanhSang.Tao(this, Tam, vanh, diem, haiTrinh["Phao"].gameObject);
         public void GoiSong(float x, float z, string mau) { var r = Hinh.Tao("Song", Hinh.Vong(.8f), vatMo, Web.Mau(mau, .8f), Tam); r.transform.position = Web.T3(x, SEA + .02f, z); song.Add((r.transform, Time.time, r)); }
         public MeshRenderer VongVang(float x, float z) { var r = Hinh.Tao("Dich", Hinh.Vong(.7f), vatMo, Web.Mau("#ffd36b", .85f), Tam); r.transform.position = Web.T3(x, SEA + .02f, z); r.transform.localScale = Vector3.one * .05f; return r; }
-        public void VeVien(IList<Vector2> diemWeb, string mau, bool ro = false)
-        {
-            var l = new GameObject("Vien", typeof(LineRenderer)).GetComponent<LineRenderer>(); l.transform.SetParent(Tam, false); l.material = vatMo; l.material.SetColor("_BaseColor", Web.Mau(mau)); l.loop = true; if (ro) { l.material = vatSang; l.material.SetColor("_BaseColor", Web.Mau(mau) * 1.9f); } l.widthMultiplier = ro ? .034f : .022f; l.numCornerVertices = 4; l.positionCount = diemWeb.Count; for (int i = 0; i < diemWeb.Count; i++) l.SetPosition(i, Web.T3(diemWeb[i].x, SEA + .03f, diemWeb[i].y));
-        }
 
         void KhungSaBan(float dt)
         {

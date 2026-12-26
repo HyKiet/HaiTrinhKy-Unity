@@ -28,12 +28,12 @@ namespace HTK
             if (aground)
             {
                 var goal = new Vector3(-18, 0, 8); var p = from; var step = (goal - from).normalized;
-                while (Vector3.Distance(p, goal) > 5 && Content.height.Sample(p.x, p.z) < -1.5f) p += step;
+                while (Vector3.Distance(p, goal) > 5 && Content.height.Sample(p.x, p.z) < -2.6f) p += step;
                 path = new[] { from, Vector3.Lerp(from, p, .5f), p };
             }
             else path = new[] { from, new Vector3(-105, 0, 5), new Vector3(-150, 0, 85) };
-            var ship = Instantiate(shipPrefab, from, Quaternion.identity).transform; ship.localScale *= 1.4f; started(ship);
-            // Mũi ghe trong model hướng về -X
+            var ship = Instantiate(shipPrefab, from, Quaternion.identity).transform; started(ship);
+            // Mũi tàu trong model hướng về -X
             var bow = Quaternion.Euler(0, 90, 0); float dur = 6.5f; float tilt = 0;
             Vector3 At(float t) => aground ? Vector3.Lerp(path[0], path[2], t) : Vector3.Lerp(Vector3.Lerp(path[0], path[1] * 1.0f, t), Vector3.Lerp(path[1], path[2], t), t);
             for (float t = 0; t < 1; t += Time.deltaTime / dur)
@@ -47,13 +47,15 @@ namespace HTK
         }
         IEnumerator RunAground()
         {
-            cutscene = true; Busy = true; ui.HudVisible(false); StartCoroutine(Dusk(1)); ui.Caption("Chiều tối, một tàu buôn xuất hiện ngoài khơi…"); Transform ship = null; var look = new Vector3(-150, 6, -45);
+            cutscene = true; Busy = true; ui.HudVisible(false); StartCoroutine(Dusk(1)); ui.Caption(Content.tauHien); Transform ship = null; var look = new Vector3(-150, 6, -45);
             cam.Shot(() => { if (ship) look = Vector3.Lerp(look, ship.position + Vector3.up * 5, 1 - Mathf.Exp(-3 * Time.deltaTime)); return (new Vector3(-24, 13, 30), look, 34f); });
             yield return Ship(true, s => ship = s); yield return new WaitForSeconds(.5f);
             bool back = false; ui.Aground(Content.aground, () => back = true); while (!back) yield return null;
             Destroy(ship.gameObject); StartCoroutine(Dusk(0)); cam.Shot(null); ui.HudVisible(true); cutscene = false; Busy = false; Refresh();
         }
         // Chỗ đứng trên boong, tọa độ riêng của ghe (mũi ghe là -x, bờ đảo ở phía -z)
+        /// <summary>Hết dốc lên cầu gỗ, rồi tới đầu cầu sát mạn ghe</summary>
+        Vector3[] cauVan => new[] { dock + new Vector3(0, .88f, 5), dock + new Vector3(0, .88f, 16.4f) };
         static readonly Vector3 BoongTa = new(-.25f, .8f, -.35f), BoongOng = new(.85f, .8f, -1.15f), BoongCai = new(-1.75f, .91f, .75f), BuocXuong = new(0, .8f, -1.3f);
         Transform Ghe => boats[0].transform; bool caiTrenGhe;
         /// <summary>Gọi người chơi xong thì cai thuyền ra ghe trước. Chỉ dời lúc máy quay không nhìn thấy ông.</summary>
@@ -81,7 +83,7 @@ namespace HTK
             IEnumerator Quay(Transform ai, Func<Vector3> nhin, float giay) { for (float t = 0; t < giay; t += Time.deltaTime) { var d = Bang(nhin() - ai.position); if (d.sqrMagnitude > .01f) ai.rotation = Quaternion.Slerp(ai.rotation, Quaternion.LookRotation(d), 1 - Mathf.Exp(-9 * Time.deltaTime)); yield return null; } }
             IEnumerator LenGhe(Transform ai, PlayerRig r, Vector3 cho, float tre)
             {
-                yield return new WaitForSeconds(tre); yield return Di(ai, r, dock, Mathf.Clamp(Flat(ai.position, dock) / 2.2f, 3.4f, 9)); yield return Di(ai, r, deck, 3.6f); ai.SetParent(Ghe, true); sound.Sfx("thud", .4f);
+                yield return new WaitForSeconds(tre); yield return Di(ai, r, dock, Mathf.Clamp(Flat(ai.position, dock) / 2.2f, 3.4f, 9)); foreach (var p in cauVan) yield return Di(ai, r, p, 5); yield return Di(ai, r, deck, 3.6f); ai.SetParent(Ghe, true); sound.Sfx("thud", .4f);
                 yield return Di(ai, r, BuocXuong, 2.6f, true); yield return Di(ai, r, cho, 2.4f, true); yield return Quay(ai, () => caiThuyen.transform.position, .5f); xong++;
             }
             StartCoroutine(LenGhe(ong, Ong, BoongOng, 1.1f)); StartCoroutine(LenGhe(body, Ta, BoongTa, 0)); while (body.parent != Ghe) yield return null;
@@ -92,7 +94,7 @@ namespace HTK
             Vector3 Dao() => mieu.transform.position; StartCoroutine(Quay(ong, Dao, 1.2f)); StartCoroutine(Quay(body, Dao, 1.6f)); Noi("nhat_ngoai_nhin", 3.6f); yield return new WaitForSeconds(1); Ong.dang.Lam(DangLam.Kieu.Chi); yield return new WaitForSeconds(2.4f);
 
             // Ghe ra khơi
-            ui.Cau(null, null, 0); ui.Caption(Content.leaveLines[0]); var bo = new Vector3(dock.x + 9, 4.4f, dock.z + 3); cam.Shot(() => (bo, Ghe.position + Vector3.up * 3.2f, 44f), 2.2f); Ong.dang.Lam(DangLam.Kieu.Vay); Ta.dang.Lam(DangLam.Kieu.Vay); yield return new WaitForSeconds(4.6f);
+            ui.Cau(null, null, 0); ui.Caption(Content.leaveLines[0]); var bo = new Vector3(dock.x + 9, 4.4f, dock.z + 3); float nhoNeo = Time.time; cam.Shot(() => (bo + Vector3.up * (8 * Mathf.Sin(Mathf.PI * Mathf.Clamp01((Time.time - nhoNeo) / 2.4f))), Ghe.position + Vector3.up * 3.2f, 44f), 2.4f); /* vòng lên cao cho khỏi xuyên mui ghe */ Ong.dang.Lam(DangLam.Kieu.Vay); Ta.dang.Lam(DangLam.Kieu.Vay); yield return new WaitForSeconds(4.6f);
             yield return CayLon();
             StartCoroutine(Dusk(1)); ui.Caption(Content.safePass); Transform ship = null; var look = new Vector3(-140, 8, -30);
             cam.Shot(() => { if (ship) look = Vector3.Lerp(look, ship.position + Vector3.up * 5, 1 - Mathf.Exp(-3 * Time.deltaTime)); return (new Vector3(-24, 13, 30), look, 34f); }, 2.6f);

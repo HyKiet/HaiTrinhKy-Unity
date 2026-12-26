@@ -42,9 +42,9 @@ namespace HTK
         // ---------- Lái ghe, nhìn chéo xuống từ sau đuôi ghe ----------
         void DungLopLai()
         {
-            Lop.Clear(); lopLai = U.O(Lop, "phu-ve hide"); lopLai.pickingMode = PickingMode.Ignore; for (int i = 0; i < 3; i++) { nhanLuong[i] = U.L(lopLai, "nhan-giay b", ""); nhanLuong[i].pickingMode = PickingMode.Ignore; }
+            Lop.Clear(); lopLai = U.O(Lop, "phu-ve hide"); lopLai.pickingMode = PickingMode.Ignore; for (int i = 0; i < 3; i++) { nhanLuong[i] = U.L(lopLai, "nhan-giay lora", ""); nhanLuong[i].pickingMode = PickingMode.Ignore; }
             var tren = U.O(lopLai, "tuyen"); tren.pickingMode = PickingMode.Ignore; tuyen = U.O(tren, "tuyen-ve"); tuyen.pickingMode = PickingMode.Ignore; tuyen.generateVisualContent += VeTuyen; var gi = U.O(tren, "tuyen-giot"); gi.pickingMode = PickingMode.Ignore; gi.generateVisualContent += VeGiot; nuoc = U.L(tren, "tuyen-so b", ""); nuoc.pickingMode = PickingMode.Ignore;
-            tin = U.L(lopLai, "bao-lai b dong truoc", ""); tin.pickingMode = PickingMode.Ignore; hangPhim = HangPhim.Dung(lopLai); HangPhim.Giu(hangPhim, "A", null, v => nutTrai = v); HangPhim.Giu(hangPhim, "D", T["re"].S, v => nutPhai = v); HangPhim.Giu(hangPhim, "W", T["buom"].S, v => nutNhanh = v); HangPhim.Bam(hangPhim, "S", T["do"].S, Do);
+            tin = U.L(lopLai, "bao-lai lora dong truoc", ""); tin.pickingMode = PickingMode.Ignore; hangPhim = HangPhim.Dung(lopLai); HangPhim.Giu(hangPhim, "A", null, v => nutTrai = v); HangPhim.Giu(hangPhim, "D", T["re"].S, v => nutPhai = v); HangPhim.Giu(hangPhim, "W", T["buom"].S, v => nutNhanh = v); HangPhim.Bam(hangPhim, "S", T["do"].S, Do);
             nutNho = U.Nut(lopLai, "nut nut-nhe nho-lai hide", T["nho"].S, () => { lai.tuLai = !lai.tuLai; if (lai.tuLai) nhoGiup = true; }); banNuoc = U.O(Lop, "hoi-nuoc-nen hide");
         }
         bool nutTrai, nutPhai, nutNhanh;
@@ -91,8 +91,8 @@ namespace HTK
         /// <summary>Ghe lướt tới mép rạn rồi quay ngang, mặt biển phía trước được cắt ra cho thấy ba luồng. Lát cắt nằm ngay trước dải rạn nên đá, phao phía sau vẫn là cảnh đang lái</summary>
         void MoDo()
         {
-            if (chuyen || doNgang) return; daDo = doNgang = true; Sfx("wave", .8f); AnLai(true); sk.DatMua(false, 1); goc.Find("DayBien")?.gameObject.SetActive(false); int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
-            lopDo = U.O(Lop, "phu-ve"); lopDo.pickingMode = PickingMode.Ignore; tha = ThaDo.BaLuong(lai.Nay.sau, XDo); tha.x = Mathf.Clamp(lai.x + 6, -30, 30); mc = new MatCat(sk, lopDo, tha, lai.chang, an, -(lai.Dau + LaiGhe.Ran - 12), false); mc.ChimTruoc(goc); for (int i = 0; i < 3; i++) { mc.kenh.Add(new MatCat.Kenh { x = XDo[i], nua = 9.4f, sau = lai.Nay.sau[i], daMo = lai.biet[i], mo = lai.biet[i] ? 1 : 0 }); nhanDo[i] = U.L(lopDo, "nhan-giay b", ten[i]["label"].S); nhanDo[i].pickingMode = PickingMode.Ignore; }
+            if (chuyen || doNgang) return; daDo = doNgang = true; Sfx("wave", .8f); AnLai(true); sk.DatMua(DangMua, 1); goc.Find("DayBien")?.gameObject.SetActive(false); int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"];
+            lopDo = U.O(Lop, "phu-ve"); lopDo.pickingMode = PickingMode.Ignore; tha = ThaDo.BaLuong(lai.Nay.sau, XDo); tha.x = Mathf.Clamp(lai.x + 6, -30, 30); mc = new MatCat(sk, lopDo, tha, lai.chang, an, -(lai.Dau + LaiGhe.Ran - 12), false); mc.ChimTruoc(goc); for (int i = 0; i < 3; i++) { mc.kenh.Add(new MatCat.Kenh { x = XDo[i], nua = 9.4f, sau = lai.Nay.sau[i], daMo = lai.biet[i], mo = lai.biet[i] ? 1 : 0 }); nhanDo[i] = U.L(lopDo, "nhan-giay lora", ten[i]["label"].S); nhanDo[i].pickingMode = PickingMode.Ignore; }
             sk.may.tuDat = mc.May; DoRan.BanLai(lopDo, ThaChi, v => nutTrai = v, v => nutPhai = v, T["dua"].S); nutVe = U.Nut(lopDo, "nut do-ve", T["veLai"].S, DongDo); buocCu = Buoc; Buoc = string.Format(T["buocDo"].S, an);
         }
         void AnLai(bool an) { U.Hien(lopLai, !an); if (!an) return; the?.RemoveFromHierarchy(); the = null; tinHet = 0; }
@@ -100,7 +100,7 @@ namespace HTK
         void DongDo()
         {
             if (chuyen || !doNgang || !mc.DaMo) return; Sfx("wave", .6f); chuyen = true; doNgang = nutTrai = nutPhai = false; int s = lai.LuongSau; bool vao = lai.biet[s] && Mathf.Abs(tha.x - XDo[s]) < 7; lai.x = vao ? XDo[s] : Mathf.Clamp(tha.x - 8, -40, 40); lai.d = lai.Dau + LaiGhe.Ran - (vao ? 22 : 44); lai.huong = huongCu = nghieng = 0; lai.toc = 5; lopDo.RemoveFromHierarchy(); Buoc = buocCu; mayMoi = true; zoom = 1.25f; vet.Clear(); mc.Khep();
-            sk.may.tuDat = c => { May(c); if (!mc.DangKhep(c)) return; mc.Bo(); mc = null; goc.Find("DayBien")?.gameObject.SetActive(true); sk.may.tuDat = MayGhe; sk.DatMua(lai.chang == 2 && hung < .5f, 1); AnLai(false); chuyen = false; if (lai.biet[s]) Tin(string.Format(T["vaoLuong"].S, D["LEGS"][lai.chang]["channels"][s]["label"].S), 5); };
+            sk.may.tuDat = c => { May(c); if (!mc.DangKhep(c)) return; mc.Bo(); mc = null; goc.Find("DayBien")?.gameObject.SetActive(true); sk.may.tuDat = MayGhe; AnLai(false); chuyen = false; if (lai.biet[s]) Tin(string.Format(T["vaoLuong"].S, D["LEGS"][lai.chang]["channels"][s]["label"].S), 5); };
         }
         void ThaChi() { if (chuyen || !doNgang || !mc.DaMo || g.Thoai.Dang) return; if (tha.Tha()) Sfx("click"); }
         public override void PhimCach() { if (!doNgang) return; if (lai.biet[lai.LuongSau] && tha.pha == ThaDo.Pha.Cho) DongDo(); else ThaChi(); }
@@ -112,7 +112,7 @@ namespace HTK
         }
         void VeDo(float dt)
         {
-            mc.Khung(dt); CanhDong(dt, false); int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"]; for (int i = 0; i < 3; i++) { U.Hien(nhanDo[i], mc.DaMo); bool biet = lai.biet[i]; int s = lai.Nay.sau[i]; var q = sk.LenPanel(mc.Cho(XDo[i], !biet ? 8 : s < 12 ? s + 2.2f : 7)); nhanDo[i].style.left = Mathf.Clamp(q.x, 330, Mathf.Max(330, lopDo.resolvedStyle.width - 130)); nhanDo[i].style.top = q.y; nhanDo[i].text = ten[i]["label"].S + (biet ? $" · {s} sải" : " · ?"); nhanDo[i].EnableInClassList("luong-sau", biet && s >= an); nhanDo[i].EnableInClassList("luong-can", biet && s < an); }
+            mc.Khung(dt); CanhDong(dt, false); int an = D["SAFE_DEPTH"].I; var ten = D["LEGS"][lai.chang]["channels"]; for (int i = 0; i < 3; i++) { U.Hien(nhanDo[i], mc.DaMo); bool biet = lai.biet[i]; int s = lai.Nay.sau[i]; var q = sk.LenPanel(mc.Cho(XDo[i], !biet ? 8 : s < 12 ? Mathf.Max(7.8f, s + 2.2f) : 7)); nhanDo[i].style.left = Mathf.Clamp(q.x, 330, Mathf.Max(330, lopDo.resolvedStyle.width - 130)); nhanDo[i].style.top = q.y; nhanDo[i].text = ten[i]["label"].S + (biet ? $" · {s} sải" : " · ?"); nhanDo[i].EnableInClassList("luong-sau", biet && s >= an); nhanDo[i].EnableInClassList("luong-can", biet && s < an); }
         }
 
         // ---------- Vòng khung ----------
@@ -144,7 +144,7 @@ namespace HTK
             for (int i = 0; i < 3; i++)
             {
                 var w = Web.T3(LaiGhe.XLuong[i], 6, -(lai.Dau + LaiGhe.Ran)); var v = sk.may.Cam.WorldToViewportPoint(w); bool on = sanSang && !chuyen && !lai.QuaRan && v.z > 0 && v.x is > .04f and < .96f && v.y is > .05f and < .83f; U.Hien(nhanLuong[i], on); if (!on) continue; int s = lai.Nay.sau[i]; var q = sk.LenPanel(w);
-                nhanLuong[i].style.left = q.x; nhanLuong[i].style.top = q.y; nhanLuong[i].text = ten[i]["label"].S + (lai.biet[i] ? $" · {s} sải" : " · ?"); nhanLuong[i].EnableInClassList("luong-sau", lai.biet[i] && s >= an); nhanLuong[i].EnableInClassList("luong-can", lai.biet[i] && s < an);
+                nhanLuong[i].style.left = Mathf.Clamp(q.x, 138, Mathf.Max(138, lopLai.resolvedStyle.width - 138)); nhanLuong[i].style.top = q.y; nhanLuong[i].text = ten[i]["label"].S + (lai.biet[i] ? $" · {s} sải" : " · ?"); nhanLuong[i].EnableInClassList("luong-sau", lai.biet[i] && s >= an); nhanLuong[i].EnableInClassList("luong-can", lai.biet[i] && s < an);
             }
         }
 

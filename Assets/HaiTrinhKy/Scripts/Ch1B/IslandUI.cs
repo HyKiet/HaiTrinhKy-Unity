@@ -14,7 +14,7 @@ namespace HTK
         public Texture2D faceCalm, faceProud, faceWorried, faceOng, gull;
         VisualElement root, tags, toasts, modal, gullBox, cau, nhip, nhipThanh; Label cauTen, cauChu; float cauHet; Label quest, questStep, tide, hint, keys;
         readonly Dictionary<SpotMarker, (VisualElement o, Label phim, Label chu)> tagOf = new();
-        VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; Action talkNext;
+        VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; int talkShown; Action talkNext;
         float hintUntil;
 
         static T El<T>(VisualElement parent, string cls, string text = null) where T : VisualElement, new()
@@ -31,10 +31,23 @@ namespace HTK
         }
         static VisualElement Img(VisualElement p, string cls, Texture2D t) { var e = El<VisualElement>(p, cls); e.style.backgroundImage = new StyleBackground(t); return e; }
 
+        PanelSettings panel, original;
+        void OnDisable()
+        {
+            if (!panel) return;
+            var ui = GetComponent<UIDocument>();
+            if (ui && ui.panelSettings == panel) ui.panelSettings = original;
+            Destroy(panel);
+        }
+
         void OnEnable()
         {
-            var doc = GetComponent<UIDocument>().rootVisualElement; doc.Clear(); doc.styleSheets.Add(style); doc.pickingMode = PickingMode.Ignore;
+            var ui = GetComponent<UIDocument>();
+            original = ui.panelSettings;
+            ui.panelSettings = panel = Instantiate(original);
+            var doc = ui.rootVisualElement; doc.Clear(); doc.styleSheets.Add(style); doc.pickingMode = PickingMode.Ignore;
             root = El<VisualElement>(doc, "root"); root.pickingMode = PickingMode.Ignore;
+            U.CoGiaoDien(panel, root, CaiDat.CoChu);
             tags = El<VisualElement>(root, "tags"); tags.pickingMode = PickingMode.Ignore;
             var q = El<VisualElement>(root, "paper quest"); questStep = L(q, "quest-step b", ""); quest = L(q, "quest-text b", "");
             tide = L(root, "paper tide b hide", "");
@@ -82,7 +95,10 @@ namespace HTK
                 bool on = visible && v.z > 0 && v.x > .02f && v.x < .98f && v.y > .02f && v.y < .98f && (s == near || s.primary || Vector3.Distance(player, s.foot) < 9);
                 Show(l, on); if (!on) continue;
                 t.chu.text = s.label; Show(t.phim, s == near); l.EnableInClassList("tag-near", s == near);
-                var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, top, cam); l.style.left = p.x; l.style.top = p.y;
+                var size = root.layout.size;
+                float half = l.layout.width > 0 ? l.layout.width / 2 + 8 : 8;
+                l.style.left = Mathf.Clamp(v.x * size.x, half, size.x - half);
+                l.style.top = Mathf.Clamp((1 - v.y) * size.y, l.layout.height > 0 ? l.layout.height + 8 : 8, size.y - 8);
             }
         }
 
@@ -97,16 +113,16 @@ namespace HTK
         public void Talk(string text, string expr, string ten, bool ong, Action next)
         {
             ClearModal(); Show(cau, false);
-            var t = El<VisualElement>(modal, "talk"); Img(t, "face", ong ? faceOng : expr == "proud" ? faceProud : expr == "worried" ? faceWorried : faceCalm);
-            var box = El<VisualElement>(t, "paper talk-box"); L(box, "talk-name lora", ten); talkText = L(box, "talk-text", ""); L(box, "talk-next", "Phím Cách hoặc nhấp để tiếp");
-            talkFull = text; talkAt = Time.unscaledTime; talkNext = next; t.RegisterCallback<ClickEvent>(_ => TalkNext());
+            var face = ong ? faceOng : expr == "proud" ? faceProud : expr == "worried" ? faceWorried : faceCalm;
+            HopThoai.Tao(modal, ten, face, false, false, TalkNext, out talkText);
+            talkFull = text; talkAt = Time.unscaledTime; talkShown = -1; talkNext = next;
         }
         public bool Talking => talkNext != null;
         /// <summary>Lần đầu: hiện hết câu. Lần sau: sang câu kế.</summary>
         public void TalkNext()
         {
             if (talkNext == null) return;
-            if (talkText.text.Length < talkFull.Length) { talkAt = -999; return; }
+            if (talkShown < talkFull.Length) { talkAt = -999; return; }
             var n = talkNext; ClearModal(); n();
         }
 
@@ -119,7 +135,8 @@ namespace HTK
         }
 
         // ---------- Khắc chữ ----------
-        public void Inscription(IslandContent c, IslandState st, Action<string> sfx, Action done)
+        /// <param name="khac">Chữ đã chọn đúng: chạy cảnh khắc, xong thì gọi lại để hiện lời giải nghĩa</param>
+        public void Inscription(IslandContent c, IslandState st, Action<string> sfx, Action<Action> khac, Action done)
         {
             var picked = Enumerable.Repeat(-1, c.blanks.Length).ToArray(); int active = 0; List<(int b, string why)> wrong = new(); bool carved = false;
             void Draw()
@@ -149,7 +166,7 @@ namespace HTK
                 Btn(El<VisualElement>(p, "end"), "btn b", "Khắc lên cọc", () =>
                 {
                     var bad = st.Carve(c.blanks, picked); wrong = bad.Select(b => (b, c.blanks[b].options[picked[b]].why)).ToList();
-                    if (bad.Count == 0) { sfx("stamp"); carved = true; } else { sfx("bad"); foreach (var b in bad) picked[b] = -1; active = bad[0]; }
+                    if (bad.Count == 0) { sfx("stamp"); ClearModal(); khac(() => { carved = true; Draw(); }); return; } else { sfx("bad"); foreach (var b in bad) picked[b] = -1; active = bad[0]; }
                     Draw();
                 }).SetEnabled(picked.All(x => x >= 0));
             }
@@ -166,11 +183,11 @@ namespace HTK
         }
 
         // ---------- Đóng cọc ----------
-        public void Hammer(int slot, float zone, Action strike, Action cancel, string holdLabel, Action<bool> hold)
+        public void Hammer(int slot, int daDong, float zone, Action strike, Action cancel, string holdLabel, Action<bool> hold)
         {
             ClearModal();
             var p = El<VisualElement>(modal, "paper hammer"); var top = El<VisualElement>(p, "hammer-top");
-            L(top, "lora talk-name", $"Đóng cọc số {slot}"); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
+            L(top, "lora talk-name", $"Đóng cọc số {slot} · đã xong {daDong}/{IslandState.Stakes}"); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
             var bar = El<VisualElement>(p, "bar"); var z = El<VisualElement>(bar, "zone"); z.style.left = Length.Percent((.5f - zone / 2) * 100); z.style.width = Length.Percent(zone * 100);
             needle = El<VisualElement>(bar, "needle");
             var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấn phím Cách khi kim vào vùng xanh.").style.flexGrow = 1;
@@ -204,7 +221,11 @@ namespace HTK
 
         void Update()
         {
-            if (talkText != null) talkText.text = talkFull[..Mathf.Clamp((int)((Time.unscaledTime - talkAt) * 55), 0, talkFull.Length)];
+            if (talkText != null)
+            {
+                int n = Mathf.Clamp((int)((Time.unscaledTime - talkAt) * 45), 0, talkFull.Length);
+                if (n != talkShown) talkText.text = HopThoai.HienChu(talkFull, talkShown = n);
+            }
             if (Time.time > hintUntil) HideHint(); if (Time.time > cauHet) Show(cau, false); cau.EnableInClassList("cau-cao", needle != null);
         }
     }

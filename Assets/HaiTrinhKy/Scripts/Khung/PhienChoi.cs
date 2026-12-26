@@ -20,6 +20,10 @@ namespace HTK
         public static string ThuMucThu;
         /// <summary>Chơi thử: vào thẳng một màn ("ch2") hay một hoạt động ("ch2.storm"), lưu riêng trong thư mục choi-thu. Đặt bằng menu Hải Trình Ký > Chơi thử, hoặc HaiTrinhKy.exe -vao ch2</summary>
         public static string VaoThang;
+        /// <summary>Bản gửi nhóm chơi thử: màn cuối cùng được chơi ("ch2"), hết màn đó là dừng. Lưu riêng, không gửi nhật ký. Bản thường không có file ban-thu.json thì để trống.</summary>
+        public static string DungSau;
+        /// <summary>Đọc màn dừng từ {"dungSau":"ch2"}, file do .claude/skills/build-windows/ban-thu.sh đặt vào StreamingAssets của bản build</summary>
+        public static string DocBanThu(string file) { try { return System.IO.File.Exists(file) && J.Doc(System.IO.File.ReadAllText(file))["dungSau"].S is { Length: > 0 } m ? m : null; } catch (Exception) { return null; } }
         public const string KhoaVao = "htk-vao-thang";
         static string File => Path.Combine(ThuMuc, $"luu-{Ma ?? "tu-do"}.json");
 
@@ -32,8 +36,9 @@ namespace HTK
 #if UNITY_EDITOR
             VaoThang = UnityEditor.SessionState.GetString(KhoaVao, null); UnityEditor.SessionState.EraseString(KhoaVao);
 #endif
-            if (string.IsNullOrEmpty(VaoThang)) { VaoThang = null; return; }
-            Ma = null; ThuMucThu = Path.Combine(Application.persistentDataPath, "choi-thu"); Directory.CreateDirectory(ThuMucThu);
+            DungSau = DocBanThu(Path.Combine(Application.streamingAssetsPath, "ban-thu.json")); if (string.IsNullOrEmpty(VaoThang)) VaoThang = null;
+            if (VaoThang == null && DungSau == null) return;
+            Ma = null; ThuMucThu = Path.Combine(Application.persistentDataPath, VaoThang != null ? "choi-thu" : "ban-thu"); Directory.CreateDirectory(ThuMucThu);
         }
         public static TienDo Mo(string ma) { Ma = ma; return Mo(); }
         public static TienDo Mo()

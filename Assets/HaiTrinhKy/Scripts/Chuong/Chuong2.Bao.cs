@@ -16,27 +16,30 @@ namespace HTK
         static readonly (Vector2 dau, Vector2[] duong)[] Hinh3 = { (new(-85, -92), new Vector2[] { new(-124, -35), new(-122, 24), new(-78, 64) }), (new(-138, -40), new Vector2[] { new(-128, 18), new(-98, 48) }), (new(-96, -64), new Vector2[] { new(-127, -12), new(-116, 40), new(-58, 80) }) };
         enum P { Phim, RaVuon, DoGio, Xoay, TamBao, ToiViec, Lam } P p; static J D => T["bao"]; static J Vong(int k) => D["vong"][k]; static J Viec1(int k) => D["viec"][k]; static string Huong(string ma) => D["huong"][ma].S;
         public override string Khi => "baoDao"; public override (string, string, string)? TroiSaBan => ("ch2nang", "ch2", T["troi"]["keo"].S); public override bool DungGoiY => p is P.Phim or P.RaVuon or P.ToiViec; public override J GoiY => D[p == P.DoGio ? "goiDo" : p == P.Lam ? "goiLam" : "goiTam"]; public const int SoGo = 3;
-        int i, go; bool sang, giu, capXong, huongXong, matDien; float phatLuc = -99, phuong, dienMay = .5f, tayDan, xoayTay, dungLuc, damLuc = -9; VisualElement b; Label chuMa, tieng, dan; readonly List<(string ma, bool cap, Button n)> nut = new(); BanDoBao banDo; KimDien kim; KimNhip nhip; GiuDay day;
-        Transform banhDa, chen, chong; Vector3 nha, gocMay, gocCot; Quaternion gocCotQ; readonly List<Tau> tau = new(); readonly HashSet<int> daBao = new(); readonly List<MeshRenderer> song = new(), cuaSo = new(); readonly List<(Transform t, float goc)> tia = new(); MeshRenderer tru, tiaTay, vongChan;
+        int i, go; bool sang, giu, capXong, huongXong, matDien; float phuong, dienMay = .5f, tayDan, xoayTay, dungLuc, damLuc = -9; VisualElement b; Label chuMa, tieng, dan; readonly List<(string ma, bool cap, Button n)> nut = new(); BanDoBao banDo; KimDien kim; KimNhip nhip; GiuDay day;
+        Transform banhDa, chen, chong; Vector3 nha, gocMay, gocCot; Quaternion gocCotQ; readonly List<Tau> tau = new(); readonly HashSet<int> daBao = new(); readonly List<MeshRenderer> cuaSo = new(); readonly List<(Transform t, float goc)> tia = new(); SongTin songTin;
         /// <summary>Tâm bão theo quy tắc quay lưng về phía gió: lùi một phần tư vòng bên tay trái, tức phương gió cộng 90 độ</summary>
         public static string TamBao(string gio) => Phuong8[(Array.IndexOf(Phuong8, gio) + 2) % 8]; public static readonly string[] Phuong8 = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }; static float Do(string ma) => Array.IndexOf(Phuong8, ma) * 45; static string Doi(string ma) => Phuong8[(Array.IndexOf(Phuong8, ma) + 4) % 8];
         static string Ma(J v) => $"{v["ma"].S}-{v["gio"].S}-{TamBao(v["gio"].S)}";
 
-        public override void Vao()
+        void KhoiTaoTram()
         {
             MoTram(true); nha = Cho(tram["Tram"]); banhDa = tram["BanhDa"]; chen = tram["ChenGio"]; chong = tram["ChongChong"]; gocMay = tram["MayPhat"].position; gocCot = tram["CotSong"].position; gocCotQ = tram["CotSong"].rotation; phuong = Do(Vong(0)["gio"].S); dao.phuongGio = phuong; DungTauVaDen();
             dao.nguoi.rig.them = Dang; dao.DatNguoi(-2.6f, -10.2f, 30); dao.DatBan(.4f, -11.6f, 210); phim = "";
+        }
+        public override void Vao()
+        {
+            KhoiTaoTram();
             // Từ ngoài khơi lao vào giữa cơn giông, qua cửa sổ sáng đèn rồi tới căn phòng
-            dao.Bay(Duong(8, 46, (new(-70, 12, 62), new(-8, 6, -8)), (new(-34, 9, 30), new(-6, 5, -8)), (new(-9, 5.6f, 7), new(-2, 4, -8)))); Hen(.8f, () => Noi(ND.LoiVao(def, false), () => Xem(1.2f, VaoVong)));
+            dao.Bay(Duong(8, 46, (new(-70, 12, 62), new(-8, 6, -8)), (new(-34, 9, 30), new(-6, 5, -8)), (new(-9, 5.6f, 7), new(-2, 4, -8)))); Hen(1.4f, () => Noi(ND.LoiVao(def, false), () => Xem(1.2f, VaoVong)));
         }
         void DungTauVaDen()
         {
             DungTau();
-            MeshRenderer Mo(string ten, Mesh m, string mau) => HTK.Hinh.Tao(ten, m, sk.vatMo, Web.Mau(mau, 0), sk.Tam);
-            for (int k = 0; k < 3; k++) { var r = Mo("Song", HTK.Hinh.Vong(.97f, 64), "#ffd36b"); r.transform.position = tram["CotSong"].position + Vector3.up * 16; song.Add(r); }
+            songTin = SongTin.Tao(sk, sk.Tam, tram["CotSong"]);
             foreach (var x in new[] { 0f, 180 }) { var t = HTK.Hinh.Tao("TiaDen", HTK.Hinh.Non(.02f, 18), sk.vatMo, Web.Mau("#fff1b8", .005f), sk.Tam); t.material.SetFloat("_Dst", 1); t.transform.position = tram["HaiDang"].position + Vector3.up * 17.1f; t.transform.localScale = new(9, 140, 9); tia.Add((t.transform, x)); }
             foreach (var (x, z) in new[] { (-5.2f, 3.86f), (-2.7f, 3.86f), (2.7f, 3.86f), (5.2f, 3.86f), (-6.86f, -1.9f), (-6.86f, 1.9f), (6.86f, -1.9f), (6.86f, 1.9f) }) { var s = HTK.Hinh.Tao("CuaSo", HTK.Hinh.Hop, sk.vatSang, Color.black, sk.Tam); s.transform.position = Web.T3(nha + new Vector3(x, 2.13f, z)); s.transform.localScale = z > 3 ? new(1.1f, 1.54f, .02f) : new(.02f, 1.54f, 1.1f); cuaSo.Add(s); }
-            tru = Mo("ChoTru", HTK.Hinh.Vong(.82f), "#7dff9a"); tru.transform.localScale = Vector3.one * 11; DungGio(); tiaTay = Mo("TiaTay", HTK.Hinh.Hop, "#8dffb0"); vongChan = Mo("VongChan", HTK.Hinh.Vong(.93f, 64), "#8dffb0");
+            DungGio();
         }
         static Vector3 ChoVuon => new(-14.1f, 2.42f, -2.2f);
         void VaoVong()
@@ -48,13 +51,13 @@ namespace HTK
         // ---------- 1. Đọc máy đo ----------
         void DauBang(int k)
         {
-            nut.Clear(); banDo = null; var v = Vong(i); b = Bang("bang-bao", true); U.L(b, "b", $"{i + 1}/{D["vong"].Count} · {v["tau"].S}"); var h = U.O(b, "hang gian bao-buoc"); for (int n = 0; n < 3; n++) U.L(h, "bao-buoc-o nho b" + (n == k ? " dang" : n < k ? " roi" : ""), (n < k ? "✓ " : $"{n + 1}. ") + D["cacBuoc"][n].S);
+            Lop.Clear(); nut.Clear(); banDo = null; var v = Vong(i); b = U.O(Lop, "bang bang-phai bang-bao"); U.Vao(b,"ngang"); U.L(b, "b", $"{i + 1}/{D["vong"].Count} · {v["tau"].S}"); var h = U.O(b, "hang gian bao-buoc"); for (int n = 0; n < 3; n++) U.L(h, "bao-buoc-o nho b" + (n == k ? " dang" : n < k ? " roi" : ""), (n < k ? "✓ " : $"{n + 1}. ") + D["cacBuoc"][n].S);
         }
         void DocGio()
         {
             if (p != P.RaVuon) return;
             TatTamBao();
-            p = P.DoGio; moNha = false; sk.XepDiem(Array.Empty<Diem>()); phim = ""; dao.DatNguoi(ChoVuon.x, ChoVuon.z, 330); dao.Phim(new(-11.2f, 3.5f, 2.2f), new(-14.2f, 5.4f, -5), 52, 3); Buoc = null; capXong = huongXong = false; DauBang(0); var v = Vong(i); U.L(b, "nho serif giua-chu", v["dau"].S);
+            p = P.DoGio; moNha = false; sk.XepDiem(Array.Empty<Diem>()); phim = ""; dao.DatNguoi(ChoVuon.x, ChoVuon.z, 330); dao.Phim(new(-16.4f, 3.85f, 3.4f), new(-13.4f, 6.05f, -5), 52, 3); Buoc = null; capXong = huongXong = false; DauBang(0); var v = Vong(i); U.L(b, "nho serif giua-chu", v["dau"].S);
             var h = U.O(b, "hang chia"); var a = U.O(h, "bao-o"); var dh = U.O(a, "bao-mat"); dh.generateVisualContent += c => VeDongHo(c.painter2D, dh.contentRect); for (int n = 0; n <= 12; n += 2) ChuMat(dh, n.ToString(), -135 + n * 22.5f, .33f); U.L(a, "nho b giua-chu", D["hoiCap"].S);
             var cap = D["cap"].ToList(); int dung = cap.FindIndex(x => x["ma"].S == v["ma"].S), kia = dung == 1 ? i % 2 * 2 : 1; foreach (var x in cap.Where((_, n) => n == dung || n == kia)) Chip(a, x["ma"].S, true, $"{x["chu"].S}  ·  <b>{x["ma"].S}</b>");
             var o = U.O(h, "bao-o"); var lb = U.O(o, "bao-mat"); lb.generateVisualContent += c => VeLaBan(c.painter2D, lb.contentRect, phuong); foreach (var (m, chu) in new[] { ("N", "B"), ("E", "Đ"), ("S", "N"), ("W", "T") }) ChuMat(lb, chu, Do(m), .41f); U.L(o, "nho b giua-chu", D["hoiHuong"].S); var gio = v["gio"].S; foreach (var m in new[] { gio, Doi(gio) }.OrderBy(m => (Do(m) + i * 180) % 360)) Chip(o, m, false, $"{Huong(m)}  ·  <b>{m}</b>");
@@ -87,10 +90,10 @@ namespace HTK
         }
         void ChonTam(string ma, Button n)
         {
-            if (p != P.TamBao || banDo == null || banDo.tam >= 0) return; var tam = TamBao(Vong(i)["gio"].S); if (ma != tam) { Sfx("bad"); Sai($"storm:center:{i + 1}:{ma}"); U.Rung(n); BaoSai(b, D["saiTam"].S); return; }
+            if (p != P.TamBao || banDo == null || banDo.tam >= 0) return; var tam = TamBao(Vong(i)["gio"].S); if (ma != tam) { Sfx("bad"); Sai($"storm:center:{i + 1}:{ma}"); U.Rung(banDo.o); BaoSai(b, D["saiTam"].S); return; }
             Sfx("card"); banDo.tam = Do(ma); BaoSai(b, null); foreach (var x in nut) U.Hien(x.n, false);
             // Máy quay lia theo cánh tay ra khơi, nơi xoáy bão hiện lên
-            var h = Web.T3(DaoTram.HuongLa(Do(tam))); var c = Web.T3(dao.ChoNguoi); Hen(1.1f, () => { Lop.Clear(); LiaTam(c,h); Sfx("thunder", .8f); sk.may.Rung(.05f, 1.2f); Xem(3, ToiViec); });
+            var h = Web.T3(DaoTram.HuongLa(Do(tam))); var c = Web.T3(dao.ChoNguoi); Hen(1.1f, () => { Lop.Clear(); LiaTam(c,h); Sfx("thunder", .8f); sk.may.Rung(.05f, 1.2f); Xem(3, () => g.HoaCanh(ToiViec, () => { }, .65f)); });
         }
 
         // ---------- 3. Báo tin ----------
@@ -108,7 +111,9 @@ namespace HTK
             switch (x["kieu"].S)
             {
                 case "go": phim = "daoGo"; nhip = new KimNhip(b, td.thuTha ? .6f : .36f, td.thuTha ? 1.5f : 2.1f); U.Nut(b, "nut giua-nut", x["nut"].S, GoMa); break;
-                case "quay": phim = "daoQuay"; kim = new KimDien(b, v["vung"].F, v["can"].F, 0) { tuQuay = td.thuTha || nhoGiup }; tieng = U.L(b, "nho b giua-chu", ""); NutGiu(b, D["quay"].S, co => giu = co); break;
+                case "quay": phim = "daoQuay"; kim = new KimDien(b, v["vung"].F, v["can"].F, 0) { tuQuay = td.thuTha || nhoGiup }; var row = U.O(b, "hang dieu-khien-may");
+                    tieng = U.L(row, "nho b", "");
+                    NutGiu(row, D["quay"].S, co => giu = co); break;
                 default: phim = "daoDay"; day = new GiuDay { nhe = td.thuTha }; tieng = U.L(b, "dao-dan lora", ""); ruotDay = U.O(U.O(b, "thanh-khung"), "thanh-ruot bao-tien"); NutGiu(b, x["nut"].S, co => giu = co); break;
             }
         }
@@ -122,21 +127,39 @@ namespace HTK
         /// <summary>Mã đã đi hết: sóng tỏa ra, con tàu nhận tin quay mũi vào chỗ trú</summary>
         void DaPhat()
         {
-            if (p != P.Lam) return; var v = Vong(i); p = P.Phim; kim = null; day = null; nhip = null; matDien = false; Sfx("radio"); phatLuc = Time.time; td.Ghi("storm_sent", id, $"{{\"bulletin\":{i + 1},\"code\":{J.Viet(Ma(v))}}}"); int h = v["hinh"].I; var s = tau[h]; s.chang = 0; daBao.Add(h); tru.transform.position = Web.T3(s.duong[^1].x, .8f, s.duong[^1].y); i++; Lop.Clear(); Nhan(string.Format(D["nhan"].S, v["tau"].S), 0); phim = ""; moNha = false;
+            if (p != P.Lam) return; var v = Vong(i); p = P.Phim; kim = null; day = null; nhip = null; matDien = false; Sfx("radio"); td.Ghi("storm_sent", id, $"{{\"bulletin\":{i + 1},\"code\":{J.Viet(Ma(v))}}}");
+            int h = v["hinh"].I;
+            var s = tau[h];
+            s.chang = 0;
+            songTin.DaToi = () =>
+            {
+                daBao.Add(h);
+                Sfx("radio", .7f);
+                Sfx("ok", .6f);
+                Nhan(string.Format(D["nhan"].S, v["tau"].S), 0);
+            };
+            songTin.Phat(Ma(v), s.den);
+            i++;
+            Lop.Clear();
+            phim = "";
+            moNha = false;
             // Giữ đoạn lia từ trạm, sau đó tiến gần mạn tàu ở phía đảo.
             var ra=(new Vector3(s.cho.x,6,s.cho.y)-new Vector3(-20,0,0)).normalized;
             dao.Bay(t => {
                 float gan=Mathf.SmoothStep(0,1,(t-1.75f)/2.85f);
                 var tam=new Vector3(s.cho.x,3.2f,s.cho.y);
                 var tu=Vector3.Lerp(new Vector3(-24,34,6)+ra*(t*3),tam+new Vector3(21,6,-11),gan);
-                var toi=Vector3.Lerp(new(-13,14,-12),tam,Mathf.SmoothStep(0,1,t/2.2f));
+                var toi=Vector3.Lerp(new(-13,14,-12),tam,Mathf.SmoothStep(0,1,(t-.39f)/1.81f));
                 return (tu,toi,40);
             });
             Xem(6,SauPhat);
         }
         void SauPhat()
         {
-            Lop.Clear(); if (i < D["vong"].Count) { VaoVong(); return; }
+            // Khi bấm Cách trước tín hiệu đáp, vẫn đưa tàu vào trú và dừng hiệu ứng.
+            daBao.Add(Vong(i - 1)["hinh"].I);
+            songTin.Tat();
+            Lop.Clear(); if (i < D["vong"].Count) { g.HoaCanh(VaoVong, () => { }, .8f); return; }
             // Trời tạnh, rạng đông lên sau trạm
             dao.DoiTroi("rangDong", 5); dao.nguoi.rig.them = null; dao.Bay(Duong(12, 48, (new(-24, 8, 14), new(-6, 5, -8)), (new(4, 11, 24), new(-8, 5, -14)), (new(30, 16, 22), new(-14, 6, -14))), false); Hen(3.5f, () => Noi("stormDone", () => Xem(2, () => Xong())));
         }
@@ -144,7 +167,8 @@ namespace HTK
         public override void Khung(float dt)
         {
             if (p == P.Xoay) { KhungXoay(dt); return; } if (p != P.Lam) return; bool g0 = giu || PhimGiu; var v = Vong(i); nhip?.Khung(dt); if (sang && nhip is { Trung: true } && nhoGiup) GoMa();
-            if (kim != null) { kim.Khung(dt, g0); dienMay = kim.Dien; VeMa(v, kim.Xong); tieng.text = D["kim"][kim.Trung ? 0 : kim.Dien < kim.Tam ? 1 : 2].S; if (kim.Xong >= 1) DaPhat(); }
+            if (kim != null) { kim.Khung(dt, g0); dienMay = kim.Dien; VeMa(v, kim.Xong); tieng.text = D["kim"][kim.Trung ? 0 : kim.Dien < kim.Tam ? 1 : 2].S;
+                tieng.EnableInClassList("xanh",kim.Trung); if (kim.Xong >= 1) DaPhat(); }
             else if (day != null)
             {
                 int cu = day.Dot; bool giat = day.DangGiat; day.Khung(dt, g0 || nhoGiup); if (day.DangGiat && !giat) { Sfx("rise"); sk.may.Rung(.06f, 1.8f); } if (day.Dot > cu) Sfx("ok", .7f); VeMa(v, (float)day.Dot / GiuDay.Can); tieng.text = Viec1(i)[day.DangGiat ? "toi" : "nghi"].S; tieng.EnableInClassList("dao-gap", day.DangGiat); ruotDay.style.width = Length.Percent(100 * (day.Dot + day.Phan) / GiuDay.Can); if (day.Xong) DaPhat();
@@ -159,7 +183,9 @@ namespace HTK
         public override void Ve(float dt)
         {
             base.Ve(dt); if (!tram || !chen) return; float t = Time.time; var v = Vong(Mathf.Min(i, D["vong"].Count - 1)); float cap = v["cap"].F; phuong = Mathf.LerpAngle(phuong, Do(v["gio"].S), 1 - Mathf.Exp(-1.5f * dt)); dao.phuongGio = phuong; bool bao = dao.DangTroi == "bao"; dao.Giat(!bao ? 0 : i * .12f + (day is { DangGiat: true } ? .9f : .22f * Mathf.Max(0, Mathf.Sin(t * .7f) * Mathf.Sin(t * .23f + 1))));
-            chen.Rotate(Vector3.up, -cap * 95 * dt, Space.World); chong.rotation = Quaternion.LookRotation(DaoTram.HuongLa(phuong + 7 * Mathf.Sin(t * 2.3f) + 4 * Mathf.Sin(t * 5.1f)));
+            float giat = Mathf.PerlinNoise(t * .94f, 7.1f) - .5f;
+            chen.Rotate(Vector3.up, -cap * (43 + giat*13) * dt, Space.World);
+            chong.rotation = Quaternion.Slerp(chong.rotation, Quaternion.LookRotation(DaoTram.HuongLa(phuong + 12*giat)), 1-Mathf.Exp(-5*dt));
             if (kim == null) dienMay = Web.Bam(dienMay, matDien ? 0 : .5f, matDien ? 4 : 1, dt); banhDa.Rotate(Vector3.forward, (matDien && kim == null ? 0 : 60 + dienMay * 330) * dt, Space.World); tram["MayPhat"].position = gocMay + Vector3.right * (Mathf.Sin(t * 60) * .008f * dienMay);
             float k = (matDien ? kim == null ? .03f : Mathf.Clamp01(kim.Xong * 1.3f) : 1) * (.8f + .2f * Mathf.PerlinNoise(t * 5, 0)); if (kim is { Trung: false }) k *= .55f + .45f * Mathf.Abs(Mathf.Sin(t * 31) * Mathf.Sin(t * 11)); if (!bao) k *= .5f;
             dao.BatDenTram(!matDien || k>.25f);
@@ -167,8 +193,7 @@ namespace HTK
             foreach (var (x, goc) in tia) x.rotation = Quaternion.Euler(0, goc - t * 31.5f, -92); VeGio(t); VeTayChi(t, dt);
             // Cột ăng-ten chao theo gió, giữ dây thì đứng lại
             float ngh = day?.Nghieng ?? (i == 2 && p is P.ToiViec or P.Phim && matCot ? .5f : 0); matCot = i == 2 && p is P.ToiViec or P.Lam; tram["CotSong"].rotation = Quaternion.AngleAxis(ngh * 9 + (matCot ? 1.4f * Mathf.Sin(t * 5) : 0), Vector3.Cross(Vector3.up, dao.HuongThoi)) * gocCotQ;
-            for (int s = 0; s < 3; s++) { float u = (t - phatLuc - s * .35f) / 2.6f; song[s].enabled = u is > 0 and < 1; song[s].transform.localScale = Vector3.one * (2 + u * 140); song[s].material.SetColor("_BaseColor", Web.Mau("#ffd36b", (1 - u) * .75f)); }
-            float tr = t - phatLuc; tru.enabled = tr < 14; tru.transform.localScale = Vector3.one * (11 * (1 + Mathf.Sin(t * 4) * .12f)); tru.material.SetColor("_BaseColor", Web.Mau("#7dff9a", Mathf.Clamp01((14 - tr) / 3) * .85f)); for (int s = 0; s < 3; s++) ChayTau(tau[s], daBao.Contains(s), s, Mathf.Min(dt, .1f));
+            for (int s = 0; s < 3; s++) ChayTau(tau[s], daBao.Contains(s), s, Mathf.Min(dt, .1f)); songTin.Ve(dt);
         }
         bool matCot;
         /// <summary>Vệt gió trắng lướt qua quanh người chơi, để thấy gió đang thổi về đâu</summary>
@@ -176,48 +201,52 @@ namespace HTK
         readonly List<LineRenderer> vet = new();
         void DungGio()
         {
-            var rong=new AnimationCurve(new Keyframe(0,0),new Keyframe(.42f,.023f),new Keyframe(.86f,.044f),new Keyframe(1,0));
-            for(int j=0;j<12;j++) {
+            var rong=new AnimationCurve(new Keyframe(0,0),new Keyframe(.34f,.019f),new Keyframe(.76f,.028f),new Keyframe(1,0));
+            for(int j=0;j<6;j++) {
                 var l=new GameObject("LuongGio",typeof(LineRenderer)).GetComponent<LineRenderer>();
                 l.transform.SetParent(sk.Tam,false);
                 l.sharedMaterial=sk.vatMo;
                 l.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
                 l.receiveShadows=false;
                 l.widthCurve=rong;
-                l.positionCount=11;
+                l.positionCount=14;
                 l.enabled=false;
                 vet.Add(l);
             }
         }
 
-        static readonly Color SuongGio=new Color(.68f,.88f,1,1);
+        static readonly Color SuongGio=new Color(.86f,.94f,.98f,1);
         void VeGio(float t)
         {
             var h=dao.HuongThoi;
             var ngang=Vector3.Cross(Vector3.up,h);
-            bool co=!dao.TrongNha && dao.DangTroi=="bao" && p!=P.Phim;
-            bool doGio=p is P.Xoay or P.DoGio;
-            for(int k=0;k<vet.Count;k++) {
-                var l=vet[k]; l.enabled=co;
-                if(!co) continue;
-                float u=Mathf.Repeat(t*(.79f+.058f*(k%5))+k*.377f,1);
-                float lech=(k*.618f%1-.5f)*12, cao=.36f+k*.37f%1*2.42f;
-                float a=(doGio ? .75f : .39f)*Mathf.Sin(u*Mathf.PI);
-                l.startColor=new Color(.48f,.73f,.94f,.045f*a);
-                l.endColor=new Color(SuongGio.r,SuongGio.g,SuongGio.b,a);
-                var c=dao.ChoNguoi+h*(u*21-10)+ngang*lech+Vector3.up*cao;
-                for(int j=0;j<11;j++) {
-                    float v=j*.1f;
-                    float w=(u*1.6f+v*.45f)*5+k;
-                    l.SetPosition(j,c+h*((v-.5f)*(3.1f+k%4))+
-                        ngang*(.39f*Mathf.Sin(w)) + Vector3.up*(.16f*Mathf.Cos(w*1.59f)));
+            bool co = !dao.TrongNha && dao.DangTroi == "bao" && p is P.Xoay or P.DoGio or P.RaVuon;
+            for (int k=0; k<vet.Count; k++)
+            {
+                var l=vet[k];
+                float u=Mathf.Repeat(t*(.64f+.046f*k)+k*.38197f,1);
+                bool hien=co && u < .64f;
+                l.enabled=hien;
+                if (!hien) continue;
+                float n=u/.64f, seed=k*5.38f;
+                float alpha=(p==P.Xoay ? .50f : .22f)*Mathf.Sin(n*Mathf.PI);
+                l.startColor=new Color(.72f,.84f,.91f,alpha*.07f);
+                l.endColor=new Color(SuongGio.r,SuongGio.g,SuongGio.b,alpha);
+                float cross=(k%3-1)*1.84f + .36f*Mathf.Sin(.8f*t+seed);
+                var c=dao.ChoNguoi + ngang*cross + Vector3.up*(.35f+(k*.79f)%1.65f);
+                for (int j=0;j<l.positionCount;j++)
+                {
+                    float v=(float)j/(l.positionCount-1);
+                    float x=(n-.5f)*8 + (v-.6f)*(1.2f+.33f*(k%4));
+                    float w=x*1.7f-t*1.9f+seed;
+                    l.SetPosition(j,c+h*x+ngang*(.10f*Mathf.Sin(w)) + Vector3.up*(.075f*Mathf.Cos(w*.82f)));
                 }
             }
         }
+        /// <summary>Quay lưng về phía gió: gió thổi từ sau lưng, uốn về bên tay trái.</summary>
         void VeTayChi(float t, float dt)
         {
-            bool chi = p == P.TamBao; tayDan = Web.Bam(tayDan, chi ? 1 : 0, chi ? 6 : 4, dt); var n = dao.nguoi.transform; var h = -n.right; bool on = tayDan > .02f; tiaTay.enabled = on; vongChan.enabled = on || p == P.Xoay; tiaTay.transform.SetPositionAndRotation(n.position + Vector3.up * 1.66f + h * (.75f + 45 * tayDan), Quaternion.LookRotation(h)); tiaTay.transform.localScale = new(.09f, .09f, 90 * tayDan); tiaTay.material.SetColor("_BaseColor", Web.Mau("#8dffb0", .7f * tayDan));
-            vongChan.transform.position = n.position + Vector3.up * .12f; vongChan.transform.localScale = Vector3.one * 1.7f; vongChan.material.SetColor("_BaseColor", chi ? Web.Mau("#8dffb0", .9f) : Web.Mau("#ffffff", .5f)); bool co = chi && banDo is { tam: >= 0 }; hienXoay = Web.Bam(hienXoay, co ? 1 : 0, 1.6f, dt);
+            bool chi = p == P.TamBao; tayDan = Web.Bam(tayDan, chi ? 1 : 0, chi ? 6 : 4, dt); bool co = chi && banDo is { tam: >= 0 }; hienXoay = Web.Bam(hienXoay, co ? 1 : 0, 1.6f, dt);
             if(co) {
                 if(lucHien<0) lucHien=t;
                 huongTam=DaoTram.HuongLa(banDo.tam);
@@ -232,10 +261,11 @@ namespace HTK
 
         void LiaTam(Vector3 c,Vector3 h)
         {
-            // Nâng máy vượt trạm đo rồi bám theo đúng phương vị của bản tin.
+            // Nâng máy, xuôi theo gió ra bãi cỏ rồi nhìn về tâm bão: giữ khoảng cách với vùng mây xoáy.
+            var gio=Web.T3(dao.HuongThoi);
             dao.Bay(t=>{
                 float u=Mathf.SmoothStep(0,1,t/2.65f);
-                var tu=c+h*Mathf.Lerp(-4.6f,4.5f,u)+Vector3.up*Mathf.Lerp(4.4f,10.4f,u);
+                var tu=c+h*Mathf.Lerp(-4.6f,1.5f,u)+gio*Mathf.Lerp(0,22f,u)+Vector3.up*Mathf.Lerp(4.4f,10.4f,u);
                 return (tu,tu+h*60+Vector3.up*Mathf.Lerp(10,15.6f,u),Mathf.Lerp(54,48,u));
             },false);
         }
@@ -262,6 +292,9 @@ namespace HTK
         {
             bool cuoi = s.chang >= s.duong.Length - 1; var dich = s.duong[s.chang]; float xa = Vector2.Distance(s.cho, dich); if (bao && !cuoi && xa < 10) s.chang++; bool chay = bao && (!cuoi || xa > 2);
             float toc = chay ? (cuoi ? Mathf.Min(14, xa * .5f + 4) : 14) : 0;
+            // Lấy trớn sau khi nhận tín hiệu, tránh bật ra một vệt bọt dài lúc còn xoay mũi.
+            s.vanToc = Mathf.MoveTowards(s.vanToc, toc, 10 * dt);
+            toc = chay ? s.vanToc : 0;
             if (chay) { float muon = Mathf.Atan2(dich.x - s.cho.x, dich.y - s.cho.y); s.huong += Mathf.DeltaAngle(s.huong * Mathf.Rad2Deg, muon * Mathf.Rad2Deg) * Mathf.Deg2Rad * Mathf.Min(1, dt * 1.2f); s.cho += new Vector2(Mathf.Sin(s.huong), Mathf.Cos(s.huong)) * (toc * dt); }
             DatThanTau(s, bao && !chay, toc, k, dt);
         }

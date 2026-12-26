@@ -29,6 +29,9 @@ namespace HTK
         public void Hold(Tool t) { tool = t; if (mallet) mallet.SetActive(t == Tool.Mallet); if (hoe) hoe.SetActive(t == Tool.Hoe); }
         /// <summary>Điểm giữa hai bàn tay, để buộc dây hay đặt đồ đang cầm</summary>
         public Vector3 GiuaTay { get { var a = rig?.Bone("HandR"); var b = rig?.Bone("HandL"); return a && b ? (a.position + b.position) / 2 : transform.position + Vector3.up; } }
+        /// <summary>Chỗ gác đòn trên vai phải</summary>
+        public Vector3 Vai { get { var a = rig?.Bone("UpperR"); return (a ? a.position : transform.position + Vector3.up * 1.4f) + Vector3.up * .09f; } }
+        public Vector3 TayTrai { get { var a = rig?.Bone("HandL"); return a ? a.position : transform.position + Vector3.up * 1.3f; } }
         public void Swing() => swingAt = Time.time;
         float Cao(Transform t) => Vector3.Dot(t.position - model.position, Vector3.up);
         /// <summary>Độ cao mặt đất ngay dưới chân</summary>

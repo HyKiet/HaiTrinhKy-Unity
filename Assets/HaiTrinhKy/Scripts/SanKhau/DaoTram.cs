@@ -72,7 +72,7 @@ namespace HTK
             if (troi) Destroy(troi);
         }
 
-        void Awake() { co.Dat.ToString(); nguoi.ground = co.Dat.cao; nguoi.speed = 5.4f; nguoi.cam = Camera.main.transform; nguoi.minGround = .12f; }
+        void Awake() { co.Dat.ToString(); nguoi.ground = co.Dat.cao; nguoi.speed = 5.4f; nguoi.cam = Camera.main.transform; nguoi.minGround = .12f; nguoi.san = SanCau; }
         void OnDisable() {
             if (locBien && locBien.sharedMesh==luoiBien) locBien.sharedMesh=bienGoc;
             Shader.SetGlobalFloat("_HTKBao",0);
@@ -197,6 +197,18 @@ namespace HTK
         public void DatBan(float x, float z, float phuong) { ban.gameObject.SetActive(true); var p = Web.T3(x, 0, z); p.y = DoCao(p); ban.transform.SetPositionAndRotation(p, Quaternion.LookRotation(HuongLa(phuong))); ban.DatGoc(); }
         public void AnBan() => ban.gameObject.SetActive(false);
         /// <summary>Mặt đứng được cao nhất tại một chỗ (sàn nhà, cầu tàu hay đất)</summary>
+        // Mặt cầu tàu đi được: số đo như Tools/tram_cau.py (gốc ở mép nước, y ra biển), chừa dây lan can và hàng xếp trên cầu
+        static readonly Vector3 GocCau = new(-10, .15f, -34); static readonly Vector3[] HangTrenCau = { new(-9.26f, -38.5f, .62f), new(-9.29f, -39.32f, .6f), new(-10.76f, -44, .55f), new(-10.75f, -44.84f, .62f), new(-9.2f, -52.4f, .5f) }; Transform vcCau;
+        float SanCau(float x, float z)
+        {
+            if (!vcCau) vcCau = Array.Find(vaCham, v => v.name == "CauTau"); if (!vcCau || !vcCau.gameObject.activeInHierarchy) return float.MinValue;
+            return TrenCau(x, z) ? GocCau.y + 1.22f : float.MinValue;
+        }
+        public static bool TrenCau(float x, float z)
+        {
+            float a = GocCau.x - x, b = GocCau.z - z; if (!(b is > -5.5f and < 18.5f && Mathf.Abs(a) < .86f || b is > 15.75f and < 18.5f && a is > 0 and < 2.7f)) return false;
+            foreach (var h in HangTrenCau) if ((x - h.x) * (x - h.x) + (z - h.y) * (z - h.y) < h.z * h.z) return false; return true;
+        }
         public float DoCao(Vector3 p) { float y = co.Dat.cao.Sample(p.x, p.z); var o = new Vector3(p.x, TrongNhaTai(p) ? 4.2f : 30, p.z); foreach (var h in Physics.RaycastAll(o, Vector3.down, 40, ~Nguoi, QueryTriggerInteraction.Ignore)) if (h.transform.IsChildOf(transform) && h.normal.y > .7f && h.point.y < 3.5f) y = Mathf.Max(y, h.point.y); return y; }
         /// <summary>Nền nhà trạm, toạ độ Unity: x từ -4.9 tới 8.9, z từ -13.9 tới -6.1</summary>
         public static bool TrongNhaTai(Vector3 p) => p.x is > -4.95f and < 8.95f && p.z is > -13.95f and < -5.85f;

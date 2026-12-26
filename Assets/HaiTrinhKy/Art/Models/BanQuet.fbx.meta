@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: S_T_PhongMay
+    second: {fileID: 2100000, guid: b3e33939d6927a0419cf3fc6c3534154, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: T_Dong
     second: {fileID: 2100000, guid: d9fb153727a41c64d964daa98e26d5df, type: 2}
   - first:

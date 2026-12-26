@@ -41,8 +41,8 @@ namespace HTK
             chi = new GameObject("Chi").transform; chi.SetParent(goc, false); var th = Hinh.Tao("Than", Hinh.Non(.35f), sk.vatLieu, Web.Mau("#5c6670"), chi).transform; th.localScale = new(.62f, 1.6f, .62f); var vg = Hinh.Tao("Vong", Hinh.Non(.9f), sk.vatLieu, Web.Mau("#e0a94a"), chi).transform; vg.localPosition = Vector3.up * .35f; vg.localScale = new(.66f, .26f, .66f);
             for (int i = 0; i < 16; i++) { buiX[i] = (i * .618f + .13f) % 1; var b = Hinh.Tao("Bui", Hinh.Cau, sk.vatMo, Web.Mau("#ffeec4", .8f), goc).transform; b.gameObject.SetActive(false); bui.Add(b); }
             thuocCot = Hinh.Tao("Thuoc", CotThuoc(anToan), sk.vatSang, Color.white, goc).transform; ThuyenVien.Len(sk);
-            for (int i = 0; i <= 15; i++) if (i % 5 == 0 || i == anToan) { var l = U.L(lop, "thuoc thuoc-lon b" + (i == anToan && i > 0 ? " thuoc-an" : ""), i == 0 ? "0 sải" : i == anToan ? $"{i} · đủ sâu" : $"{i}"); l.pickingMode = PickingMode.Ignore; thuoc.Add((l, i)); }
-            dem = U.L(lop, "do-dem b hide", ""); bao = U.L(lop, "do-bao b hide", ""); dem.pickingMode = bao.pickingMode = PickingMode.Ignore; mayX = MayMuon; Shader.SetGlobalVectorArray("_MCKenh", new Vector4[3]); Shader.SetGlobalVector("_MCChi", new Vector4(0, 0, 1, 0)); DatCat();
+            for (int i = 0; i <= 15; i++) if (i % 5 == 0 || i == anToan) { var l = U.L(lop, "thuoc thuoc-lon b" + (i == anToan && i > 0 ? " thuoc-an" : ""), i == 0 ? "0 sải" : i == anToan ? $"{i} sải · đủ sâu" : $"{i}"); l.pickingMode = PickingMode.Ignore; thuoc.Add((l, i)); }
+            dem = U.L(lop, "do-dem b hide", ""); bao = U.L(lop, "do-bao lora hide", ""); dem.pickingMode = bao.pickingMode = PickingMode.Ignore; mayX = MayMuon; Shader.SetGlobalVectorArray("_MCKenh", new Vector4[3]); Shader.SetGlobalVector("_MCChi", new Vector4(0, 0, 1, 0)); DatCat();
         }
         /// <summary>Đá, đảo của cảnh đang lái nằm trước lát cắt: chìm xuống khi lát cắt quét qua, nổi lại khi khép</summary>
         public void ChimTruoc(Transform canh) { foreach (Transform t in canh) if (t.position.z > z0 - 5 && t.GetComponentInChildren<Renderer>() && t.gameObject.activeSelf) { var b = t.GetComponentInChildren<Renderer>().bounds; foreach (var r in t.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds); chim.Add((t, t.position.y, b.center.z, Mathf.Min(b.extents.z, 9), b.max.y + 1)); } }
@@ -115,13 +115,13 @@ namespace HTK
         public Vector3 Cho(float x, float sau, float truoc = .3f) => Web.T3(x, -sau * Sai, z0 + truoc);
         static float Em(float t) { t = Mathf.Clamp01(t); return t * t * t * (t * (6 * t - 15) + 10); }
         /// <summary>Lát cắt luôn đi trước mạn ghe, từ phía máy quay quét vào</summary>
-        void DatCat() { float cat = Mathf.Lerp(Mathf.Max(gheTu.z + GheLui, z0) + 34, z0, Em(mo * 1.08f)); Shader.SetGlobalVector("_HTCat", new Vector4(cat, 1)); so.w = GanRan(cat - z0); Shader.SetGlobalVector("_MCSo", so); Chim(cat); }
+        void DatCat() { float cat = Mathf.Lerp(Mathf.Max(gheTu.z + GheLui, z0) + 34, z0, Em(mo * 1.08f)); DatCat(cat); }
 
         public void Khung(float dt)
         {
             if ((cho -= dt) <= 0) mo = Mathf.MoveTowards(mo, 1, dt / GiayMo); DatCat(); float t = Time.time, x = tha.x, y = -tha.sau * Sai, e = Em(mo), zg = z0 - GheLui, zd = z0 + DayTruoc;
             var p = Web.T3(x - 10.6f, 0, zg); var (cao, phap) = SongBien.Thuyen(p, Vector3.left, t, .55f); p.y = cao - .15f; var q = Quaternion.FromToRotation(Vector3.up, phap) * Quaternion.Euler(0, 0, tha.v * .22f); sk.ghe.SetPositionAndRotation(Vector3.Lerp(gheTu, p, e), Quaternion.Slerp(gheQuay, q, Em((mo - .22f) / .78f))); sk.ghe.localScale = Vector3.one * Mathf.Lerp(coTu, CoGhe, e);
-            bool tren = tha.pha == ThaDo.Pha.Cho, hien = mo > .82f; foreach (var o in new[] { sao, day, chi, thuocCot }) o.gameObject.SetActive(hien); float dau = 4.9f + cao * .6f; if (tren) y = 1.7f + .2f * Mathf.Sin(t * 1.9f); float lac = tren ? -tha.v * .05f + .12f * Mathf.Sin(t * 1.9f) : 0;
+            bool tren = tha.pha == ThaDo.Pha.Cho, hien = mo > .82f && !cat; foreach (var o in new[] { sao, day, chi, thuocCot }) o.gameObject.SetActive(hien); float dau = 4.9f + cao * .6f; if (tren) y = 1.7f + .2f * Mathf.Sin(t * 1.9f); float lac = tren ? -tha.v * .05f + .12f * Mathf.Sin(t * 1.9f) : 0;
             Vector3 a = Web.T3(x - 3.4f, dau - .5f, zg + .3f), b = Web.T3(x + .1f, dau + .05f, zd); sao.position = (a + b) / 2; sao.localScale = new(.2f, .2f, Vector3.Distance(a, b)); sao.rotation = Quaternion.LookRotation(b - a); day.position = Web.T3(x + lac / 2, (dau + y + 1) / 2, zd); day.localScale = new(.13f, Mathf.Max(.05f, dau - y - 1), .13f); day.rotation = Quaternion.Euler(0, 0, Mathf.Atan2(lac, dau - y) * -Mathf.Rad2Deg); chi.position = Web.T3(x + lac, y, zd);
             for (int i = 0; i < nut.Count; i++) { float ny = y + 1.2f + (i + 1) * Sai; nut[i].gameObject.SetActive(hien && ny < dau - .1f && ny < 1); nut[i].position = Web.T3(x, ny, zd); }
             float bu = t - buiLuc; for (int i = 0; i < 16; i++) { bool co = bu < 1.1f; bui[i].gameObject.SetActive(co); if (!co) continue; float u = bu / 1.1f, g = Mathf.PI * (.08f + .84f * buiX[i]); bui[i].position = Web.T3(chamCho.x + Mathf.Cos(g) * 3.6f * u, chamCho.y + Mathf.Sin(g) * 3 * u * (1.4f - u) + .2f, zd + (buiX[(i * 5) % 16] - .3f) * 2 * u); bui[i].localScale = Vector3.one * .55f * (1 - u) * (.5f + buiX[(i * 7) % 16]); }
@@ -129,7 +129,7 @@ namespace HTK
 
             // Cọc đo đứng ở mép trái khung hình, đi theo máy quay
             var cam = sk.may.Cam; float W = lop.resolvedStyle.width; if (hien) { var tia = cam.ViewportPointToRay(new(.045f, .46f)); float xt = -tia.GetPoint((zd - tia.origin.z) / tia.direction.z).x; thuocCot.position = Web.T3(xt, 0, zd); foreach (var (l, s) in thuoc) { var v = sk.LenPanel(Web.T3(xt + 2.2f, -s * Sai, zd)); l.style.left = v.x; l.style.top = v.y; } } foreach (var (l, _) in thuoc) U.Hien(l, hien);
-            U.Hien(dem, tha.pha is ThaDo.Pha.Xuong or ThaDo.Pha.Cham && tha.sau > .4f); if (tha.pha == ThaDo.Pha.Xuong) dem.text = Mathf.FloorToInt(tha.sau) + " sải"; else if (tha.pha == ThaDo.Pha.Cham) dem.text = tha.ketQua + " sải"; var n2 = sk.LenPanel(Web.T3(x, y + .6f, zd)); dem.style.left = n2.x + 28; dem.style.top = n2.y; var bq = sk.LenPanel(Web.T3(chamCho.x, chamCho.y + 3.4f, zd)); bao.style.left = Mathf.Clamp(bq.x, 260, Mathf.Max(260, W - 260)); bao.style.top = bq.y;
+            U.Hien(dem, hien && tha.pha == ThaDo.Pha.Xuong && tha.sau > .4f); if (tha.pha == ThaDo.Pha.Xuong) dem.text = Mathf.FloorToInt(tha.sau) + " sải"; var n2 = sk.LenPanel(Web.T3(x, y + .6f, zd)); dem.style.left = Mathf.Clamp(n2.x + 28, 12, Mathf.Max(12, W - 130)); dem.style.top = n2.y; var bq = sk.LenPanel(Web.T3(chamCho.x, chamCho.y + 3.4f, zd)); bao.style.left = Mathf.Clamp(bq.x, 260, Mathf.Max(260, W - 260)); bao.style.top = bq.y;
         }
         public void May(Camera c)
         {
@@ -137,18 +137,23 @@ namespace HTK
             const float Lech = 21 * Mathf.Deg2Rad, Cui = 15.5f * Mathf.Deg2Rad, Goc = 33; mayX = Mathf.Lerp(mayX, MayMuon, 1 - Mathf.Exp(-2.6f * Mathf.Min(Time.deltaTime, .1f))); float xa = (theo ? 78 : 83) * Mathf.Max(1, 1.7778f / c.aspect); var nhin = Web.T3(mayX - 1.5f, -6.8f, z0); var cho = nhin + Web.T3(Mathf.Sin(Lech) * Mathf.Cos(Cui), Mathf.Sin(Cui), Mathf.Cos(Lech) * Mathf.Cos(Cui)) * xa; var q = Quaternion.LookRotation(nhin - cho);
             float e = Em(mo); c.fieldOfView = Mathf.Lerp(mayRong, Goc, e); c.transform.SetPositionAndRotation(Vector3.Lerp(mayTu, cho, e), Quaternion.Slerp(mayQuay, q, e)); RenderSettings.fogStartDistance = Mathf.Lerp(85, 105, e); RenderSettings.fogEndDistance = Mathf.Lerp(290, 330, e); RenderSettings.fogColor = c.backgroundColor = suong; sk.bienHaiTrinh.transform.position = SongBien.Neo(Web.T3(mayX, 0, Mathf.Lerp(gheTu.z, z0 - 10, e)));
         }
+        bool cat; /// <summary>Đo xong: cất dây dò, cọc đo và chữ, biển vẫn cắt</summary>
+        public void CatDo() { cat = true; U.Hien(bao, false); }
         /// <summary>Bắt đầu khép: cất dây dò, cọc đo và chữ, ghi lại chỗ máy quay và ghe đang đứng</summary>
         public void Khep() { foreach (var o in new[] { sao, day, chi, thuocCot }) o.gameObject.SetActive(false); foreach (var o in nut.Concat(bui)) o.gameObject.SetActive(false); foreach (var (l, _) in thuoc) U.Hien(l, false); U.Hien(dem, false); U.Hien(bao, false); var c = sk.may.Cam.transform; khep = (c.position, c.rotation, sk.may.Cam.fieldOfView, sk.ghe.position, sk.ghe.rotation, Time.time); }
         (Vector3 mp, Quaternion mq, float goc, Vector3 gp, Quaternion gq, float luc) khep;
         /// <summary>Gọi sau khi cảnh lái ghe đã đặt máy quay và ghe vào chỗ của nó: kéo dần từ chỗ cũ sang, lát cắt lùi về phía máy quay. Trả về true khi xong</summary>
         public bool DangKhep(Camera c)
         {
-            float e = Em((Time.time - khep.luc) / 1.6f), cat = Mathf.Lerp(z0, Mathf.Max(sk.ghe.position.z, z0) + 40, Em((Time.time - khep.luc) / 1.6f * 1.1f)); Shader.SetGlobalVector("_HTCat", new Vector4(cat, 1)); so.w = GanRan(cat - z0); Shader.SetGlobalVector("_MCSo", so); Chim(cat);
+            float e = Em((Time.time - khep.luc) / 1.6f), cat = Mathf.Lerp(z0, Mathf.Max(sk.ghe.position.z, z0) + 40, Em((Time.time - khep.luc) / 1.6f * 1.1f)); DatCat(cat);
             c.fieldOfView = Mathf.Lerp(khep.goc, c.fieldOfView, e); c.transform.SetPositionAndRotation(Vector3.Lerp(khep.mp, c.transform.position, e), Quaternion.Slerp(khep.mq, c.transform.rotation, e)); sk.ghe.SetPositionAndRotation(Vector3.Lerp(khep.gp, sk.ghe.position, e), Quaternion.Slerp(khep.gq, sk.ghe.rotation, e)); sk.ghe.localScale = Vector3.one * Mathf.Lerp(CoGhe, 1, e); return e >= 1;
         }
         /// <summary>Dọn hẳn: biển liền lại, chữ và cọc đo biến mất</summary>
         public void Bo() { Chim(1e6f); if (goc) Object.Destroy(goc.gameObject); foreach (var (l, _) in thuoc) l.RemoveFromHierarchy(); dem.RemoveFromHierarchy(); bao.RemoveFromHierarchy(); Tat(); }
-        public static void Tat() => Shader.SetGlobalVector("_HTCat", Vector4.zero);
+        void DatCat(float cat) { CatNay = cat; Shader.SetGlobalVector("_HTCat", new Vector4(cat, 1)); so.w = GanRan(cat - z0); Shader.SetGlobalVector("_MCSo", so); Chim(cat); }
+        /// <summary>z của lát cắt lúc này; null khi biển còn liền. Mưa chỉ rơi phía sau nó</summary>
+        public static float? CatNay { get; private set; }
+        public static void Tat() { CatNay = null; Shader.SetGlobalVector("_HTCat", Vector4.zero); }
     }
 
     /// <summary>Hai người trên ghe bầu: thực tập sinh đứng phía mũi, Cai thuyền ở giữa thân. Đứng yên trên ghe qua mọi cảnh trên biển.</summary>

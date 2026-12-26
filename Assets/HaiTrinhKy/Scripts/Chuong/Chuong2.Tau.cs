@@ -18,7 +18,8 @@ namespace HTK
             public Material sang, mo;
             public Vector2 cho;
             public Vector2[] duong;
-            public float huong, doc, nghieng, toc;
+            public float huong, doc, nghieng, toc, vanToc;
+            public Vector3 vetLai;
             public int chang;
             public bool neo;
         }
@@ -95,7 +96,11 @@ namespace HTK
             s.den.localScale=new Vector3(.19f,.42f,.19f)*co;
             s.quang.localPosition=m.den+Vector3.up*(.21f*co);
             s.quang.localScale=Vector3.one*(co*(1.54f+.14f*Mathf.Sin(t*3.1f+k)));
-            dao.VetTau(k,new Vector4(p.x,p.z,f.x,f.z),new Vector4(m.dai,m.rong,s.toc,luc));
+            // Điểm sau lái trễ hơn thân tàu. Khi đổi hướng, bọt cũ còn ở phía ngoài khúc cua.
+            var laiHienTai = p - f * m.dai;
+            s.vetLai = dt <= 0 ? laiHienTai : Vector3.Lerp(s.vetLai, laiHienTai, 1 - Mathf.Exp(-dt * 1.35f));
+            float lech = Mathf.Clamp(Vector3.Dot(s.vetLai - laiHienTai, r), -5f, 5f);
+            dao.VetTau(k, new Vector4(p.x,p.z,f.x,f.z), new Vector4(m.dai,m.rong,s.toc,luc), lech);
         }
     }
 }

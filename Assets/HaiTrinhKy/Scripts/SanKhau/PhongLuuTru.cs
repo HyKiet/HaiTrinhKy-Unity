@@ -13,7 +13,7 @@ namespace HTK
     {
         public PlayerController nguoi; public Transform tay, choSoi, bongDoiThu; public Light denPin; public Light[] den; public Renderer[] bongDen, kinh; public Transform[] hienVat; public SoHien[] so; public Renderer[] doiThu; public Material vatBongMuc;
         /// <summary>Lúc sa bàn mở ra: cái bàn rỗng lòng thay cho bàn nghiên cứu, và những thứ phải cất đi (bàn cũ, đồ trên bàn, đèn treo giữa che mất sa bàn)</summary>
-        public GameObject banSaBan; public GameObject[] doCat; public Renderer[] vo;
+        public GameObject banSaBan, manhLaBan; /** Đèn pin rời của artist, tắt sẵn; các đoạn phim bật lên và đặt vào tay nhân vật */ public Transform denPinTay; public GameObject[] doCat; public Renderer[] vo;
         /// <summary>Cuốn sổ tự mở và nước dâng ngập phòng, lúc bước vào ký ức</summary>
         public MoKyUc kyUc; Action<Camera> phim;
         public Vector3 choVao = new(.1f, 0, -1.3f);
@@ -26,7 +26,7 @@ namespace HTK
 
         void Awake()
         {
-            mpb = new(); float s = transform.localScale.x; manhGoc = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(den, d => d.intensity / (s * s))); tayGoc = tay.localPosition; tayQuay = tay.localRotation; nguoi.speed = 2.7f; nguoi.cam = Camera.main.transform; muc = new Material(vatBongMuc); foreach (var r in doiThu) { var m = r.sharedMaterials; Array.Fill(m, muc); r.sharedMaterials = m; } bongDoiThu.gameObject.SetActive(false);
+            mpb = new(); float s = transform.localScale.x; manhGoc = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(den, d => d.intensity / (s * s))); tayGoc = tay.localPosition; tayQuay = tay.localRotation; nguoi.speed = 2.7f; nguoi.cam = Camera.main.transform; muc = new Material(vatBongMuc); muc.SetVector("_Khoang", new(bongDoiThu.localPosition.y, 1.8f, 0, 0)); foreach (var r in doiThu) { var m = r.sharedMaterials; Array.Fill(m, muc); r.sharedMaterials = m; } bongDoiThu.gameObject.SetActive(false);
         }
         void OnDisable() { if (tay) tay.gameObject.SetActive(false); }
         void OnDestroy() { if (muc) Destroy(muc); }
@@ -34,7 +34,7 @@ namespace HTK
         /// <summary>Bật phòng. sang = điện đã có lại</summary>
         public void Vao(MayQuay m, bool sang)
         {
-            may = m; Bao(false); if (transform.Find("VachQuet") is { } vq) Destroy(vq.gameObject); SoSang.Don(this); if (tay.parent != m.transform) tay.SetParent(m.transform, false); DatDen(sang); foreach (var s in so) s.Dat(false); nguoi.Cancel(); nguoi.Teleport(choVao); nguoi.transform.rotation = Quaternion.identity; nguoi.locked = false; HienDoiThu(false, true); may.gioiXa = new(1.5f, 3.4f); may.gioiNghieng = new(.95f, 1.62f); may.Dat(Vector3.zero, Mathf.PI, 1.3f, 2.9f); xaThat = 2.9f; vuaDoi = true; DiBo();
+            may = m; Bao(false); if (transform.Find("VachQuet") is { } vq) Destroy(vq.gameObject); SoSang.Don(this); DomTu.Don(this); if (tay.parent != m.transform) tay.SetParent(m.transform, false); DatDen(sang); foreach (var s in so) s.Dat(false); nguoi.Cancel(); nguoi.Teleport(choVao); nguoi.transform.rotation = Quaternion.identity; nguoi.locked = false; HienDoiThu(false, true); may.gioiXa = new(1.5f, 3.4f); may.gioiNghieng = new(.95f, 1.62f); may.Dat(Vector3.zero, Mathf.PI, 1.3f, 2.9f); xaThat = 2.9f; vuaDoi = true; DiBo();
         }
         /// <summary>Sa bàn rộng 8 đơn vị trong cảnh nhưng chỉ là mặt bàn 1,85 m ngoài đời, nên phòng được phóng to đúng bấy nhiêu lần</summary>
         public const float ToSaBan = 5; static readonly Vector3 TamBan = new(0, .79f, .1f);
@@ -60,19 +60,20 @@ namespace HTK
         {
             Bong(bongDen[3], k); Bong(bongDen[4], k); mpb.SetColor("_BaseColor", Color.Lerp(new Color(.02f, .035f, .05f, .01f), new Color(.5f, .8f, .9f, .014f), k)); foreach (var r in kinh) DatMau(r, "M_Kinh");
         }
-        void Bong(Renderer r, float k) { mpb.SetColor("_BaseColor", Color.Lerp(new Color(.05f, .06f, .08f), new Color(1.5f, 1.35f, 1.1f), k)); DatMau(r, "M_Sang"); }
+        void Bong(Renderer r, float k) { mpb.SetColor("_BaseColor", Color.Lerp(new Color(.05f, .06f, .08f), new Color(1.5f, 1.35f, 1.1f), k)); DatMau(r, "M_Sang"); DatMau(r, "M_SangPhongMay"); }
         void DatMau(Renderer r, string vl) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) if (ms[i].name == vl) r.SetPropertyBlock(mpb, i); }
         /// <summary>Mưa chảy trên cửa kính, chỉ có trong đêm bão ở màn mở đầu; trời ngoài cửa sổ lóe theo tia chớp</summary>
         public Renderer muaKinh, troiDem; MaterialPropertyBlock mpbTroi; float chopCu = -1;
         public void Bao(bool co) { muaKinh.gameObject.SetActive(co); if (!co) ChopNgoai(0); }
-        public void ChopNgoai(float k) { if (k == chopCu) return; chopCu = k; mpbTroi ??= new(); mpbTroi.SetColor("_BaseColor", Color.Lerp(new Color(.10f, .19f, .34f), new Color(1.1f, 1.35f, 1.9f), k)); troiDem.SetPropertyBlock(mpbTroi); mpbTroi.Clear(); mpbTroi.SetFloat("_Chop", k); muaKinh.SetPropertyBlock(mpbTroi); }
+        public static readonly Color MauDem = new(.74f,.85f,1f);
+        public void ChopNgoai(float k) { if (k == chopCu) return; chopCu = k; mpbTroi ??= new(); mpbTroi.SetColor("_BaseColor", Color.Lerp(MauDem, new Color(2.2f, 2.75f, 3.5f), k)); troiDem.SetPropertyBlock(mpbTroi); mpbTroi.Clear(); mpbTroi.SetFloat("_Chop", k); muaKinh.SetPropertyBlock(mpbTroi); }
         /// <summary>Thắp đèn trong một tủ kính (đã tìm ra con số)</summary>
         public void ThapTu(int i) => Sang(den.Length - 3 + i, 1);
         public void DiBo() { Kieu = Nhin.DiBo; BatTay(false); nguoi.locked = false; }
         /// <summary>Khung hình tới máy quay đứng ngay vào chỗ của kiểu nhìn mới, không lướt</summary>
         public void NhayMay() => vuaDoi = true;
-        /// <summary>Đứng yên soi đèn theo con trỏ</summary>
-        public void SoiDen() { Kieu = Nhin.SoiDen; BatTay(true); nguoi.Cancel(); nguoi.locked = true; vuaDoi = true; }
+        /// <summary>Đứng yên soi đèn theo con trỏ, tay cầm đèn đưa từ dưới lên. noi: nối êm từ khung cuối của đoạn phim</summary>
+        public void SoiDen(bool noi = false) { Kieu = Nhin.SoiDen; BatTay(true); nguoi.Cancel(); nguoi.locked = true; vuaDoi = !noi; ha = 1.6f; }
         /// <summary>Lướt máy quay tới nhìn cận một chỗ; nhân vật đứng yên</summary>
         public void CanVat(Vector3 tu, Vector3 nhin, float goc = 38) { Kieu = Nhin.CanVat; canCho = tu; canNhin = nhin; canGoc = goc; BatTay(false); nguoi.Cancel(); nguoi.locked = true; }
         /// <summary>Đoạn phim tự đặt máy quay; nhân vật đứng yên</summary>
@@ -85,7 +86,13 @@ namespace HTK
         public void LamAnh() { DiBo(); nguoi.locked = true; nguoi.Teleport(new Vector3(-.82f, 0, -.35f)); nguoi.transform.rotation = Quaternion.Euler(0, 158, 0); }
         /// <summary>Một món đồ trong phòng theo tên FBX</summary>
         public Transform Do(string ten) => transform.Find("DoDac/" + ten);
-        void BatTay(bool co) { tay.gameObject.SetActive(co); denPin.enabled = co; foreach (var r in nguoi.GetComponentsInChildren<Renderer>(true)) r.enabled = !co; }
+        internal void HienNguoi(bool hien)
+        {
+            foreach (var r in nguoi.GetComponentsInChildren<Renderer>(true)) r.enabled = hien;
+        }
+        void BatTay(bool co) { tay.gameObject.SetActive(co); denPin.enabled = co; HienNguoi(!co); }
+        /// <summary>Đại diện phản biện hiện tới đâu, 0..1; điện trong phòng đang có hay không. MayChieu vẽ theo hai mức này.</summary>
+        public float MucHien => hienDoiThu; public bool CoDien => sang;
         public void HienDoiThu(bool co, bool ngay = false) { muonHien = co ? 1 : 0; if (ngay) hienDoiThu = muonHien; bongDoiThu.gameObject.SetActive(co || !ngay && hienDoiThu > 0); }
 
         /// <summary>Gắn vào MayQuay.tuDat</summary>
@@ -123,7 +130,7 @@ namespace HTK
 
         void Update()
         {
-            if (hienDoiThu != muonHien || muonHien > 0) { hienDoiThu = Mathf.MoveTowards(hienDoiThu, muonHien, Time.deltaTime / .9f); muc.SetFloat("_Hien", hienDoiThu); if (hienDoiThu <= 0 && muonHien <= 0) bongDoiThu.gameObject.SetActive(false); }
+            if (hienDoiThu != muonHien || muonHien > 0) { hienDoiThu = Mathf.MoveTowards(hienDoiThu, muonHien, Time.deltaTime / (muonHien > 0 ? 1.7f : 1)); muc.SetFloat("_Hien", hienDoiThu); if (hienDoiThu <= 0 && muonHien <= 0) bongDoiThu.gameObject.SetActive(false); }
         }
         /// <summary>Điểm gần nhân vật nhất trong tầm với, để bấm phím E</summary>
         public Diem GanNhat(IReadOnlyList<Diem> ds) { Diem hay = null; float gan = 1.5f; foreach (var d in ds) { var v = Web.T3(d.cho) - nguoi.transform.position; v.y = 0; if (v.magnitude < gan) { gan = v.magnitude; hay = d; } } return hay; }

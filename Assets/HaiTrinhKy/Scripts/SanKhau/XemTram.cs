@@ -16,6 +16,18 @@ namespace HTK
         void OnEnable()
         {
             if (Application.isPlaying) return;
+            // Unity không lưu MaterialPropertyBlock vào scene. Gắn lại ảnh sau mỗi lần mở.
+            var giay = transform.Find("GiayBay");
+            if (giay)
+            {
+                var duLieu = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/loi-choi-moi.json");
+                int i = 0;
+                foreach (var ma in J.Doc(duLieu.text)["tram"]["dung"]["choGiay"].Khoa)
+                {
+                    if (i >= giay.childCount) break;
+                    TramKhiTuong.InGiay(giay.GetChild(i++), ma);
+                }
+            }
             RenderPipelineManager.beginContextRendering += Ve;
             RenderPipelineManager.endContextRendering += KetThuc;
             EditorApplication.update+=Nhip;

@@ -25,11 +25,8 @@
 .toasts { position: absolute; top: 118px; align-self: center; align-items: center; }
 .toast { background-color: rgba(34,39,51,0.9); color: #FCF4E4; padding: 12px 28px; border-radius: 10px; margin-bottom: 8px; max-width: 900px; font-size: 23px; }
 
-.talk { position: absolute; bottom: 34px; align-self: center; width: 1180px; flex-direction: row; align-items: flex-end; }
 .face { width: 230px; height: 230px; margin-right: -14px; flex-shrink: 0; }
-.talk-box { flex-grow: 1; flex-shrink: 1; min-height: 176px; padding: 26px 40px 22px 40px; }
 .talk-name { font-size: 25px; color: #94382B; margin-bottom: 6px; }
-.talk-text { font-size: 27px; }
 .talk-next { font-size: 19px; color: rgba(48,44,50,0.65); align-self: flex-end; margin-top: 8px; }
 
 .dim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: rgba(20,22,30,0.5); align-items: center; justify-content: center; }
@@ -59,14 +56,14 @@
 .source { font-size: 20px; color: #244B52; margin-bottom: 12px; }
 .seal { position: absolute; right: 44px; top: 34px; width: 76px; height: 76px; background-image: url("Trien.png"); rotate: 8deg; }
 
-.hammer { position: absolute; bottom: 40px; align-self: center; width: 860px; }
+.hammer { position: absolute; bottom: 40px; align-self: center; width: 1240px; }
 .hammer .btn { flex-shrink: 0; white-space: nowrap; }
 .hammer .talk-next { flex-basis: 0; flex-shrink: 1; white-space: normal; margin-right: 14px; }
 .hold:active { background-color: #C08A2E; }
 .hammer-top { flex-direction: row; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.bar { height: 34px; background-color: #244B52; border-radius: 8px; overflow: hidden; }
+.bar { height: 46px; background-color: #244B52; border-radius: 8px; overflow: hidden; }
 .zone { position: absolute; top: 0; bottom: 0; background-color: #5FB98A; }
-.needle { position: absolute; top: 0; bottom: 0; width: 7px; margin-left: -3px; background-color: #FFF4CA; }
+.needle { position: absolute; top: 0; bottom: 0; width: 9px; margin-left: -4px; background-color: #FFF4CA; }
 .good { color: #2C7A52; }
 
 .caption { position: absolute; bottom: 60px; align-self: center; background-color: rgba(34,39,51,0.78); color: #FCF4E4; border-radius: 10px; padding: 14px 32px; font-size: 27px; max-width: 1250px; }

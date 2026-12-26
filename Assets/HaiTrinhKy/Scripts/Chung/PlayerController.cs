@@ -14,13 +14,15 @@ namespace HTK
         /// <summary>Độ cao mặt cát thấp nhất còn đi được (m so với mực nước)</summary>
         public float minGround = -.3f;
         [NonSerialized] public Heightmap ground;
+        /// <summary>Mặt sàn bắc trên nước (cầu tàu): trả về độ cao sàn, hay số rất nhỏ khi chỗ đó không có sàn</summary>
+        [NonSerialized] public Func<float, float, float> san;
         [NonSerialized] public bool locked;
         /// <summary>Gió đẩy người (m/s, trục Unity)</summary>
         [NonSerialized] public Vector3 day;
         CharacterController cc; Vector3 vel; Vector3? goal; float stop, stuck, goalUntil; Action arrive; readonly System.Collections.Generic.List<Vector3> path = new(); int replans; Vector3? face;
 
         /// <summary>Độ cao mặt đất; trong nhà không có bản đồ độ cao thì sàn ở 0</summary>
-        float Cao(float x, float z) => ground == null ? 0 : ground.Sample(x, z);
+        float Cao(float x, float z) => ground == null ? 0 : Mathf.Max(ground.Sample(x, z), san?.Invoke(x, z) ?? float.MinValue);
         void Awake() => cc = GetComponent<CharacterController>();
         public bool Walking => goal.HasValue;
         public void GoTo(Vector3 p, float stopAt, Action then = null) { goal = p; stop = stopAt; arrive = then; stuck = 0; replans = 0; goalUntil = Time.time + 40; Plan(); }

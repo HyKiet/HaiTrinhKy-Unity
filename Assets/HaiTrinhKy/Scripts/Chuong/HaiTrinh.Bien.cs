@@ -19,6 +19,8 @@ namespace HTK
         /// <summary>Qua rạn cuối cùng thì mây tan, nắng hửng lên hai hòn đảo của Bãi Cát Vàng</summary>
         static readonly (string sau, string vua, string can, string anh, string dinh, string nang, float manh, Vector3 huong, string mu) Hung = ("#0f4a7c", "#168ea2", "#66dccb", "#fff0d2", "#74bbe2", "#ffeabf", 1.12f, new(-46, 60, 52), "#c6e4e4");
         float hung;
+        /// <summary>Đêm giông của chặng cuối: mưa suốt từ lúc lái tới lúc dừng ở rạn thả dây dò, chỉ ngớt khi đã qua rạn</summary>
+        bool DangMua => lai.chang == 2 && hung < .5f;
         void TroiChang(int c, float k)
         {
             var a = Troi[c]; string M(string x, string y) => k <= 0 ? x : "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Web.Mau(x), Web.Mau(y), k)); sk.MauBien(M(a.sau, Hung.sau), M(a.vua, Hung.vua), M(a.can, Hung.can), M(a.anh, Hung.anh), M(a.dinh, Hung.dinh));
@@ -36,7 +38,13 @@ namespace HTK
                 float x = o["x"].F, d = o["d"].F, s = o["r"].F / 30, ry = o["ry"].F, cos = Mathf.Cos(ry * Mathf.Deg2Rad), sin = Mathf.Sin(ry * Mathf.Deg2Rad); var t = Vat(o["mau"].S, x, d, 0, s, ry); if (!o["xac"].B && t.Find("Model/Xac") is { } xac) xac.gameObject.SetActive(false);
                 var dat = t.Find("Model/Dat").GetComponent<MeshFilter>(); db.Dao(dat.sharedMesh, dat.transform.localToWorldMatrix); foreach (var v in o["vat"]) { float a = v["x"].F * s, b = v["d"].F * s, vx = x + a * cos + b * sin, vd = d - a * sin + b * cos; Vat(v["ten"].S, vx, vd, db.Cao(vx, -(dau + vd)) - .05f, v["s"].F, v["ry"].F + ry); }
             }
-            foreach (var o in ch.da) Da(o.x, o.d, o.r, true); foreach (var o in C["chang"][c]["dao"]) Dao(o);
+            // Hòn đảo của Chương 1B: đặt sao cho chỗ ghe đậu ở 1B trùng đúng chỗ ghe cập bến, nên vào 1B thấy lại y cây cầu gỗ và bãi cát ấy
+            void DaoBen(string ten, Vector3 ben)
+            {
+                var mau = sk.doDao.First(o => o.name == ten).transform; var cho = mau.Find("ChoGhe"); var q = Web.Q(0, Mathf.PI / 2 - ben.z, 0) * Quaternion.Inverse(cho.localRotation); var p = Web.T3(ben.x, 0, -(dau + ben.y)) - q * cho.localPosition;
+                var t = Object.Instantiate(mau, p, q, goc); var dat = t.Find("DiaHinh").GetComponentInChildren<MeshFilter>(); db.Dao(dat.sharedMesh, dat.transform.localToWorldMatrix); dat.sharedMesh = db.DatNoi(dat.sharedMesh, dat.transform.localToWorldMatrix);
+            }
+            foreach (var o in ch.da) Da(o.x, o.d, o.r, true); foreach (var o in C["chang"][c]["dao"]) Dao(o); if (ch.ben is { } ben && C["chang"][c]["daoBen"].Co) DaoBen(C["chang"][c]["daoBen"].S, ben);
             // Dải rạn chắn ngang, chừa ba luồng; mỗi luồng hai phao cờ
             for (float x = -108; x <= 108; x += 6.6f) { float gan = LaiGhe.XLuong.Min(l => Mathf.Abs(x - l)); if (gan > LaiGhe.NuaLuong + 3.2f) Da(x, LaiGhe.Ran + (R() - .5f) * 5, 4.4f + R() * 1.6f, true); }
             foreach (var x in LaiGhe.XLuong) foreach (int s in new[] { -1, 1 }) { var t = Object.Instantiate(sk.haiTrinh["Phao"], goc); t.gameObject.SetActive(true); t.SetPositionAndRotation(Web.T3(x + s * LaiGhe.NuaLuong, 0, -(dau + LaiGhe.Ran - 7)), Web.Q(0, s == 1 ? 0 : Mathf.PI, 0)); t.localScale = Vector3.one * 1.15f; noi.Add(t); }
@@ -49,9 +57,9 @@ namespace HTK
         DayBien dayBien; Vector4[] xo; readonly Vector4[] vetGui = new Vector4[32];
         void May(Camera c)
         {
-            var h = lai; float t = Time.time, dt = Mathf.Min(Time.deltaTime, .1f); float lac = h.pha == LaiGhe.Pha.Lui ? 7 * Mathf.Sin(13 * h.qua) * Mathf.Exp(-1.6f * h.qua) : 0; var mui = new Vector2(Mathf.Sin(h.huong), Mathf.Cos(h.huong)); var p = Web.T3(h.x, 0, -h.d); float cap = h.pha is LaiGhe.Pha.Cap or LaiGhe.Pha.Cho && h.capBen > 0 ? LuotMay.Em((h.capBen - .72f) / .28f) : 0, dayCho = Mathf.Lerp(.1f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.4f, -7, dayBien.Cao(h.x, -h.d)))); var (cao, phap) = SongBien.Thuyen(p, Web.T3(mui.x, 0, -mui.y), t, dayCho, xo); p.y = cao - .15f + .5f * cap;
-            nghieng = Mathf.Lerp(nghieng, Mathf.Clamp(Mathf.DeltaAngle(huongCu * Mathf.Rad2Deg, h.huong * Mathf.Rad2Deg) / Mathf.Max(dt, .001f) * .16f, -10, 10), 1 - Mathf.Exp(-4 * dt)); huongCu = h.huong; sk.ghe.SetPositionAndRotation(p, Quaternion.FromToRotation(Vector3.up, phap) * Web.Q(0, Mathf.PI / 2 - h.huong, 0) * Quaternion.Euler(1.2f * Mathf.Sin(t * 1.1f) + nghieng + lac, 0, -2.4f * cap));
-            if (h.chang == 2 && h.QuaRan && hung < 1) { float cu = hung; hung = Mathf.Min(1, hung + dt / 3.5f); TroiChang(2, Mathf.SmoothStep(0, 1, hung)); sk.DatMua(hung < .5f, Mathf.Pow(2, hung - cu)); }
+            var h = lai; float t = Time.time, dt = Mathf.Min(Time.deltaTime, .1f); float lac = h.pha == LaiGhe.Pha.Lui ? 7 * Mathf.Sin(13 * h.qua) * Mathf.Exp(-1.6f * h.qua) : 0; var mui = new Vector2(Mathf.Sin(h.huong), Mathf.Cos(h.huong)); var p = Web.T3(h.x, 0, -h.d); float dayCho = Mathf.Lerp(.1f, 1, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-.4f, -7, dayBien.Cao(h.x, -h.d)))); var (cao, phap) = SongBien.Thuyen(p, Web.T3(mui.x, 0, -mui.y), t, dayCho, xo); p.y = cao - .15f;
+            nghieng = Mathf.Lerp(nghieng, Mathf.Clamp(Mathf.DeltaAngle(huongCu * Mathf.Rad2Deg, h.huong * Mathf.Rad2Deg) / Mathf.Max(dt, .001f) * .16f, -10, 10), 1 - Mathf.Exp(-4 * dt)); huongCu = h.huong; sk.ghe.SetPositionAndRotation(p, Quaternion.FromToRotation(Vector3.up, phap) * Web.Q(0, Mathf.PI / 2 - h.huong, 0) * Quaternion.Euler(1.2f * Mathf.Sin(t * 1.1f) + nghieng + lac, 0, 0));
+            if (h.chang == 2 && h.QuaRan && hung < 1) { float cu = hung; hung = Mathf.Min(1, hung + dt / 3.5f); TroiChang(2, Mathf.SmoothStep(0, 1, hung)); sk.DatMua(DangMua, Mathf.Pow(2, hung - cu)); }
             day.gameObject.SetActive(h.doLuc > .3f && !doNgang); day.SetPositionAndRotation(p + Vector3.up * 1.2f, Quaternion.Euler(0, 20, -14)); day.localScale = new(.2f + .8f * Mathf.Clamp01((2.4f - h.doLuc) * 1.4f), 1, 1);
             CanhDong(dt, h.toc > 2 && !chuyen);
 

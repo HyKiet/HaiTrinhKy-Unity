@@ -1,12 +1,17 @@
 {
   "_ghiChu": "Lối chơi mới cho bản Unity (mục 17 của GDD). File này GỘP ĐÈ lên noi-dung.json: danh sách có id thì ghép theo id. Dữ kiện lấy từ thẻ 1-4, FORUM_ROUNDS và ch1Voyage đã có. TODO(su): cả bốn thẻ đang ở trạng thái draft; ba bộ lập luận, luận điệu 2-3 của phản đòn và mọi câu trả lời dưới đây do nhóm soạn từ các thẻ đó, chờ duyệt.",
   "dangTai": "Đang ra đảo Hoàng Sa…",
+  "banThu": { "tua": "Bản chơi thử dừng ở đây", "loi": "Cảm ơn bạn đã chơi tới hết chương 2. Chương 3 và chương 4 đang được hoàn thiện.", "nut": "Về màn hình đầu" },
   "phim": {
     "nhanh": "Bấm để xem nhanh",
     "matDien": [
       { "speaker": "narrator", "text": "Đã khuya, Phòng Lưu trữ vẫn còn sáng đèn. Ngoài cửa sổ, trời đang chuyển bão." },
       { "speaker": "intern", "expr": "calm", "text": "Quét nốt chồng này là mình được về rồi." },
       { "speaker": "intern", "expr": "surprised", "text": "Ơ, quyển nào mà cũ thế này? Sổ Hải Trình…" }
+    ],
+    "baDom": [
+      { "speaker": "intern", "expr": "surprised", "text": "Ơ kìa, quyển Sổ… tự sáng lên?" },
+      { "speaker": "intern", "expr": "calm", "text": "Ba đốm sáng chui cả vào tủ kính rồi. Để mình rọi đèn vào từng tủ xem sao." }
     ]
   },
   "saBanBuoc": ["Xoay sa bàn", "Phóng to, thu nhỏ", "Tìm Hoàng Sa", "Tìm Trường Sa"],
@@ -63,6 +68,7 @@
       },
       {
         "id": "ch2",
+        "diary": { "text": "Sóng đã trùm qua cầu tàu. Ngoài khơi còn ba con tàu chờ tin. Tôi giữ điện đài, cậu ra vườn đo gió. Nhớ ghi từng lần đo vào sổ trực." },
         "activities": [
           {
             "id": "ch2.station", "minutes": 2, "does": "Chạy trên đồng cỏ nhặt năm tờ giấy bị gió thổi bay, rồi mang tới từng bãi cọc và chọn đúng tờ để dựng trạm (1884, 1925, 1933, 1938).", "feedback": "Mỗi tờ giấy đúng, một công trình mọc lên trên đảo.",
@@ -79,23 +85,37 @@
       }
     ]
   },
-  "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện", "ch2.station": "Theo kỹ thuật viên lên đảo", "ch2.storm": "Báo tin bão cho 3 con tàu", "ch2.archiveBox": "Chọn những thứ đáng giữ cho hộp hồ sơ", "ch4.greenIsland": "Làm từng việc ở chỗ có viền sáng trên đảo, rồi tới bàn số hóa" } },
+  "quests": { "ACTIVITY_QUEST": { "intro.flashlight": "Rọi đèn pin vào ba tủ kính có đốm sáng, giữ yên một nhịp để đọc", "ch1.thachThuc": "Đến bàn, mở Sổ Hải Trình", "ch1.lapLuan": "Đến bàn, ghép chứng cứ", "ch1.phanDon": "Ra trước bàn, trả lời Đại diện phản biện", "ch2.station": "Theo kỹ thuật viên lên đảo", "ch2.storm": "Báo tin bão cho 3 con tàu", "ch2.archiveBox": "Chọn những thứ đáng giữ cho hộp hồ sơ", "ch4.greenIsland": "Làm từng việc ở chỗ có viền sáng trên đảo, rồi tới bàn số hóa" } },
   "ch4": { "GREEN_HINTS": { "dao": ["Vật nào có viền sáng là chỗ cần làm. Danh sách việc ở góc phải.", "Bấm vào bóng sáng hoặc nhãn: vườn rau, hai tuabin gió, ba cây bàng vuông, và chỗ nhìn ra nhà giàn DK1."] } },
   "narration": {
+    "SCENE_ENTRY": {
+      "ch2": [{"speaker":"intern","expr":"worried","text":"Thế kỷ XX… 48860! Con số trên tấm biển trong tủ kính. Sao trong sổ lại có tiếng gọi từ ngoài khơi thế này?"},{"speaker":"narrator","text":"Đảo Hoàng Sa, những năm 1930. Lùi vài trang, ta trở lại buổi sáng trước khi nhà trạm được dựng lên."}]
+    },
     "AFTER_OPENING": {
-      "ch2.station": [{ "speaker": "kyThuatVien", "expr": "calm", "text": "Trên đảo này, chẳng có gì mọc lên nếu thiếu giấy tờ. Tôi hỏi tới đâu, cậu tìm giấy tới đó nhé." }],
-      "ch2.storm": [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Đêm nay tàu ngoài kia chỉ trông vào trạm mình thôi. Mình đo gió, đoán bão, rồi báo cho họ." }],
-      "ch2.archiveBox": [{ "speaker": "kyThuatVien", "expr": "calm", "text": "Chiến tranh tới nơi rồi, mang được bao nhiêu thì mang. Cậu nghĩ xem, thứ gì mất rồi là không ai làm lại được?" }],
+      "ch2.station": [{"speaker":"intern","expr":"calm","text":"Lạ thật, trong sổ đã có cả một ca trực đêm. Mà ở đây… đến mái nhà cũng chưa có."},{"speaker":"kyThuatVien","expr":"calm","text":"Cậu mới ra đảo đấy à? Lại đây phụ tôi một tay. Mình phải xem hồ sơ trước khi dựng trạm."}],
+      "ch2.storm": [{"speaker":"intern","expr":"worried","text":"Ba con tàu chờ tin… Đúng cái đêm trong nhật ký rồi!"}],
+      "ch2.archiveBox": [{"speaker":"narrator","text":"Năm 1939. Tin chiến tranh truyền đến đảo. Trước khi rời trạm, hai anh em phải thu xếp hồ sơ."},{"speaker":"intern","expr":"worried","text":"Cuốn sổ đêm bão vẫn ở trên bàn. Mình mang theo được hết chứ anh?"},{"speaker":"kyThuatVien","expr":"worried","text":"Hộp chống nước chỉ có sáu ô thôi. Cậu chọn đi, thứ gì mất rồi mình không thể làm lại được?"}],
       "ch1.reef": [{ "speaker": "caiThuyen", "expr": "calm", "text": "Rạn nằm chìm dưới nước, mắt thường khó thấy. Cứ thả chì mà dò, chạm chỗ cạn là chạm rạn." }],
       "ch3.conveyor": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Chữ nhỏ mới là chữ đáng đọc. Đối chiếu với bảng luật bên trái, đúng thì duyệt, sai thì loại." }],
       "ch3.stele1956": [{ "speaker": "chuyenVien", "expr": "calm", "text": "Bia phải đứng trên nền chắc, dấu phải đóng đúng chỗ. Làm chậm mà vững, cái này để lại cho mấy đời sau." }],
       "ch4.legalChart": [{ "speaker": "khaoSatVien", "expr": "calm", "text": "Luật biển chia vùng từ bờ ra khơi. Mình đi lần lượt từng vùng, vùng nào rộng bao nhiêu là có con số cả." }],
       "ch4.greenIsland": [{ "speaker": "khaoSatVien", "expr": "calm", "text": "Vườn rau, tuabin gió, hàng bàng vuông, rồi nhà giàn DK1 đằng xa. Xong việc trên đảo thì mình quét vỏ tàu bằng máy." }]
     },
-    "CAPTION_ONLY": ["ch1.thachThuc", "ch1.lapLuan", "ch1.phanDon"],
+    "CAPTION_ONLY": ["ch1.thachThuc", "ch1.lapLuan", "ch1.phanDon", "ch2.station", "ch2.storm", "ch2.archiveBox"],
     "BEATS": {
-      "stationDone": [{ "speaker": "kyThuatVien", "expr": "proud", "text": "Hải đăng, nhà trạm, vườn khí tượng đều đứng vững rồi. Giấy tờ đi trước, gạch đá theo sau. Giờ thì nghe trời đã." }],
-      "stormDone": [{ "speaker": "kyThuatVien", "expr": "proud", "text": "Gió đổi từ Bắc sang Đông Bắc, rồi sang Đông. Vậy là bão lướt qua phía nam đảo rồi. Cậu đọc được trời rồi đấy!" }, { "speaker": "intern", "expr": "proud", "text": "Ba con tàu đều vào chỗ trú rồi. Để em ghi vào sổ trực, sau này còn có cái mà kể." }],
+      "stationDone": [{"speaker":"intern","expr":"calm","text":"Từ cầu tàu nhìn lên đã thấy đèn rồi! Còn số 48860 trên nhà trạm là gì vậy anh?"},{"speaker":"kyThuatVien","expr":"calm","text":"Số hiệu trạm mình. Khi điện đài phát đi con số ấy, người ta biết bản tin đến từ đảo Hoàng Sa."}],
+      "stormDone": [{"speaker":"kyThuatVien","expr":"proud","text":"Gió từ Bắc chuyển sang Đông Bắc, rồi Đông. Bão đã lướt qua phía nam đảo. Cả ba tàu đều vào chỗ trú rồi!"},{"speaker":"intern","expr":"proud","text":"Em ghi đủ ba lần đo rồi. Anh nhìn này, trang bên cạnh đúng là lời anh dặn em lúc đầu ca!"}],
+      "dongHop": [{"speaker":"narrator","text":"Từ năm 1939 đến năm 1945, chiến tranh lan rộng. Chiếc hộp rời trạm cùng những người trực đảo."}],
+      "suaXong": [{"speaker":"kyThuatVien","expr":"proud","text":"Nghe thấy không? Điện đài vừa nhận được tín hiệu trả lời. Ngoài khơi lại nghe được trạm 48860 rồi!"}],
+      "moHoSo": [{"speaker":"narrator","text":"Tháng 9 năm 1951. Trước thềm Hội nghị San Francisco, bốn tin đồn về Hoàng Sa và Trường Sa lan ra. Chiếc hộp năm ấy được mở lại."}],
+      "conSo": [{"speaker":"intern","expr":"calm","text":"Đây rồi, trang sổ em ghi đêm bão. Còn ai bảo trạm bỏ hoang, em sẽ cho họ đọc từng lần đo."}],
+      "thieuSo": [{"speaker":"intern","expr":"worried","text":"Em nhớ mình đã ghi cả ba bản tin. Nhưng cuốn sổ trực… em để lại trên đảo rồi."}],
+      "duGiay": [{"speaker":"kyThuatVien","expr":"calm","text":"Cậu còn nhớ từng cất những gì chứ? Thử xem giấy nào trong hộp trả lời được mỗi lời đồn."}],
+      "thieuGiay": [{"speaker":"kyThuatVien","expr":"calm","text":"Mình xem từng lời đồn nhé. Chỗ nào thiếu giấy tờ, cứ nói thật là mình chưa đủ căn cứ."}],
+      "rumorsDone": [{"speaker":"intern","expr":"calm","text":"Hồi nhặt mấy tờ giấy trên bãi cỏ, em có ngờ sau này lại cần chúng đến thế đâu."}],
+      "rumorsMissing": [{"speaker":"intern","expr":"worried","text":"Có chuyện em nhớ rõ, vậy mà mở hộp ra lại chẳng có tờ nào để chứng minh."}],
+      "handoverDone": [{"speaker":"kyThuatVien","expr":"calm","text":"Cậu xem lại phiếu bàn giao giúp tôi. Còn thiếu nơi nhận chiếc hộp đấy."},{"speaker":"intern","expr":"calm","text":"Nơi nhận… Văn khố. Để em ghi vào đây."}],
+      "vePhong48860": [{"speaker":"intern","expr":"calm","text":"Lại là tấm biển 48860… Nếu ông ấy hỏi thế kỷ XX còn gì, mình sẽ kể về đêm ba con tàu chờ tin. Giờ tìm chiếc hộp thôi!"}],
       "thachThucVao": [
         { "speaker": "intern", "expr": "calm", "text": "Có điện lại rồi. Ơ, cuốn sổ trên bàn đang sáng lên kìa." }
       ],
@@ -155,14 +175,14 @@
         "dao": [
           { "mau": "DaoNho", "x": -80, "d": 30, "r": 19, "ry": -70, "vat": [] }, { "mau": "DaoLon", "x": 82, "d": 110, "r": 21, "ry": 60, "vat": [] }, { "mau": "ConCat", "x": 34, "d": 216, "r": 25, "ry": 12, "vat": [{ "ten": "ChumNuoc", "x": 9, "d": 13, "s": 1.6, "ry": 0 }, { "ten": "ChumNuoc", "x": 10.4, "d": 12.4, "s": 1.3, "ry": 80 }] }
         ] },
-      { "da": [[-34, 38, 6], [42, 48, 6], [-22, 78, 6], [-44, 100, 6], [47, 76, 5], [-8, 106, 5]], "xoay": [[-5, 46, 15], [27, 92, 12]], "gio": [[2, 78, 6, 14]], "giat": 2.2, "ben": [-42, 202.5, 40], "duong": [[18, 38], [18, 56], [2, 80], [7, 98], [18, 114]],
+      { "da": [[-34, 38, 6], [42, 48, 6], [-22, 78, 6], [-44, 100, 6], [47, 76, 5], [-8, 106, 5]], "xoay": [[-5, 46, 15], [27, 92, 12]], "gio": [[2, 78, 6, 14]], "giat": 2.2, "ben": [50, 198, 90], "daoBen": "DaoHoangSa", "duong": [[18, 38], [18, 56], [2, 80], [7, 98], [18, 114]],
         "dao": [
-          { "mau": "DaoNho", "x": -82, "d": 62, "r": 19, "ry": -60, "vat": [] }, { "mau": "ConCat", "x": 78, "d": 20, "r": 17, "ry": 70, "vat": [] }, { "mau": "DaoLon", "x": -35, "d": 240, "r": 33, "ry": -18, "vat": [] }, { "mau": "ConCat", "x": 46, "d": 246, "r": 31, "ry": 14, "xac": true, "vat": [] }
+          { "mau": "DaoNho", "x": -82, "d": 62, "r": 19, "ry": -60, "vat": [] }, { "mau": "ConCat", "x": 78, "d": 20, "r": 17, "ry": 70, "vat": [] }, { "mau": "ConCat", "x": -62, "d": 232, "r": 31, "ry": 14, "xac": true, "vat": [] }
         ] }
     ]
   },
   "tram": {
-    "troi": { "tan": "Trang sổ lật ngược, về những ngày trước đêm bão ấy.", "keo": "Trời trở gió. Mây dông kéo về phía đảo." },
+    "troi": { "tan": "Mực nhòe đi. Những dòng trước ca trực hiện dần lên.", "keo": "Đêm trực ở trạm 48860. Từ ngoài khơi, ba con tàu gọi về." },
     "_ghiChu": "Chương 2. dung: 2A nhặt giấy tờ rồi dựng trạm; bao: 2B ba đợt gió; hop, sua: 2C. Các số cho, bai, quay, may là chỗ đứng và chỗ đặt máy quay, tọa độ web (x sang đông, z xuống nam), xem trong Chuong2*.cs. TODO(su): việc gắn từng tờ giấy với từng công trình là cách chơi, không phải quan hệ lịch sử; chi tiết ba đợt gió là hư cấu. Dữ kiện lấy từ thẻ 5 đến 9.",
     "dung": {
       "nhat": "Nhặt giấy tờ bị gió thổi bay: {0}/5", "gap": "Tới gặp kỹ thuật viên ở bãi cọc", "dungTram": "Mang giấy tờ tới các bãi cọc: {0}/4", "toGiay": "Giấy tờ", "tiep": "Tiếp tục", "ban": "Kỹ thuật viên",
@@ -174,7 +194,7 @@
         { "speaker": "intern", "expr": "calm", "text": "Dạ, anh lên trước đi, để em nhặt cho!" }
       ],
       "nhatDu": [
-        { "speaker": "kyThuatVien", "expr": "proud", "text": "Đủ cả năm tờ, may quá! Cọc tôi cắm sẵn rồi. Cậu mang giấy tới từng bãi, tờ nào hợp thì mình dựng luôn." }
+        { "speaker": "kyThuatVien", "expr": "proud", "text": "Đủ năm tờ rồi! Tôi đã đánh dấu từng bãi bằng cọc. Mình xem hồ sơ ở ba bãi trước, rồi mới dựng nhà trạm." }
       ],
       "buoc": [
         {
@@ -209,7 +229,7 @@
     "bao": {
       "giay": 80, "viecDo": "Ra vườn khí tượng xem máy đo gió", "viecTam": "Quay lưng về phía gió", "mayDo": "Máy đo gió",
       "goiDo": ["Kim đồng hồ dừng gần số nào thì gió đang ở cấp đó.", "Đầu nhọn của mũi tên chỉ về nơi gió thổi tới."], "goiTam": ["Nhìn các vệt gió và ngọn cỏ xem gió đang thổi về đâu.", "Quay lưng về phía gió, tay trái chỉ về tâm bão. Gió Bắc thì bão ở phía Đông."],
-      "goiLam": ["Đọc dòng chữ trên bảng rồi canh đúng lúc. Trượt thì làm lại, không sao cả."], "cacBuoc": ["Đo gió", "Tìm tâm bão", "Phát tin"], "kim": ["●  Đang phát điện", "Yếu điện: quay thêm", "Quá tay: thả bớt ra"],
+      "goiLam": ["Đọc dòng chữ trên bảng rồi canh đúng lúc. Trượt thì làm lại, không sao cả."], "cacBuoc": ["Đo gió", "Tìm tâm bão", "Phát tin"], "kim": ["Đang phát điện", "Yếu điện: quay thêm", "Quá tay: thả bớt ra"],
       "hoiCap": "Kim chỉ cấp mấy?", "hoiHuong": "Mũi tên gió chỉ về hướng nào?", "hoiTam": "Tâm bão đang ở phía nào?",
       "luat": "Quay lưng về phía gió, tay trái dang ra chỉ về tâm bão.",
       "phat": "Quay máy cho kim nằm trong vùng xanh. Đủ điện thì mã tự đi.", "quay": "Giữ để quay máy", "tuQuay": "Máy tự quay (Thư thả)", "xoay": "Gió đang thổi vào mặt. Xoay người cho gió đẩy sau lưng.", "duLung": "Gió ở sau lưng rồi. Tay trái đang chỉ về phía tâm bão.", "xoayTrai": "◄ Xoay trái", "xoayPhai": "Xoay phải ►", "tau": "Còn {0} giây",
@@ -228,14 +248,14 @@
         { "kieu": "day", "ten": "Dây néo ăng-ten", "viec": "Ra sau nhà giữ dây néo cột ăng-ten", "cho": [-16.9, -10.2, 100], "may": [-21.8, 4.3, -5.6, -14.4, 3.9, -9.6], "dan": "Gió giật tới thì giữ thật chặt. Qua ba đợt là trạm phát tin xong.", "nut": "Giữ dây", "toi": "Gió giật! Giữ chặt!", "nghi": "Lấy hơi, sắp có đợt nữa…" }
       ],
       "suCo": [
-        [],
-        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Sét đánh, mất điện rồi! Máy phát ở gian bên trái, cậu quay giúp tôi một tay!" }],
+        [{"speaker":"kyThuatVien","expr":"worried","text":"Tâm bão ở phía Đông. Cậu vào nhà gõ mã báo ngay cho ghe chài ngoài rạn!"}],
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Sét đánh mất điện rồi! Cậu quay máy phát ở gian trái, có điện là tôi báo ngay cho tàu cá." }],
         [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Dây néo sắp bung! Cột mà đổ là hết gọi được ai. Cậu ra giữ dây, để tôi phát tin!" }]
       ],
       "noi": [
-        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Gió nổi rồi. Cậu ra vườn xem máy đo đi, cấp mấy, thổi từ hướng nào." }],
-        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Gió đổi hướng rồi đấy. Vậy là tâm bão cũng đang dời chỗ. Đo lại lần nữa nhé." }],
-        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Mạnh nhất là lúc này đây. Còn một con tàu nữa thôi, cố lên!" }]
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Tôi giữ điện đài. Cậu ra vườn đọc cấp gió và hướng gió giúp tôi. Ghe chài ngoài rạn đang chờ!" }],
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Ghe chài vào trú rồi. Tàu cá phía bắc vừa gọi, mà gió lại đổi hướng. Mình phải đo lại!" }],
+        [{ "speaker": "kyThuatVien", "expr": "worried", "text": "Tàu cá nhận được tin rồi! Còn tàu buôn đi Đà Nẵng. Ra vườn đo lần cuối, cẩn thận đấy!" }]
       ]
     },
     "hop": {
@@ -248,8 +268,9 @@
       }
     },
     "sua": {
-      "buoc": "Sửa bốn chỗ hỏng để trạm hoạt động lại", "buocTin": "Dùng giấy tờ trong hộp trả lời bốn tin đồn", "nhan": "Sửa {0}", "xong": "Trạm phát lại bản tin đầu tiên sau chiến tranh.",
-      "mo": [{ "speaker": "narrator", "text": "Năm 1946. Chiến tranh đi qua, trạm chỉ còn lại máy móc gỉ sét và một cột ăng-ten đổ nghiêng." }, { "speaker": "kyThuatVien", "expr": "calm", "text": "Nhà còn đứng được là quý rồi. Có bốn chỗ hỏng, mình sửa từng chỗ một." }],
+      "phien": "San Francisco, tháng 9 năm 1951",
+      "buoc": "Sửa bốn chỗ hỏng để trạm hoạt động lại", "buocTin": "Dùng giấy tờ trong hộp trả lời bốn tin đồn", "nhan": "Sửa {0}", "xong": "1946–1947 · Trạm phát tin trở lại",
+      "mo": [{ "speaker": "narrator", "text": "Năm 1946, hai người trực trạm trở lại đảo. Trên nền trời, cột ăng-ten từng trụ qua đêm bão giờ nghiêng hẳn một bên." }, { "speaker": "kyThuatVien", "expr": "calm", "text": "Cậu còn nhớ lần giữ dây cho tôi phát tin không? Giờ muốn gọi được tàu, phải sửa cả bốn chỗ này." }],
       "cho": [
         { "id": "ang-ten", "ten": "cột ăng-ten", "vat": "CotSong", "cho": [-13.6, 2.1, -10.4], "cao": 3, "r": 2.2, "nhin": [-10, 7, -12, 32], "dung_": [-13.6, -10.4, 50], "may": [-21, 5.5, -3.5, -11.5, 8.5, -13], "noi": "Cột ăng-ten đứng thẳng lại rồi. Có nó thì tàu ngoài khơi mới nghe được trạm." },
         { "id": "day-dien", "ten": "dây điện", "vat": "DayDien", "cho": [-11.2, 2.3, -6.3], "cao": 4.6, "r": 1.4, "nhin": [-9, 4.5, -7, 22], "noi": "Dây nối xong, điện từ nhà máy ra tới vườn khí tượng." },

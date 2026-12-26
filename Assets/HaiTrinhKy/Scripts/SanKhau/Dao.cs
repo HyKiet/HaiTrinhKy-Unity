@@ -16,17 +16,18 @@ namespace HTK
             return cau = (v.ToArray(), t.ToArray());
         }
         /// <summary>Cụm đá trong bán kính r: vài tảng to, đá con ở mép; san hô đỏ hồng lẫn vào khi sanHo. Mỗi tảng là phần chung của nhiều mặt phẳng, cạnh bo tròn (cùng cách dựng với Tools/dung-co-da.py)</summary>
+        static readonly float Nen = Mathf.Pow(.7f, 15);
         public static Mesh Da(float r, int hat, bool sanHo)
         {
             var rng = new System.Random(hat); float R() => (float)rng.NextDouble(); Vector3 Huong() { Vector3 h; do h = new Vector3(R() - .5f, R() - .5f, R() - .5f); while (h.sqrMagnitude < .02f || h.sqrMagnitude > .25f); return h.normalized; }
             var v = new List<Vector3>(); var n0 = new List<Vector3>(); var c = new List<Color>(); var t = new List<int>(); int n = 4 + (int)(r * .9f); string[] mau = { "#a5876c", "#94796a", "#b39476", "#a98f7c", "#8d7b74" }, hong = { "#e0705a", "#ee9474", "#d4628a" }; var (cv, ct) = Cau(); var truc = new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
             for (int k = 0; k < n; k++)
             {
-                bool to = k < 3; float xa = to ? r * .38f * R() : r * (.45f + .5f * R()), g = k * 2.4f + R(), b = to ? r * (.36f + .2f * R()) : r * (.14f + .16f * R()); var tam = new Vector3(Mathf.Cos(g) * xa, b * (.12f + .2f * R()), Mathf.Sin(g) * xa); var m = Web.Mau(sanHo && !to && R() < .55f ? hong[rng.Next(3)] : mau[rng.Next(5)]); const int S = 15;
+                bool to = k < 3; float xa = to ? r * .38f * R() : r * (.45f + .5f * R()), g = k * 2.4f + R(), b = to ? r * (.36f + .2f * R()) : r * (.14f + .16f * R()); var tam = new Vector3(Mathf.Cos(g) * xa, b * (.12f + .2f * R()), Mathf.Sin(g) * xa); var m = Web.Mau(sanHo && !to && R() < .55f ? hong[rng.Next(3)] : mau[rng.Next(5)]); const int S = 15; // lũy thừa 14 tính bằng phép nhân: một chặng biển có ba chục cụm đá, dùng Pow thì khựng thấy rõ
                 var co = new Vector3(b * (.95f + .25f * R()), b * (.8f + .5f * R()), b * (.95f + .25f * R())); var mp = new Vector3[11]; for (int i = 0; i < 11; i++) mp[i] = i < 6 ? (truc[i] + Huong() * .35f).normalized / (.78f + .2f * R()) : Huong() / (.84f + .2f * R()); int dau = v.Count;
                 foreach (var h in cv)
                 {
-                    float tong = Mathf.Pow(.7f, S), lon = tong; var ph = h * tong; foreach (var q in mp) { float x = Vector3.Dot(h, q); if (x <= 0) continue; float y = Mathf.Pow(x, S - 1); ph += q * y; tong += y * x; lon = Mathf.Max(lon, y * x); }
+                    float tong = Nen, lon = tong; var ph = h * tong; foreach (var q in mp) { float x = Vector3.Dot(h, q); if (x <= 0) continue; float x2 = x * x, x4 = x2 * x2, y = x4 * x4 * x4 * x2; ph += q * y; tong += y * x; lon = Mathf.Max(lon, y * x); }
                     var p = h * Mathf.Pow(tong, -1f / S); var nn = new Vector3(ph.x / co.x, ph.y / co.y, ph.z / co.z).normalized; float s = Mathf.Clamp01(.5f + .42f * nn.y + .16f * p.y) * .62f + .66f + .2f * (1 - lon / tong); v.Add(tam + Vector3.Scale(p, co)); n0.Add(nn); c.Add(new(Mathf.Min(1, m.r * s), Mathf.Min(1, m.g * s), Mathf.Min(1, m.b * s), 1));
                 }
                 foreach (var i in ct) t.Add(dau + i);

@@ -22,14 +22,15 @@ namespace HTK
         public GameAudio sound;
         public NpcPose caiThuyen;
         public Transform captain, water, dongCoc;
-        public GameObject mieu, binhPhong, bia, stakePrefab, treePrefab, shipPrefab;
+        public GameObject mieu, binhPhong, bia, stakePrefab, treePrefab, shipPrefab; /// <summary>Vân gỗ cọc lúc chưa khắc chữ</summary>
+        public Texture2D gocCocTrong;
         public BoatBob[] boats;
         public ParticleSystem sand;
         public Light sun;
         public Renderer sky;
         /// <summary>Hai đầu cầu ván: trên cát, và trên mạn ghe</summary>
         public Vector3 dock, deck;
-        [Range(.1f, 1)] public float hammerZone = .26f;
+        [Range(.1f, 1)] public float hammerZone = .44f;
 
         const float TideRise = .9f, StakeRaise = .3f, Reach = 2.1f;
         static readonly Vector2[] TreeOffsets = { new(7.4f, -1.6f), new(5.2f, -7.8f), new(-2.6f, -8.9f), new(-7.6f, -4.6f), new(8.6f, 4.2f), new(-8.4f, 3.6f) };
@@ -66,7 +67,7 @@ namespace HTK
             player.ground = Content.height;
             var m = mieu.transform.position;
             trees = TreeOffsets.Select(o => Content.height.OnGround(m.x + o.x, m.z + o.y)).Where(p => p.y > -.15f).Take(Content.trees).ToArray();
-            foreach (var g in new[] { mieu, binhPhong, bia }) g.SetActive(false); doiTruong.dat = Content.height; trai = captain.position;
+            foreach (var g in new[] { mieu, binhPhong, bia }) g.SetActive(false); doiTruong.dat = Content.height; KeCoc();
         }
         IEnumerator Start()
         {
@@ -97,7 +98,7 @@ namespace HTK
                 if (!m) want.Add(("mieu", s.Placed.Contains("mieu") ? "Ghi chép về miếu" : "Đặt miếu", mieu.transform.position, 5.2f, s.Placed.Contains("mieu") ? 7 : 2.4f, true));
                 if (!b) want.Add(("bia", s.Placed.Contains("bia") ? "Ghi chép về bia đá" : "Dựng bia đá", bia.transform.position, 1.3f, 3, m));
                 if (!t) { bool first = true; for (int i = 0; i < trees.Length; i++) if (!s.Trees.Contains(i + 1)) { want.Add(("cay:" + (i + 1), "Trồng cây", trees[i], .5f, 1.6f, m && b && first)); first = false; } }
-                if (!s.Inscribed) want.Add(("trai", "Khắc chữ lên cọc", trai, 1.2f, 2.5f, m && b && t));
+                if (!s.Inscribed) want.Add(("trai", "Khắc chữ lên cọc", trai, 1.4f, 1.9f, m && b && t));
                 else { bool first = true; foreach (var x in slots) if (!s.Planted.Contains(x.order) && s.HammerSlot != x.order) { want.Add(("coc:" + x.order, "Cọc " + x.order, Ground(x), .35f, 1.7f, m && b && t && first)); first = false; } }
                 if (s.CoreDone) want.Add(("ghebau", "Lên ghe bầu, trở về", dock, 1, 2.2f, s.AllDone));
             }
@@ -168,7 +169,7 @@ namespace HTK
             if (on && free)
             {
                 tideLeft -= Time.deltaTime;
-                if (tideLeft <= 0) { tideLeft = Content.tideSeconds; sound.Sfx("wave"); var fall = State.TideRose(); foreach (int n in fall) if (standing.Remove(n, out var st)) StartCoroutine(Topple(st)); ui.Toast(fall.Count > 0 ? string.Format(Content.tideTopple, fall.Count) : Content.tideWarning); }
+                if (tideLeft <= 0) { tideLeft = Content.tideSeconds; sound.Sfx("wave"); var fall = State.TideRose(); foreach (int n in fall) if (standing.Remove(n, out var st)) StartCoroutine(Topple(st, n)); ui.Toast(fall.Count > 0 ? string.Format(Content.tideTopple, fall.Count) : Content.tideWarning); }
             }
             ui.Tide(tideLeft, on && free);
             waterY = Mathf.Lerp(waterY, on ? (1 - tideLeft / Content.tideSeconds) * TideRise : 0, 1 - Mathf.Exp(-.8f * Time.deltaTime));
@@ -183,7 +184,7 @@ namespace HTK
             var s = spots.Find(x => x.id == id); if (s != null) player.Face(s.foot);
             if (id == "captain") Say(() => { doiTruong.DiCung(); State.ReceiveOrder(); sound.Sfx("stamp"); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf("trai").title); }, "order1", "order2", "order3", "nhat_cung"); // nghe lệnh xong thì ông đi cùng
             else if (id == "mieu" || id == "bia") { if (State.Placed.Contains(id)) OpenNote(id); else StartCoroutine(Build(id)); }
-            else if (id == "trai") ui.Inscription(Content, State, sound.Sfx, () => { State.FinishInscription(); ui.Toast("Đã khắc xong. Mang cọc ra bờ đông."); });
+            else if (id == "trai") ui.Inscription(Content, State, sound.Sfx, xong => StartCoroutine(KhacCoc(xong)), () => StartCoroutine(MangCoc()));
             else if (id.StartsWith("cay:")) StartCoroutine(Dig(int.Parse(id[4..])));
             else if (id.StartsWith("coc:")) StartHammer(int.Parse(id[4..]));
             else if (id == "ghebau") { var r = State.TryLeave(); if (r == IslandState.Leave.Aground) StartCoroutine(RunAground()); else if (r == IslandState.Leave.Safe) StartCoroutine(Leave()); }
@@ -213,14 +214,14 @@ namespace HTK
         void StartHammer(int n)
         {
             if (!State.StartHammer(n)) return;
-            var x = slots.First(q => q.order == n); driving = Instantiate(stakePrefab, Ground(x) + Vector3.up * StakeRaise, HuongCoc(n), transform).transform; var da = driving.Find("Model/DaKe"); if (da) da.gameObject.SetActive(false);
+            driving = LayCoc(n);
             striking = holdButton = giuXong = false; waveStep = State.WaveComing ? 1 : 0; StartCoroutine(VaoCoc(n));
         }
-        void EndHammer() { ui.ClearModal(); player.rig.Hold(PlayerRig.Tool.None); cam.Shot(null); driving = null; giuXong = false; }
+        void EndHammer(bool nghi = true) { ui.ClearModal(); if (nghi) { player.rig.Hold(PlayerRig.Tool.None); cam.Shot(null); } driving = null; giuXong = false; }
         void TickHammer()
         {
             if (State.HammerSlot == 0 || !driving || !giuXong) return;
-            Wave(); if (!Holding) needlePhase += Time.deltaTime * (2.2f + State.HammerDepth * 1.2f); needle = (Mathf.Sin(needlePhase) + 1) / 2;
+            Wave(); if (!Holding) needlePhase += Time.deltaTime * (.95f + State.HammerDepth * .3f); needle = Mathf.PingPong(needlePhase, 1);
             ui.HammerTick(needle, State.HammerDepth);
             var p = driving.position; p.y = Mathf.Lerp(p.y, Content.height.Sample(p.x, p.z) + (1 - State.HammerDepth) * StakeRaise, 1 - Mathf.Exp(-18 * Time.deltaTime)); driving.position = p;
         }
@@ -232,24 +233,26 @@ namespace HTK
         void Wave()
         {
             if (waveStep == 0 || Time.time < waveAt) return;
-            if (waveStep == 1) { waveStep = 2; waveAt = Time.time + 1.5f; sound.Sfx("rise"); ui.HammerSay(Content.waveWarning, false); if (State.Planted.Count == 2) Noi("nhat_song", 2.4f); return; }
+            if (waveStep == 1) { waveStep = 2; waveAt = Time.time + 1.3f; sound.Sfx("rise"); ui.HammerSay(Content.waveWarning, false); if (State.Planted.Count == 2) Noi("nhat_song", 2.4f); return; }
             waveStep = 0; bool hit = State.BigWave(Holding); sound.Sfx("wave"); if (hit) sound.Sfx("miss"); Puff(driving.position, 26, .8f); Bui(driving.position, 9, .7f, new Color(.93f, .98f, 1, .8f), 1.2f); ui.HammerSay(hit ? Content.waveHit : Content.waveHeld, !hit);
         }
-        IEnumerator Topple(Transform t)
+        /// <summary>Sóng đánh đổ: cọc bật gốc, ngã ngửa ra cát rồi nằm đó chờ dựng lại</summary>
+        IEnumerator Topple(Transform t, int n)
         {
-            var q = t.rotation; var p = t.position; Puff(p, 14, .5f); for (float k = 0; k < 1; k += Time.deltaTime / .8f) { t.SetPositionAndRotation(p + Vector3.down * (.25f * k * k), q * Quaternion.Euler(84 * k * k, 0, 0)); yield return null; }
-            yield return new WaitForSeconds(1.5f); Destroy(t.gameObject);
+            var q = t.rotation; var p = t.position; cocNam[n] = t; if (t.Find("Model/DaKe") is { } da) da.gameObject.SetActive(false); foreach (var c in t.GetComponentsInChildren<Collider>()) c.enabled = false;
+            Puff(p, 14, .5f); for (float k = 0; k < 1 && driving != t; k += Time.deltaTime / .8f) { t.SetPositionAndRotation(p + Vector3.up * (.1f * k), q * Quaternion.Euler(-88 * k * k, 0, 0)); yield return null; }
+            if (driving != t) { t.SetPositionAndRotation(p + Vector3.up * .1f, q * Quaternion.Euler(-88, 0, 0)); Puff(p, 10, .6f); sound.Sfx("thud", .5f); }
         }
         public float Needle => needle;
-        public void Strike() { if (State.HammerSlot > 0 && giuXong && !striking && !Holding && Time.time - strikeAt > .42f) StartCoroutine(DoStrike()); }
+        public void Strike() { if (State.HammerSlot > 0 && giuXong && !striking && !Holding && Time.time - strikeAt > .34f) StartCoroutine(DoStrike()); }
         IEnumerator DoStrike()
         {
             striking = true; strikeAt = Time.time; bool good = Mathf.Abs(needle - .5f) <= hammerZone / 2; player.rig.Swing();
-            yield return new WaitForSeconds(.16f);
+            yield return new WaitForSeconds(.14f);
             sound.Sfx(good ? "thud" : "miss"); ui.HammerHit(good); Puff(driving.position, good ? 12 : 5, .3f); striking = false;
             var stake = driving; int slot = State.HammerSlot; if (!State.Hit(good)) yield break; standing[slot] = stake; waveStep = 0;
             var g = Content.height.OnGround(stake.position.x, stake.position.z); stake.position = g;
-            yield return new WaitForSeconds(.25f); EndHammer(); StartCoroutine(ChenDa(stake));
+            yield return new WaitForSeconds(.2f); int ke = KeTiep(slot); EndHammer(ke == 0); StartCoroutine(ChenDa(stake, ke > 0)); if (ke > 0) StartHammer(ke);
             if (State.Planted.Count == IslandState.Stakes) ui.Toast("Đủ 10 cọc mốc dọc bờ đông!");
         }
     }

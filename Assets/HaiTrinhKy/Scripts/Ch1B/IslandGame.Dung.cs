@@ -200,18 +200,18 @@ namespace HTK
         // ---------- Ông giữ cọc cho người chơi nện ----------
         IEnumerator VaoCoc(int n)
         {
-            var coc = driving; var c = coc.position; doiTruong.DiCung(); var (ta, ong) = MayLam(c, .95f, .62f, 4.8f, 2, .5f);
-            if (State.Planted.Count == 0) Noi("nhat_coc"); player.rig.Hold(PlayerRig.Tool.Mallet);
-            yield return HaiNguoiToi(ta, c, ong, c, 2.4f); if (driving != coc) yield break; giuXong = true; needlePhase = 0; waveAt = Time.time + 1.2f;
-            ui.Hammer(n, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); Destroy(driving.gameObject); EndHammer(); doiTruong.Thoi(); }, Content.waveHold, on => holdButton = on);
+            var coc = driving; var c = OnDat(slots.First(q => q.order == n).Pos) + Vector3.up * StakeRaise; doiTruong.DiCung(); if (noiTiep) yield return new WaitForSeconds(.35f); // chờ ông chèn đá xong cây trước
+            var (ta, ong) = MayLam(c, .95f, .62f, 4.8f, 2, .5f); if (State.Planted.Count == 0) Noi("nhat_coc"); player.rig.Hold(PlayerRig.Tool.Mallet); player.speed = doiTruong.nhanh = 7.4f;
+            yield return HaiNguoiToi(ta, c, ong, c, 3.6f); player.speed = 6; doiTruong.nhanh = 5.6f; if (driving != coc) yield break; yield return DungCoc(coc, c, HuongCoc(n)); giuXong = true; needlePhase = 0; waveAt = Time.time + .5f;
+            ui.Hammer(n, State.Planted.Count, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); StartCoroutine(NgaCoc(driving, n)); EndHammer(); doiTruong.Thoi(); }, Content.waveHold, on => holdButton = on);
         }
         bool giuXong;
         void TickGiu() { if (!driving || !doiTruong.Lam) return; if (doiTruong.DaToi || Flat(doiTruong.transform.position, driving.position) < .9f) Ong.dang.Lam(DangLam.Kieu.Giu, Holding || waveStep == 2 ? 1 : 0); }
         /// <summary>Đóng xong: ông chèn đá quanh gốc, buộc dải vải điều</summary>
-        IEnumerator ChenDa(Transform coc)
+        IEnumerator ChenDa(Transform coc, bool conNua)
         {
-            var da = coc.Find("Model/DaKe"); Ong.dang.Lam(DangLam.Kieu.Xep, 1); yield return new WaitForSeconds(.4f); if (da) { var g = Goc(da, coc.position); da.gameObject.SetActive(true); sound.Sfx("thud", .5f); Bui(coc.position, 6, .4f, Cat, .8f); yield return Chay(.4f, t => g.localScale = Vector3.one * Mathf.Max(.02f, Nay(t))); if (coc) TraVe(g, coc.Find("Model")); }
-            if (State.HammerSlot == 0) doiTruong.Thoi(); if (State.Planted.Count == IslandState.Stakes) Noi("nhat_coc_xong");
+            var da = coc.Find("Model/DaKe"); Ong.dang.Lam(DangLam.Kieu.Xep, 1); foreach (var x in coc.GetComponentsInChildren<Collider>()) x.enabled = true; yield return new WaitForSeconds(conNua ? .2f : .4f); if (da) { var g = Goc(da, coc.position); da.gameObject.SetActive(true); sound.Sfx("thud", .5f); Bui(coc.position, 6, .4f, Cat, .8f); yield return Chay(.4f, t => g.localScale = Vector3.one * Mathf.Max(.02f, Nay(t))); if (coc) TraVe(g, coc.Find("Model")); }
+            if (State.HammerSlot == 0) doiTruong.Thoi(); else if (!giuXong) Ong.dang.Lam(DangLam.Kieu.Khong); if (State.Planted.Count == IslandState.Stakes) Noi("nhat_coc_xong");
         }
     }
 }

@@ -15,6 +15,7 @@ Shader "HTK/La"
         _Cat("Ngưỡng cắt lá", Range(0,1)) = 0.4
         _Xuyen("Nắng xuyên lá", Range(0,1)) = 0.45
         _Gio("Gió lay (m)", Range(0,0.6)) = 0.09
+        _TanGan("Tan dần khi sát ống kính", Range(0,1)) = 1
     }
     SubShader
     {
@@ -26,7 +27,7 @@ Shader "HTK/La"
         #include "HTKDao.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
-            half4 _Sang1, _Toi1, _Sang2, _Toi2, _Hoa; half _LoangCay, _LoangCum, _Cat, _Xuyen; float _Gio;
+            half4 _Sang1, _Toi1, _Sang2, _Toi2, _Hoa; half _LoangCay, _LoangCum, _Cat, _Xuyen; float _Gio, _TanGan;
         CBUFFER_END
         struct A { float4 pos:POSITION; float3 n:NORMAL; float2 uv:TEXCOORD0; half4 col:COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
         float3 World(A v)
@@ -57,10 +58,11 @@ Shader "HTK/La"
             return w;
         }
         void CatLa(float2 uv) { if (uv.y < 1.5) clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a - _Cat); }
-        // Lá sát ống kính tan dần để không che người chơi
-        void CatGan(float4 hcs) { clip(saturate((hcs.w - 1.0) / 2.4) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * 0.99 - 0.005); }
+        // Lá sát ống kính tan dần để không che người chơi. Cây trên sa bàn bé xíu, máy luôn đứng gần nên tắt (_TanGan = 0)
+        half Xa(float w) { return saturate((w - 1.0) / 2.4 + 1 - _TanGan); }
+        void CatGan(float4 hcs) { clip(Xa(hcs.w) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * 0.99 - 0.005); }
         float _HTKMsaa; // CaiDat.cs đặt: 1 = đang khử răng cưa, khi đó lá tan mịn bằng AlphaToMask chứ không lấm tấm
-        half PhuGan(float4 hcs) { half k = lerp(1, .25, _HTKMsaa); return saturate(saturate((hcs.w - 1.0) / 2.4) * (1 + k) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * k); }
+        half PhuGan(float4 hcs) { half k = lerp(1, .25, _HTKMsaa); return saturate(Xa(hcs.w) * (1 + k) - frac(52.9829189 * frac(dot(floor(hcs.xy), float2(0.06711056, 0.00583715)))) * k); }
         ENDHLSL
 
         Pass

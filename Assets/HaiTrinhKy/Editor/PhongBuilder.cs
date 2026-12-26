@@ -22,6 +22,32 @@ namespace HTK.EditorTools
         }
         internal static Material Kinh() => Mat("M_Kinh", "HTK/Sang", m => { m.SetColor("_BaseColor", new Color(.5f, .8f, .9f, .014f)); m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
 
+        [MenuItem("Tools/HTK/Room materials")]
+        static void RefreshRoom()
+        {
+            void Link(string name, string tex, bool sky = false)
+            {
+                var m = Load<Material>($"Art/Materials/{name}.mat");
+                var image = Load<Texture2D>($"Art/Textures/{tex}.png");
+                if (!image || !m) throw new InvalidOperationException(name + " / " + tex);
+                m.SetTexture("_BaseMap", image);
+                m.SetTextureScale("_BaseMap", Vector2.one);
+                m.SetTextureOffset("_BaseMap", Vector2.zero);
+                m.SetColor("_BaseColor", sky ? PhongLuuTru.MauDem : Color.white);
+                EditorUtility.SetDirty(m);
+                AssetDatabase.SaveAssetIfDirty(m);
+            }
+            Link("M_TroiDem","T_VinhDem",true);
+            Link("M_Tranh_binh-minh","T_TruongSaIn");
+            Link("M_Tranh_khoang-tau","T_HoangSaIn");
+            var screen = Mat("M_SangPhongMay", "HTK/Sang", null);
+            Link(screen.name,"T_PhongMay");
+            var im = (ModelImporter)AssetImporter.GetAtPath("Assets/HaiTrinhKy/Art/Models/BanQuet.fbx");
+            var id = new AssetImporter.SourceAssetIdentifier(typeof(Material),"S_T_PhongMay");
+            im.AddRemap(id,screen);
+            im.SaveAndReimport();
+        }
+
         internal static PhongLuuTru Dung(Transform cha)
         {
             var goc = new GameObject("PhongLuuTru", typeof(PhongLuuTru)).transform; goc.SetParent(cha, false); var p = goc.GetComponent<PhongLuuTru>(); var do_ = new GameObject("DoDac").transform; do_.SetParent(goc, false);
@@ -47,19 +73,19 @@ namespace HTK.EditorTools
             }
             // Bàn nghiên cứu và đồ trên bàn
             const float bz = .95f, mat = .79f; Hop(Dat("BanNghienCuu", 0, 0, bz, 180), new(0, .4f, 0), new(2.12f, .8f, .94f)); Dat("Tham", 0, 0, .55f, 90);
-            Dat("SoHaiTrinh", -.62f, mat, bz - .05f, 172); Dat("LaBanKy", 0, mat, bz, 180); Dat("TaiLieu", .55f, mat, bz - .05f, 168); Dat("But", .82f, mat, bz - .12f, 200); Dat("LoMuc", .86f, mat, bz + .2f, 180); Dat("CuonGiay", -.55f, mat, bz + .3f, 265); Dat("MayTinhBang", .2f, mat, bz - .3f, 184);
+            Dat("SoHaiTrinh", -.62f, mat, bz - .05f, 172); LaBan(Dat("LaBanKy", 0, mat, bz, 180, LaBanTo), p); Dat("TaiLieu", .57f, mat, bz - .02f, 168); Dat("But", .82f, mat, bz - .12f, 200); Dat("LoMuc", .86f, mat, bz + .2f, 180); Dat("CuonGiay", -.26f, mat, bz + .385f, 265); Dat("MayTinhBang", .36f, mat, bz - .34f, 184);
             Dat("GheGo", -1.5f, 0, .35f, 60); Dat("GheGo", 1.55f, 0, 1.6f, 235);
             // Kệ hồ sơ, bàn quét, đồ lặt vặt quanh tường
             foreach (var (x, z, r) in new[] { (-5.18f, .55f, 90f), (-5.18f, 2.4f, 90f), (-3.6f, -3.72f, 0f), (-1.8f, -3.72f, 0f) }) Hop(Dat("KeHoSo", x, 0, z, r), new(0, 1.25f, 0), new(1.78f, 2.5f, .46f));
             Hop(Dat("BanQuet", 1.1f, 0, -3.5f, 0), new(0, .6f, 0), new(1.6f, 1.2f, .74f)); Dat("DenBan", 1.78f, .8f, -3.62f, 30); Dat("GheGo", 1.75f, 0, -2.8f, 160);
             Hop(Dat("HopTaiLieu", 2.7f, 0, -3.5f, 0), new(.25f, .3f, 0), new(1.0f, .6f, .5f)); Dat("CuonBanDo", 5.0f, 0, -2.75f); Dat("CuonBanDo", -4.95f, 0, -.35f, 40, .85f); Hop(Dat("QuaDiaCau", 4.95f, 0, 2.95f, 0, 1.7f), new(0, .32f, 0), new(.4f, .64f, .4f)); Dat("CuonDayThung", -2.75f, 0, 3.55f, 20); Dat("HopTaiLieu", 3.0f, 0, 3.5f, 180, .9f); Dat("HopTaiLieu", -4.6f, 0, -3.4f, 90, .8f);
             // Tranh trong khung: ảnh có sẵn của game
-            void Tranh(float x, float y, float z, float r, string anh) { var k = Dat("KhungTranh", x, y, z, r); var t = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(t.GetComponent<Collider>()); t.name = "RuotTranh"; t.transform.SetParent(k.transform, false); t.transform.localPosition = new(0, 0, .013f); t.transform.localRotation = Quaternion.Euler(0, 180, 0); t.transform.localScale = new(1.18f, .82f, 1); t.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_Tranh_" + anh.Split('/').Last(), "HTK/Stylized", m => { m.SetTexture("_BaseMap", Load<Texture2D>($"UI/Web/{anh}.png")); m.SetFloat("_Net", .15f); m.SetFloat("_Rim", 0); }); }
-            Tranh(-3.7f, 2.0f, 3.9f, 180, "boi-canh/khoang-tau"); Tranh(3.7f, 2.0f, 3.9f, 180, "boi-canh/binh-minh"); Tranh(3.6f, 2.0f, -3.9f, 0, "boi-canh/tram-bao");
+            void Tranh(float x, float y, float z, float r, string anh, string tranh = null) { var k = Dat("KhungTranh", x, y, z, r); var t = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(t.GetComponent<Collider>()); t.name = "RuotTranh"; t.transform.SetParent(k.transform, false); t.transform.localPosition = new(0, 0, .013f); t.transform.localRotation = Quaternion.Euler(0, 180, 0); t.transform.localScale = new(1.18f, .82f, 1); t.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_Tranh_" + anh.Split('/').Last(), "HTK/Stylized", m => { m.SetTexture("_BaseMap", Load<Texture2D>(tranh == null ? $"UI/Web/{anh}.png" : $"Art/Textures/{tranh}.png")); m.SetFloat("_Net", .15f); m.SetFloat("_Rim", 0); }); }
+            Tranh(-3.7f, 2.0f, 3.9f, 180, "boi-canh/khoang-tau", "T_HoangSaIn"); Tranh(3.7f, 2.0f, 3.9f, 180, "boi-canh/binh-minh", "T_TruongSaIn"); Tranh(3.6f, 2.0f, -3.9f, 0, "boi-canh/tram-bao");
 
             // Đêm ngoài cửa sổ
             var troi = GameObject.CreatePrimitive(PrimitiveType.Quad); UnityEngine.Object.DestroyImmediate(troi.GetComponent<Collider>()); troi.name = "TroiDem"; troi.transform.SetParent(goc, false); troi.transform.localPosition = new(9, 2.2f, 0); troi.transform.localRotation = Quaternion.Euler(0, 90, 0); troi.transform.localScale = new(16, 8, 1); troi.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-            troi.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_TroiDem", "HTK/Unlit", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_TroiBien1.png")); m.SetTextureScale("_BaseMap", new(.25f, .5f)); m.SetTextureOffset("_BaseMap", new(.1f, .42f)); m.SetColor("_BaseColor", new Color(.10f, .19f, .34f)); });
+            troi.GetComponent<MeshRenderer>().sharedMaterial = Mat("M_TroiDem", "HTK/Unlit", m => { m.SetTexture("_BaseMap", Load<Texture2D>("Art/Textures/T_VinhDem.png")); m.SetTextureScale("_BaseMap", Vector2.one); m.SetTextureOffset("_BaseMap", Vector2.zero); m.SetColor("_BaseColor", PhongLuuTru.MauDem); });
 
             // Đèn: hai chao treo, một đèn bàn. Chỉ đèn treo giữa đổ bóng
             var den = new List<Light>(); var bong = new List<Renderer>();
@@ -78,9 +104,19 @@ namespace HTK.EditorTools
             p.tay = ((GameObject)PrefabUtility.InstantiatePrefab(Prefab("TayCamDen"), goc)).transform; p.tay.name = "TayCamDen"; foreach (var r in p.tay.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
             var dp = new GameObject("DenPin", typeof(Light)).GetComponent<Light>(); dp.transform.SetParent(p.tay, false); dp.transform.localPosition = new(.117f, -.07f, .66f); dp.type = LightType.Spot; dp.color = Hex("#FFE9C2"); dp.intensity = 26; dp.range = 14; dp.spotAngle = 30; dp.innerSpotAngle = 13; dp.shadows = LightShadows.Soft; dp.shadowNearPlane = .2f; p.denPin = dp;
 
+            p.denPinTay = ((GameObject)PrefabUtility.InstantiatePrefab(Prefab("DenPin"), goc)).transform; p.denPinTay.name = "DenPinTay"; foreach (var r in p.denPinTay.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off; p.denPinTay.gameObject.SetActive(false);
+
             // Đại diện phản biện hiện qua màn chiếu, đứng giữa bàn và tủ kính
             var bdt = new GameObject("DoiThu").transform; bdt.SetParent(goc, false); bdt.localPosition = new(.77f, .12f, 2.35f); bdt.localRotation = Quaternion.Euler(0, 180, 0); var dt = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("DaiDienPhanBien"), bdt); var pose = dt.AddComponent<NpcPose>(); pose.model = dt.transform; pose.gestures = true; p.bongDoiThu = bdt; p.doiThu = dt.GetComponentsInChildren<Renderer>(); foreach (var r in p.doiThu) r.shadowCastingMode = ShadowCastingMode.Off;
             p.vatBongMuc = Mat("M_BongMuc", "HTK/BongMuc", null); ChoSaBan(p); ChoKyUc(p); ChoMua(p); return p;
+        }
+
+        /// <summary>La bàn trên bàn: cùng model, cùng cỡ so với cái bàn như lúc gắn mảnh đồng (GameBuilder.LapLaBan). Ba khe luôn có, ba mảnh chỉ hiện khi đã gắn xong.</summary>
+        internal const float LaBanTo = 1.2f;
+        static void LaBan(GameObject g, PhongLuuTru p)
+        {
+            Transform Gan(string ten) { var o = ((GameObject)PrefabUtility.InstantiatePrefab(Prefab(ten), g.transform)).transform; foreach (var r in o.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off; return o; }
+            Gan("LaBanKhe"); p.manhLaBan = Gan("LaBanManh").gameObject; p.manhLaBan.SetActive(false);
         }
 
         /// <summary>Tấm mưa ngay ngoài kính cửa sổ, tắt sẵn; đêm mở đầu mới bật (PhongLuuTru.Bao)</summary>
@@ -108,9 +144,18 @@ namespace HTK.EditorTools
         /// <summary>Cái bàn rỗng lòng để sa bàn dâng lên, và danh sách đồ phải cất khi sa bàn mở. Chạy lại trên cảnh đã dựng không sinh thêm bàn.</summary>
         internal static void ChoSaBan(PhongLuuTru p)
         {
-            var do_ = p.transform.Find("DoDac"); if (!p.banSaBan) { p.banSaBan = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BanSaBan"), do_); p.banSaBan.transform.localPosition = new(0, 0, .1f); p.banSaBan.SetActive(false); }
+            var do_ = p.transform.Find("DoDac"); if (!p.banSaBan) DungBanMo(p, do_);
             var ten = new HashSet<string> { "BanNghienCuu", "SoHaiTrinh", "LaBanKy", "TaiLieu", "But", "LoMuc", "CuonGiay", "MayTinhBang" }; var con = do_.Cast<Transform>().ToArray();
             p.doCat = con.Where(t => ten.Contains(t.name) || t.name == "DenTreo" && t.localPosition.x == 0).Select(t => t.gameObject).ToArray(); p.vo = con.First(t => t.name == "PhongLuuTru").GetComponentsInChildren<Renderer>();
+        }
+        /// <summary>Bàn tách đôi, đứng quay cùng chiều cái bàn trong phòng. Đồ trên bàn là bản sao nằm gọn trên từng nửa, trượt theo nó.</summary>
+        static void DungBanMo(PhongLuuTru p, Transform do_)
+        {
+            var g = p.banSaBan = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("BanSaBan"), do_); g.transform.SetLocalPositionAndRotation(new(0, 0, .1f), Quaternion.Euler(0, 180, 0)); var b = g.AddComponent<BanMo>(); var m = g.transform.Find("Model");
+            b.nuaTruoc = m.Find("NuaTruoc"); b.nuaSau = m.Find("NuaSau"); b.longBan = m.Find("LongBan"); Transform Nut(string ten) { var t = new GameObject(ten).transform; t.SetParent(g.transform, false); return t; } b.doTruoc = Nut("DoTruoc"); b.doSau = Nut("DoSau");
+            foreach (var (ten, truoc, x, z, xoay) in new[] { ("MayTinhBang", true, .36f, -.34f, 184f), ("SoHaiTrinh", false, -.62f, .15f, 172f), ("TaiLieu", false, .57f, .16f, 168f), ("But", false, .82f, .03f, 200f), ("LoMuc", false, .86f, .2f, 180f), ("CuonGiay", false, -.26f, .385f, 265f) })
+            { var o = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(ten), truoc ? b.doTruoc : b.doSau); o.transform.SetLocalPositionAndRotation(new(-x, .79f, -z), Quaternion.Euler(0, xoay - 180, 0)); foreach (var c in o.GetComponentsInChildren<Collider>()) UnityEngine.Object.DestroyImmediate(c); }
+            g.SetActive(false);
         }
     }
 }

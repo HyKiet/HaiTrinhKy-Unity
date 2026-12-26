@@ -47,14 +47,14 @@ namespace HTK
             if (mc != null && !mc.DaMo) return; if (xong) { tha.lai = 0; tha.Buoc(dt); return; } var k = Keyboard.current; tha.lai = (nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed) ? 1 : 0) - (nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed) ? 1 : 0); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Tha(); tha.Buoc(dt); var v = tha.vua; tha.vua = ThaDo.Vua.Khong;
             if (v != ThaDo.Vua.Cham) return; mc.Cham(); Sfx("thud", .7f); int i = Array.FindIndex(mom, m => Mathf.Abs(m.x - tha.x) < ThaDo.NuaMom);
             if (i < 0) { truot++; Sfx("miss"); Sai("reef:miss"); mc.Bao(string.Format(C["truot"].S, tha.ketQua), false); return; } if (!thay.Add(i)) { mc.Bao(C["roi"].S, false); return; }
-            Sfx("ok"); mc.Bao(string.Format(C["trung"].S, tha.ketQua), true); Dem(); banNho.MarkDirtyRepaint(); CoPhao(i); if (i < vang.Count && vang[i]) vang[i].gameObject.SetActive(false); if (thay.Count < mom.Length) return; xong = true; Hen(1.8f, VeSaBan);
+            Sfx("ok"); mc.Bao(string.Format(C["trung"].S, tha.ketQua), true); Dem(); banNho.MarkDirtyRepaint(); CoPhao(i); if (i < vang.Count && vang[i]) vang[i].gameObject.SetActive(false); if (thay.Count < mom.Length) return; xong = true; Hen(1.1f, () => g.Phim(k => new KhepRan(sk, mc, mom).Chay(k), VeSaBan));
         }
         void CoPhao(int i) { var t = Object.Instantiate(sk.haiTrinh["Phao"], mc.goc); t.gameObject.SetActive(true); t.position = Web.T3(mom[i].x, 0, mc.Cat - 1.2f); t.localScale = Vector3.one * .8f; var d = Hinh.Tao("Moc", Hinh.Cau, sk.vatSang, new Color(2.2f, 1.5f, .5f), mc.goc).transform; d.position = mc.Cho(mom[i].x, mom[i].y - .2f); d.localScale = Vector3.one * .8f; }
-        /// <summary>Đủ sáu điểm: về sa bàn xem vành rạn khép lại</summary>
+        /// <summary>Đủ sáu điểm: đoàn ghe mừng (KhepRan) rồi về sa bàn xem vành rạn khép lại (VanhSang)</summary>
         void VeSaBan() => g.DoiCanh(San.SaBan, "ch1", null, () =>
         {
-            Lop.Clear(); mc = null; sk.MoLaBan(false); sk.LamMoiSaBan(def["focus"].S, false); var v = HinhBien.Ran(); var giua = new Vector3(v.x + Mathf.Sin(.7f) * v.r * .5f, SanKhau.SEA, v.z + Mathf.Cos(.7f) * v.r * .5f); sk.may.Luot(giua, v.r * 6.6f, 2.2f, null, .5f); for (int i = 0; i < dich.Count; i++) { int k = i; Hen(.7f + i * .22f, () => { Sfx("pop"); sk.DatPhao(dich[k].x, dich[k].y, "#ff8a3d"); }); }
-            Hen(2.3f, () => { Sfx("ok"); sk.VeVien(HinhBien.Vanh(), "#ffb02e", true); }); float dung = (float)mom.Length / (mom.Length + truot); Hen(3.6f, () => Noi("reefDone", () => Xong(dung)));
+            Lop.Clear(); mc = null; sk.MoLaBan(false); sk.LamMoiSaBan(def["focus"].S, false); var v = HinhBien.Ran(); var giua = new Vector3(v.x + Mathf.Sin(.7f) * v.r * .5f, SanKhau.SEA, v.z + Mathf.Cos(.7f) * v.r * .5f); sk.may.Dat(giua, .52f, .62f, v.r * 8.2f); sk.may.Luot(giua, v.r * 6.6f, 1.1f, .58f, .56f);
+            sk.SangVanhRan(HinhBien.Vanh(), dich); float dung = (float)mom.Length / (mom.Length + truot); Hen(VanhSang.LucNoi, () => Noi("reefDone", () => Xong(dung)));
         });
         public override void Ve(float dt)
         {

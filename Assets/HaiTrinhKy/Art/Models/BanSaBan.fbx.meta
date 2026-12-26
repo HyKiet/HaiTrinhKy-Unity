@@ -19,6 +19,36 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: T_NetSon
     second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_LT_Dong
+    second: {fileID: 2100000, guid: 41b2cab525977b0499a21a4b15df51ff, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_LT_Son
+    second: {fileID: 2100000, guid: 0b34da045d08f8044b96b331c30e8b01, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_TK_Brass
+    second: {fileID: 2100000, guid: 986b8ee8aef00514e90eb0b3abee71be, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_TK_Ebony
+    second: {fileID: 2100000, guid: 0e755c9e768751042aaeb0b553f8c9a7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_TK_Honey
+    second: {fileID: 2100000, guid: 6c942f7521326a64190c7f35e9d20902, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: X_TK_Walnut
+    second: {fileID: 2100000, guid: c6549d694aab78a4b8b55a70246958f1, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

@@ -57,12 +57,12 @@ namespace HTK
             HammerSlot = slot; HammerDepth = 0; Notify(); return true;
         }
         public void CancelHammer() { HammerSlot = 0; HammerDepth = 0; Notify(); }
-        /// <summary>Một nhát vồ: đúng nhịp lún 1/3, lệch lún 1/6. Trả về true khi cọc đã đóng xong.</summary>
+        /// <summary>Một nhát vồ: đúng nhịp lún 1/2, lệch lún 1/4. Trả về true khi cọc đã đóng xong.</summary>
         public bool Hit(bool good)
         {
             if (HammerSlot == 0) return false;
             TotalHits++; if (good) GoodHits++;
-            HammerDepth = Math.Min(1f, HammerDepth + (good ? 1f / 3 : 1f / 6) + 1e-5f);
+            HammerDepth = Math.Min(1f, HammerDepth + (good ? 1f / 2 : 1f / 4) + 1e-5f);
             bool done = HammerDepth >= 1f;
             if (done) { Planted.Add(HammerSlot); HammerSlot = 0; HammerDepth = 0; }
             Notify(); return done;
@@ -87,7 +87,7 @@ namespace HTK
         public bool BigWave(bool held)
         {
             if (HammerSlot == 0 || held) return false;
-            HammerDepth = Math.Max(0, HammerDepth - 1f / 3); Notify(); return true;
+            HammerDepth = Math.Max(0, HammerDepth - 1f / 4); Notify(); return true;
         }
 
         /// <summary>MỘT việc kế tiếp hiện trên HUD</summary>

@@ -206,7 +206,7 @@ namespace HTK.EditorTools
                 var a=dung["choGiay"][ma][0];
                 var v=Web.T3(a[0].F,0,a[1].F);
                 v.y=dat.Sample(v.x,v.z)+1.15f;
-                Dat(giay,Prefab("GiayBay"),v,giay.childCount*54,1.7f);
+                TramKhiTuong.InGiay(Dat(giay,Prefab("GiayBay"),v,giay.childCount*54,1.7f),ma);
             }
             // Cọc nằm trong móng đã xây. Tách lớp này để bật kiểm tra khi cần.
             var moc=Nhom("MocThiCong",xem);
@@ -236,8 +236,10 @@ namespace HTK.EditorTools
                 ("so-truc","MonSoTruc"),("toan-do","MonToanDo"),("den-bao","MonDenBao"),
                 ("ao-mua","MonAoMua"),("am-tra","MonAmTra")})
                 Mon(ten,h["cho"][ma],1.35f);
-            Mon("HopChongNuoc",h["hop"],1.5f);
-            Mon("NapHop",h["hop"],1.5f,1,.1f);
+            Mon("HopChongNuoc",h["hop"],HopKin.To);
+            var than=hop.GetChild(hop.childCount-1);
+            Dat(than,Prefab("NapHop"),than.TransformPoint(HopKin.BanLe),0,1);
+            than.GetChild(than.childCount-1).localRotation=Quaternion.Euler(-HopKin.GocMo,0,0);
         }
 
         /// <summary>Phần có thật trong game: đồ ở bến, đèn trong nhà. Mọi cảnh có đảo này đều gọi, để chơi từ cảnh nào cũng như nhau.</summary>

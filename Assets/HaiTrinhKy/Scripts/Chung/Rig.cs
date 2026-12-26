@@ -41,6 +41,16 @@ namespace HTK
             if (!joints.TryGetValue(bone, out var j)) return;
             var q = Quaternion.Euler(x * Mathf.Rad2Deg, y * Mathf.Rad2Deg, z * Mathf.Rad2Deg); j.t.localRotation = Quaternion.Slerp(j.t.localRotation, Quaternion.Inverse(j.toRoot) * q * j.toRoot * j.rest, w);
         }
+        /// <summary>
+        /// Đưa cổ tay ("R" hay "L") tới đúng một điểm: gập vai và khuỷu theo tam giác hai đoạn tay. khuyu: hướng chỏ tay chìa ra; w: phủ một phần lên tư thế đang có.
+        /// </summary>
+        public void Voi(string tay, Vector3 dich, Vector3 khuyu, float w = 1)
+        {
+            Transform u = Bone("Upper" + tay), f = Bone("Fore" + tay), h = Bone("Hand" + tay); if (!u || !f || !h || w <= 0) return;
+            float a = Vector3.Distance(u.position, f.position), b = Vector3.Distance(f.position, h.position); var v = dich - u.position; float d = Mathf.Clamp(v.magnitude, Mathf.Abs(a - b) + .01f, a + b - .004f); var h0 = v.normalized; dich = u.position + h0 * d;
+            float c = Mathf.Clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1); var cho = u.position + h0 * (a * c) + Vector3.ProjectOnPlane(khuyu, h0).normalized * (a * Mathf.Sqrt(1 - c * c));
+            var qu = u.rotation; var qf = f.rotation; u.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(f.position - u.position, cho - u.position), w) * qu; f.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(h.position - f.position, dich - f.position), w) * f.rotation;
+        }
         /// <summary>Trả mọi khớp về tư thế gốc</summary>
         public void VeGoc() { foreach (var j in joints.Values) if (j.t != root) j.t.localRotation = j.rest; }
         /// <summary>Lấy tay phải soi gương sang tay trái (model Phạm Hữu Nhật có tay trái co lại để cầm cuộn chỉ dụ)</summary>

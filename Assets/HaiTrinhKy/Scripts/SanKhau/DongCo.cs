@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -47,20 +48,26 @@ namespace HTK
         /// <summary>Số khóm đã gieo và số tam giác vẽ ở khung hình vừa rồi (để đo)</summary>
         public int SoKhom { get; private set; } public int TamGiac { get; private set; }
 
-        void Awake() { if (kho == null) Gieo(); }
+        /// <summary>Gieo cả trăm nghìn khóm mất vài chục mili giây nên lúc chơi tính ở luồng nền, xong thì nạp vào GPU; cỏ hiện chậm vài khung hình</summary>
+        Task<List<Vector4>> viec;
+        void Awake() { if (kho != null) return; _ = Dat; var ra = transform.localToWorldMatrix; float xoay = transform.eulerAngles.y * Mathf.Deg2Rad; viec = Task.Run(() => Gieo(ra, xoay)); }
         void OnDestroy() => ThuHoi();
+        void Nap(List<Vector4> ds) { SoKhom = ds.Count / 2; mpb = new(); kho = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, ds.Count), 16); kho.SetData(ds); }
+        /// <summary>Có cỏ để vẽ chưa</summary>
+        bool SanSang { get { if (viec == null) return kho != null; if (!viec.IsCompleted) return false; var v = viec; viec = null; if (v.IsFaulted) { Debug.LogException(v.Exception.InnerException); return false; } Nap(v.Result); return true; } }
         void OnDisable() { if (!rieng.bat) return; Shader.SetGlobalVector("_HTKGio", Vector4.zero); Shader.SetGlobalColor("_HTKCoNgon", Color.clear); }
         internal void ThuHoi() { kho?.Release(); kho = null; cacO.Clear(); }
 
 #if UNITY_EDITOR
         internal void VeKhiDung(Camera cam)
         {
-            if (!so || loai == null || loai.Length == 0) return; if (kho == null) Gieo(); if (rieng.bat) ApRieng(0); Ve(cam, true);
+            if (!so || loai == null || loai.Length == 0) return; if (kho == null) Nap(Gieo(transform.localToWorldMatrix, transform.eulerAngles.y * Mathf.Deg2Rad)); if (rieng.bat) ApRieng(0); Ve(cam, true);
         }
 #endif
-        void Gieo()
+        List<Vector4> Gieo(Matrix4x4 ra, float xoay)
         {
-            var v = Dat.Vung; var rng = new System.Random(5); float R() => (float)rng.NextDouble(); int nx = Mathf.CeilToInt(v.width / o), nz = Mathf.CeilToInt(v.height / o); var ds = new List<Vector4>(400000); mpb = new(); cacO.Clear();
+            // Đảo có thể được đặt ở chỗ khác gốc tọa độ (bến cuối hải trình): gieo theo tọa độ riêng của đảo rồi mới dời ra cảnh
+            var v = Dat.Vung; var rng = new System.Random(5); float R() => (float)rng.NextDouble(); int nx = Mathf.CeilToInt(v.width / o), nz = Mathf.CeilToInt(v.height / o); var ds = new List<Vector4>(400000); cacO.Clear();
             for (int j = 0; j < nz; j++) for (int i = 0; i < nx; i++)
             {
                 var x = new O { dau = new int[loai.Length], dem = new int[loai.Length] }; float thap = 1e9f, cao = -1e9f; int tong = 0;
@@ -72,14 +79,14 @@ namespace HTK
                         float px = x0 + (q % n + R()) * o / n, pz = z0 + (q / n + R()) * o / n, m = Dat.Mat(px, pz, 0), bo = R(), sac = R(), rieng = R(), goc = R() * 6.283f, co = R(); if (m < (l.hoa ? .3f : .14f)) continue; if (l.hoa) { float h = Dat.Mat(px, pz, 2); if (h < l.nguong + bo * .5f) continue; sac = Mathf.Repeat(Mathf.PerlinNoise(px * .09f + k * 9, pz * .09f + 40) * 2.6f + (rieng - .5f) * .12f, 1); } else if (m < .35f && bo > m * 2.6f) continue;
                         // Chừa mép cho cánh lá và gió ở hai bên lối đi.
                         if (Dat.Mat(px, pz, 1) > .21f || m < .30f) continue;
-                        float y = Dat.cao.Sample(px, pz); thap = Mathf.Min(thap, y); cao = Mathf.Max(cao, y); float s = Mathf.Lerp(l.cao0, l.cao1, co) * (l.hoa ? 1 : .5f + .62f * m); tam.Add((new(px, y - .02f, pz, goc), new(l.hoa ? s : Mathf.Lerp(.87f, 1.18f, rieng), s, sac, rieng)));
+                        float y = Dat.cao.Sample(px, pz); thap = Mathf.Min(thap, y); cao = Mathf.Max(cao, y); float s = Mathf.Lerp(l.cao0, l.cao1, co) * (l.hoa ? 1 : .5f + .62f * m); var cho = ra.MultiplyPoint3x4(new(px, y - .02f, pz)); tam.Add((new(cho.x, cho.y, cho.z, goc + xoay), new(l.hoa ? s : Mathf.Lerp(.87f, 1.18f, rieng), s, sac, rieng)));
                     }
                     // Xáo trộn: thứ tự trong ô cũng là thứ tự thưa dần theo khoảng cách
                     for (int q = tam.Count - 1; q > 0; q--) { int r = rng.Next(q + 1); (tam[q], tam[r]) = (tam[r], tam[q]); } foreach (var (a, b) in tam) { ds.Add(a); ds.Add(b); } x.dem[k] = tam.Count; tong += tam.Count;
                 }
-                if (tong == 0) continue; x.hop = new Bounds(new(v.x + (i + .5f) * o, (thap + cao) / 2 + .6f, v.y + (j + .5f) * o), new(o + 2, cao - thap + 2.6f, o + 2)); cacO.Add(x);
+                if (tong == 0) continue; float be = (o + 2) * (Mathf.Abs(Mathf.Cos(xoay)) + Mathf.Abs(Mathf.Sin(xoay))); x.hop = new Bounds(ra.MultiplyPoint3x4(new(v.x + (i + .5f) * o, (thap + cao) / 2 + .6f, v.y + (j + .5f) * o)), new(be, cao - thap + 2.6f, be)); cacO.Add(x);
             }
-            SoKhom = ds.Count / 2; kho = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, ds.Count), 16); kho.SetData(ds);
+            return ds;
         }
 
         void ApRieng(float t)
@@ -94,7 +101,7 @@ namespace HTK
         public static float ConLai(float d, float xa, bool hoa) => Mathf.Lerp(1.08f, hoa ? .45f : .34f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(hoa ? 6 : 14, xa, d)));
         void Ve(Camera cam, bool xem)
         {
-            if (!cam || kho == null) return; GeometryUtility.CalculateFrustumPlanes(cam, mat); var p = cam.transform.position; float nhe = !xem && CaiDat.DoHoa == 0 ? .6f : 1; TamGiac = 0; float cheo = o * 1.42f + 3;
+            if (!cam || !SanSang) return; GeometryUtility.CalculateFrustumPlanes(cam, mat); var p = cam.transform.position; float nhe = !xem && CaiDat.DoHoa == 0 ? .6f : 1; TamGiac = 0; float cheo = o * 1.42f + 3;
             foreach (var x in cacO)
             {
                 if (!GeometryUtility.TestPlanesAABB(mat, x.hop)) continue; float d = Mathf.Sqrt(x.hop.SqrDistance(p));

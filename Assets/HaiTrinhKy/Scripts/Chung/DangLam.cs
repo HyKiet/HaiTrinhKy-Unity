@@ -8,7 +8,7 @@ namespace HTK
     /// </summary>
     public class DangLam
     {
-        public enum Kieu { Khong, Khieng, Keo, Giu, Quy, Tung, Don, Xep, Chi, Vay, Cui, LauTran, Vai, So }
+        public enum Kieu { Khong, Khieng, Keo, Giu, Quy, Tung, Don, Xep, Chi, Vay, Cui, LauTran, Vai, Mung, So }
         public Kieu kieu; public float nhip;
         readonly float[] w = new float[(int)Kieu.So]; float n;
 
@@ -39,6 +39,7 @@ namespace HTK
                 case Kieu.Xep: Tay(r, w, L(-.7f, -1.05f, n), L(-.95f, -.15f, n), .1f); Lung(r, w, L(.12f, .85f, n), L(0, .05f, n)); Chan(r, w, L(-.15f, -.85f, n), L(.2f, 1.15f, n), L(.05f, -.4f, n), L(.1f, 1.05f, n)); break;
                 case Kieu.Chi: r.Pha("UpperR", w, -1.5f, 0, .12f); r.Pha("ForeR", w, -.06f); r.Pha("Spine", w, .02f); break;
                 case Kieu.Vay: r.Pha("UpperR", w, -2.75f, 0, .22f); r.Pha("ForeR", w, -.15f, 0, .42f * Mathf.Sin(t * 7.5f)); Lung(r, w, -.05f, -.06f); break;
+                case Kieu.Mung: { float nhun = Mathf.Abs(Mathf.Sin(t * 5.2f)), v = .16f * Mathf.Sin(t * 10.4f); r.Pha("UpperR", w, -2.7f + .2f * nhun, 0, .34f + v * .5f); r.Pha("UpperL", w, -2.7f + .2f * nhun, 0, -.34f - v * .5f); r.Pha("ForeR", w, -.35f + .2f * nhun, 0, v); r.Pha("ForeL", w, -.35f + .2f * nhun, 0, -v); Lung(r, w, -.10f, -.14f); float g = .34f * (1 - nhun); Chan(r, w, -g, 2 * g, -g, 2 * g); break; }
                 case Kieu.Cui: Tay(r, w, -.62f, -1.1f, .34f); Lung(r, w, L(.05f, .62f, n), L(0, .3f, n)); break;
                 case Kieu.LauTran: r.Pha("UpperR", w, -1.75f, 0, -.42f); r.Pha("ForeR", w, -1.95f, .25f * Mathf.Sin(t * 5)); r.Pha("UpperL", w, .1f, 0, -.25f); r.Pha("ForeL", w, -.9f, 0, .7f); Lung(r, w, -.06f, -.12f); break;
             }

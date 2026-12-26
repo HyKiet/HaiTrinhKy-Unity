@@ -1,7 +1,7 @@
 /* Hải Trình Ký — vật liệu chung của Game và đảo Hoàng Sa.
    Các góc và mép khuyết giữ nguyên tỉ lệ khi thay chiều rộng khung. */
 .root .bang, .root .thoai, .root .to-lon, .root .giay, .root .sheet,
-.root .talk-box, .root .hammer, .root .ve, .root .hs-the, .root .ghep-ban {
+.root .hammer, .root .ve, .root .hs-the, .root .ghep-ban {
     background-image: url("HaiDo.png");
     -unity-slice-left: 122; -unity-slice-right: 168;
     -unity-slice-top: 94; -unity-slice-bottom: 164; -unity-slice-scale: 0.68px;
@@ -18,7 +18,8 @@
     border-radius: 0; border-width: 0;
 }
 .root .nut, .root .thoai-ten, .root .bao-buoc-o.dang, .root .btn,
-.root .ghep-toando .ghep-the.chon {
+.root .chi-hai-do.sai-vi-tri, .root .bien-group.bien-xong, .root .ma-dap, .root .do-xau,
+.root .ghep-haido .ghep-the.chon, .root .ghep-toando .ghep-the.chon {
     background-image: url("SonDo.png"); background-color: transparent; border-width: 0; border-radius: 0;
     -unity-slice-left: 34; -unity-slice-right: 34; -unity-slice-top: 22; -unity-slice-bottom: 22; -unity-slice-scale: 0.56px;
     color: #fff4d4;
@@ -26,6 +27,8 @@
 .root .hud-phai, .root .phim-nho, .root .hop-dao, .root .dao-lam, .root .bao-nhan,
 .root .hud-toi .hud-giua, .root .tu-dem, .root .tu-nhan,
 .root .ghep-toando .ghep-khay, .root .nut-loai, .root .lo-muc, .root .keys, .root .caption,
+.root .chi-hai-do, .root .phim-bam, .root .sa-ban-buoc, .root .bao-lai, .root .ghep-haido .ghep-xong,
+.root .do-tot, .root .nhan-giay.luong-sau,
 .root .toast, .root .tag, .root .hs-dau, .root .the-khoa {
     background-image: url("VaiBuom.png"); background-color: transparent;
     -unity-slice-left: 54; -unity-slice-right: 54; -unity-slice-top: 45; -unity-slice-bottom: 45; -unity-slice-scale: 0.48px;
@@ -34,7 +37,7 @@
 .root .hud-giua, .root .quest, .root .tieu-phu {
     background-image: url("Lenh.png"); background-color: transparent;
     border-width: 0; border-radius: 0; padding: 14px 36px 14px 65px;
-    -unity-slice-left: 108; -unity-slice-right: 71; -unity-slice-top: 32; -unity-slice-bottom: 32; -unity-slice-scale: 0.7px;
+    -unity-slice-left: 108; -unity-slice-right: 71; -unity-slice-top: 80; -unity-slice-bottom: 11; -unity-slice-scale: 0.7px;
     color: #233f40;
 }
 .root .nut-ma, .root .nut-nhe, .root .btn-soft, .root .chip {
@@ -54,7 +57,9 @@
 .root .ghep-the, .root .mon { padding: 14px 22px; }
 .root .ghep-the.chon, .root .ghep-the.ghep-sang, .root .the-dap.ghep-sang { -unity-background-image-tint-color: #ffda8e; }
 .root .ghep-the:hover, .root .viec-o:hover, .root .mon:hover { -unity-background-image-tint-color: #ffe4ab; }
-.root .tieu-phu { letter-spacing: 3px; margin-bottom: 6px; }
+/* Giữ hoa gió trong lát trên, chỉ kéo phần giấy dưới họa tiết. */
+.root .hud-giua { -unity-slice-scale: 1.04px; padding-left: 104px; padding-right: 66px; }
+.root .tieu-phu { letter-spacing: 3px; margin-bottom: 6px; -unity-slice-scale: 0.62px; }
 .root .tieu-loi, .root .tieu-muc { text-shadow: 0 2px 4px #142636; }
 .root .hs-dau { margin: 8px 10px 0; padding: 18px 28px; }
 .root .hs-the { padding-bottom: 16px; }
@@ -63,18 +68,132 @@
 .root .hud-toi .hud-giua { padding: 14px 30px; color: #ffedc9; }
 .root .hud-ten { -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); letter-spacing: 0; font-size: 36px; }
 .root .hud-gon .hud-ten { font-size: 28px; }
-.root .hud-gon .hud-viec { color: #ffedc9; }
+.root .hud-gon .hud-giua { -unity-slice-scale: 0.67px; background-image: url("Lenh.png"); background-color: transparent; border-width: 0; border-radius: 0; padding: 14px 36px 14px 65px; }
+.root .hud-gon .hud-viec { color: #233f40; }
 .root .hud-gon .hud-phai { padding: 15px 24px; }
 .root .phim-nho { padding: 15px 21px; }
 .root .phim-nut { border-radius: 2px; }
 .root .thuong-o { padding: 13px 24px; }
 .root .bang { padding: 32px 42px 34px; }
-.root .thoai { padding-bottom: 26px; }
-.root .thoai-chu { font-size: 27px; }
-.root .thoai-vai, .root .so-nho { color: #884125; }
+.root .so-nho { color: #884125; }
 .root .dau-de { color: #185358; letter-spacing: 0.65px; border-color: #ac8956; }
 .root .phu-de-chu { -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); text-shadow: 0 2px 3px #1c1411; }
 .root .tu-con-so.tu-tram { background-image: none; }
 .root .bang-bao { width: 620px; padding: 30px 36px; }
 .root .hop-dao { padding: 22px 26px; }
 .root .dao-lam { padding: 26px 40px; }
+
+/* Khung thoại chung. Chừa chỗ cố định cho chân dung và dải tên. */
+.thoai { position: absolute; bottom: 30px; align-self: center; width: 1402px; max-width: 92%; min-height: 158px; padding: 34px 42px 20px 174px; }
+.thoai-phai { padding-left: 42px; padding-right: 174px; }
+.thoai-mat { position: absolute; left: -24px; bottom: 8px; width: 166px; height: 166px; border-width: 4px; border-color: #edd09a; border-radius: 109px; -unity-background-scale-mode: scale-and-crop; background-color: #fbefd6; }
+.thoai-phai .thoai-mat { left: auto; right: -24px; }
+.thoai-ten { position: absolute; top: -22px; left: 174px; max-width: 72%; padding: 10px 32px; font-size: 24px; white-space: nowrap; }
+.thoai-phai .thoai-ten { left: auto; right: 174px; }
+.thoai-chu { font-size: 27px; margin-top: 6px; flex-grow: 1; flex-shrink: 0; }
+.thoai-duoi { flex-direction: row; align-items: center; margin-top: 6px; flex-shrink: 0; }
+.thoai-tiep { color: #91291b; margin-left: 18px; font-size: 21px; }
+.thoai-gach { flex-grow: 1; height: 1px; background-color: rgba(135,68,33,0.41); margin: 0 16px; }
+.thoai-phim { border-width: 1px; border-color: #91291b; border-radius: 3px; padding: 1px 8px; margin-left: 10px; font-size: 19px; color: #91291b; }
+.root .hs-anh { height: 188px; }
+.root .hs-mat { -unity-background-scale-mode: scale-to-fit; }
+.root .face { border-radius: 115px; -unity-background-scale-mode: scale-and-crop; }
+.root .cau, .root .bien-group {
+    background-image: url("VaiBuom.png"); background-color: transparent; border-width: 0; border-radius: 0;
+    -unity-slice-left: 54; -unity-slice-right: 54; -unity-slice-top: 45; -unity-slice-bottom: 45; -unity-slice-scale: 0.36px;
+}
+.root .thuoc-an, .root .hai-do-o, .root .bien-island, .root .nhan-giay {
+    background-image: url("Phieu.png"); background-color: transparent;
+    -unity-slice-left: 65; -unity-slice-right: 73; -unity-slice-top: 64; -unity-slice-bottom: 62; -unity-slice-scale: 0.24px;
+}
+.root .nhan-giay.nhan-e { background-image: none; background-color: rgba(9,36,46,0.88); }
+.root .thoai { -unity-slice-scale: 0.44px; }
+.root.chu-lon .thoai-chu, .root.chu-lon .cau-chu { font-size: 29px; }
+.root.chu-rat-lon .thoai-chu, .root.chu-rat-lon .cau-chu { font-size: 32px; }
+.root.chu-lon .thoai-tiep { font-size: 22px; }
+.root.chu-rat-lon .thoai-tiep { font-size: 24px; }
+.root.chu-lon .hud-viec, .root.chu-lon .quest-text { font-size: 28px; }
+
+/* Sa bàn và chọn chứng cứ */
+.root .bien-group { padding: 12px 22px; }
+.root .bien-group .bien-chu { font-size: 22px; }
+.root .bien-group .bien-sao { width: 36px; -unity-text-align: middle-center; }
+.root .bien-group.bien-xong { -unity-slice-scale: 0.62px; }
+.root .sa-ban-buoc { padding: 16px 28px; }
+.root .thu-thach { width: 1370px; max-width: 94%; padding: 25px 32px 28px; -unity-slice-scale: 0.5px; }
+.thu-thach .tua { font-size: 28px; margin: 4px 10px 12px; }
+.root .thu-thach .the-dap { flex-direction: row; padding: 16px 18px; margin: 0 4px; -unity-slice-scale: 0.4px; }
+.root .thu-thach .the-dap:hover { -unity-background-image-tint-color: #ffdfa0; translate: 0 -2px; }
+.root .ma-dap { font-size: 21px; width: 44px; height: 44px; -unity-text-align: middle-center; margin: 0 12px 0 0; -unity-slice-scale: 0.42px; }
+.cot-dap { flex-grow: 1; flex-basis: 0; min-width: 0; white-space: normal; }
+.thu-thach .the-dap-nhan { font-size: 22px; -unity-text-align: middle-left; margin: 0 0 4px; padding: 0; border-bottom-width: 0; }
+.thu-thach .the-dap-chu { font-size: 20px; color: #533723; }
+.da-dap { font-size: 26px; color: #13514d; margin-bottom: 2px; }
+
+/* Giữ tỉ lệ giấy 8:5 và chiều cao khay khi đặt nhãn cuối. */
+.root .ghep-haido .ghep-ban { width: 1024px; height: 640px; flex-shrink: 0; }
+.root .ghep-haido .ghep-khay { min-height: 155px; margin-top: 6px; }
+.root .ghep-haido .ghep-o { width: 202px; height: 57px; border-width: 0; border-radius: 0; }
+.root .ghep-haido .ghep-o .ghep-o-chu { font-size: 21px; color: #693116; white-space: nowrap; }
+.root .ghep-haido .ghep-o.ghep-cho { -unity-background-image-tint-color: #ffdc90; }
+.root .ghep-haido .ghep-o.ghep-cho:hover, .root .ghep-haido .ghep-o.ghep-sang { -unity-background-image-tint-color: #ffb659; }
+.root .ghep-haido .ghep-o.ghep-xong .ghep-o-chu, .root .ghep-haido .ghep-the.chon .nho { color: #fff1c9; }
+.root .ghep-haido .ghep-the.chon { -unity-background-image-tint-color: white; }
+.root .ghep-haido .ghep-the { width: 263px; align-items: center; }
+.root .ghep-haido .ghep-the .nho { font-size: 18px; }
+.root .ghep-haido .ghep-the.chon .nho { opacity: 1; }
+.root .chi-hai-do { max-width: 95%; align-self: center; padding: 9px 20px; -unity-slice-scale: 0.32px; }
+
+/* Đo luồng và khảo sát rạn */
+.root .thuoc-an { font-size: 21px; color: #71321d; padding: 10px 18px; border-radius: 0; }
+.root .do-bao { padding: 14px 28px; font-size: 25px; color: #fff1ca; }
+.root .do-dem { font-size: 26px; }
+.root .nhan-giay.luong-sau { color: #fff2ca; -unity-slice-scale: 0.32px; }
+.root .nhan-giay.luong-can { color: #8b2e19; -unity-background-image-tint-color: #ffcfaa; }
+.root .bao-lai { font-size: 24px; color: #ffecc1; padding: 13px 28px; }
+.root .phim-bam { padding: 11px 17px; -unity-slice-scale: 0.31px; color: #fff1cb; }
+.root .phim-bam:hover { -unity-background-image-tint-color: #ffce8e; }
+.root .phim-bam .phim-nut { color: #33251c; background-color: #f9e4b5; }
+.root.chu-rat-lon .hud-viec, .root.chu-rat-lon .quest-text { font-size: 30px; }
+.root.chu-lon .so-trich, .root.chu-lon .nho { font-size: 21px; }
+.root.chu-rat-lon .so-trich, .root.chu-rat-lon .nho { font-size: 23px; }
+
+/* Trạm 48860. Giữ cỡ chữ, thu khoảng trắng và chừa vùng quan sát phía trên. */
+.root.tram-48860 .hud-gon .hud-giua { padding-top: 10px; padding-bottom: 10px; }
+.root.tram-48860 .hud-gon .hud-phai { padding: 7px 16px; }
+.root.tram-48860 .dao-the { bottom: 24px; padding: 16px 21px; width: 400px; }
+.root.tram-48860 .bang-giay { padding: 18px 24px 22px; width: 1300px; }
+.root.tram-48860 .bang-giay .tua { margin: 3px 8px 10px; font-size: 26px; }
+.root.tram-48860 .bang-giay .the-dap { padding: 13px 16px; }
+.root.tram-48860 .bang-giay .the-dap:disabled { opacity: 0.65; }
+.root.tram-48860 .bang-xong { padding: 20px 26px; width: 860px; }
+.root.tram-48860 .bang-xong .giua-nut { margin: 10px 0 0; }
+.root.tram-48860 .bao-sai { margin: 7px 4px 0; padding: 7px 12px; }
+.root.tram-48860 .bang-bao { width: 568px; top: 112px; padding: 20px 24px; }
+.root.tram-48860 .bao-buoc { margin: 7px 0; }
+.root.tram-48860 .bao-buoc-o.dang { color: #fff4d9; }
+.root.tram-48860 .bao-mat { width: 164px; height: 164px; margin: 5px 0; }
+.root.tram-48860 .bao-o > .giua-chu { min-height: 43px; }
+.root.tram-48860 .bao-chip { margin: 3px 0; padding: 7px 6px; }
+.root.tram-48860 .bao-hai-do { height: 320px; }
+.root.tram-48860 .bao-nhan { bottom: 34px; padding: 12px 26px; font-size: 25px; }
+.root.tram-48860 .dao-lam { width: 800px; max-width: 94%; bottom: 26px; padding: 18px 26px; }
+.root.tram-48860 .dao-dan { font-size: 23px; margin-bottom: 4px; }
+.root.tram-48860 .dao-lam-to { width: 710px; }
+.root.tram-48860 .dao-lam .bao-ma { font-size: 34px; letter-spacing: 4px; }
+.root.tram-48860 .dao-lam .kim-thanh { height: 32px; margin: 7px 0; border-radius: 3px; }
+.root.tram-48860 .dao-lam .thanh-khung { height: 10px; margin: 5px 0 8px; border-radius: 0; }
+.root.tram-48860 .dao-lam .thanh-ruot { height: 10px; border-radius: 0; }
+.root.tram-48860 .dieu-khien-may { justify-content: space-between; }
+.root.tram-48860 .dieu-khien-may > .nho { flex-shrink: 1; margin-right: 12px; }
+.root.tram-48860 .dao-lam .giua-nut { margin: 4px 0 0; padding: 10px 24px; font-size: 22px; }
+.root.tram-48860 .hop-dao { top: 116px; padding: 15px 20px; width: 360px; }
+.root.tram-48860 .hop-dao .hop-luoi { height: 178px; }
+.root.tram-48860 .hop-loi { min-height: 48px; margin-top: 6px; }
+.root.tram-48860 .to-dap { width: 1240px; max-width: 94%; padding: 24px 30px; }
+.root.tram-48860 .doi-dap .luan-dieu { font-size: 26px; margin: 4px 0 9px; }
+.root.tram-48860 .doi-dap .the-dap { padding: 14px 18px; margin: 0 5px; }
+.root.tram-48860 .doi-dap .the-dap-chu { font-size: 20px; }
+.root.tram-48860 .den-duoi { height: 19%; min-height: 200px; }
+.root.tram-48860 .phu-de { width: 84%; }
+.root.tram-48860 .phu-de-chu { font-size: 29px; }

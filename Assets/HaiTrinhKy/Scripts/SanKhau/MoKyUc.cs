@@ -14,7 +14,7 @@ namespace HTK
         public PhongLuuTru phong; public Transform than, bia; public GameObject soDong; public Material giay, nuoc, hat; public Light denBien, denSo; public Texture2D tranhBao;
         /// <summary>Tổng thời gian tới lúc sóng phủ kín</summary>
         public const float Dai = 8.4f;
-        const int Trang = 11, Doan = 10, To = 16, DoanTo = 4, Hat = 110, Nx = 30, Nz = 22; const float Rong = .272f, Cao = .352f, Rx = 11.1f, Rz = 8.1f;
+        const int Trang = 11, Doan = 10, To = 16, DoanTo = 4, Hat = 88, Nx = 30, Nz = 22; const float Rong = .272f, Cao = .352f, Rx = 11.1f, Rz = 8.1f;
         Mesh lGiay, lNuoc, lHat; Vector3[] vG, nG, vN, vH; Material mGiay, mNuoc, mHat; float t = -1, moTruoc; bool chay, nhanh; int tieng; SanKhau sk; SongPhu song; Color[] mauDen; float[] manhDen; Vector3 tuCho; Quaternion tuQuay; float tuGoc; int canh; bool bao; float nhipDo = 1; Color mauBien, mauSang;
         public float Luc => t;
 
@@ -74,7 +74,7 @@ namespace HTK
         // ---------- Dựng hình ----------
         void Dung()
         {
-            if (lGiay) return; mGiay = new Material(giay); mNuoc = new Material(nuoc); mHat = new Material(hat);
+            if (lGiay) return; mGiay = new Material(giay); mNuoc = new Material(nuoc); mHat = new Material(Resources.Load<Shader>("HTKBongNuoc"));
             int doi = (Trang + 1) * (Doan + 1) * 2 + To * (DoanTo + 1) * 2, tam = ((Trang + 1) * Doan + To * DoanTo) * 6; vG = new Vector3[doi]; nG = new Vector3[doi]; var uv = new Vector4[doi]; var ix = new int[tam]; int k = 0, v = 0;
             // Trang 0 nằm im bên phải là bức tranh; các trang sau lật từ phải sang trái, trang trên cùng lật trước. Tờ bay là giấy chép tay.
             for (int i = 0; i < Trang + 1 + To; i++) { int n = i <= Trang ? Doan : DoanTo; for (int j = 0; j <= n; j++, v += 2) { uv[v] = new((float)j / n, 0, i == 0 ? .5f : 0, 0); uv[v + 1] = new((float)j / n, 1, i == 0 ? .5f : 0, 0); if (j == n) continue; ix[k++] = v; ix[k++] = v + 1; ix[k++] = v + 2; ix[k++] = v + 2; ix[k++] = v + 1; ix[k++] = v + 3; } }
@@ -93,7 +93,7 @@ namespace HTK
             denSo.intensity = .42f * M(LucMo, LucMo + 1, t) * (1 - day) + .62f * day; denSo.color = Color.Lerp(new Color(1, .80f, .50f), bao ? new Color(.36f, .58f, 1) : new Color(.30f, .95f, .92f), day); denBien.intensity = 26 * day; if (day > 0) song.LuoiNang();
             bia.localRotation = Quaternion.Euler(0, 0, -188 * GocBia(t)); Giay(t); Hat1(t, day); if (t > LucDang) Nuoc(t);
             mGiay.SetFloat("_Day", day); mGiay.SetVector("_Den", phong.den[0].transform.position); mGiay.SetColor("_DenMau", phong.den[0].color.linear * (phong.den[0].intensity * .36f)); mGiay.SetColor("_Nen", Color.Lerp(new Color(.24f, .19f, .14f), new Color(.05f, .13f, .15f), day)); mGiay.SetVector("_Bien", so + transform.rotation * new Vector3(0, .13f, 0));
-            var hop = new Bounds(new(0, 1.5f, 0), new(12, 5, 10)); Graphics.RenderMesh(new RenderParams(mGiay) { worldBounds = hop, shadowCastingMode = ShadowCastingMode.Off }, lGiay, 0, Matrix4x4.identity); if (day > 0) Graphics.RenderMesh(new RenderParams(mHat) { worldBounds = hop }, lHat, 0, Matrix4x4.identity); if (t > LucDang) Graphics.RenderMesh(new RenderParams(mNuoc) { worldBounds = hop, receiveShadows = false }, lNuoc, 0, Matrix4x4.identity);
+            var hop = new Bounds(new(0, 1.5f, 0), new(12, 5, 10)); Graphics.RenderMesh(new RenderParams(mGiay) { worldBounds = hop, shadowCastingMode = ShadowCastingMode.Off }, lGiay, 0, Matrix4x4.identity); if (day > 0) Graphics.RenderMesh(new RenderParams(mHat) { worldBounds = hop, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false }, lHat, 0, Matrix4x4.identity); if (t > LucDang) Graphics.RenderMesh(new RenderParams(mNuoc) { worldBounds = hop, receiveShadows = false }, lNuoc, 0, Matrix4x4.identity);
         }
         static float GocBia(float t) { float x = Mathf.Clamp01((t - LucMo) / 1.15f); return x < 1 ? x * x * (3 - 2 * x) : 1; }
 
@@ -125,11 +125,26 @@ namespace HTK
         /// <summary>Bụi nước bay lên từ trang tranh, xoáy theo gió</summary>
         void Hat1(float t, float day)
         {
-            var cam = sk.may.Cam.transform; Vector3 p = cam.right, l = cam.up; var q = transform.rotation; float xa = 1 + 1.6f * M(LucLui, LucSong, t);
+            if (day <= 0) return;
+            var cam = sk.may.Cam.transform;
+            float mo = M(LucLui, LucSong, t);
+            var nguon = transform.position + Vector3.up * .07f;
             for (int i = 0; i < Hat; i++)
             {
-                float doi = 1.5f + 1.7f * Ng(i * 5), s = (t * .9f + Ng(i * 5 + 1) * doi) % doi / doi, a = Ng(i * 5 + 2) * 6.28f + s * 3.2f, r = (.04f + .42f * s * (.4f + Ng(i * 5 + 3))) * xa; var c = transform.position + q * new Vector3(-.02f - .10f * (Ng(i * 5 + 4) - .5f), .07f, 0) + new Vector3(Mathf.Cos(a) * r, (.02f + (.25f + .75f * Ng(i * 5 + 4)) * s) * xa, Mathf.Sin(a) * r * .8f); float co = (.0035f + .0065f * Ng(i * 7)) * xa * day * Mathf.Sin(Mathf.PI * s);
-                for (int j = 0; j < 4; j++) vH[i * 4 + j] = c + ((j & 1) * 2 - 1) * co * p + ((j >> 1) * 2 - 1) * co * l;
+                float seed = Ng(5*i), size = Ng(5*i+1);
+                float life = Mathf.Repeat(t * (.33f + seed * .31f) + Ng(5*i+2), 1);
+                float a = Ng(5*i+3)*6.283f + life*1.3f;
+                float r = (.045f + Ng(5*i+4)*.28f + life*.21f) * (1 + 3*mo);
+                float y = (.62f + seed*.44f)*life*(1 + 1.65f*mo);
+                var c = nguon + new Vector3(Mathf.Cos(a)*r + r*.09f*Mathf.Sin(t*4+i), y, Mathf.Sin(a)*r*.72f);
+                float rad = (.005f + .017f*size*size) * (1+1.48f*mo) * day *
+                    M(0,.13f,life) * (1-M(.76f,1,life));
+                float squash = 1+.07f*Mathf.Sin(i+t*4);
+                var right = cam.right * (rad*squash);
+                var up = cam.up * (rad/squash);
+                int k = 4*i;
+                vH[k] = c-right-up; vH[k+1] = c+right-up;
+                vH[k+2] = c-right+up; vH[k+3] = c+right+up;
             }
             lHat.SetVertices(vH);
         }

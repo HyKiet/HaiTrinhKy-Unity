@@ -33,9 +33,16 @@ namespace HTK
             {
                 Vector3 a = v[t[q]], b = v[t[q + 1]], c = v[t[q + 2]]; float mau = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z); if (Mathf.Abs(mau) < 1e-6f) continue;
                 int i0 = Mathf.Max(0, Mathf.CeilToInt(Mathf.Min(a.x, b.x, c.x))), i1 = Mathf.Min(W - 1, Mathf.FloorToInt(Mathf.Max(a.x, b.x, c.x))), j0 = Mathf.Max(0, Mathf.CeilToInt(Mathf.Min(a.z, b.z, c.z))), j1 = Mathf.Min(H - 1, Mathf.FloorToInt(Mathf.Max(a.z, b.z, c.z)));
-                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { float r = ((b.z - c.z) * (i - c.x) + (c.x - b.x) * (j - c.z)) / mau, s = ((c.z - a.z) * (i - c.x) + (a.x - c.x) * (j - c.z)) / mau; if (r < -.001f || s < -.001f || r + s > 1.001f) continue; float y = r * a.y + s * b.y + (1 - r - s) * c.y; int k = j * W + i; if (y > h[k]) h[k] = y; if (y > -8) cuaDao[k] = true; }
+                for (int j = j0; j <= j1; j++) for (int i = i0; i <= i1; i++) { float r = ((b.z - c.z) * (i - c.x) + (c.x - b.x) * (j - c.z)) / mau, s = ((c.z - a.z) * (i - c.x) + (a.x - c.x) * (j - c.z)) / mau; if (r < -.001f || s < -.001f || r + s > 1.001f) continue; float y = r * a.y + s * b.y + (1 - r - s) * c.y; if (y < -5) y = Mathf.Max(-14, -5 + (y + 5) * 2.7f); /* rìa lưới đảo dốc dần xuống biển sâu, không để lộ mép */ int k = j * W + i; if (y > h[k]) h[k] = y; if (y > -8) cuaDao[k] = true; }
             }
         }
+        /// <summary>Lưới đất đảo bỏ phần chìm sâu: chỗ ấy đáy biển của DayBien lo, nếu để cả tấm thì mép lưới lòi ra ở cảnh cắt biển</summary>
+        public Mesh DatNoi(Mesh m, Matrix4x4 raUnity)
+        {
+            var v = m.vertices; var t = m.GetTriangles(0); var giu = new List<int>(t.Length); for (int q = 0; q < t.Length; q += 3) if (Mathf.Max(raUnity.MultiplyPoint3x4(v[t[q]]).y, raUnity.MultiplyPoint3x4(v[t[q + 1]]).y, raUnity.MultiplyPoint3x4(v[t[q + 2]]).y) > SauNhat) { giu.Add(t[q]); giu.Add(t[q + 1]); giu.Add(t[q + 2]); }
+            datNoi = Object.Instantiate(m); datNoi.SetTriangles(giu, 0); return datNoi;
+        }
+        const float SauNhat = -6.1f; Mesh datNoi;
         /// <summary>Độ sâu tại một điểm (tọa độ web), để thuyền dịu sóng ở chỗ cạn</summary>
         public float Cao(float x, float z) { int i = Mathf.Clamp(Mathf.RoundToInt((x - X0) / O), 0, W - 1), j = Mathf.Clamp(Mathf.RoundToInt((z - z0) / O), 0, H - 1); return h[j * W + i]; }
 
@@ -61,6 +68,6 @@ namespace HTK
         }
         /// <summary>Không có bản đồ đáy: biển sâu khắp nơi (màn hình đầu, nền trang chữ)</summary>
         public static void Tat() => Shader.SetGlobalVector(Vung, Vector4.zero);
-        public void Bo() { if (anh) Object.Destroy(anh); }
+        public void Bo() { if (anh) Object.Destroy(anh); if (datNoi) Object.Destroy(datNoi); }
     }
 }

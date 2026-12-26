@@ -12,6 +12,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: S_T_ManHinhMay
+    second: {fileID: 2100000, guid: 13fe70fa8ac07a34fae673438e6350a8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_Dong
+    second: {fileID: 2100000, guid: d9fb153727a41c64d964daa98e26d5df, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_Giay
+    second: {fileID: 2100000, guid: 3a55ff867b18f1c45a83ed9495e766d9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: T_NetSon
     second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
   materials:

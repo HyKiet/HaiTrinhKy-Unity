@@ -385,7 +385,9 @@
 .the-mo-ten { font-size: 29px; margin: 4px 0 8px 0; }
 .the-mo-anh { width: 230px; height: 200px; margin-left: 20px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: #fbe6bd; }
 .the-mo-chu { font-size: 25px; min-height: 190px; flex-shrink: 1; }
-.the-mo .trien { font-size: 17px; margin-bottom: 6px; }
+.the-ghi-chu { margin-top: 12px; padding: 10px 18px 12px 18px; border-left-width: 5px; border-color: #1d6a63; background-color: rgba(29,106,99,0.12); }
+.the-ghi-chu-tua { font-size: 21px; color: #0f4f4a; margin: 0 0 2px 0; padding: 0; }
+.the-ghi-chu-chu { font-size: 21px; color: #0f4f4a; margin: 0; padding: 0; }
 .cai-dat { padding-top: 10px; }
 .cd-dong { margin-bottom: 12px; flex-wrap: wrap; }
 .cd-ten { width: 190px; font-size: 21px; }
@@ -597,3 +599,14 @@
 .tram-48860 .bao-buoc-o { border-radius: 0; color: #624528; }
 .tram-48860 .bao-buoc-o.roi { color: #1b5748; }
 .tram-48860 .thuong { right: auto; left: 23px; top: 310px; align-items: flex-start; }
+
+/* Bản đồ nhỏ ở trạm khí tượng: chọn đúng giấy thì quần đảo tương ứng sáng lên */
+.ban-do-sang { position: absolute; left: 50%; top: 50%; width: 660px; height: 660px; translate: -50% -50%; padding: 10px; background-color: #f1e3bf; border-width: 2px; border-color: #6b4a2b; border-radius: 12px; }
+.ban-do-sang-bien { flex-grow: 1; background-color: #2f7f8c; border-radius: 6px; overflow: hidden; }
+.ban-do-sang-ten { position: absolute; translate: -50% 0; font-size: 24px; color: #e6f1ea; -unity-text-align: upper-center; white-space: nowrap; }
+.ban-do-sang-chon { font-size: 30px; color: #ffe28a; }
+
+/* Tên hiện vật dưới tủ kính vừa soi đèn */
+.tu-chu { position: absolute; translate: -50% 0; max-width: 680px; padding: 8px 22px; background-color: rgba(9,28,36,0.86); border-width: 1px; border-color: #d9a94f; border-radius: 8px; color: #ffe7ae; font-size: 24px; -unity-text-align: middle-center; }
+/* Tên và niên đại của tấm hải đồ đang ghép */
+.ten-hai-do { font-size: 21px; -unity-font-style: italic; color: #f3dca6; -unity-text-align: middle-center; margin-top: 6px; }

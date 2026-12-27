@@ -12,7 +12,7 @@ namespace HTK
     {
         public StyleSheet style;
         public Texture2D faceCalm, faceProud, faceWorried, faceOng, gull;
-        VisualElement root, tags, toasts, modal, gullBox, cau, nhip, nhipThanh; Label cauTen, cauChu; float cauHet; Label quest, questStep, tide, hint, keys;
+        VisualElement root, tags, toasts, nam, modal, gullBox, cau, nhip, nhipThanh; Label cauTen, cauChu; float cauHet; Label quest, questStep, tide, hint, keys;
         readonly Dictionary<SpotMarker, (VisualElement o, Label phim, Label chu)> tagOf = new();
         VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; int talkShown; Action talkNext;
         float hintUntil;
@@ -52,6 +52,7 @@ namespace HTK
             var q = El<VisualElement>(root, "paper quest"); questStep = L(q, "quest-step b", ""); quest = L(q, "quest-text b", "");
             tide = L(root, "paper tide b hide", "");
             keys = L(root, "paper keys", "<b>W A S D</b> hoặc nhấp chuột: đi\n<b>Chuột phải</b>: xoay máy   <b>E</b>: làm việc\n<b>H</b>: gợi ý   <b>M</b>: tắt tiếng");
+            nam = El<VisualElement>(root, "nam hide"); L(nam, "nam-chu lora", "").pickingMode = PickingMode.Ignore; nam.pickingMode = PickingMode.Ignore;
             toasts = El<VisualElement>(root, "toasts"); toasts.pickingMode = PickingMode.Ignore;
             gullBox = El<VisualElement>(root, "gull hide"); Img(gullBox, "gull-img", gull); hint = L(gullBox, "paper gull-text", "");
             nhip = El<VisualElement>(root, "nhip hide"); var np = El<VisualElement>(nhip, "nhip-hang"); L(np, "nhip-phim b", ""); L(np, "nhip-chu lora", ""); nhipThanh = El<VisualElement>(El<VisualElement>(nhip, "nhip-ray"), "nhip-thanh"); foreach (var e in nhip.Query<VisualElement>().ToList()) e.pickingMode = PickingMode.Ignore;
@@ -81,6 +82,9 @@ namespace HTK
             while (toasts.childCount > 1) toasts.RemoveAt(0);
             var l = L(toasts, "toast", text); l.pickingMode = PickingMode.Ignore; l.schedule.Execute(() => l.RemoveFromHierarchy()).StartingIn(4500);
         }
+        /// <summary>Việc vừa làm thuộc năm nào: dòng chữ giữa phía trên, 4 giây rồi tự tắt, không chặn thao tác</summary>
+        public void Nam(string text) { nam.Q<Label>().text = text; Show(nam, true); toasts.AddToClassList("toasts-ha"); namHet?.Pause(); namHet = nam.schedule.Execute(() => { Show(nam, false); toasts.RemoveFromClassList("toasts-ha"); }); namHet.ExecuteLater(4000); }
+        IVisualElementScheduledItem namHet;
         public void Hint(string text) { hint.text = text; Show(gullBox, true); hintUntil = Time.time + 9; }
         public void HideHint() => Show(gullBox, false);
 
@@ -214,7 +218,7 @@ namespace HTK
             for (int i = 0; i < lines.Length; i++) { var s = lines[i]; n.schedule.Execute(() => L(n, "night-line serif", s)).StartingIn(600 + 1700 * i); }
             n.schedule.Execute(() =>
             {
-                var p = El<VisualElement>(n, "sheet panel"); p.style.marginTop = 24; L(p, "title lora", c.title); L(p, "note-text", c.text);
+                var p = El<VisualElement>(n, "sheet panel"); p.style.marginTop = 24; L(p, "title lora", c.title); L(p, "note-text", c.text); if (!string.IsNullOrEmpty(c.ghiChu)) L(p, "ghi-chu", c.ghiChu);
                 Btn(El<VisualElement>(p, "end"), "btn b", CauNoi.TuGame ? "Tiếp tục hải trình" : "Chơi lại từ đầu", again);
             }).StartingIn(600 + 1700 * lines.Length + 600);
         }

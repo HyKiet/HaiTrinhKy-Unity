@@ -252,11 +252,17 @@
  "tideWarning": "Nước bắt đầu dâng. Cọc và cây phải xong trước khi bãi cát chìm.",
  "leaveLines": [
   "Tháng Tám, đội thuyền về tới đất liền.",
-  "Hai năm sau, năm 1838…"
+  "Hai năm sau, khoảng năm 1838…"
  ],
  "leaveCard": {
   "title": "Tấm toàn đồ đang chờ",
-  "text": "Mọi số đo, mọi cọc mốc từ Hoàng Sa đã về kinh. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai khoảng trống."
+  "text": "Mọi số đo từ Hoàng Sa đã về kinh, còn mười cọc mốc ở lại giữ đảo. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai khoảng trống.",
+  "ghiChu": "Ghi chú Hải trình: chuyến đi này là hư cấu, gộp các việc của nhiều năm."
+ },
+ "moc": {
+  "lenh": "Năm 1833: vua Minh Mạng truyền dựng miếu, lập bia, trồng cây.",
+  "mieu": "Năm 1835: miếu được dựng.",
+  "coc": "Năm 1836: Phạm Hữu Nhật đem mười cọc gỗ ra cắm mốc."
  },
  "nhip": "Hò… dô!",
  "nhipPhim": "Phím Cách",

@@ -24,25 +24,27 @@ namespace HTK
         {
             GhiDocThe(); soPhai.Clear(); var h = U.O(soPhai, "hang so-tab"); U.Nut(h, "tab" + (tab == 0 ? " tab-on" : ""), $"Thẻ Di Sản {td.the.Count}/{ND.G["cards"]["CARDS"].Count}", MoLuoiThe); U.Nut(h, "tab" + (tab == 1 ? " tab-on" : ""), "Cài đặt", MoCaiDat); U.Nut(h, "tab tab-dong", "Gấp sổ (Tab)", DongSo);
         }
+        /// <summary>Ảnh của thẻ: thẻ đổi số thì khai "anh" trong dữ liệu, không thì lấy ảnh cùng số</summary>
+        Texture2D AnhThe(J t) => Anh("the/" + (t["anh"].S is { Length: > 0 } a ? a : "the-" + t["id"].I));
         void MoLuoiThe()
         {
             DauSo(0); var c = new ScrollView(); c.AddToClassList("cuon-the"); soPhai.Add(c); var l = U.O(c.contentContainer, "luoi-the");
-            foreach (var t in ND.G["cards"]["CARDS"]) { int id = t["id"].I; bool co = td.the.Contains(id); var o = U.O(l, "the-o" + (co ? "" : " the-khoa")); U.L(o, "the-so lora", id.ToString()); if (!co) { U.L(o, "the-chua", "Chưa mở"); continue; } o.style.rotate = new Rotate(id % 2 == 1 ? -.65f : .6f); U.L(o, "the-nam", t["years"].S); U.Anh(o, "the-anh", Anh("the/the-" + id)); U.L(o, "the-ten lora", t["title"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("card"); MoThe(id); }); }
+            foreach (var t in ND.G["cards"]["CARDS"]) { int id = t["id"].I; bool co = td.the.Contains(id); var o = U.O(l, "the-o" + (co ? "" : " the-khoa")); U.L(o, "the-so lora", id.ToString()); if (!co) { U.L(o, "the-chua", "Chưa mở"); continue; } o.style.rotate = new Rotate(id % 2 == 1 ? -.65f : .6f); U.L(o, "the-nam", t["years"].S); U.Anh(o, "the-anh", AnhThe(t)); U.L(o, "the-ten lora", t["title"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("card"); MoThe(id); }); }
         }
         /// <summary>Cắt bài đọc thành từng đoạn ngắn (tối đa 40 từ), ngắt ở cuối câu gần nhất</summary>
         public static List<string> CatDoan(string chu, int toiDa = 40)
         {
             var r = new List<string>(); var tu = chu.Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
-            while (tu.Count > toiDa) { int c = tu.FindLastIndex(toiDa - 1, w => w[^1] is '.' or '!' or '?'); if (c < 7) c = tu.FindLastIndex(toiDa - 1, w => w[^1] is ',' or ';' or ':'); if (c < 7) c = toiDa - 1; r.Add(string.Join(" ", tu.Take(c + 1))); tu.RemoveRange(0, c + 1); }
+            while (tu.Count > toiDa) { int c = tu.FindLastIndex(toiDa - 1, w => w[^1] is '.' or '!' or '?' && w != "TP."); if (c < 7) c = tu.FindLastIndex(toiDa - 1, w => w[^1] is ',' or ';' or ':'); if (c < 7) c = toiDa - 1; r.Add(string.Join(" ", tu.Take(c + 1))); tu.RemoveRange(0, c + 1); }
             if (tu.Count > 0) r.Add(string.Join(" ", tu)); return r;
         }
         void MoThe(int id)
         {
             MoLuoiThe(); theMo = id; theLuc = Time.realtimeSinceStartup; var t = ND.The(id); var phu = U.O(lopSo, "phu the-phu"); void Gap() { am.Sfx("paper"); GhiDocThe(); phu.RemoveFromHierarchy(); } phu.RegisterCallback<ClickEvent>(e => { if (e.target == phu) Gap(); });
-            var b = U.O(phu, "to-lon the-mo"); U.Vao(b, "duoi"); var dau = U.O(b, "hang gian"); var ten = U.O(dau, "gian-ra"); U.L(ten, "nho mo lora", $"Thẻ Di Sản {id} · {t["years"].S}"); U.L(ten, "the-mo-ten lora", t["title"].S); if (t["fictionNote"].B) U.L(dau, "trien b", "GHI CHÚ HẢI TRÌNH");
-            var than = U.O(b, "hang the-than"); var doan = CatDoan(t["text"].S); int i = 0; var chu = U.L(than, "the-mo-chu gian-ra", ""); U.Anh(than, "the-mo-anh", Anh("the/the-" + id)); var lat = U.O(b, "hang gian the-lat"); var truoc = U.Nut(lat, "gach", "‹ Đoạn trước", null); var dem = U.L(lat, "nho", ""); var sau = U.Nut(lat, "gach", "Đoạn sau ›", null);
+            var b = U.O(phu, "to-lon the-mo"); U.Vao(b, "duoi"); var dau = U.O(b, "hang gian"); var ten = U.O(dau, "gian-ra"); U.L(ten, "nho mo lora", $"Thẻ Di Sản {id} · {t["years"].S}"); U.L(ten, "the-mo-ten lora", t["title"].S);
+            var than = U.O(b, "hang the-than"); var doan = CatDoan(t["text"].S); int i = 0; var chu = U.L(than, "the-mo-chu gian-ra", ""); U.Anh(than, "the-mo-anh", AnhThe(t)); var lat = U.O(b, "hang gian the-lat"); var truoc = U.Nut(lat, "gach", "‹ Đoạn trước", null); var dem = U.L(lat, "nho", ""); var sau = U.Nut(lat, "gach", "Đoạn sau ›", null);
             void VeDoan() { chu.text = doan[i]; dem.text = $"{i + 1}/{doan.Count}"; truoc.SetEnabled(i > 0); sau.SetEnabled(i < doan.Count - 1); } truoc.clicked += () => { i--; VeDoan(); }; sau.clicked += () => { i++; VeDoan(); }; U.Hien(lat, doan.Count > 1); VeDoan();
-            U.L(b, "nho mo", "Nguồn: " + t["source"].S); if (t["review"].S == "draft") U.L(b, "nho mo nghieng", "Bản nháp, đang chờ duyệt sử liệu."); var h = U.O(b, "hang gian xuong"); U.Nut(h, "gach", "Gấp thẻ lại", Gap); if (!PhienChoi.ThucNghiem) U.Nut(h, "nut nut-nhe", "Lưu ảnh thẻ để chia sẻ", () => StartCoroutine(LuuAnh(b, id)));
+            U.L(b, "nho mo", "Nguồn: " + t["source"].S); if (t["ghiChu"].S != "") { var gc = U.O(b, "the-ghi-chu"); U.L(gc, "the-ghi-chu-tua lora", ND.G["cards"]["ghiChuTua"].S); U.L(gc, "the-ghi-chu-chu", t["ghiChu"].S); } if (t["review"].S == "draft") U.L(b, "nho mo nghieng", "Bản nháp, đang chờ duyệt sử liệu."); var h = U.O(b, "hang gian xuong"); U.Nut(h, "gach", "Gấp thẻ lại", Gap); if (!PhienChoi.ThucNghiem) U.Nut(h, "nut nut-nhe", "Lưu ảnh thẻ để chia sẻ", () => StartCoroutine(LuuAnh(b, id)));
         }
         System.Collections.IEnumerator LuuAnh(VisualElement o, int id)
         {

@@ -60,7 +60,7 @@ namespace HTK.Tests
             foreach (var id in new[] { "ch1.voyage", "ch1.map1838" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a"))) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
             var x = new Cau("narrator", "calm", "Hoàng Sa".Normalize(NormalizationForm.FormD)); Assert.AreEqual(ND.KhoaGiong(new Cau("narrator", "", "Hoàng Sa"), "a"), ND.KhoaGiong(x, "a"));
         }
-        [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
+        [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.IsFalse(d.Any(x => x.EndsWith("TP.")), "đừng ngắt giữa TP. và tên thành phố"); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
 
         // ---------- Đoạn phim nối cảnh ----------
         [Test] public void MayQuayPhimDiQuaDungMocVaKhongGiat()
@@ -85,7 +85,27 @@ namespace HTK.Tests
         {
             var a = J.Gop(J.Doc("{\"x\":1,\"l\":[{\"id\":\"a\",\"v\":1},{\"id\":\"b\"}],\"s\":[1,2]}"), J.Doc("{\"y\":2,\"l\":[{\"id\":\"c\",\"_truoc\":\"b\"},{\"id\":\"a\",\"v\":5}],\"s\":[3]}"));
             Assert.AreEqual(1, a["x"].I); Assert.AreEqual(2, a["y"].I); Assert.AreEqual("a,c,b", string.Join(",", a["l"].Select(o => o["id"].S))); Assert.AreEqual(5, a["l"][0]["v"].I); Assert.AreEqual(1, a["s"].Count);
+            var b = J.Gop(J.Doc("{\"s\":[1,2],\"r\":[{\"v\":1},{\"v\":2,\"w\":3}]}"), J.Doc("{\"s\":[],\"r\":{\"1\":{\"v\":9}}}")); Assert.AreEqual(0, b["s"].Count, "danh sách rỗng là xóa hết"); Assert.AreEqual(1, b["r"][0]["v"].I); Assert.AreEqual(9, b["r"][1]["v"].I); Assert.AreEqual(3, b["r"][1]["w"].I);
+            Assert.Throws<System.FormatException>(() => J.Gop(J.Doc("[1]"), J.Doc("{\"4\":2}")), "sửa mục không có thì phải báo");
         }
+        /// <summary>Góp ý nhóm A: thẻ nào cũng có nguồn, ghi chú phần hư cấu và ảnh; mở đúng lúc, mỗi thẻ một lần</summary>
+        [Test] public void MuoiTamTheDuNguonVaGhiChu()
+        {
+            var the = ND.G["cards"]["CARDS"]; Assert.AreEqual(18, the.Count); Assert.IsNotEmpty(ND.G["cards"]["ghiChuTua"].S);
+            foreach (var c in the)
+            {
+                string ma = "thẻ " + c["id"].I; foreach (var k in new[] { "title", "years", "text", "source", "ghiChu" }) Assert.IsNotEmpty(c[k].S, ma + " thiếu " + k); StringAssert.StartsWith("Nội dung thẻ là tư liệu. Hư cấu:", c["ghiChu"].S, ma);
+                Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/HaiTrinhKy/UI/Web/the/" + (c["anh"].S is { Length: > 0 } a ? a : "the-" + c["id"].I) + ".png"), ma + " thiếu ảnh");
+            }
+            var mo = ND.G["scenes"]["SCENES"].SelectMany(m => m["activities"]).SelectMany(h => h["unlocks"]).Select(x => x.I).ToList(); CollectionAssert.AllItemsAreUnique(mo); foreach (int i in mo) Assert.That(i, Is.InRange(1, 18));
+        }
+        [Test] public void KhongConMocDaBo()
+        {
+            var s = string.Join("\n", new[] { ND.G["outro"], ND.G["cards"], ND.G["scenes"], ND.G["ch4Forum"], ND.G["loiChoi"], ND.G["progression"] }.SelectMany(MoiChu)); StringAssert.DoesNotContain("1490", s); StringAssert.DoesNotContain("48860 năm 1938", s);
+            Assert.AreEqual(1686, ND.G["outro"]["TIMELINE_START"].I); foreach (var b in TramDung()["buoc"]) if (b["sang"].S != "") CollectionAssert.Contains(ND.G["archipelago"]["GROUP_LABELS"].Select(x => x["id"].S), b["sang"].S); Assert.AreEqual(2, TramDung()["buoc"].Count(b => b["sang"].S != "")); Assert.IsNotEmpty(TramDung()["huCau"].S);
+        }
+        static IEnumerable<string> MoiChu(J x) => x.Count == 0 ? new[] { x.S } : x.SelectMany(MoiChu);
+        static J TramDung() => ND.G["tram"]["dung"];
         [Test] public void Chuong1BatDauBangThachThucKetBangPhanDon()
         {
             t.man = "ch1"; var thuTu = new List<string>(); for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) { thuTu.Add(l[0]); t.Xong(l[0]); }

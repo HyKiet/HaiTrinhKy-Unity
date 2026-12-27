@@ -74,7 +74,7 @@ namespace HTK
         {
             Busy = true; ui.HudVisible(false); player.Cancel(); doiTruong.DiCung();
             yield return id == "mieu" ? XayMieu() : XayBia();
-            CaHai(PlayerRig.Tool.None); CaHai(DangLam.Kieu.Khong); State.Place(id); ui.HudVisible(true); cam.LookToward((id == "mieu" ? mieu : bia).transform.position); cam.Shot(null); Busy = false; OpenNote(id); doiTruong.Thoi();
+            CaHai(PlayerRig.Tool.None); CaHai(DangLam.Kieu.Khong); State.Place(id); ui.HudVisible(true); cam.LookToward((id == "mieu" ? mieu : bia).transform.position); cam.Shot(null); Busy = false; OpenNote(id); if (id == "mieu") ui.Nam(Content.moc.mieu); doiTruong.Thoi();
         }
 
         // ---------- Miếu ----------

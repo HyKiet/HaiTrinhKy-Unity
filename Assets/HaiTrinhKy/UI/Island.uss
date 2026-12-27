@@ -25,6 +25,12 @@
 .toasts { position: absolute; top: 118px; align-self: center; align-items: center; }
 .toast { background-color: rgba(34,39,51,0.9); color: #FCF4E4; padding: 12px 28px; border-radius: 10px; margin-bottom: 8px; max-width: 900px; font-size: 23px; }
 
+/* Năm của việc vừa làm (giữa phía trên, tự tắt) và ghi chú phần hư cấu ở thẻ kết */
+.nam { position: absolute; top: 104px; align-self: center; max-width: 1200px; padding: 12px 34px; background-color: rgba(9,36,46,0.92); border-width: 2px; border-color: #e9bd64; border-radius: 12px; }
+.nam-chu { font-size: 30px; color: #ffe7ae; -unity-text-align: middle-center; }
+.toasts-ha { top: 190px; }
+.ghi-chu { margin-top: 18px; padding: 10px 18px; border-left-width: 4px; border-color: #244B52; background-color: rgba(36,75,82,0.1); color: #244B52; font-size: 23px; }
+
 .face { width: 230px; height: 230px; margin-right: -14px; flex-shrink: 0; }
 .talk-name { font-size: 25px; color: #94382B; margin-bottom: 6px; }
 .talk-next { font-size: 19px; color: rgba(48,44,50,0.65); align-self: flex-end; margin-top: 8px; }

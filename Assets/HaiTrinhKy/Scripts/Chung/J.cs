@@ -26,12 +26,13 @@ namespace HTK
         public IEnumerator<J> GetEnumerator() => (v is List<J> l ? l : v is Dictionary<string, J> d ? (IEnumerable<J>)d.Values : Array.Empty<J>()).GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-        /// <summary>Gộp them đè lên goc: đối tượng gộp từng khóa, danh sách có id gộp theo id (mục mới chèn trước mục "_truoc" nếu có), còn lại thay hẳn</summary>
+        /// <summary>Gộp them đè lên goc: đối tượng gộp từng khóa, danh sách có id gộp theo id (mục mới chèn trước mục "_truoc" nếu có), danh sách không có id thì sửa từng mục bằng đối tượng khóa số thứ tự ({"2": {…}}), danh sách rỗng là xóa hết, còn lại thay hẳn</summary>
         public static J Gop(J goc, J them)
         {
             if (!goc.Co) return them; if (!them.Co) return goc;
             if (goc.v is Dictionary<string, J> a && them.v is Dictionary<string, J> b) { var d = new Dictionary<string, J>(a); foreach (var (k, x) in b) d[k] = d.TryGetValue(k, out var cu) ? k == "CAPTION_ONLY" ? Noi(cu, x) : Gop(cu, x) : x; return new(d); }
-            if (goc.v is not List<J> l || them.v is not List<J> m || !m.TrueForAll(x => x.Has("id"))) return them; var r = new List<J>(l);
+            if (goc.v is List<J> cuDs && them.v is Dictionary<string, J> so && so.Count > 0) { var ds = new List<J>(cuDs); foreach (var (k, x) in so) if (int.TryParse(k, out int i) && i >= 0 && i < ds.Count) ds[i] = Gop(ds[i], x); else throw new FormatException($"Gộp danh sách: không có mục {k}"); return new(ds); }
+            if (goc.v is not List<J> l || them.v is not List<J> m || m.Count == 0 || !m.TrueForAll(x => x.Has("id"))) return them; var r = new List<J>(l);
             foreach (var x in m) { int i = r.FindIndex(y => y["id"].S == x["id"].S); if (x.Has("_bo")) { if (i >= 0) r.RemoveAt(i); continue; } if (i >= 0) { r[i] = Gop(r[i], x); continue; } int t = x.Has("_truoc") ? r.FindIndex(y => y["id"].S == x["_truoc"].S) : -1; r.Insert(t < 0 ? r.Count : t, x); }
             return new(r);
         }

@@ -52,6 +52,7 @@ namespace HTK.Tests
             foreach (var b in c.blanks) { Assert.AreEqual(1, b.options.Count(o => o.ok)); foreach (var o in b.options.Where(o => !o.ok)) Assert.IsNotEmpty(o.why); }
             foreach (var id in new[] { "open", "order1", "order2", "order3", "done" }) Assert.LessOrEqual(c.LineOf(id).text.Split(' ').Length, 40);
             foreach (var id in new[] { "trai", "khac", "mieu", "bia" }) Assert.IsNotNull(c.NoteOf(id));
+            foreach (var m in new[] { c.moc.lenh, c.moc.mieu, c.moc.coc }) StringAssert.IsMatch(@"\d{4}", m); Assert.IsNotEmpty(c.leaveCard.ghiChu);
         }
         [Test] public void DoiTruongCungLamCoLoiChoTungViec()
         {

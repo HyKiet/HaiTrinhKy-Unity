@@ -4,7 +4,7 @@ using UnityEngine.UIElements;
 
 namespace HTK
 {
-    /// <summary>Kết 1: kéo thanh thời gian 1490 – 2026, công trình lần lượt mọc lên</summary>
+    /// <summary>Kết 1: kéo thanh thời gian từ thế kỷ XVII tới 2026, công trình lần lượt mọc lên</summary>
     public class ThanhThoiGian : HoatDong
     {
         static J D => ND.G["outro"]; Slider s; Label nam; int cu; public override void Vao()

@@ -39,7 +39,7 @@ namespace HTK
                 t.e.RegisterCallback<PointerMoveEvent>(e => { if (keo is not { } k || k.t != t || k.id != e.pointerId) return; var d = (Vector2)e.position - k.tu; if (!k.keo && d.magnitude < 6) return; if (!k.keo) { keo = (t, k.tu, true, k.id); chon = t; Ve(); NhacLen(t); } var o0 = goc.WorldToLocal(t.e.worldBound.position); bong.style.left = o0.x + d.x; bong.style.top = o0.y + d.y; });
                 t.e.RegisterCallback<PointerUpEvent>(e => Tha(t, e.position, e.pointerId)); t.e.RegisterCallback<PointerCaptureOutEvent>(_ => { if (keo?.t == t) { keo = null; VeCho(t); } });
             }
-            if (kieu != Kieu.Hang) huongDan = U.L(khay, kieu == Kieu.HaiDo ? "nho giua-chu chi-hai-do" : "nho giua-chu", ""); Ve();
+            if (kieu == Kieu.HaiDo) U.L(khay, "ten-hai-do serif", cau["title"].S); if (kieu != Kieu.Hang) huongDan = U.L(khay, kieu == Kieu.HaiDo ? "nho giua-chu chi-hai-do" : "nho giua-chu", ""); Ve();
         }
         /// <summary>Bản sao của thẻ bay theo chuột, nằm trên mọi thứ. Thẻ thật ở yên trong khay nên các thẻ khác không xô chỗ.</summary>
         void NhacLen(The t)

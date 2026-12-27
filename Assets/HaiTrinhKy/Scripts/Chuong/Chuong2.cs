@@ -160,8 +160,11 @@ namespace HTK
         void Chon(J ma, VisualElement e)
         {
             if (p != P.Hoi || !e.enabledSelf) return; var x = dang; if (ma.S != x["dung"].S) { Sfx("bad"); Sai($"station:{x["id"].S}:{ma.S}"); e.SetEnabled(false); U.Rung(e); BaoSai(b, D["giay"][ma.S]["vi"].S, false); return; }
-            p = P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma.S)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); Moc(x);
-            Hen(2.4f, () => { var k = U.O(Lop, "bang bang-duoi bang-xong"); U.L(k, "tua lora xanh", "✓ " + x["ten"].S); U.L(k, "", x["xong"].S); tiep = Tiep; U.Nut(k, "nut giua-nut", D["tiep"].S, Tiep); });
+            p = P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma.S)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (x["sang"].S == "") Dung(x); else { Sfx("rise", .6f); var bd = new BanDoSang(Lop, x["sang"].S); Hen(BanDoSang.Dai, () => { bd.Bo(); Dung(x); }); }
+        }
+        void Dung(J x)
+        {
+            Moc(x); Hen(2.4f, () => { var k = U.O(Lop, "bang bang-duoi bang-xong"); U.L(k, "tua lora xanh", "✓ " + x["ten"].S); U.L(k, "", x["xong"].S); if (x["sang"].S != "") U.L(k, "nho mo nghieng", D["huCau"].S); tiep = Tiep; U.Nut(k, "nut giua-nut", D["tiep"].S, Tiep); });
         }
         void Tiep()
         {

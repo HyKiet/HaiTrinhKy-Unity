@@ -98,10 +98,10 @@ namespace HTK.Tests
             foreach (var d in Directory.GetFiles(Goc + "Scenes", "*.unity")) if (Do(d.Replace('\\', '/')) is { } co) { n++; CollectionAssert.AreEqual(game, co, d + " chưa dựng lại: menu Hải Trình Ký > Dựng lại cảnh"); }
             Assert.GreaterOrEqual(n, 7);
         }
-        /// <summary>Phải có lý do mới đi soi ba tủ kính: ba đốm sáng, hai câu của thực tập sinh</summary>
+        /// <summary>Phải có lý do mới đi soi ba tủ kính: ba đốm sáng, lời dẫn về cuốn sổ, hai câu của thực tập sinh</summary>
         [Test] public void PhimBaDomCoLoiDanVaoViecSoiDen()
         {
-            var cau = ND.CacCau(ND.G["phim"]["baDom"]); Assert.AreEqual(2, cau.Count); Assert.IsTrue(cau.All(c => c.nguoi == "intern")); StringAssert.Contains("tủ kính", cau[1].chu); StringAssert.Contains("đốm sáng", ND.G["quests"]["ACTIVITY_QUEST"]["intro.flashlight"].S);
+            var cau = ND.CacCau(ND.G["phim"]["baDom"]); CollectionAssert.AreEqual(new[] { "intern", "narrator", "intern" }, cau.Select(c => c.nguoi)); StringAssert.Contains("bốn thế hệ", cau[1].chu); StringAssert.Contains("tủ kính", cau[2].chu); StringAssert.Contains("đốm sáng", ND.G["quests"]["ACTIVITY_QUEST"]["intro.flashlight"].S);
         }
         [Test] public void MoiChoCoViecDeuCoVienSang()
         {

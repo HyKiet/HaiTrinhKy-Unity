@@ -182,7 +182,7 @@ namespace HTK
             if (Busy || ui.HasModal || cutscene || driving) return;
             player.Cancel(); ui.HideKeys(); ui.HideHint();
             var s = spots.Find(x => x.id == id); if (s != null) player.Face(s.foot);
-            if (id == "captain") Say(() => { doiTruong.DiCung(); State.ReceiveOrder(); sound.Sfx("stamp"); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf("trai").title); }, "order1", "order2", "order3", "nhat_cung"); // nghe lệnh xong thì ông đi cùng
+            if (id == "captain") Say(() => { doiTruong.DiCung(); State.ReceiveOrder(); sound.Sfx("stamp"); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf("trai").title); ui.Nam(Content.moc.lenh); }, "order1", "order2", "order3", "nhat_cung"); // nghe lệnh xong thì ông đi cùng
             else if (id == "mieu" || id == "bia") { if (State.Placed.Contains(id)) OpenNote(id); else StartCoroutine(Build(id)); }
             else if (id == "trai") ui.Inscription(Content, State, sound.Sfx, xong => StartCoroutine(KhacCoc(xong)), () => StartCoroutine(MangCoc()));
             else if (id.StartsWith("cay:")) StartCoroutine(Dig(int.Parse(id[4..])));
@@ -253,7 +253,7 @@ namespace HTK
             var stake = driving; int slot = State.HammerSlot; if (!State.Hit(good)) yield break; standing[slot] = stake; waveStep = 0;
             var g = Content.height.OnGround(stake.position.x, stake.position.z); stake.position = g;
             yield return new WaitForSeconds(.2f); int ke = KeTiep(slot); EndHammer(ke == 0); StartCoroutine(ChenDa(stake, ke > 0)); if (ke > 0) StartHammer(ke);
-            if (State.Planted.Count == IslandState.Stakes) ui.Toast("Đủ 10 cọc mốc dọc bờ đông!");
+            if (State.Planted.Count == IslandState.Stakes) { ui.Toast("Đủ 10 cọc mốc dọc bờ đông!"); ui.Nam(Content.moc.coc); }
         }
     }
 }

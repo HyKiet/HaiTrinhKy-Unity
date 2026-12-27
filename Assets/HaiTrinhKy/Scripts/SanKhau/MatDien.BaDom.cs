@@ -19,9 +19,11 @@ namespace HTK
         /// </summary>
         IEnumerator BaDom(KhungPhim k)
         {
-            const float Doi = 5.3f, Bay = 1.45f, Cach = .42f; var c = sk.may.Cam; var loi = ND.CacCau(ND.G["phim"]["baDom"]); float noi2 = Doi + 2.35f, dai = noi2 + KhungPhim.DocXong(loi[1].chu) + .15f;
-            var chu = new List<(float, float, Cau)> { (1.0f, 1.0f + KhungPhim.DocXong(loi[0].chu), loi[0]), (noi2, dai - .1f, loi[1]) };
-            var truoc = new List<MocMay> { new(0, new(.66f, 1.60f, 2.30f), new(-.52f, 1.22f, .50f), 41), new(2.6f, new(.34f, 1.52f, 2.30f), new(-.52f, 1.20f, .52f), 40), new(Doi, new(.12f, 1.48f, 2.24f), new(-.50f, 1.30f, .55f), 43) }; var mat = P.choSoi; float mocNhin = 2.4f;
+            const float Bay = 1.45f, Cach = .42f; var c = sk.may.Cam; var loi = ND.CacCau(ND.G["phim"]["baDom"]);
+            // Câu đầu, rồi lời dẫn về cuốn sổ trong lúc sổ sáng dần; đọc xong mới đổi sang mắt thực tập sinh. Đốm sáng rời trang giấy ở giữa lời dẫn
+            float noi1 = 1.2f + KhungPhim.DocXong(loi[0].chu), Doi = noi1 + KhungPhim.DocXong(loi[1].chu) + .3f, Len = 2 + (Doi - 5.3f) * .45f, noi2 = Doi + 2.35f, dai = noi2 + KhungPhim.DocXong(loi[2].chu) + .15f;
+            var chu = new List<(float, float, Cau)> { (1.0f, 1.0f + KhungPhim.DocXong(loi[0].chu), loi[0]), (noi1, Doi - .1f, loi[1]), (noi2, dai - .1f, loi[2]) };
+            var truoc = new List<MocMay> { new(0, new(.66f, 1.60f, 2.30f), new(-.52f, 1.22f, .50f), 41), new(Len + .6f, new(.34f, 1.52f, 2.30f), new(-.52f, 1.20f, .52f), 40), new(Doi, new(.12f, 1.48f, 2.24f), new(-.50f, 1.30f, .55f), 43) }; var mat = P.choSoi; 
             t = 0; tieng = 0; rung = 0; P.Phim(cam => { if (t < Doi) MocMay.Dat(cam, t, truoc, .004f); else { float r = Mathf.Exp(-(t - Doi) * 2.2f); cam.transform.SetPositionAndRotation(mat.position + Vector3.up * (Mathf.Sin(Time.time * 1.3f) * .006f), mat.rotation * Quaternion.Euler(-2.5f * r, 0, 0)); cam.fieldOfView = 41 + 9 * r; } });
             P.DatDen(false); P.Bao(true); DungDoc(); var ng = P.nguoi; ng.rig.dang.Lam(DangLam.Kieu.Khong); var goc = new GameObject("BaDom").transform; goc.SetParent(P.transform, false); var bui = BuiVang.Tao(sk, goc, new Color(1.6f, 1.05f, .42f));
             // Đèn pin trong tay: luồng sáng rọi xuống cuốn sổ rồi hất theo ba đốm
@@ -32,18 +34,18 @@ namespace HTK
             float dem = 0; bool sangMat = false;
             while (t < dai && !k.Nhanh)
             {
-                float dt = Buoc(); t += dt; dem += dt * 60; int phun = (int)dem; dem -= phun; k.Theo(t, chu); chop = Loe(t, 6.6f) * .35f; sk.PhaPhong("phong", "phongToi", .95f, chop);
-                Tieng((.55f, "rise", .5f, .9f), (1.75f, "paper", .5f, 1.1f), (2.0f, "pop", .6f, .8f), (2.3f, "pop", .6f, .9f), (2.6f, "pop", .6f, 1), (4.75f, "wave", .4f, 1.3f), (7.4f, "thunder", .22f, .8f));
+                float dt = Buoc(); t += dt; dem += dt * 60; int phun = (int)dem; dem -= phun; k.Theo(t, chu); chop = Loe(t, Doi + 1.3f) * .35f; sk.PhaPhong("phong", "phongToi", .95f, chop);
+                Tieng((.55f, "rise", .5f, .9f), (1.75f, "paper", .5f, 1.1f), (Len, "pop", .6f, .8f), (Len + .3f, "pop", .6f, .9f), (Len + .6f, "pop", .6f, 1), (Doi - .55f, "wave", .4f, 1.3f), (Doi + 2.1f, "thunder", .22f, .8f));
                 k.Loa(t < Doi ? Mathf.Max(1 - M(.05f, .8f, t), M(Doi - .22f, Doi - .02f, t)) : 1 - M(Doi + .02f, Doi + .55f, t), Web.Mau(t < 2 ? "#fff1d2" : "#ffd790"));
                 if (t < Doi)
                 {
-                    so.muc = .95f * M(.6f, 1.9f, t); float n = 1 - Mathf.Exp(-6 * dt); var giua = trang + Vector3.up * .42f; len = Mathf.Lerp(len, t < 2.2f ? .30f : t < 4.6f ? .02f : -.05f, n); ngang = Mathf.Lerp(ngang, t > 4.6f ? .35f : 0, n); ngam = Vector3.Lerp(ngam, t < 2.4f ? trang : t < 4.5f ? giua + Vector3.up * .2f : giua + new Vector3(.5f, .2f, 1.2f), n * .6f);
+                    so.muc = .95f * M(.6f, 1.9f, t); float n = 1 - Mathf.Exp(-6 * dt); var giua = trang + Vector3.up * .42f; len = Mathf.Lerp(len, t < Len + .2f ? .30f : t < Doi - .7f ? .02f : -.05f, n); ngang = Mathf.Lerp(ngang, t > Doi - .7f ? .35f : 0, n); ngam = Vector3.Lerp(ngam, t < Len + .4f ? trang : t < Doi - .8f ? giua + Vector3.up * .2f : giua + new Vector3(.5f, .2f, 1.2f), n * .6f);
                     if (t > .9f && t < 1.05f) ng.rig.dang.Lam(DangLam.Kieu.Khong);
                 }
                 else if (!sangMat) { sangMat = true; ng.rig.them = null; than.gameObject.SetActive(false); pin.enabled = false; so.muc = .35f; P.DatNguoi(false, ChoDoc, 0); }
                 for (int i = 0; i < 3; i++)
                 {
-                    float s = t - 2.0f - i * .3f; if (s < 0 || vao[i]) continue; if (!dom[i].gameObject.activeSelf) { dom[i].gameObject.SetActive(true); bui.Phun(trang, 34, .08f, Vector3.up * .7f, .5f, .012f, 1.2f); } Vector3 p; float co;
+                    float s = t - Len - i * .3f; if (s < 0 || vao[i]) continue; if (!dom[i].gameObject.activeSelf) { dom[i].gameObject.SetActive(true); bui.Phun(trang, 34, .08f, Vector3.up * .7f, .5f, .012f, 1.2f); } Vector3 p; float co;
                     if (t < Doi)
                     {
                         // Rời trang giấy, lượn quanh nhau phía trên sổ rồi lao thẳng qua ống kính

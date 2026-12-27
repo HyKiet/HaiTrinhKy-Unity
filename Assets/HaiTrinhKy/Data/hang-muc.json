@@ -1,13 +1,13 @@
 {
  "_ghiChu": "48 hạng mục của chị Linh. tinhTrang: linh = đang dùng model của chị Linh, tam = hình tạm của nhóm, chua = chưa có trong cảnh. tamMd5 là dấu của hình tạm: file đổi thì menu Kiểm tra model của artist báo đã thay.",
  "hangMuc": [
-  {"ma": "A01", "ten": "Cai thuyền", "file": "CaiThuyen", "tinhTrang": "tam", "dungO": "Đảo 1836", "tamMd5": "41789c161771e7c8236e61625a13ab81"},
+  {"ma": "A01", "ten": "Cai thuyền", "file": "CaiThuyen", "tinhTrang": "tam", "dungO": "Đảo 1836", "tamMd5": "a02e26aa41a9cc389d70b96286c15eaa"},
   {"ma": "A02", "ten": "Thủy thủ", "file": "ThuyThu", "tinhTrang": "tam", "dungO": "Đảo 1836", "tamMd5": "3bf9f5cfc858c8b23408d1bbffacb717"},
   {"ma": "A03", "ten": "Thực tập sinh", "file": "ThucTapSinh", "tinhTrang": "tam", "dungO": "Phòng Lưu trữ, Đảo 1836", "tamMd5": "06c1fca5a3534249aa96d6463e18aefe"},
   {"ma": "A04", "ten": "Kỹ thuật viên", "file": "KyThuatVien", "tinhTrang": "tam", "dungO": "Trạm 48860", "tamMd5": "4b5061c1c31f94da18f5539ff2d32194"},
   {"ma": "A05", "ten": "Chuyên viên văn khố", "file": "", "tinhTrang": "chua", "dungO": "1956"},
   {"ma": "A06", "ten": "Khảo sát viên", "file": "", "tinhTrang": "chua", "dungO": "2026"},
-  {"ma": "A07", "ten": "Đại diện phản biện", "file": "DaiDienPhanBien", "tinhTrang": "tam", "dungO": "Phòng Lưu trữ", "tamMd5": "52c8c91e1679540de1f458199eb2006e"},
+  {"ma": "A07", "ten": "Đại diện phản biện", "file": "DaiDienPhanBien", "tinhTrang": "tam", "dungO": "Phòng Lưu trữ", "tamMd5": "3bfa22aacd2766325c7929910db0affb"},
   {"ma": "A08", "ten": "Ống nhòm đồng", "file": "", "tinhTrang": "chua", "dungO": "Đảo 1836"},
   {"ma": "A09", "ten": "Cuộn dây thừng", "file": "CuonDayThung", "tinhTrang": "tam", "dungO": "Phòng Lưu trữ", "tamMd5": "4a4268870ff8f1104ed34d420f08c839"},
   {"ma": "A10", "ten": "Máy tính bảng", "file": "MayTinhBang", "tinhTrang": "tam", "dungO": "Phòng Lưu trữ", "tamMd5": "f8c3f4a239812294564a9d25cf3ea08b"},

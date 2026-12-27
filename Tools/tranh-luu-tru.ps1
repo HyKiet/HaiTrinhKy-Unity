@@ -1,8 +1,9 @@
-# Vẽ bộ tranh in và giao diện máy quét. Chạy trong thư mục gốc dự án bằng pwsh.
+﻿# Vẽ bộ tranh in và giao diện máy quét. Chạy trong thư mục gốc dự án bằng PowerShell 5.1 hoặc pwsh. File phải giữ BOM để 5.1 đọc đúng dấu tiếng Việt.
+# Hoàng Sa, Trường Sa là đảo san hô thấp: chân trời là biển và dải cát, không núi, không cọ (góp ý C8).
+param([string]$dir=(Resolve-Path Assets/HaiTrinhKy/Art/Textures).Path)
 Add-Type -AssemblyName System.Drawing
-$dir=(Resolve-Path Assets/HaiTrinhKy/Art/Textures).Path
-$ref=[Drawing.Graphics].Assembly.Location
-Add-Type -ReferencedAssemblies $ref,([Drawing.Point].Assembly.Location),([System.ComponentModel.TypeConverter].Assembly.Location),([System.ComponentModel.Component].Assembly.Location),'System.Runtime.dll','System.Drawing.Primitives.dll','System.Private.Windows.Core.dll','System.Private.Windows.GdiPlus.dll' -TypeDefinition @'
+$ref=if($PSVersionTable.PSVersion.Major -ge 6){[Drawing.Graphics].Assembly.Location,([Drawing.Point].Assembly.Location),([System.ComponentModel.TypeConverter].Assembly.Location),([System.ComponentModel.Component].Assembly.Location),'System.Runtime.dll','System.Drawing.Primitives.dll','System.Private.Windows.Core.dll','System.Private.Windows.GdiPlus.dll'}else{'System.Drawing'}
+Add-Type -ReferencedAssemblies $ref -TypeDefinition @'
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
@@ -10,7 +11,7 @@ using System.Drawing.Imaging;
 public class Plate {
  static Graphics g;
  static Random ran=new Random(1838);
- static Color C(string c)=>ColorTranslator.FromHtml("#"+c);
+ static Color C(string c){return ColorTranslator.FromHtml("#"+c);}
  const string navy="113847", sea="237574", paper="ffe7b2", red="b73f26", ochre="e79245", mist="85c0aa";
  static void box(string c,float x,float y,float w,float h){using(var b=new SolidBrush(C(c)))g.FillRectangle(b,x,y,w,h);}
  static void dot(string c,float x,float y,float d){using(var b=new SolidBrush(C(c)))g.FillEllipse(b,x-d/2,y-d/2,d,d);}
@@ -46,6 +47,15 @@ public class Plate {
  for(int i=0;i<8;i++)line(paper,2,-100+i*38,-33,-128+i*38,3);
  g.Restore(save);
  }
+ // Cây phong ba: thân thấp chia nhánh, tán xòe từng tầng tròn, lá sáng ở mặt trên
+ static void phongba(int x,int y,float k){
+ var s=g.Save();g.TranslateTransform(x,y);g.ScaleTransform(k,k);
+ line(navy,17,6,8,-3,-38,12,-82);line(navy,12,-2,-36,-44,-78,-62,-112);line(navy,12,10,-76,50,-112,62,-140);line(navy,9,12,-80,4,-130);
+ float[] t={-66,-122,64, 62,-150,66, 0,-160,74, -30,-196,56, 34,-206,54, 84,-116,44};
+ for(int i=0;i<t.Length;i+=3)using(var b=new SolidBrush(C(navy)))g.FillEllipse(b,t[i]-t[i+2],t[i+1]-t[i+2]*.55f,t[i+2]*2,t[i+2]*1.1f);
+ for(int i=0;i<t.Length;i+=3)for(int j=0;j<7;j++){float a=(float)(Math.PI*(1.12+j*.127)),u=t[i]+(float)Math.Cos(a)*t[i+2]*.66f,v=t[i+1]+(float)Math.Sin(a)*t[i+2]*.30f;
+ poly(j%3==1?mist:sea,u-13,v+7,u-6,v-5,u+8,v-6,u+14,v+4,u+2,v+10);}
+ g.Restore(s);}
  static void plate(string dir,bool island){
  using(var im=new Bitmap(1440,1000)){
  g=Graphics.FromImage(im);g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -56,8 +66,9 @@ public class Plate {
  for(int i=0;i<25;i++){
  int x=ran.Next(1430),y=ran.Next(64,450);
  line(paper,ran.Next(2,10),x-100,y,x+ran.Next(30,210),y);}
- poly(island?"78a59b":"d58855",0,513,97,478,236,505,372,523,446,505,552,527,776,520,873,468,933,477,1033,409,1090,450,1160,443,1274,335,1397,299,1440,345,1440,600,0,600);
- poly(sea,0,529,160,521,289,538,340,516,555,546,1070,533,1262,438,1360,468,1440,405,1440,576,0,565);
+ box(sea,0,531,1440,30);line(paper,3,0,531,1440,531);
+ if(!island){poly("c08b57",838,561,905,541,1010,530,1130,521,1262,524,1360,515,1440,512,1440,561);poly("f3cf95",905,541,1010,530,1130,521,1262,524,1360,515,1440,512,1440,523,1362,527,1262,535,1130,533,1010,540);
+ foreach(int x in new[]{1096,1112,1236,1322,1340,1352})dot(navy,x,522-(x%5),20);}
  box(mist,0,558,1440,315);
  for(int y=560;y<874;y+=3){
  int x=sun+ran.Next(-44,44),w=ran.Next(15,136);
@@ -68,8 +79,8 @@ public class Plate {
  if(!island){boat(465,698,1.57f);boat(1110,622,.56f);}
  else{
  boat(313,648,.47f);
- poly(navy,470,650,652,555,777,532,946,510,1159,461,1430,445,1430,693);
- poly("c08b57",537,637,657,586,830,566,990,580,1231,518,1410,532,1410,683);
+ poly(navy,470,650,652,572,790,540,1010,532,1240,530,1430,536,1430,693);
+ poly("c08b57",537,637,657,592,830,560,1010,551,1240,549,1410,554,1410,683);
  poly(paper,806,538,861,208,944,208,1003,540);
  poly("c99f76",915,538,909,208,944,208,1003,540);
  for(int j=0;j<3;j++){
@@ -84,13 +95,7 @@ public class Plate {
  line(navy,4,822,165,982,165);
  box(paper,1010,456,222,90);poly(red,980,458,1044,400,1200,400,1259,458);
  for(int x=1030;x<1221;x+=59)box(navy,x,478,32,54);
- for(int j=0;j<3;j++){
- int x=1250+j*65,y=234+j*38;
- line(navy,14,x+66,548,x+5,y+97,x,y);
- for(int i=0;i<11;i++){
- double a=i*.59;float u=(float)Math.Cos(a)*140,v=(float)Math.Sin(a)*79;
- poly(navy,x,y,x+u*.6f-10,y+v-24,x+u,y+v+25,x+u*.56f,y+v+4);
- }}
+ phongba(1330,556,1f);
  }
  for(int i=0;i<8;i++){
  int x=ran.Next(690,1310),y=ran.Next(115,295);if(island)x-=480;

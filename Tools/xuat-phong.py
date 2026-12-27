@@ -65,9 +65,42 @@ def gom(ten, chon, M=Matrix()):
     bpy.ops.export_scene.fbx(filepath=os.path.join(ART, 'Models', ten + '.fbx'), use_selection=True, object_types={'MESH'}, apply_scale_options='FBX_SCALE_ALL', mesh_smooth_type='OFF', colors_type='LINEAR', bake_anim=False, add_leaf_bones=False)
     b = np.array([v.co for v in o.data.vertices]); print('[xuat]', ten, tg, 'tg', b.min(0).round(2).tolist(), b.max(0).round(2).tolist())
 
+def muoi_coc(c):
+    """Bộ của artist có ba cọc trên giá; chuyện kể là mười cọc. Dùng lại đúng những tấm cọc và chân đế đó, xếp hai hàng năm cọc, hàng sau đứng cao hơn nên đếm được cả mười."""
+    import bmesh, random
+    from mathutils import Vector
+    rd = random.Random(1836); dg = bpy.context.evaluated_depsgraph_get(); lay = lambda n: bpy.data.meshes.new_from_object(bpy.data.objects[n].evaluated_get(dg)); coc = [lay('HS_BaiGo_0' + str(i)) for i in (1, 2, 3)]; gia = lay('HS_GiaDo')
+    def loc(m, giu):   # giữ lại những khối rời thỏa điều kiện
+        b = bmesh.new(); b.from_mesh(m); con = set(b.verts); bo = []
+        while con:
+            v = con.pop(); nhom = [v]; hang = [v]
+            while hang:
+                for e in hang.pop().link_edges:
+                    for w in e.verts:
+                        if w in con: con.discard(w); nhom.append(w); hang.append(w)
+            lo = [min(v.co[k] for v in nhom) for k in range(3)]; hi = [max(v.co[k] for v in nhom) for k in range(3)]
+            if not giu(lo, hi): bo += nhom
+        bmesh.ops.delete(b, geom=bo, context='VERTS'); r = m.copy(); b.to_mesh(r); b.free(); return r
+    be = loc(gia, lambda lo, hi: hi[2] < .065); de = loc(gia, lambda lo, hi: lo[2] > .06 and hi[2] < .15 and max(abs(lo[0]), hi[0]) < .085)
+    for o in list(c.objects): c.objects.unlink(o)
+    def dat(m, ten, M): o = bpy.data.objects.new(ten, m); o.matrix_world = M; c.objects.link(o)
+    dat(be, 'Be', Matrix.Diagonal((1.44, 1.42, 1, 1))); CAO = .17   # bệ rộng ra cho đủ năm cọc, hàng sau thêm một bậc
+    b = bmesh.new(); bmesh.ops.create_cube(b, size=1, matrix=Matrix.Translation((0, .098, .064 + CAO / 2)) @ Matrix.Diagonal((1.0, .15, CAO, 1))); bac = bpy.data.meshes.new('Bac'); b.to_mesh(bac); b.free(); [bac.materials.append(m) for m in gia.materials]
+    for f in bac.polygons: f.material_index = 2 if f.normal.z > .9 else 0
+    dat(bac, 'Bac', Matrix())
+    for h in range(2):
+        for i in range(5):
+            n = h * 5 + i; x = (i - 2) * .2 + (.05 if h else -.05); y = .098 if h else -.085; z = .01 + CAO - .01 if h else 0; k = .80 + rd.uniform(-.03, .03)
+            dat(de, f'De{n}', Matrix.Translation((x, y - .033 * .8, z + .064 * .2)) @ Matrix.Diagonal((.8, .8, .8, 1)))
+            m = coc[(n * 2 + h) % 3]; day = min(v.co.z for v in m.vertices)
+            dat(m, f'Coc{n}', Matrix.Translation((x, y, z + .074)) @ Matrix.Rotation(rd.uniform(-.035, .035), 4, 'Y') @ Matrix.Rotation(rd.uniform(-.09, .09), 4, 'Z') @ Matrix.Diagonal((.86, .86, k, 1)) @ Matrix.Translation((0, 0, -day)))
+    bpy.context.view_layer.update()
+
 for ten, (f, bst) in DS.items():
     if not lam(ten): continue
-    bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, f + '.blend')); c = [bpy.data.collections[x] for x in bst]; vat = {o.name for x in c for o in x.all_objects}
+    bpy.ops.wm.open_mainfile(filepath=os.path.join(NGUON, f + '.blend')); c = [bpy.data.collections[x] for x in bst]
+    if ten == 'CocGo1836': muoi_coc(c[0])
+    vat = {o.name for x in c for o in x.all_objects}
     # chỉ lấy vật gốc, không lấy bản nhân qua empty; đặt collection vào một cảnh sạch
     s = bpy.data.scenes.new('nguon'); [s.collection.children.link(x) for x in c]; bpy.context.window.scene = s; bpy.context.view_layer.update(); gom(ten, lambda o: o.name in vat)
 # La bàn và bàn tách được do Tools/dung-la-ban.py xuất; ở đây chỉ ghi vật liệu của la bàn vào bảng

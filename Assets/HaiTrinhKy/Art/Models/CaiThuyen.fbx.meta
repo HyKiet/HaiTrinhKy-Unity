@@ -7,6 +7,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: SANG
+    second: {fileID: 2100000, guid: 08527ec4b0e38a640be6c696a3a087f1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: T_NetSon
+    second: {fileID: 2100000, guid: 9f4c2c5d9f537cb40a11a7573e355924, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: T_NhanVat
     second: {fileID: 2100000, guid: 10a9dee90b1e4fa478d64c0fef65b3c8, type: 2}
   materials:

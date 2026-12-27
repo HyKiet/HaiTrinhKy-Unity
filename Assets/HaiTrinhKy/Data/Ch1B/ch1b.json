@@ -17,6 +17,7 @@
   },
   {
    "id": "order3",
+   "choThuLai": true,
    "expr": "proud",
    "text": "Dựng miếu, lập bia rồi trồng cây quanh đó, để ghe thuyền ngoài xa còn nhận ra đảo. Xong thì khắc cọc, đem đóng dọc bờ đông."
   },

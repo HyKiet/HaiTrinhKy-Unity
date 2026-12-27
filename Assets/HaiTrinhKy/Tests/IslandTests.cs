@@ -16,6 +16,11 @@ namespace HTK.Tests
             for (int i = 1; i <= 10; i++) { Assert.IsTrue(s.StartHammer(i)); Assert.IsFalse(s.Hit(true)); Assert.IsTrue(s.Hit(true)); }
             return s;
         }
+        /// <summary>Câu giao việc đã đổi chữ (góp ý B3) nhưng file giọng còn là câu cũ thì không được phát</summary>
+        [Test] public void CauChoThuLaiKhongPhatGiongCu()
+        {
+            var c = IslandContent.Load(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json")); Assert.IsNull(IslandGame.GiongCua(c.LineOf("order3"))); Assert.AreEqual("CaiThuyen_open", IslandGame.GiongCua(c.LineOf("open")));
+        }
         [Test] public void NothingBeforeOrder()
         {
             var s = new IslandState(4);

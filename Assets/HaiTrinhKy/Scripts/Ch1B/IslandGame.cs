@@ -200,7 +200,7 @@ namespace HTK
             }
             Next(0);
         }
-        string noi; static string GiongCua(IslandContent.Line l) => (l.ai == "nhat" ? "PhamHuuNhat_" : "CaiThuyen_") + l.id;
+        string noi; public static string GiongCua(IslandContent.Line l) => l.choThuLai ? null : (l.ai == "nhat" ? "PhamHuuNhat_" : "CaiThuyen_") + l.id;
         static string Ten(IslandContent.Line l) => l.ai == "nhat" ? "Chánh đội trưởng Phạm Hữu Nhật" : "Cai thuyền"; static string TenNgan(IslandContent.Line l) => l.ai == "nhat" ? "Phạm Hữu Nhật" : "Cai thuyền";
         void OpenNote(string id) { sound.Sfx("paper"); ui.Note(Content.NoteOf(id), () => { sound.Sfx("stamp"); State.Record(id); cam.Zoom(1); cam.StopLook(); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf(id).title); NoiViec(); }); }
         void Puff(Vector3 p, int n, float spread)

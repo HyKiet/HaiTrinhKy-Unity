@@ -7,7 +7,8 @@ namespace HTK
     [Serializable]
     public class IslandContent
     {
-        [Serializable] public class Line { public string id, expr, text; /// <summary>"nhat" = Chánh đội trưởng nói, bỏ trống = cai thuyền</summary>
+        [Serializable] public class Line { /// <summary>Chữ đã đổi mà file giọng còn là câu cũ: không phát, chờ thu lại rồi xóa cờ này trong ch1b.json</summary>
+            public bool choThuLai; public string id, expr, text; /// <summary>"nhat" = Chánh đội trưởng nói, bỏ trống = cai thuyền</summary>
             public string ai; }
         [Serializable] public class Note { public string id, title, source, text; public int card; }
         [Serializable] public class Option { public string text, why; public bool ok; }

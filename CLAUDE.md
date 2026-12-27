@@ -2,7 +2,7 @@
 
 Game giáo dục 3D về chủ quyền Hoàng Sa – Trường Sa, đồng thời là công cụ thực nghiệm của khóa luận (hạn 15/03/2027).
 Nhóm: 3 người vibecoding và 1 artist (chị Linh, làm Blender, không viết code).
-Cả game đã chuyển từ bản web `../hai-trinh-ky` sang: màn mở đầu, bốn chương, màn kết. Người chơi chỉ là một Thực tập sinh nam, mọi nhân vật khác là NPC. Luồng: cảnh `Game` là chính, tới hoạt động `ch1.markers` thì mở cảnh `Ch1B_DaoHoangSa` rồi quay về.
+Cả game đã chuyển từ bản web `../hai-trinh-ky` sang: màn mở đầu, bốn chương, màn kết. Người chơi là một Thực tập sinh nam; mở mỗi trang sổ thì hóa thân thành người của thời đó (khối `vai` trong `loi-choi-moi.json`: tên, chân dung), về Phòng Lưu trữ thì lại là Thực tập sinh. Mọi nhân vật khác là NPC. Luồng: cảnh `Game` là chính, tới hoạt động `ch1.markers` thì mở cảnh `Ch1B_DaoHoangSa` rồi quay về.
 
 ## Nguồn sự thật
 
@@ -18,7 +18,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | --- | --- |
 | `Assets/HaiTrinhKy/` | Toàn bộ code và nội dung game |
 | `…/Scripts/Ch1B/IslandState.cs` | Luật chơi 1B, không phụ thuộc cảnh 3D nên test được |
-| `…/Scripts/Ch1B/IslandGame*.cs` | Nối luật chơi 1B với cảnh và giao diện: `.Dung` dựng miếu, bia, trồng cây, đóng cọc có hoạt cảnh; `.Khac` khắc chữ lên cọc rồi khiêng cọc ra bờ; `.Roi` lên ghe và về sa bàn |
+| `…/Scripts/Ch1B/IslandGame*.cs` | Nối luật chơi 1B với cảnh và giao diện: `.Dung` dựng miếu, bia, trồng cây, đóng cọc có hoạt cảnh; `.Khac` khắc chữ lên cọc rồi khiêng cọc ra bờ; `.Roi` lên ghe và về sa bàn; `.Nhac` câu chỉ việc kế, hải âu nhắc ở giây 10 và 20, bảng tạm dừng (Esc). Câu có cờ `choThuLai` trong `ch1b.json` thì không phát giọng cũ |
 | `…/Scripts/Ch1B/DoiTruong.cs`, `Chung/DangLam.cs` | Chánh đội trưởng đi cùng và làm cùng người chơi; các dáng làm việc (đào, khiêng, trát, giữ cọc) dùng chung cho mọi nhân vật có xương |
 | `…/Scripts/Khung/` | Điều phối cả game (`Game`), hộp thoại, tiến độ, bản lưu, nhật ký thực nghiệm |
 | `…/Scripts/Chuong/` | Từng hoạt động, mỗi lớp một `HoatDong`. Thêm hoạt động: thêm lớp và một dòng ở `Game.TaoHoatDong` |
@@ -26,6 +26,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh, cầu nối Game với 1B |
 | `…/Data/Web/`, `chu-chuong.json` | Nội dung các chương; chữ kể chuyện vốn nằm trong code bản web |
 | `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
+| `…/Khung/BangCaiDat.cs`, `SanKhau/HaiAu.cs`, `Editor/ChuDuPhong.cs` | Bảng Cài đặt dùng chung cho Sổ Hải Trình và 1B; hải âu (bay đàn, đậu, bay tới chỉ chỗ); gắn font ký hiệu dự phòng `Fonts/KyHieu.ttf` (do `Tools/dung-ky-hieu.py` cắt) để ◆ ✦ ▸ không thành ô vuông |
 | `…/Data/loi-choi-moi.json` | Lối chơi mới (GDD mục 17), gộp đè lên `Data/Web` lúc chạy. Đổi thứ tự hoạt động, thêm chữ mới ở đây |
 | `…/Scripts/Chuong/PhongKyUc.cs`, `SanKhau/PhongLuuTru.cs`, `Editor/PhongBuilder.cs` | Hoạt động trong Phòng Lưu trữ; máy quay và đèn của phòng; xếp đồ vào phòng |
 | `…/Scripts/Chuong/Chuong2*.cs`, `SanKhau/DaoTram.cs`, `Editor/DaoBuilder.cs` | Chương 2 trên đảo đi lại được: từng hoạt động; trời, gió, đi bộ, máy quay của đảo; xếp đảo vào cảnh |
@@ -44,7 +45,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/SanKhau/MayChieu.cs`, `Shaders/HTKBongMuc.shader` | Máy tính bảng chiếu Đại diện phản biện ra giữa phòng; người dựng dần theo `PhongLuuTru.MucHien` |
 | `…/SanKhau/KhepRan.cs`, `VanhSang.cs`, `VetSang.cs` | Đo rạn xong: cột sáng và cả đoàn mừng trên ghe, rồi đường sáng khép vành rạn trên sa bàn. `VetSang` dựng nét, quạt, cột sáng dùng lại được |
 | `…/Shaders/HTKNuoc.hlsl` | Mặt nước chung của mọi biển, trừ sa bàn. `SONG_LON` ở đây và `SanKhau/SongBien.cs` phải trùng số, để thuyền nhấp nhô đúng mặt nước |
-| `…/Editor/DaoBienBuilder.cs`, `Data/dao-bien-cho.json` | Đảo dọc hải trình; chỗ cây đá do `Tools/dung-dao-bien.py` sinh. Bến cuối chặng 3 là chính hòn đảo 1B (prefab `DaoHoangSa`, cùng cầu gỗ `CauGo`): đổi đất, cây, trại hay cầu ở 1B thì chạy thêm menu `Dựng lại cảnh > Prefab đảo của hải trình` |
+| `…/Editor/DaoBienBuilder.cs`, `Data/dao-bien-cho.json` | Đảo dọc hải trình; chỗ cây đá do `Tools/dung-dao-bien.py` sinh. Bến cuối chặng 3 là chính hòn đảo 1B (prefab `DaoHoangSa`, cùng cầu gỗ `CauGo`): đổi đất, cây, trại hay cầu ở 1B thì chạy thêm menu `Dựng lại cảnh > Prefab đảo của hải trình`. Đảo năm 1836 là cồn cát san hô thấp, cỏ thưa, bụi thấp, không cây to, không hoa, không đồi (test `DaoNam1836LaConCat`); đất vẽ bằng `Tools/ve-cat-1b.py` |
 | `…/Editor/TrungMat.cs`, `Tools/trung_mat.py` | Dò hai mặt nằm chồng khít nhau trong model (chỗ đó nhấp nháy khi đi lại). `DoVatTests` chạy trên nhà trạm chương 2 |
 | `…/Data/hang-muc.json` | 48 hạng mục của chị Linh. Menu `Hải Trình Ký > Kiểm tra model của artist` báo cái nào đã thay |
 | `…/Data/Ch1B/ch1b.json`, `ch1b_vitri.json` | Chữ và số liệu 1B; vị trí từng vật trên đảo |
@@ -53,7 +54,7 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `Assets/Settings/` | Cấu hình URP. `SampleSceneProfile` tên như file mẫu nhưng đang được dùng, đừng xóa |
 | `ArtSource/` | File Blender gốc, Unity không đọc |
 | `…/Data/sa-ban.json` | Chỗ đứng của đảo và công trình trên sa bàn, do `Tools/dung-sa-ban.py` sinh từ bản đồ thật, gộp đè lên `Data/Web`. Không sửa tay |
-| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng và đèn pin của chị Linh (thêm tên vật ở cuối lệnh để chỉ xuất món đó), `dung-la-ban.py` dựng la bàn và xẻ đôi cái bàn, `dung-may-tinh-bang.py` dựng máy tính bảng, `dung-hop-ho-so.py` dựng hộp hồ sơ, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860 (cầu tàu ở `tram_cau.py`, đổi số đo cầu thì sửa cả `SanCau` trong `DaoTram.cs`), `dung-phan-bien.py` dựng Đại diện phản biện (hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `dung-dao-tram.py` dựng đảo chương 2 (đất, mặt nạ cỏ, chỗ cây đá), `nhap-cay-co.py` đổi gói cây CC0 của Quaternius sang vật liệu của game, `dung-do-tram.py` và `dung-ky-thuat-vien.py` dựng đồ và NPC chương 2, `dung-troi.py` vẽ mây, `ve-son.py` vẽ texture nét cọ, `ve-song.py` vẽ ảnh sóng, `dung-dao-bien.py` dựng đảo chặng 3, `dung-do-ghe.py` dựng rương, hải đồ và trang ghi chép trên ghe, `dung-dong-co.py` dựng khóm cỏ, `dung-so-mo.py` cắt cuốn sổ mở được và vẽ trang tranh, `dung-mieu.py` dựng miếu, bình phong, bia, cọc mốc, cây con (tô bóng khuất bằng `to_ao.py`), `dung-ben-tau.py` dựng cầu gỗ và tàu buôn nước ngoài, `dung-toan-do.py` vẽ Toàn Đồ (nét vẽ trên giấy cũ: `giay.py`). Cách chạy ghi ở đầu mỗi file |
+| `Tools/` | Xuất nội dung, ảnh, tiếng, khối 3D từ bản web; `xuat-phong.py` xuất model phòng và đèn pin của chị Linh (thêm tên vật ở cuối lệnh để chỉ xuất món đó), `dung-la-ban.py` dựng la bàn và xẻ đôi cái bàn, `dung-may-tinh-bang.py` dựng máy tính bảng, `dung-hop-ho-so.py` dựng hộp hồ sơ, `dung-hinh-tam.py` dựng hình tạm, `dung-tram.py` dựng Trạm 48860 (cầu tàu ở `tram_cau.py`, đổi số đo cầu thì sửa cả `SanCau` trong `DaoTram.cs`), `dung-phan-bien.py` giữ khung xương và đầu cho mọi nhân vật dựng bằng code (đừng xuất thẳng từ đây, dùng `dung-vai.py`; hàm dựng khối chung: `hinh.py`, `khoi_min.py`, `khoi.py`), `dung-cay.py` dựng cây, `dung-co-da.py` dựng bụi, hoa, cỏ, đá (chỗ đứng ở `cho-co-cay.json`), `lay-ban-do.py` rồi `dung-sa-ban.py` dựng sa bàn, `dung-dao-tram.py` dựng đảo chương 2 (đất, mặt nạ cỏ, chỗ cây đá), `nhap-cay-co.py` đổi gói cây CC0 của Quaternius sang vật liệu của game, `dung-do-tram.py` và `dung-ky-thuat-vien.py` dựng đồ và NPC chương 2, `dung-troi.py` vẽ mây, `ve-son.py` vẽ texture nét cọ, `ve-song.py` vẽ ảnh sóng, `dung-dao-bien.py` dựng đảo chặng 3, `dung-do-ghe.py` dựng rương, hải đồ và trang ghi chép trên ghe, `dung-dong-co.py` dựng khóm cỏ, `ve-cat-1b.py` vẽ mặt cát đảo 1B, `dung-hai-au.py` dựng hải âu, `dung-vai.py` dựng nhân vật từng thời (thủy thủ học việc, Cai thuyền, kỹ thuật viên khí tượng, Đại diện phản biện) và lớp ảnh để `ve-chan-dung.py` vẽ chân dung mực và màu nước, `tranh-luu-tru.ps1` vẽ hai tranh khắc gỗ treo tường, `dung-so-mo.py` cắt cuốn sổ mở được và vẽ trang tranh, `dung-mieu.py` dựng miếu, bình phong, bia, cọc mốc, cây con (tô bóng khuất bằng `to_ao.py`), `dung-ben-tau.py` dựng cầu gỗ và tàu buôn nước ngoài, `dung-toan-do.py` vẽ Toàn Đồ (nét vẽ trên giấy cũ: `giay.py`). Cách chạy ghi ở đầu mỗi file |
 
 ## Lệnh
 

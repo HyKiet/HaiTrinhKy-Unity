@@ -1,0 +1,14 @@
+Mieu 10540 M_Mieu
+BiaDa 1814 M_MauDinh
+BinhPhong 1796 M_Mieu
+CoCat 153090 M_Co
+BuiThap 72624 M_LaBui
+MuongBien 155948 M_CayLa
+SanHo 102500 M_MauDinh
+ChumNuoc 988 M_MauDinh
+BepDa 484 M_MauDinh
+DongGo 1440 M_MauDinh
+ThungGo 964 M_Thung
+Con 767
+Phao 442
+Ran 445

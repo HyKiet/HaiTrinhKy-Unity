@@ -1,0 +1,22 @@
+PT_Fruit_Tree_01_green_LOD0 4433 Center: (-0.05, 3.00, -0.54), Extents: (3.25, 3.29, 3.63) Polytope Studio/PT_Vegetation_Opaque_Shader,Polytope Studio/PT_Vegetation_Foliage_Shader
+PT_Fruit_Tree_01_green_LOD1 2989 Center: (-0.05, 3.07, -0.53), Extents: (3.40, 3.36, 3.77) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Fruit_Tree_01_green_LOD2 2027 Center: (-0.05, 3.15, -0.53), Extents: (3.56, 3.44, 3.91) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Fruit_Tree_01_green_LOD0 4433 Center: (-0.05, 3.00, -0.54), Extents: (3.25, 3.29, 3.63) Polytope Studio/PT_Vegetation_Opaque_Shader,Polytope Studio/PT_Vegetation_Foliage_Shader
+PT_Fruit_Tree_01_green_LOD1 2989 Center: (-0.05, 3.07, -0.53), Extents: (3.40, 3.36, 3.77) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Fruit_Tree_01_green_LOD2 2027 Center: (-0.05, 3.15, -0.53), Extents: (3.56, 3.44, 3.91) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Pine_Tree_03_green_LOD0 1304 Center: (-0.03, 4.06, 0.01), Extents: (1.60, 4.58, 1.52) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Pine_Tree_03_green_LOD1 982 Center: (-0.03, 4.06, 0.01), Extents: (1.60, 4.58, 1.52) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Pine_Tree_03_green_LOD2 731 Center: (-0.03, 4.06, 0.01), Extents: (1.60, 4.58, 1.52) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Grass_02_LOD0 124 Center: (-0.12, 0.33, -0.08), Extents: (0.62, 0.34, 0.50) Polytope Studio/PT_Vegetation_Plants_Shader
+PT_Grass_02_LOD1 76 Center: (-0.12, 0.34, -0.08), Extents: (0.61, 0.35, 0.48) Polytope Studio/PT_Vegetation_Plants_Shader
+PT_Grass_02_LOD2 36 Center: (-0.12, 0.33, -0.12), Extents: (0.62, 0.37, 0.50) Polytope Studio/PT_Vegetation_Plants_Shader
+CoCat count 3769
+PT_Poppy_02_LOD0 73 Center: (-0.02, 0.34, -0.04), Extents: (0.32, 0.41, 0.27) Polytope Studio/PT_Vegetation_Flowers_Shader
+PT_Poppy_02_LOD1 55 Center: (-0.02, 0.32, -0.04), Extents: (0.32, 0.43, 0.27) Polytope Studio/PT_Vegetation_Flowers_Shader
+PT_Poppy_02_LOD2 45 Center: (-0.02, 0.32, -0.04), Extents: (0.32, 0.43, 0.28) Polytope Studio/PT_Vegetation_Flowers_Shader
+MuongBien count 663
+PT_Generic_Shrub_01_green_LOD0 491 Center: (0.05, 0.76, 0.01), Extents: (0.89, 0.87, 0.93) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Generic_Shrub_01_green_LOD1 353 Center: (0.05, 0.76, 0.01), Extents: (0.89, 0.87, 0.93) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+PT_Generic_Shrub_01_green_LOD2 178 Center: (0.06, 0.76, -0.02), Extents: (0.87, 0.87, 0.90) Polytope Studio/PT_Vegetation_Foliage_Shader,Polytope Studio/PT_Vegetation_Opaque_Shader
+BuiThap count 217
+OK

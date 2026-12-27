@@ -1,0 +1,8 @@
+{"fullName":"HTK.Tests.IslandTests.BadHitsSinkHalfAsMuch","status":"Passed","duration":0.0113026,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.BigWaveLiftsStakeOnlyWhenNotHeld","status":"Passed","duration":0.0179111,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.CarveReportsWrongBlanks","status":"Passed","duration":0.0102407,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.ContentIsComplete","status":"Passed","duration":0.0064105,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.MissingTreesRunsShipAgroundThenCanBeFixed","status":"Passed","duration":0.0012706,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.NothingBeforeOrder","status":"Passed","duration":0.0002396,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.StakesStandOnLand","status":"Passed","duration":0.0015572,"message":null,"stackTrace":null}
+{"fullName":"HTK.Tests.IslandTests.TideTopplesTwoStakesThatCanBePlantedAgain","status":"Passed","duration":0.0006452,"message":null,"stackTrace":null}

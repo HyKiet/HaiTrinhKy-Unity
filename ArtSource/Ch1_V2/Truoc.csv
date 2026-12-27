@@ -1,0 +1,8 @@
+# NVIDIA GeForce RTX 3060 Laptop GPU Direct3D12 2127x1197 quality=PC fov=50 vsync=0
+round,view,frames,seconds,fps,p95_ms
+1,Meadow,857,4.0020,214.15,4.84
+1,Shrine,896,4.0021,223.88,4.74
+1,Shore,995,4.0025,248.59,4.24
+2,Meadow,860,4.0038,214.79,4.83
+2,Shrine,907,4.0000,226.75,4.57
+2,Shore,986,4.0020,246.38,4.24

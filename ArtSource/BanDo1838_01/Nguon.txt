@@ -1,0 +1,8 @@
+Đại Nam nhất thống toàn đồ | Hải Trình Ký
+Ảnh quét 2550 × 3508 do Canh hac đưa lên Wikimedia Commons, 09/01/2008
+https://commons.wikimedia.org/wiki/File:Map_of_Vietnam_1834-1838.jpg
+https://upload.wikimedia.org/wikipedia/commons/7/77/Map_of_Vietnam_1834-1838.jpg
+Chú thích bản in ghi 1834, tên tệp ghi 1834–1838. Mốc 1838 theo nội dung game và mục lục Thư viện Khoa học Tổng hợp TP.HCM
+https://phucvu.thuvientphcm.org.vn/Item/ItemDetail/570079
+Không xác nhận bản quét là bản gốc năm 1838. Chỉ lấy phần bản đồ qua UV. Sắc giấy, khung lụa, trục và giá đỡ là thiết kế cho game. Không tự vẽ thêm chữ hoặc đảo.
+Bộ mesh Map1838_Model có gốc tại mặt đáy, mặt trước -Y. Khi xuất Unity cần bake vật liệu giấy và ánh xạ lại UV nếu dùng texture đã cắt.

@@ -6,7 +6,7 @@
     "sail": "Chặng {0}/{1}: né đá, tìm luồng sâu để qua dải rạn"
   },
   "map1838": { "legend": "SỔ HẢI TRÌNH · 1838" },
-  "storm": { "wrong": "Mã sai: tàu nhận được cảnh báo không đúng cấp gió hoặc hướng gió. Tra lại bảng mã.", "done": "✓ Ba bản tin đã phát. Tàu ngoài khơi tìm được chỗ trú." },
+  "storm": { "wrong": "Mã sai: tàu nhận được cảnh báo không đúng cấp gió hoặc hướng gió. Tra lại bảng mã.", "done": "✓ Hai bản tin đã phát. Tàu ngoài khơi tìm được chỗ trú." },
   "box": { "title": "Đồ trong trạm, năm 1939", "repair": "1946–1947 · Khôi phục trạm", "go": "Mang hộp hồ sơ tới San Francisco", "why": "Tờ giấy này nói chuyện khác, chưa trúng tin đồn. Tìm tờ có đúng nội dung bị xuyên tạc.", "speaker": "Tin đồn trong hành lang" },
   "handover": { "seal": "ĐÃ BÀN GIAO" },
   "conveyor": { "compare": "Đối chiếu Toàn đồ 1838: Hoàng Sa, Vạn Lý Trường Sa trong cương vực.", "rounds": ["Nhịp 1", "Nhịp 2 · nhanh gấp đôi"] },

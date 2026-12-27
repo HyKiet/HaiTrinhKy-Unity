@@ -11,10 +11,10 @@ namespace HTK
     public class IslandUI : MonoBehaviour
     {
         public StyleSheet style;
-        public Texture2D faceCalm, faceProud, faceWorried, faceOng, gull;
-        VisualElement root, tags, toasts, nam, modal, gullBox, cau, nhip, nhipThanh; Label cauTen, cauChu; float cauHet; Label quest, questStep, tide, hint, keys;
+        public Texture2D faceCalm, faceProud, faceWorried, faceOng, faceOngVui, gull;
+        VisualElement root, tags, toasts, nam, modal, gullBox, mui, lopDung, cau, nhip, nhipThanh; Label cauTen, cauChu; float cauHet; Label quest, questStep, tide, hint, keys;
         readonly Dictionary<SpotMarker, (VisualElement o, Label phim, Label chu)> tagOf = new();
-        VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; int talkShown; Action talkNext;
+        Label muiChu; Vector2 muiHuong = Vector2.up; VisualElement needle; Label sink, hitMsg; Label talkText; string talkFull; float talkAt; int talkShown; Action talkNext;
         float hintUntil;
 
         static T El<T>(VisualElement parent, string cls, string text = null) where T : VisualElement, new()
@@ -52,17 +52,47 @@ namespace HTK
             var q = El<VisualElement>(root, "paper quest"); questStep = L(q, "quest-step b", ""); quest = L(q, "quest-text b", "");
             tide = L(root, "paper tide b hide", "");
             keys = L(root, "paper keys", "<b>W A S D</b> hoặc nhấp chuột: đi\n<b>Chuột phải</b>: xoay máy   <b>E</b>: làm việc\n<b>H</b>: gợi ý   <b>M</b>: tắt tiếng");
+            nutDung = Btn(root, "nut-dung b hide", "", () => BamDung?.Invoke());
+            mui = El<VisualElement>(root, "mui hide"); mui.pickingMode = PickingMode.Ignore; var tam = El<VisualElement>(mui, "mui-tam"); tam.pickingMode = PickingMode.Ignore; tam.generateVisualContent += VeMui; muiChu = L(mui, "mui-chu b", ""); muiChu.pickingMode = PickingMode.Ignore;
             nam = El<VisualElement>(root, "nam hide"); L(nam, "nam-chu lora", "").pickingMode = PickingMode.Ignore; nam.pickingMode = PickingMode.Ignore;
             toasts = El<VisualElement>(root, "toasts"); toasts.pickingMode = PickingMode.Ignore;
             gullBox = El<VisualElement>(root, "gull hide"); Img(gullBox, "gull-img", gull); hint = L(gullBox, "paper gull-text", "");
             nhip = El<VisualElement>(root, "nhip hide"); var np = El<VisualElement>(nhip, "nhip-hang"); L(np, "nhip-phim b", ""); L(np, "nhip-chu lora", ""); nhipThanh = El<VisualElement>(El<VisualElement>(nhip, "nhip-ray"), "nhip-thanh"); foreach (var e in nhip.Query<VisualElement>().ToList()) e.pickingMode = PickingMode.Ignore;
             cau = El<VisualElement>(root, "cau hide"); cauTen = L(cau, "cau-ten lora", ""); cauChu = L(cau, "cau-chu", ""); foreach (var e in cau.Query<VisualElement>().ToList()) e.pickingMode = PickingMode.Ignore;
-            modal = El<VisualElement>(root, "tags"); modal.pickingMode = PickingMode.Ignore;
+            modal = El<VisualElement>(root, "tags"); modal.pickingMode = PickingMode.Ignore; lopDung = El<VisualElement>(root, "tags"); lopDung.pickingMode = PickingMode.Ignore;
+        }
+        public void ApCoChu() => U.CoGiaoDien(panel, root, CaiDat.CoChu);
+
+        // ---------- Tạm dừng ----------
+        Button nutDung; [NonSerialized] public Action BamDung;
+        /// <summary>Nút tạm dừng luôn nằm ở góc phải phía trên, cho người không biết phím Esc</summary>
+        public void NutDung(string chu, Action bam) { BamDung = bam; nutDung.text = ""; nutDung.Clear(); L(nutDung, "", chu).pickingMode = PickingMode.Ignore; L(nutDung, "nut-dung-phim", "Esc").pickingMode = PickingMode.Ignore; Show(nutDung, true); }
+        public void TamDung(IslandContent.TamDung c, Action tiep, Action veDau)
+        {
+            lopDung.Clear(); var p = El<VisualElement>(El<VisualElement>(lopDung, "dim"), "sheet panel tam-dung"); L(p, "title lora", c.tua); var h = El<VisualElement>(p, "hang-nut"); Btn(h, "btn b", c.tiep, tiep); if (veDau != null) { Btn(h, "btn btn-soft", c.veDau, veDau); L(p, "source", c.nhac); }
+            BangCaiDat.Dung(El<VisualElement>(p, "cai-dat"));
+        }
+        public void HetTamDung() => lopDung.Clear();
+
+        // ---------- Mũi tên chỉ hướng ----------
+        void VeMui(MeshGenerationContext m)
+        {
+            var c = m.visualElement.contentRect.center; Vector2 d = new(muiHuong.x, -muiHuong.y), n = new(-d.y, d.x); var p = m.painter2D; p.lineJoin = LineJoin.Round; p.fillColor = new Color(1, .82f, .38f); p.strokeColor = new Color(.04f, .14f, .18f, .92f); p.lineWidth = 5;
+            Vector2 a = c + d * 34, b = c - d * 16 + n * 27, e = c - d * 4, g = c - d * 16 - n * 27; p.BeginPath(); p.MoveTo(a); p.LineTo(b); p.LineTo(e); p.LineTo(g); p.LineTo(a); p.Fill(); p.Stroke();
+        }
+        /// <summary>Hướng từ giữa màn hình tới một điểm nằm ngoài khung nhìn (x phải, y lên). Điểm ở sau lưng thì chỉ sang bên gần hơn, chếch xuống.</summary>
+        public static Vector2 HuongNgoai(Vector3 trongMay, Vector2 khung) => (trongMay.z > 0 ? new Vector2((khung.x - .5f) * 16 / 9f, khung.y - .5f) : new Vector2(trongMay.x < 0 ? -1 : 1, -.45f)).normalized;
+        /// <summary>Chỗ cần tới đang nằm ngoài màn hình: mũi tên ở mép chỉ về hướng đó</summary>
+        void MuiTen(SpotMarker s, Camera cam, bool visible)
+        {
+            var v = s == null ? default : cam.WorldToViewportPoint(s.Tip); bool ngoai = s != null && visible && !(v.z > 0 && v.x > .03f && v.x < .97f && v.y > .05f && v.y < .95f); Show(mui, ngoai); if (!ngoai) return;
+            var size = root.layout.size; var d = HuongNgoai(cam.transform.InverseTransformPoint(s.Tip), v); float w = size.x / 2 - 130, h = size.y / 2 - 150, k = Mathf.Min(w / Mathf.Max(.001f, Mathf.Abs(d.x)), h / Mathf.Max(.001f, Mathf.Abs(d.y)));
+            mui.style.left = size.x / 2 + d.x * k; mui.style.top = size.y / 2 - d.y * k; muiHuong = d; mui[0].MarkDirtyRepaint(); muiChu.text = s.label;
         }
         static void Show(VisualElement e, bool on) => e.EnableInClassList("hide", !on);
         public bool HasModal => modal.childCount > 0;
         public void HideKeys() => Show(keys, false);
-        public void HudVisible(bool on) { Show(quest.parent, on); Show(tags, on); if (!on) { Show(tide, false); Show(gullBox, false); HideKeys(); } }
+        public void HudVisible(bool on) { Show(quest.parent, on); Show(tags, on); if (!on) { Show(mui, false); Show(tide, false); Show(gullBox, false); HideKeys(); } }
         public void ClearModal() { modal.Clear(); needle = null; talkText = null; talkNext = null; }
 
         /// <summary>Con trỏ có đang ở trên bảng nào không (tọa độ màn hình, gốc dưới trái)</summary>
@@ -96,14 +126,15 @@ namespace HTK
             {
                 if (!tagOf.TryGetValue(s, out var t)) { var o = El<VisualElement>(tags, "tag"); t = tagOf[s] = (o, L(o, "tag-phim b", "E"), L(o, "b", "")); foreach (var e in new VisualElement[] { t.o, t.phim, t.chu }) e.pickingMode = PickingMode.Ignore; }
                 var l = t.o; var top = s.Tip; var v = cam.WorldToViewportPoint(top);
-                bool on = visible && v.z > 0 && v.x > .02f && v.x < .98f && v.y > .02f && v.y < .98f && (s == near || s.primary || Vector3.Distance(player, s.foot) < 9);
+                bool on = visible && v.z > 0 && v.x > .02f && v.x < .98f && v.y > .02f && v.y < .98f && (s == near || s.primary || Vector3.Distance(player, s.foot) < (s.chua == null ? 9 : 5));
                 Show(l, on); if (!on) continue;
-                t.chu.text = s.label; Show(t.phim, s == near); l.EnableInClassList("tag-near", s == near);
+                t.chu.text = s.label; Show(t.phim, s == near); l.EnableInClassList("tag-near", s == near); l.EnableInClassList("tag-chua", s.chua != null);
                 var size = root.layout.size;
                 float half = l.layout.width > 0 ? l.layout.width / 2 + 8 : 8;
                 l.style.left = Mathf.Clamp(v.x * size.x, half, size.x - half);
                 l.style.top = Mathf.Clamp((1 - v.y) * size.y, l.layout.height > 0 ? l.layout.height + 8 : 8, size.y - 8);
             }
+            MuiTen(spots.Find(s => s.primary), cam, visible);
         }
 
         // ---------- Lúc hai người đang làm ----------
@@ -117,7 +148,7 @@ namespace HTK
         public void Talk(string text, string expr, string ten, bool ong, Action next)
         {
             ClearModal(); Show(cau, false);
-            var face = ong ? faceOng : expr == "proud" ? faceProud : expr == "worried" ? faceWorried : faceCalm;
+            var face = ong ? expr == "proud" ? faceOngVui : faceOng : expr == "proud" ? faceProud : expr == "worried" ? faceWorried : faceCalm;
             HopThoai.Tao(modal, ten, face, false, false, TalkNext, out talkText);
             talkFull = text; talkAt = Time.unscaledTime; talkShown = -1; talkNext = next;
         }

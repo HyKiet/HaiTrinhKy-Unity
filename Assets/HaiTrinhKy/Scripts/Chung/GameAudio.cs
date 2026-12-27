@@ -38,6 +38,8 @@ namespace HTK
             if (c) { voiceSrc.clip = c; voiceSrc.Play(); }
         }
         public void StopVoice() => voiceSrc.Stop();
+        /// <summary>Tạm dừng game thì giọng đọc cũng dừng, chơi tiếp thì đọc nốt câu</summary>
+        public void TamNgung(bool co) { if (!voiceSrc) return; if (co) voiceSrc.Pause(); else voiceSrc.UnPause(); }
         public bool Speaking => voiceSrc.isPlaying;
         void Update()
         {

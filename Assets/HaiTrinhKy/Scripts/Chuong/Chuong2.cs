@@ -85,8 +85,8 @@ namespace HTK
     {
         class To { public string ma; public Transform t; public Vector3[] cho; public Vector3 tu, toi, mat; public float luc, dai; public int chang; public bool nhat; }
         enum P { Vao, Nhat, Gap, Dung, Hoi, Xong } P p; static J D => T["dung"]; public override string Khi => "ngayTram"; public override (string, string, string)? TroiSaBan => ("ch2", "ch2nang", T["troi"]["tan"].S); static J Buoc1(string id) => D["buoc"].First(x => x["id"].S == id);
-        readonly List<To> to = new(); To dich; J dang; bool sang; VisualElement b; readonly List<(J ma, VisualElement e)> the = new(); readonly HashSet<string> daDung = new(); readonly Dictionary<string, GameObject> coc = new(); Action tiep; readonly List<(Transform t, Vector3 dich, float tu, float luc)> moc = new(); readonly List<(MeshRenderer r, float luc, float to)> bui = new();
-        public override bool DungGoiY => p != P.Hoi;
+        readonly List<To> to = new(); To dich; J dang; bool sang; VisualElement b; readonly List<(string ma, VisualElement e)> the = new(); readonly HashSet<string> daDung = new(); readonly Dictionary<string, GameObject> coc = new(); Action tiep; readonly List<(Transform t, Vector3 dich, float tu, float luc)> moc = new(); readonly List<(MeshRenderer r, float luc, float to)> bui = new();
+        public override bool DungGoiY => p != P.Hoi; public override string KhoaBuoc => p == P.Hoi ? dang["id"].S : "";
 
         public override void Vao()
         {
@@ -154,13 +154,13 @@ namespace HTK
         void Hoi(J x)
         {
             if (p != P.Dung) return; p = P.Hoi; dang = x; sk.XepDiem(Array.Empty<Diem>()); var s = x["dung_"]; dao.DatNguoi(s[0].F, s[1].F, s[2].F); float r = s[2].F * Mathf.Deg2Rad; dao.DatBan(s[0].F - Mathf.Cos(r) * 1.5f, s[1].F - Mathf.Sin(r) * 1.5f, s[2].F + 40); phim = ""; Quay6(x["quay"], true); Sfx("paper"); the.Clear();
-            Lop.Clear(); b = U.O(Lop, "bang bang-duoi thu-thach bang-giay"); U.Vao(b,"duoi"); U.L(b, "tua lora", x["hoi"].S); var h = U.O(b, "hang chia"); foreach (var y in x["giay"]) { var ma = y; var g1 = D["giay"][ma.S]; var e = U.O(h, "the-dap"); U.L(e,"ma-dap lora", ((char)('A'+the.Count)).ToString()); var cot = U.O(e,"cot-dap"); U.L(cot, "the-dap-nhan lora", $"<color=#91291b>{g1["nam"].S}</color>  {g1["ten"].S}"); U.L(cot, "the-dap-chu", g1["tom"].S); e.RegisterCallback<ClickEvent>(_ => Chon(ma, e)); the.Add((ma, e)); } Sang();
+            Lop.Clear(); b = U.O(Lop, "bang bang-duoi thu-thach bang-giay"); U.Vao(b,"duoi"); U.L(b, "tua lora", x["hoi"].S); var h = U.O(b, "hang chia"); foreach (var y in D["giay"].Khoa) { var ma = y; var g1 = D["giay"][ma]; var e = U.O(h, "the-dap"); U.L(e,"ma-dap lora", ((char)('A'+the.Count)).ToString()); var cot = U.O(e,"cot-dap"); U.L(cot, "the-dap-nhan lora", $"<color=#91291b>{g1["nam"].S}</color>  {g1["ten"].S}"); U.L(cot, "the-dap-chu", g1["tom"].S); e.RegisterCallback<ClickEvent>(_ => Chon(ma, e)); the.Add((ma, e)); } Sang();
         }
-        void Sang() { foreach (var (ma, e) in the) e.EnableInClassList("ghep-sang", sang && p == P.Hoi && ma.S == dang["dung"].S); }
-        void Chon(J ma, VisualElement e)
+        void Sang() { foreach (var (ma, e) in the) e.EnableInClassList("ghep-sang", sang && p == P.Hoi && ma == dang["dung"].S); }
+        void Chon(string ma, VisualElement e)
         {
-            if (p != P.Hoi || !e.enabledSelf) return; var x = dang; if (ma.S != x["dung"].S) { Sfx("bad"); Sai($"station:{x["id"].S}:{ma.S}"); e.SetEnabled(false); U.Rung(e); BaoSai(b, D["giay"][ma.S]["vi"].S, false); return; }
-            p = P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma.S)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (x["sang"].S == "") Dung(x); else { Sfx("rise", .6f); var bd = new BanDoSang(Lop, x["sang"].S); Hen(BanDoSang.Dai, () => { bd.Bo(); Dung(x); }); }
+            if (p != P.Hoi || !e.enabledSelf) return; var x = dang; if (ma != x["dung"].S) { Sfx("bad"); Sai($"station:{x["id"].S}:{ma}"); e.SetEnabled(false); U.Rung(e); BaoSai(b, D["giay"][ma]["vi"].S, false); return; }
+            p = P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (x["sang"].S == "") Dung(x); else { Sfx("rise", .6f); var bd = new BanDoSang(Lop, x["sang"].S); Hen(BanDoSang.Dai, () => { bd.Bo(); Dung(x); }); }
         }
         void Dung(J x)
         {
@@ -203,7 +203,7 @@ namespace HTK
             switch (p)
             {
                 case P.Nhat: { var o = to.FirstOrDefault(x => !x.nhat && Time.time > x.luc + x.dai); if (o != null) dao.nguoi.Teleport(o.toi - Vector3.up); break; }
-                case P.Gap: GapBan(); break; case P.Dung: sk.CacDiem.FirstOrDefault()?.lam(); break; case P.Hoi: foreach (var (ma, e) in the) if (ma.S == dang["dung"].S) { Chon(ma, e); return; } break;
+                case P.Gap: GapBan(); break; case P.Dung: sk.CacDiem.FirstOrDefault()?.lam(); break; case P.Hoi: foreach (var (ma, e) in the) if (ma == dang["dung"].S) { Chon(ma, e); return; } break;
             }
         }
     }

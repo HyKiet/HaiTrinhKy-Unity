@@ -107,7 +107,7 @@ namespace HTK
         void BangChonViec(List<string> ds)
         {
             var b = U.O(lopTrang, "bang bang-duoi chon-viec"); U.Vao(b, "duoi"); U.L(b, "tua lora giua-chu", "Bạn muốn làm việc nào trước?"); var h = U.O(b, "hang chia");
-            foreach (var id in ds) { var d = ND.HoatDong(id); var o = U.O(h, "viec-o"); U.L(o, "nho son b", $"{d["key"].S} · khoảng {d["minutes"].S} phút"); U.L(o, "viec-o-ten lora", d["title"].S); U.L(o, "nho", d["does"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("click"); chonMan = null; VaoViec(id); }); }
+            foreach (var id in ds) { var d = ND.HoatDong(id); var o = U.O(h, "viec-o"); U.L(o, "nho son b", $"Khoảng {d["minutes"].S} phút"); U.L(o, "viec-o-ten lora", d["title"].S); U.L(o, "nho", d["does"].S); o.RegisterCallback<ClickEvent>(_ => { am.Sfx("click"); chonMan = null; VaoViec(id); }); }
         }
 
         // ---------- Cuối màn ----------
@@ -119,7 +119,9 @@ namespace HTK
             if (m["badge"].S != "") U.L(b, "huy-hieu lora", "✦ Huy hiệu: " + ND.G["progression"]["BADGES"][m["badge"].S].S); var the = td.the.Where(i => ND.The(i)["chapter"].S == man).ToList();
             if (the.Count > 0) { U.L(b, "b giua-chu", "Thẻ Di Sản đã mở"); foreach (var i in the) U.L(b, "nho giua-chu", $"{i:00}  {ND.The(i)["title"].S}"); }
             if (man == PhienChoi.DungSau) { var x = ND.G["banThu"]; U.L(b, "tua lora giua-chu", x["tua"].S); U.L(b, "giua-chu", x["loi"].S); U.Nut(b, "nut lora giua-nut", x["nut"].S, () => CatTrang(MoTieuDe)); return; }
-            U.Nut(b, "nut lora giua-nut", "Lật sang trang tiếp", () => CatTrang(() => { td.man = ND.ManKe(man); Luu(); SangMan(); }));
+            // Lưu được rồi mới nói là đã lưu. Bấm nghỉ thì lật sẵn sang trang sau, để lần tới Chơi tiếp là vào thẳng chương kế.
+            if (Luu()) U.L(b, "nho giua-chu luu-roi", ND.G["luuRoi"].S); void Lat() { td.man = ND.ManKe(man); Luu(); }
+            var hai = U.O(b, "hang giua hai-nut"); U.Nut(hai, "nut nut-nhe", "Nghỉ, về màn hình đầu", () => CatTrang(() => { Lat(); VeTieuDe(); })); U.Nut(hai, "nut lora", "Lật sang trang tiếp", () => CatTrang(() => { Lat(); SangMan(); }));
         }
 
         void MoTuongNiem(string id)

@@ -17,6 +17,9 @@ namespace HTK
         /// <summary>Mỗi việc trên đảo thuộc năm nào; hiện ở giữa phía trên lúc xong việc</summary>
         [Serializable] public class Moc { public string lenh, mieu, coc; }
         [Serializable] public class Hints { public string order, mieu, bia, trees, inscribe, stakes, record, leave; }
+        /// <summary>Câu báo khi tới một chỗ chưa đến lượt</summary>
+        [Serializable] public class ChuaToi { public string mieu, bia; }
+        [Serializable] public class TamDung { public string tua, nut, tiep, veDau, nhac; }
         [Serializable] public class Mark { public string id, role; public int order; public float[] p; public Vector3 Pos => new(p[0], p[1], p[2]); }
 
         public Line[] lines;
@@ -24,9 +27,9 @@ namespace HTK
         public Blank[] blanks;
         public Part[] parts;
         public Card aground, leaveCard;
-        public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold, nhip, nhipPhim, cayLon, rai, tauHien;
+        public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold, nhip, nhipPhim, cayLon, tauHien;
         public string[] leaveLines;
-        public Hints hints; public Moc moc;
+        public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung;
         public int trees;
         public float tideSeconds;
         public Mark[] marks;

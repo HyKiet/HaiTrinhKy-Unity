@@ -18,7 +18,7 @@
   {
    "id": "order3",
    "expr": "proud",
-   "text": "Khắc xong thì đem đóng dọc bờ đông. Rồi trồng cây quanh miếu, để ghe thuyền ngoài xa còn nhận ra đảo."
+   "text": "Dựng miếu, lập bia rồi trồng cây quanh đó, để ghe thuyền ngoài xa còn nhận ra đảo. Xong thì khắc cọc, đem đóng dọc bờ đông."
   },
   {
    "id": "done",
@@ -52,7 +52,7 @@
   {
    "id": "nhat_mieu_xong",
    "ai": "nhat",
-   "expr": "calm",
+   "expr": "proud",
    "text": "Đứng vững rồi. Gió biển có thổi cũng khó mà lay được."
   },
   {
@@ -100,7 +100,7 @@
   {
    "id": "nhat_coc_xong",
    "ai": "nhat",
-   "expr": "calm",
+   "expr": "proud",
    "text": "Đủ mười cọc. Từ nay ai đi ngang cũng biết đảo này có chủ."
   },
   {
@@ -112,8 +112,43 @@
   {
    "id": "nhat_ngoai_nhin",
    "ai": "nhat",
-   "expr": "calm",
+   "expr": "proud",
    "text": "Ngoái lại coi. Từ ngoài này vẫn thấy rõ hàng cọc."
+  },
+  {
+   "id": "viec_mieu",
+   "expr": "calm",
+   "text": "Giờ dựng miếu trước đã. Chỗ có bóng sáng giữa đảo kia kìa."
+  },
+  {
+   "id": "viec_bia",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Miếu xong rồi. Giờ lập tấm bia bên tả miếu, chỗ có bóng sáng đó."
+  },
+  {
+   "id": "viec_cay",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Bia cũng xong. Quanh miếu còn trống, chỗ nào có bóng cây sáng thì trồng vô."
+  },
+  {
+   "id": "viec_khac",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cây trồng đủ rồi. Về trại với ta, còn khắc chữ lên cọc."
+  },
+  {
+   "id": "viec_coc",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cọc nằm sẵn dọc bờ đông rồi đó. Tới cây đang sáng mà đóng."
+  },
+  {
+   "id": "viec_thieu_cay",
+   "ai": "nhat",
+   "expr": "calm",
+   "text": "Cọc xong, mà quanh miếu còn thiếu cây. Quay lại trồng cho đủ rồi hãy ra ghe."
   }
  ],
  "notes": [
@@ -266,9 +301,19 @@
  },
  "nhip": "Hò… dô!",
  "nhipPhim": "Phím Cách",
- "rai": "Cọc đã rải đủ dọc bờ đông. Tới cây đầu tiên mà đóng.",
  "tauHien": "Chiều tối, một tàu buôn nước ngoài hiện ra ngoài khơi…",
  "cayLon": "Trên đảo, hàng cây non cứ mỗi mùa một cao.",
+ "chuaToi": {
+  "mieu": "Dựng miếu trước đã.",
+  "bia": "Lập bia trước đã."
+ },
+ "tamDung": {
+  "tua": "Tạm dừng",
+  "nut": "Tạm dừng",
+  "tiep": "Chơi tiếp",
+  "veDau": "Về màn hình đầu",
+  "nhac": "Về màn hình đầu lúc này thì các việc đang làm trên đảo phải làm lại từ đầu."
+ },
  "hints": {
   "order": "Chánh đội trưởng đứng trước trại, phía bãi đổ bộ. Tới chỗ đang sáng viền vàng để nhận chỉ dụ.",
   "mieu": "Bóng ngôi miếu sáng mờ ở giữa đảo là chỗ sẽ dựng miếu.",

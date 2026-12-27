@@ -34,7 +34,7 @@ namespace HTK
         void Ve()
         {
             lop.Clear(); var c = hang[i]; var n = ND.Nguoi(c.nguoi); bool ke = c.nguoi == "narrator", phai = n["right"].B || g.Hd?.id == "intro.flashlight" && c.nguoi == "intern";
-            hop = Tao(lop, n["name"].S, g.AnhMat(c.nguoi, c.ve), phai, phai != (c.nguoi == "phanBien"),
+            hop = Tao(lop, g.TenNguoi(c.nguoi), g.AnhMat(c.nguoi, c.ve), phai, phai != (c.nguoi == "phanBien"),
                 Tiep, out chu, BoQua, i, hang.Count);
             if (i == 0) U.Vao(hop, "duoi");
             chu.EnableInClassList("nghieng", ke);

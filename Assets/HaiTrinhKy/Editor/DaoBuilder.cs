@@ -65,9 +65,9 @@ namespace HTK.EditorTools
             };
             d.co = co;
 
-            // Thực tập sinh và kỹ thuật viên
+            // Người chơi trong vai kỹ thuật viên khí tượng, và người đồng nghiệp ở trạm
             var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)) { layer = 2 }; pl.transform.SetParent(goc, false); pl.transform.localPosition = new(-2, 3, 40); var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .3f; cc.skinWidth = .03f; cc.center = Vector3.up * .88f; cc.stepOffset = .38f; cc.slopeLimit = 58;
-            var than = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThucTapSinh"), pl.transform); foreach (var t in than.GetComponentsInChildren<Transform>(true)) if (t.name == "DayThung") t.gameObject.SetActive(false); var rig = pl.GetComponent<PlayerRig>(); rig.model = than.transform; d.nguoi = pl.GetComponent<PlayerController>(); d.nguoi.rig = rig; pl.transform.localScale = Vector3.one * 1.12f;
+            var than = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("KyThuatVienKhiTuong"), pl.transform); var rig = pl.GetComponent<PlayerRig>(); rig.model = than.transform; d.nguoi = pl.GetComponent<PlayerController>(); d.nguoi.rig = rig; pl.transform.localScale = Vector3.one * 1.12f;
             var kt = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("KyThuatVien"), goc); kt.name = "KyThuatVien"; kt.transform.localScale = Vector3.one * 1.14f; var kc = kt.AddComponent<CapsuleCollider>(); kc.radius = .32f; kc.height = 1.75f; kc.center = Vector3.up * .88f; d.ban = kt.AddComponent<NpcPose>(); d.ban.model = kt.transform.GetChild(0); d.ban.player = pl.transform; d.ban.phaseOffset = 1.3f;
 
             // Trời và chỉnh màu riêng của đảo

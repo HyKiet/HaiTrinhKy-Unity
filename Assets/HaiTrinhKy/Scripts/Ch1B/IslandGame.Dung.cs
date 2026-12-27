@@ -189,7 +189,7 @@ namespace HTK
             Ong.dang.Lam(DangLam.Kieu.Quy); yield return new WaitForSeconds(.45f); con.gameObject.SetActive(true); sound.Sfx("pop"); yield return Chay(.45f, t => { con.localScale = Vector3.one * Mathf.Max(.05f, Nay(t)); con.position = p + Vector3.up * (.35f * (1 - Em(t))); });
             Ta.Hold(PlayerRig.Tool.None); Ta.dang.Lam(DangLam.Kieu.Quy); for (int i = 0; i < 2; i++) { yield return new WaitForSeconds(.34f); sound.Sfx("thud", .45f); VaiDat(p, 8); Bui(p, 3, .4f, Dat, .6f); float a = .64f + .18f * i; StartCoroutine(Chay(.25f, t => { mo.localScale = Vector3.one * Mathf.Lerp(a, a + .18f, Nay(t)); con.localRotation = Quaternion.Euler(4 * Mathf.Sin(t * 9) * (1 - t), 0, 3 * Mathf.Sin(t * 7) * (1 - t)); })); }
             yield return new WaitForSeconds(.35f); CaHai(DangLam.Kieu.Khong); TraVe(con, m); TraVe(mo, m); cayCon[n] = cay; cam.Shot(null); doiTruong.Thoi(); State.PlantTree(n); sound.Sfx("ok", .6f); Busy = false;
-            int left = State.TreesNeeded - State.Trees.Count; ui.Toast(left > 0 ? $"Cây đã bén đất. Còn {left} chỗ trồng." : "Đủ cây quanh miếu. Thuyền bè sẽ nhận ra đảo từ xa.");
+            int left = State.TreesNeeded - State.Trees.Count; ui.Toast(left > 0 ? $"Cây đã bén đất. Còn {left} chỗ trồng." : "Đủ cây quanh miếu. Thuyền bè sẽ nhận ra đảo từ xa."); if (left <= 0) NoiViec();
         }
         /// <summary>Đất văng ra khi bổ cuốc và vun gốc</summary>
         void VaiDat(Vector3 p, int n)
@@ -211,7 +211,7 @@ namespace HTK
         IEnumerator ChenDa(Transform coc, bool conNua)
         {
             var da = coc.Find("Model/DaKe"); Ong.dang.Lam(DangLam.Kieu.Xep, 1); foreach (var x in coc.GetComponentsInChildren<Collider>()) x.enabled = true; yield return new WaitForSeconds(conNua ? .2f : .4f); if (da) { var g = Goc(da, coc.position); da.gameObject.SetActive(true); sound.Sfx("thud", .5f); Bui(coc.position, 6, .4f, Cat, .8f); yield return Chay(.4f, t => g.localScale = Vector3.one * Mathf.Max(.02f, Nay(t))); if (coc) TraVe(g, coc.Find("Model")); }
-            if (State.HammerSlot == 0) doiTruong.Thoi(); else if (!giuXong) Ong.dang.Lam(DangLam.Kieu.Khong); if (State.Planted.Count == IslandState.Stakes) Noi("nhat_coc_xong");
+            if (State.HammerSlot == 0) doiTruong.Thoi(); else if (!giuXong) Ong.dang.Lam(DangLam.Kieu.Khong); if (State.Planted.Count == IslandState.Stakes) { Noi("nhat_coc_xong"); yield return new WaitForSeconds(4.4f); if (State.Viec == "cay" && !Busy && !cutscene) NoiViec(); }
         }
     }
 }

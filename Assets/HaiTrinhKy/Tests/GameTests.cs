@@ -31,9 +31,10 @@ namespace HTK.Tests
             var e = ND.G["progression"]["EXP"]; int co = 0, sai = 0; t.Thuong += (n, the) => { if (the == 0) co += n; }; t.Xong("ch2.station");
             var u = new TienDo(); u.Thuong += (n, the) => { if (the == 0) sai += n; }; u.Sai("ch2.station", "x"); u.Xong("ch2.station"); Assert.AreEqual(e["firstTry"].I, co - sai); int truoc = t.exp; t.Xong("ch2.station"); Assert.AreEqual(truoc, t.exp, "làm lại không cộng điểm");
         }
-        [Test] public void HaiAuChiGiupSauHonBaLanVuong()
+        [Test] public void HaiAuGiupSauBaLanSaiHoacBaGoiYCuaDungBuocDo()
         {
-            for (int i = 0; i < 3; i++) t.Sai("ch2.station", "x"); Assert.IsFalse(t.NhoDuoc("ch2.station")); t.GoiY("ch2.station", 1); Assert.IsTrue(t.NhoDuoc("ch2.station")); t.Xong("ch2.station", 0, true); CollectionAssert.Contains(t.nhoHaiAu, "ch2.station");
+            t.VaoBuoc("ch2.station", "a"); t.Sai("ch2.station", "x"); t.Sai("ch2.station", "x"); Assert.IsFalse(t.NhoDuoc("ch2.station")); t.Sai("ch2.station", "x"); Assert.IsTrue(t.NhoDuoc("ch2.station"));
+            t.VaoBuoc("ch2.station", "b"); Assert.IsFalse(t.NhoDuoc("ch2.station"), "sang bước mới thì đếm lại"); t.Sai("ch2.station", "y"); for (int i = 1; i <= 3; i++) t.GoiY("ch2.station", i); Assert.IsTrue(t.NhoDuoc("ch2.station")); t.Xong("ch2.station", 0, true); CollectionAssert.Contains(t.nhoHaiAu, "ch2.station");
         }
         [Test] public void BanLuuGiuNguyenVaTachTheoMa()
         {
@@ -54,11 +55,32 @@ namespace HTK.Tests
             PhienChoi.Mo("P04"); var n = new NhatKy(thu); t.Ghi = n.Ghi; t.BatDau("ch2.station"); t.Sai("ch2.station", "lỗi \"lạ\""); n.Cat(); var m = new NhatKy(thu); Assert.AreEqual(2, m.ConLai); Assert.IsFalse(m.DaNoi);
             var d = J.Doc(File.ReadAllLines(Path.Combine(thu, "nhat-ky.jsonl"))[1]); Assert.AreEqual("P04", d["session_code"].S); Assert.AreEqual("attempt_fail", d["event_name"].S); Assert.AreEqual("lỗi \"lạ\"", d["payload"]["errorType"].S);
         }
+        /// <summary>Câu đã sửa chữ theo góp ý nhưng chưa thu lại giọng: trong game chỉ hiện chữ. Thu xong thì xóa dòng ở đây.</summary>
+        static readonly string[] ChoThuLai = { "Tấm toàn đồ khoảng năm 1838 chỉ còn thiếu hai cái tên" };
         [Test] public void MaGiongKhopFileAmThanhCuaWeb()
         {
             var co = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/HaiTrinhKy/Audio" }).Select(g => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g))).ToHashSet(); var thieu = new List<string>();
-            foreach (var id in new[] { "ch1.voyage", "ch1.map1838" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a"))) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
+            foreach (var id in new[] { "ch1.voyage", "ch1.map1838" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a")) && !ChoThuLai.Any(c.chu.Contains)) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
             var x = new Cau("narrator", "calm", "Hoàng Sa".Normalize(NormalizationForm.FormD)); Assert.AreEqual(ND.KhoaGiong(new Cau("narrator", "", "Hoàng Sa"), "a"), ND.KhoaGiong(x, "a"));
+        }
+        /// <summary>Mỗi thời một vai: đủ ba chân dung, có tên, và đồ của Thực tập sinh không lọt vào năm 1836 (góp ý C1)</summary>
+        [Test] public void VaiTungThoiDuChanDung()
+        {
+            foreach (var m in new[] { "ch1", "ch2", "ch3", "ch4" })
+            {
+                var v = ND.G["vai"][m]; Assert.IsNotEmpty(v["ten"].S, m);
+                foreach (var nt in new[] { "calm", "proud", "worried" }) Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<Texture2D>($"Assets/HaiTrinhKy/UI/Web/chan-dung/{v["anh"].S}-{nt}.png"), m + " " + nt);
+            }
+            Assert.IsFalse(AssetDatabase.GetDependencies("Assets/HaiTrinhKy/Scenes/Ch1B_DaoHoangSa.unity", true).Any(x => x.EndsWith("/ThucTapSinh.fbx")), "đảo năm 1836 còn Thực tập sinh mặc đồ hiện đại");
+            Assert.AreEqual("ThuyThuHocViec", ThuyenVien.NguoiChoi);
+        }
+        /// <summary>Đảo năm 1836 là cồn cát: không cây to, không hoa, chỗ cao nhất chỉ vài mét (góp ý C6)</summary>
+        [Test] public void DaoNam1836LaConCat()
+        {
+            var vat = J.Doc(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b_vitri.json").text)["items"].Where(x => x["m"].S.StartsWith("Cay") || x["m"].S.StartsWith("Bui")).ToList();
+            Assert.IsNotEmpty(vat); Assert.IsTrue(vat.All(x => x["s"][1].F <= (x["m"].S.StartsWith("Cay") ? .35f : 1)), "có cây to"); Assert.IsFalse(vat.Any(x => x["m"].S == "BuiHoa"));
+            var dat = new DatDao(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/dong-co-1b.bytes").bytes); int kho = 0, co = 0; for (float x = -60; x <= 60; x++) for (float z = -44; z <= 44; z++) { if (dat.cao.Sample(x, z) < .4f) continue; kho++; if (dat.Mat(x, z, 0) > .3f) co++; }
+            Assert.Less(co / (float)kho, .25f, "cỏ phủ quá nhiều"); foreach (var t in new[] { "DaoLon", "DaoNho", "ConCat" }) Assert.Less(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HaiTrinhKy/Art/Models/{t}.fbx").GetComponentsInChildren<MeshRenderer>().Single(r => r.name == "Dat").bounds.max.y, 4, t + " có đồi");
         }
         [Test] public void CatDoanKhongMatChu() { foreach (var c in ND.G["cards"]["CARDS"]) { var d = Game.CatDoan(c["text"].S); Assert.IsTrue(d.All(x => x.Split(' ').Length <= 40)); Assert.IsFalse(d.Any(x => x.EndsWith("TP.")), "đừng ngắt giữa TP. và tên thành phố"); Assert.AreEqual(string.Join(" ", c["text"].S.Split(' ', StringSplitOptions.RemoveEmptyEntries)), string.Join(" ", d)); } }
 
@@ -122,9 +144,13 @@ namespace HTK.Tests
         [Test] public void LapLuanDoiMauSangHangKhacKhongNhanDoi() { var l = Bang(); int m = Mau(l, 0, 0); l.Dat(0, m); l.Dat(2, m); Assert.AreEqual(-1, l.O(0, 0)); Assert.AreEqual(m, l.O(2, 0)); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
         [Test] public void LapLuanGhiSanVaGoiYLuonDanToiLoiGiai()
         {
-            var l = Bang(); l.Neo(1); int viec = l.O(2, 1); l.Go(2, 1); l.Dat(0, viec); Assert.AreEqual(viec, l.O(2, 1), "ô ghi sẵn không đổi được");
-            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) if (c != 1) l.Dat(h, Mau(l, h == 2 && c == 0 ? -1 : h, c)); Assert.IsFalse(l.Kiem()); Assert.IsTrue(l.Khoa(0, 0) && l.Khoa(1, 3) && !l.Khoa(2, 0)); Assert.IsTrue(l.Lech(2, 0)); Assert.IsFalse(l.Lech(2, 2));
+            var l = Bang(); l.Neo(0, 1, 0); int viec = l.O(0, 1); l.Go(0, 1); l.Dat(2, viec); Assert.AreEqual(viec, l.O(0, 1), "ô ghi sẵn không đổi được"); Assert.AreEqual(1, Enumerable.Range(0, 12).Count(i => l.O(i / 4, i % 4) >= 0), "chỉ ghi sẵn một ô");
+            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) if (h != 0 || c != 1) l.Dat(h, Mau(l, h == 2 && c == 0 ? -1 : h, c)); Assert.IsFalse(l.Kiem()); Assert.IsTrue(l.Khoa(0, 0) && l.Khoa(1, 3) && !l.Khoa(2, 0)); Assert.IsTrue(l.Lech(2, 0)); Assert.IsFalse(l.Lech(2, 2));
             l.Dat(2, l.DungCho(2, 0)); Assert.IsTrue(l.Kiem());
+        }
+        [Test] public void LapLuanGoiYBamTheoOGhiSanDuDienLech()
+        {
+            for (int bo = 0; bo < 3; bo++) { var l = Bang(); l.Neo(0, 1, bo); foreach (int c in new[] { 0, 2, 3 }) l.Dat(0, Mau(l, (bo + 1) % 3, c)); Assert.AreEqual(bo, l.Gan()[0], "ô ghi sẵn quyết định bộ của hàng"); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
         }
         [Test] public void CauGoiYLapLuanCoTrongThe()
         {
@@ -133,16 +159,21 @@ namespace HTK.Tests
         // ---------- Chương 2 ----------
         [Test] public void MoiCauDungTramCoDungMotToGiay()
         {
-            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); foreach (var x in d["buoc"]) { Assert.AreEqual(2, x["giay"].Count, x["id"].S); Assert.AreEqual(1, x["giay"].Count(y => y.S == x["dung"].S), x["id"].S); foreach (var y in x["giay"]) Assert.IsTrue(d["giay"].Has(y.S) && d["choGiay"].Has(y.S), y.S); }
+            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); CollectionAssert.AreEquivalent(d["choGiay"].Khoa, d["giay"].Khoa); Assert.AreEqual(5, d["giay"].Khoa.Count(), "câu nào cũng chọn trong đủ năm tờ"); foreach (var y in dung) Assert.IsTrue(d["giay"].Has(y), y); foreach (var y in d["giay"].Khoa) Assert.IsNotEmpty(d["giay"][y]["vi"].S, y);
         }
         [Test] public void QuayLungVePhiaGioTayTraiChiTamBao()
         {
             Assert.AreEqual("E", DemBao.TamBao("N")); Assert.AreEqual("SE", DemBao.TamBao("NE")); Assert.AreEqual("S", DemBao.TamBao("E")); Assert.AreEqual("N", DemBao.TamBao("W")); var b = ND.G["tram"]["bao"];
-            foreach (var v in b["vong"]) { float c = v["cap"].F; Assert.AreEqual(c < 7.5f ? "G7" : c < 9.5f ? "G9" : "GX", v["ma"].S); Assert.IsTrue(b["huong"].Has(v["gio"].S)); } CollectionAssert.AreEquivalent(new[] { 0, 1, 2 }, b["vong"].Select(v => v["hinh"].I));
+            foreach (var v in b["vong"]) { float c = v["cap"].F; Assert.AreEqual(c < 7.5f ? "G7" : c < 9.5f ? "G9" : "GX", v["ma"].S); Assert.IsTrue(b["huong"].Has(v["gio"].S)); } int n = b["vong"].Count; Assert.AreEqual(2, n); Assert.AreEqual(n, b["vong"].Select(v => v["hinh"].I).Distinct().Count()); foreach (var k in new[] { "viec", "suCo", "noi" }) Assert.AreEqual(n, b[k].Count, k); Assert.Less(ND.HoatDong("ch2.storm")["minutes"].F, 4);
+        }
+        [Test] public void TimTamBaoCoBonHuongVaGiaiThichDungChoNham()
+        {
+            var b = ND.G["tram"]["bao"]; foreach (var v in b["vong"]) { var gio = v["gio"].S; var h = DemBao.BonHuong(gio); Assert.AreEqual(4, h.Distinct().Count()); Assert.AreEqual(1, h.Count(m => DemBao.LeSai(gio, m) == null)); CollectionAssert.AreEquivalent(new[] { "gio", "xuoi", "phai" }, h.Select(m => DemBao.LeSai(gio, m)).Where(x => x != null)); }
+            foreach (var k in new[] { "gio", "xuoi", "phai" }) StringAssert.Contains("tay trái", b["saiTam"][k].S); Assert.AreEqual("gio", DemBao.LeSai("N", "N")); Assert.AreEqual("xuoi", DemBao.LeSai("N", "S")); Assert.AreEqual("phai", DemBao.LeSai("N", "W"));
         }
         [Test] public void QuayMayDeuTayThiPhatXongConGiuMaiThiKhong()
         {
-            var b = ND.G["tram"]["bao"]; for (int k = 0; k < 3; k++) { var v = b["vong"][k]; var m = new KimDien(null, v["vung"].F, v["can"].F, k); float t = 0; bool quay = false; for (; t < b["giay"].F && m.Xong < 1; t += 1 / 60f) { if ((int)(t * 60) % 9 == 0) quay = m.Dien < m.Tam; m.Khung(1 / 60f, quay); } Assert.Less(t, 25, "đợt " + (k + 1)); m = new KimDien(null, v["vung"].F, v["can"].F, k); for (int i = 0; i < 60 * 30; i++) m.Khung(1 / 60f, true); Assert.Less(m.Xong, 1, "giữ mãi đợt " + (k + 1)); }
+            var b = ND.G["tram"]["bao"]; for (int k = 0; k < b["vong"].Count; k++) { var v = b["vong"][k]; var m = new KimDien(null, v["vung"].F, v["can"].F, k); float t = 0; bool quay = false; for (; t < b["giay"].F && m.Xong < 1; t += 1 / 60f) { if ((int)(t * 60) % 9 == 0) quay = m.Dien < m.Tam; m.Khung(1 / 60f, quay); } Assert.Less(t, 25, "đợt " + (k + 1)); m = new KimDien(null, v["vung"].F, v["can"].F, k); for (int i = 0; i < 60 * 30; i++) m.Khung(1 / 60f, true); Assert.Less(m.Xong, 1, "giữ mãi đợt " + (k + 1)); }
         }
         [Test] public void GiuDayQuaBaDotGioKhiGiuDungLuc()
         {
@@ -150,7 +181,7 @@ namespace HTK.Tests
         }
         [Test] public void HopDuChoChoBonGiayToVaMoiMonCoLoiGiaiThich()
         {
-            var d = ND.G["ch2"]; Assert.LessOrEqual(d["BOX_ITEMS"].Where(x => x["evidence"].B).Sum(x => x["w"].I), d["BOX_COLS"].I * d["BOX_ROWS"].I); foreach (var x in d["BOX_ITEMS"]) Assert.IsNotEmpty(ND.G["tram"]["hop"]["mon"][x["id"].S].S); foreach (var r in d["RUMORS"]) Assert.IsTrue(d["BOX_ITEMS"].Any(x => x["evidence"].B && x["id"].S == r["evidence"].S)); Assert.AreEqual(4, ND.G["tram"]["sua"]["cho"].Count);
+            var d = ND.G["ch2"]; Assert.AreEqual(d["BOX_COLS"].I * d["BOX_ROWS"].I, d["BOX_ITEMS"].Where(x => x["evidence"].B).Sum(x => x["w"].I), "bốn món giấy tờ vừa khít, mang đồ dùng thì phải bỏ bớt giấy"); foreach (var x in d["BOX_ITEMS"]) Assert.IsNotEmpty(ND.G["tram"]["hop"]["mon"][x["id"].S].S); foreach (var r in d["RUMORS"]) Assert.IsTrue(d["BOX_ITEMS"].Any(x => x["evidence"].B && x["id"].S == r["evidence"].S)); Assert.AreEqual(4, ND.G["tram"]["sua"]["cho"].Count);
         }
         [Test] public void PhanDonSaiThiChonLaiChuKhongThua()
         {
@@ -161,6 +192,24 @@ namespace HTK.Tests
         {
             var d = ND.G["loiChoi"]; var ds = new List<J> { d["thachThuc"]["chon"] }; foreach (var v in d["phanDon"]["vong"]) { ds.Add(v["thuDoan"]); ds.Add(v["chungCu"]); }
             foreach (var l in ds) { Assert.AreEqual(1, l.Count(c => c["dung"].B)); foreach (var c in l.Where(c => !c["dung"].B)) Assert.IsNotEmpty(c["vi"].S); }
+        }
+
+        [Test] public void ThanhNamDungOMocNaoCungCachDeu()
+        {
+            var m = ND.G["outro"]["TIMELINE_MARKS"]; for (int i = 0; i < m.Count; i++) Assert.AreEqual(m[i]["year"].I, ThanhThoiGian.NamTai(i * 100)); for (int v = 1; v <= (m.Count - 1) * 100; v++) Assert.GreaterOrEqual(ThanhThoiGian.NamTai(v), ThanhThoiGian.NamTai(v - 1));
+        }
+        [Test] public void MoiKyTuTrongGameDeuCoPhong()
+        {
+            const string G = "Assets/HaiTrinhKy/"; var co = new HashSet<char>(); var can = new Dictionary<char, string>(); UnityEngine.TextCore.LowLevel.FontEngine.InitializeFontEngine();
+            foreach (var f in new[] { "Data/loi-choi-moi.json", "Data/chu-chuong.json", "Data/sa-ban.json", "Data/Web/noi-dung.json", "Data/Ch1B/ch1b.json" }) foreach (char c in File.ReadAllText(G + f)) if (c > 127) can[c] = f;
+            foreach (var f in Directory.GetFiles(G + "Scripts", "*.cs", SearchOption.AllDirectories)) foreach (var d in File.ReadLines(f)) { var s = d.TrimStart(); if (s.StartsWith("//") || s.StartsWith("///")) continue; foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(s, "\"[^\"]*\"")) foreach (char c in m.Value) if (c > 127) can[c] = f; }
+            foreach (var ten in new[] { "BeVietnamPro-Regular", "KyHieu" }) { UnityEngine.TextCore.LowLevel.FontEngine.LoadFontFace(AssetDatabase.LoadAssetAtPath<Font>(G + $"Fonts/{ten}.ttf"), 90); foreach (var c in can.Keys) if (UnityEngine.TextCore.LowLevel.FontEngine.TryGetGlyphIndex(c, out var g) && g > 0) co.Add(c); }
+            var thieu = can.Where(x => !co.Contains(x.Key) && x.Key != '\uFEFF' && !char.IsSurrogate(x.Key)).Select(x => $"{x.Key} U+{(int)x.Key:X4} ({x.Value})").ToList(); Assert.IsEmpty(thieu, "thêm vào Tools/dung-ky-hieu.py: " + string.Join(", ", thieu));
+            var p = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(G + "Settings/GiaoDien.asset"); Assert.IsNotNull(p.textSettings, "GiaoDien.asset chưa gắn phông dự phòng"); Assert.IsTrue(p.textSettings.fallbackFontAssets.Any(x => x && x.name == "KyHieu"));
+        }
+        [Test] public void KhongConChuGenZTrongGame()
+        {
+            foreach (var c in ND.G["characters"]["CHARACTERS"]) StringAssert.DoesNotContain("Gen Z", c["name"].S); foreach (var c in ND.G["scenes"]["SCENES"]) StringAssert.DoesNotContain("Gen Z", c["role"].S);
         }
 
         static LaiGhe Ghe(int chang = 0) { var c = ND.G["ch1Voyage"]; var g = new LaiGhe(c["LEGS"], c["SAFE_DEPTH"].I, ND.G["haiTrinh"]["chang"]); while (g.chang < chang) { g.pha = LaiGhe.Pha.Cho; g.DiTiep(); } return g; }

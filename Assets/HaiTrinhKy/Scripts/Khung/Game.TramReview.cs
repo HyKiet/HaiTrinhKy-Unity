@@ -159,7 +159,7 @@ namespace HTK
         {
             p = P.Dung;
             Hoi(D["buoc"].Last());
-            var x = the.First(t=>t.ma.S!=dang["dung"].S);
+            var x = the.First(t=>t.ma!=dang["dung"].S);
             Chon(x.ma,x.e);
         }
     }

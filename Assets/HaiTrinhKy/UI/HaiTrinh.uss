@@ -155,8 +155,13 @@
 .root .phim-bam:hover { -unity-background-image-tint-color: #ffce8e; }
 .root .phim-bam .phim-nut { color: #33251c; background-color: #f9e4b5; }
 .root.chu-rat-lon .hud-viec, .root.chu-rat-lon .quest-text { font-size: 30px; }
-.root.chu-lon .so-trich, .root.chu-lon .nho { font-size: 21px; }
-.root.chu-rat-lon .so-trich, .root.chu-rat-lon .nho { font-size: 23px; }
+.root.chu-lon .nho { font-size: 21px; }
+.root.chu-rat-lon .nho { font-size: 23px; }
+/* Trong cuốn Sổ không chữ nào dưới 24 (16 điểm ảnh ở màn hình 1280 × 720), và luôn là mực đậm trên giấy */
+.root .so-mo .nho, .root .the-mo .nho { font-size: 24px; }
+.root .so-mo .mo, .root .the-mo .mo { color: #3a2a20; }
+.root.chu-lon .so-trich, .root.chu-lon .so-mo .nho, .root.chu-lon .the-mo .nho { font-size: 26px; }
+.root.chu-rat-lon .so-trich, .root.chu-rat-lon .so-mo .nho, .root.chu-rat-lon .the-mo .nho { font-size: 28px; }
 
 /* Trạm 48860. Giữ cỡ chữ, thu khoảng trắng và chừa vùng quan sát phía trên. */
 .root.tram-48860 .hud-gon .hud-giua { padding-top: 10px; padding-bottom: 10px; }
@@ -164,7 +169,9 @@
 .root.tram-48860 .dao-the { bottom: 24px; padding: 16px 21px; width: 400px; }
 .root.tram-48860 .bang-giay { padding: 18px 24px 22px; width: 1300px; }
 .root.tram-48860 .bang-giay .tua { margin: 3px 8px 10px; font-size: 26px; }
-.root.tram-48860 .bang-giay .the-dap { padding: 13px 16px; }
+/* Đủ năm tờ trong tập: ba tờ hàng trên, hai tờ hàng dưới */
+.root.tram-48860 .bang-giay .hang { flex-wrap: wrap; justify-content: center; }
+.root.tram-48860 .bang-giay .the-dap { width: 32%; flex-grow: 0; flex-basis: auto; margin: 0 0.6% 9px; padding: 12px 15px; }
 .root.tram-48860 .bang-giay .the-dap:disabled { opacity: 0.65; }
 .root.tram-48860 .bang-xong { padding: 20px 26px; width: 860px; }
 .root.tram-48860 .bang-xong .giua-nut { margin: 10px 0 0; }
@@ -197,3 +204,23 @@
 .root.tram-48860 .den-duoi { height: 19%; min-height: 200px; }
 .root.tram-48860 .phu-de { width: 84%; }
 .root.tram-48860 .phu-de-chu { font-size: 29px; }
+
+/* Các dòng cài đặt: cuốn Sổ và bảng tạm dừng trên đảo dùng chung */
+.tab { background-color: rgba(0,0,0,0); border-width: 0; border-bottom-width: 4px; border-color: rgba(0,0,0,0); border-radius: 0; padding: 7px 4px; margin: 0 20px 0 0; font-size: 24px; color: #0f3b43; flex-shrink: 0; }
+.tab:hover { color: #91291b; }
+.tab-on { color: #91291b; border-color: #91291b; font-size: 25px; }
+.cai-dat { padding-top: 10px; }
+.cd-dong { margin-bottom: 12px; flex-wrap: wrap; }
+.cd-ten { width: 210px; font-size: 24px; }
+.cd-keo { flex-grow: 1; height: 34px; margin: 0; }
+.cd-keo .unity-base-slider__tracker { background-color: rgba(41,27,21,0.35); height: 8px; border-width: 0; border-radius: 4px; }
+.cd-keo .unity-base-slider__dragger { background-color: #91291b; width: 24px; height: 24px; margin-top: -8px; border-radius: 12px; border-width: 2px; border-color: #FCF4E4; }
+.cd-ve { margin-bottom: 4px; }
+.root .cd-luu { margin: 0 0 14px; padding-bottom: 12px; border-bottom-width: 1px; border-color: rgba(104,60,43,0.45); }
+
+/* Cuối màn: hai nút cao bằng nhau, dòng báo đã lưu ngay phía trên */
+.hai-nut { align-items: stretch; margin-top: 10px; }
+.luu-roi { margin-top: 18px; }
+
+/* Nút của đoạn phim, tách hẳn khỏi dấu triện */
+.nut-phim { position: absolute; right: 48px; bottom: 48px; margin: 0; }

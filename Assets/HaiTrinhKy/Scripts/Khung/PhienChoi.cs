@@ -54,12 +54,12 @@ namespace HTK
             t ??= new TienDo(); t.thucNghiem = ThucNghiem; if (ThucNghiem) t.thuTha = false; return t;
         }
         /// <summary>Ghi ra file tạm rồi mới thay, để mất điện giữa chừng không hỏng bản lưu. Windows có thể khóa file trong chốc lát (diệt virus): thử lại, vẫn không được thì chờ lần lưu sau.</summary>
-        public static void Luu(TienDo t)
+        public static bool Luu(TienDo t)
         {
             var chu = JsonUtility.ToJson(t); var tam = File + ".tam";
             for (int lan = 1; ; lan++)
-                try { System.IO.File.WriteAllText(tam, chu); if (System.IO.File.Exists(File)) System.IO.File.Replace(tam, File, null); else System.IO.File.Move(tam, File); return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { if (lan == 5) { Debug.LogWarning($"[HTK] Chưa ghi được bản lưu: {e.Message}"); return; } System.Threading.Thread.Sleep(15); }
+                try { System.IO.File.WriteAllText(tam, chu); if (System.IO.File.Exists(File)) System.IO.File.Replace(tam, File, null); else System.IO.File.Move(tam, File); return true; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { if (lan == 5) { Debug.LogWarning($"[HTK] Chưa ghi được bản lưu: {e.Message}"); return false; } System.Threading.Thread.Sleep(15); }
         }
         public static void Xoa() { if (System.IO.File.Exists(File)) System.IO.File.Delete(File); }
     }

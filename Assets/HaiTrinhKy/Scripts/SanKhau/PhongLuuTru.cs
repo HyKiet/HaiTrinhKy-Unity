@@ -128,8 +128,20 @@ namespace HTK
             DangSoi = -1; float gan = .42f; var huong = denPin.transform.forward; for (int i = 0; i < hienVat.Length; i++) { var d = hienVat[i].position + Vector3.up * .55f - denPin.transform.position; float t = Vector3.Dot(d, huong); if (t < 0) continue; float x = Vector3.Distance(d, huong * t); if (x < gan) { gan = x; DangSoi = i; } }
         }
 
+        // Mất điện thì hiện vật chìm hẳn vào bóng tối, chỉ còn dáng mờ và đốm sáng nhỏ; đèn pin rọi đúng tủ nào thì hiện vật trong tủ đó mới sáng lên
+        const float Chim = .035f; Renderer[][] veVat; readonly float[] sangVat = { 1, 1, 1 }; MaterialPropertyBlock mpbVat; static readonly int MauGoc = Shader.PropertyToID("_BaseColor");
+        void ChimVat(float dt)
+        {
+            for (int i = 0; i < hienVat.Length; i++)
+            {
+                float muon = sang || so[i].DaMo || Kieu == Nhin.SoiDen && DangSoi == i ? 1 : Chim; if (sangVat[i] == muon) continue; sangVat[i] = Mathf.MoveTowards(sangVat[i], muon, dt * (muon > sangVat[i] ? 2.6f : 4.5f));
+                veVat ??= Array.ConvertAll(hienVat, h => h.GetComponentsInChildren<Renderer>()); mpbVat ??= new();
+                foreach (var r in veVat[i]) { var ms = r.sharedMaterials; for (int k = 0; k < ms.Length; k++) { if (sangVat[i] >= 1) { r.SetPropertyBlock(null, k); continue; } var c = ms[k].GetColor(MauGoc) * sangVat[i]; c.a = 1; mpbVat.SetColor(MauGoc, c); r.SetPropertyBlock(mpbVat, k); } }
+            }
+        }
         void Update()
         {
+            ChimVat(Time.deltaTime);
             if (hienDoiThu != muonHien || muonHien > 0) { hienDoiThu = Mathf.MoveTowards(hienDoiThu, muonHien, Time.deltaTime / (muonHien > 0 ? 1.7f : 1)); muc.SetFloat("_Hien", hienDoiThu); if (hienDoiThu <= 0 && muonHien <= 0) bongDoiThu.gameObject.SetActive(false); }
         }
         /// <summary>Điểm gần nhân vật nhất trong tầm với, để bấm phím E</summary>

@@ -51,11 +51,11 @@ namespace HTK
         void KhungHud()
         {
             bool co = choi && (lopTrang.childCount == 0 || chonMan == td.man) && !(Hd?.AnHud ?? false) && che.resolvedStyle.opacity < .99f && !DangVao;
-            U.Hien(hudTrai, co && !(Hd?.HudBien ?? false)); U.Hien(hudGiua, co); U.Hien(hudPhai, co); U.Hien(haiAu, false);
+            U.Hien(hudTrai, co && !(Hd?.HudBien ?? false)); U.Hien(hudGiua, co); U.Hien(hudPhai, choi && (lopTrang.childCount == 0 || chonMan == td.man) && che.resolvedStyle.opacity < .99f && !DangVao && !dangPhim && !song.CoSong); // nút Sổ luôn ở góc, kể cả lúc thu gọn phần còn lại U.Hien(haiAu, false);
+            if (hudPhai.style.display != DisplayStyle.None) { exp.text = td.exp + " EXP"; int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; } }
             if (co)
             {
-                var m = ND.Man(td.man); chuong.text = ND.TenManh(td.man); var nhac = LoiNhac(); viecChu.text = nhac; var ten = Hd?.def["title"].S; viecTen.text = ten != null && ten != nhac ? ten : m["title"].S; exp.text = td.exp + " EXP";
-                int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; }
+                var m = ND.Man(td.man); chuong.text = ND.TenManh(td.man); var nhac = LoiNhac(); viecChu.text = nhac; var ten = Hd?.def["title"].S; viecTen.text = ten != null && ten != nhac ? ten : m["title"].S;
             }
             lopHud.EnableInClassList("hud-toi", Hd?.id == "intro.flashlight"); bool tau = Hd?.HudBien ?? false; lopHud.EnableInClassList("hud-bien", tau); lopHud.EnableInClassList("hud-gon", tau || (Hd?.HudGon ?? false)); bool canh = Hd?.CanCanh ?? false, bao2B = Hd?.San == San.TramBao; thuong.EnableInClassList("thuong-trai", canh && !bao2B); viec.EnableInClassList("viec-trai", bao2B);
             U.Hien(bao, co && bao.text != "" && Time.unscaledTime - baoLuc < 6);
@@ -77,14 +77,14 @@ namespace HTK
             U.Hien(phimNho, k != null); if (k == null || k == phimCu) return; phimCu = k; phimNho.Clear();
             foreach (var p in ND.G["phimNho"][k]) { var h = U.O(phimNho, "phim-dong"); foreach (var f in p[0].S.Split(' ')) U.L(h, "phim-nut b", f.Replace('_', ' ')); U.L(h, "phim-chu", p[1].S); }
         }
-        /// <summary>Ngồi yên 10 giây thì hải âu gợi ý, 20 giây thì chỉ rõ hơn; sai nhiều thì hải âu làm giúp được</summary>
+        /// <summary>Ngồi yên 10 giây thì hải âu gợi ý, 20 giây thì chỉ rõ hơn; sai 3 lần hoặc xem gợi ý 3 lần ở một bước thì hải âu làm giúp được</summary>
         void KhungHaiAu()
         {
             if (Hd == null || Dung || Thoai.Dang || Hd.DungGoiY) { nghi = 0; if (mucGoiY != 0) { mucGoiY = 0; Hd?.DoiGoiY(0); } return; }
             var p = Pointer.current; bool dong = p != null && p.press.wasPressedThisFrame && !haiAu.worldBound.Contains(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.position.ReadValue().x, Screen.height - p.position.ReadValue().y))) || Keyboard.current is { } k && k.anyKey.wasPressedThisFrame;
             nghi = dong ? 0 : nghi + Time.unscaledDeltaTime; int muc = Mathf.Min(nghi >= 20 ? 2 : nghi >= 10 ? 1 : 0, Hd.GoiY.Count);
             if (muc != mucGoiY) { mucGoiY = muc; if (muc > 0) td.GoiY(Hd.id, muc); Hd.DoiGoiY(muc); }
-            bool giup = Hd.GiupDuoc && td.NhoDuoc(Hd.id); U.Hien(haiAu, muc > 0 || giup); var khoa = $"{Hd.id}|{muc}|{giup}|{(muc > 0 ? Hd.GoiY[muc - 1].S : "")}"; if (khoa == haiAuCu) return; haiAuCu = khoa;
+            td.VaoBuoc(Hd.id, Hd.KhoaBuoc); bool giup = Hd.GiupDuoc && td.NhoDuoc(Hd.id); U.Hien(haiAu, muc > 0 || giup); var khoa = $"{Hd.id}|{muc}|{giup}|{(muc > 0 ? Hd.GoiY[muc - 1].S : "")}"; if (khoa == haiAuCu) return; haiAuCu = khoa;
             haiAu.Clear(); U.Anh(haiAu, "hai-au-anh", Anh("bieu-tuong/hai-au")); var o = U.O(haiAu, "giay hai-au-hop"); U.L(o, "b son", "Hải âu"); if (muc > 0) U.L(o, "nho", Hd.GoiY[muc - 1].S); if (giup) U.Nut(o, "nut nut-nhe", "Để hải âu giúp bước này", () => { haiAuCu = null; Hd?.Giup(); });
         }
     }

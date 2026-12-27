@@ -28,8 +28,13 @@ namespace HTK
         static int Tang(List<Dem> l, string id) { var d = l.Find(x => x.id == id); if (d == null) l.Add(d = new Dem { id = id }); return ++d.n; }
         public int SoLanSai(string id) => Lay(sai, id);
         public int SoGoiY(string id) => Lay(goiY, id);
-        /// <summary>Hải âu làm giúp được: đã sai ít nhất một lần, tổng sai và gợi ý hơn 3</summary>
-        public bool NhoDuoc(string id) => SoLanSai(id) > 0 && SoLanSai(id) + SoGoiY(id) > 3;
+        /// <summary>Sai hoặc xem gợi ý bấy nhiêu lần ở cùng một bước thì hải âu làm giúp được</summary>
+        public const int LanDeGiup = 3;
+        [NonSerialized] string cuaViec, cuaBuoc; [NonSerialized] int saiBuoc, goiYBuoc;
+        void DemCua(string id) { if (cuaViec == id) return; cuaViec = id; cuaBuoc = null; saiBuoc = goiYBuoc = 0; }
+        /// <summary>Đang ở bước nào của hoạt động; sang bước mới thì đếm lại từ đầu</summary>
+        public void VaoBuoc(string id, string buoc) { DemCua(id); if (cuaBuoc == buoc) return; if (cuaBuoc != null) saiBuoc = goiYBuoc = 0; cuaBuoc = buoc; }
+        public bool NhoDuoc(string id) => cuaViec == id && (saiBuoc >= LanDeGiup || goiYBuoc >= LanDeGiup);
 
         /// <summary>Những hoạt động được làm lúc này. Rỗng = màn đã xong.</summary>
         public static List<string> LamDuoc(J man, ICollection<string> xong)
@@ -40,8 +45,8 @@ namespace HTK
         public List<string> LamDuoc() => LamDuoc(ND.Man(man), xong);
 
         public bool BatDau(string id) { if (xong.Contains(id) || dangLam == id) return false; Ghi("activity_start", id, "{}"); dangLam = id; tuLuc = DateTime.UtcNow; return true; }
-        public void Sai(string id, string loi) { int n = Tang(sai, id); Ghi("attempt_fail", id, $"{{\"errorType\":{J.Viet(loi)},\"attempt\":{n}}}"); }
-        public void GoiY(string id, int muc) { Ghi("hint_shown", id, $"{{\"level\":{muc}}}"); Tang(goiY, id); }
+        public void Sai(string id, string loi) { DemCua(id); saiBuoc++; int n = Tang(sai, id); Ghi("attempt_fail", id, $"{{\"errorType\":{J.Viet(loi)},\"attempt\":{n}}}"); }
+        public void GoiY(string id, int muc) { Ghi("hint_shown", id, $"{{\"level\":{muc}}}"); DemCua(id); goiYBuoc++; Tang(goiY, id); }
 
         public void Xong(string id, float chinhXac = 0, bool nhoGiup = false)
         {

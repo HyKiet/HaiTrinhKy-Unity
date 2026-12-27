@@ -20,7 +20,7 @@ namespace HTK
         /// <param name="giay">Vật liệu của tấm bản đồ sẽ trải ra; bỏ trống là tấm hải đồ chép tay</param>
         public CanhThuyen(SanKhau sk, Material giay = null, float dai = 1.42f, float rong = .89f)
         {
-            this.sk = sk; DaiBanDo = dai; RongBanDo = rong; var goc = ThuyenVien.Len(sk); tapSu = goc.Find("ThucTapSinh").GetComponent<NpcPose>(); caiThuyen = goc.Find("CaiThuyen").GetComponent<NpcPose>();
+            this.sk = sk; DaiBanDo = dai; RongBanDo = rong; var goc = ThuyenVien.Len(sk); tapSu = goc.Find(ThuyenVien.NguoiChoi).GetComponent<NpcPose>(); caiThuyen = goc.Find("CaiThuyen").GetComponent<NpcPose>();
             Transform Vat(string ten, Vector3 cho) { var t = Object.Instantiate(sk.doDao.First(d => d.name == ten), goc).transform; t.name = ten; foreach (var c in t.GetComponentsInChildren<Collider>()) Object.Destroy(c); t.localPosition = cho; t.localRotation = Quaternion.identity; return t; }
             Vat("RuongGo", new(X, San, Z)); nap = Vat("NapRuong", new(X, San + .56f, Z - .45f));
             // Tấm bản đồ: mặt trên có hình, mặt dưới là giấy trơn; cuộn lại và trải ra bằng cách tính lại đỉnh lưới

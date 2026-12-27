@@ -8,9 +8,11 @@ namespace HTK.Tests
     public class IslandTests
     {
         static IslandContent Content() => IslandContent.Load(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json"));
+        /// <summary>Đã nhận chỉ dụ, dựng miếu, lập bia, khắc chữ: sẵn sàng đóng cọc</summary>
+        static IslandState San() { var s = new IslandState(4); s.ReceiveOrder(); s.Record("mieu"); s.Record("bia"); s.FinishInscription(); return s; }
         static IslandState CoreDone()
         {
-            var s = new IslandState(4); s.ReceiveOrder(); s.Record("mieu"); s.Record("bia"); s.FinishInscription();
+            var s = San();
             for (int i = 1; i <= 10; i++) { Assert.IsTrue(s.StartHammer(i)); Assert.IsFalse(s.Hit(true)); Assert.IsTrue(s.Hit(true)); }
             return s;
         }
@@ -19,6 +21,22 @@ namespace HTK.Tests
             var s = new IslandState(4);
             Assert.IsFalse(s.Place("mieu")); Assert.IsFalse(s.PlantTree(1)); Assert.IsFalse(s.StartHammer(1));
             Assert.AreEqual(IslandState.Leave.NotReady, s.TryLeave());
+        }
+        [Test] public void PhaiDungMieuRoiLapBiaMoiDuocLamViecKhac()
+        {
+            var c = Content(); var s = new IslandState(4); Assert.AreEqual("captain", s.Viec); s.ReceiveOrder(); Assert.AreEqual("mieu", s.Viec);
+            Assert.AreEqual("mieu", s.ChuaToi("trai")); Assert.AreEqual("mieu", s.ChuaToi("bia")); Assert.IsFalse(s.Place("bia")); Assert.IsFalse(s.PlantTree(1)); s.FinishInscription(); Assert.IsFalse(s.Inscribed);
+            Assert.IsTrue(s.Place("mieu")); Assert.AreEqual("mieu", s.Viec, "còn phải ghi chép"); s.Record("mieu"); Assert.AreEqual("bia", s.Viec); Assert.IsNull(s.ChuaToi("bia")); Assert.AreEqual("bia", s.ChuaToi("cay"));
+            s.Place("bia"); s.Record("bia"); Assert.AreEqual("cay", s.Viec); Assert.IsNull(s.ChuaToi("trai")); for (int i = 1; i <= 4; i++) s.PlantTree(i); Assert.AreEqual("trai", s.Viec); s.FinishInscription(); Assert.AreEqual("coc", s.Viec);
+            foreach (var id in new[] { "viec_mieu", "viec_bia", "viec_cay", "viec_khac", "viec_coc", "viec_thieu_cay" }) { var l = c.LineOf(id); Assert.IsNotNull(l, id); Assert.IsNotEmpty(l.text, id); Assert.IsFalse(l.text.Any(char.IsDigit), id); }
+        }
+        [Test] public void HaiAuNhacSauMuoiGiayRoiBayToiSauHaiMuoiGiay()
+        {
+            Assert.AreEqual(0, IslandGame.MucNhac(9, 9)); Assert.AreEqual(1, IslandGame.MucNhac(10, 10)); Assert.AreEqual(2, IslandGame.MucNhac(20, 20)); Assert.AreEqual(1, IslandGame.MucNhac(0, 20), "chạy quanh mà chưa làm gì cũng được nhắc");
+        }
+        [Test] public void MuiTenMepManHinhChiDungPhia()
+        {
+            Assert.Greater(IslandUI.HuongNgoai(new(5, 0, 5), new(1.4f, .5f)).x, .9f); Assert.Less(IslandUI.HuongNgoai(new(-5, 0, 5), new(-.4f, .5f)).x, -.9f); Assert.Less(IslandUI.HuongNgoai(new(-1, 0, -5), new(.6f, .5f)).x, 0, "chỗ cần tới ở sau lưng, lệch trái");
         }
         [Test] public void MissingTreesRunsShipAgroundThenCanBeFixed()
         {
@@ -30,13 +48,13 @@ namespace HTK.Tests
         }
         [Test] public void BadHitsSinkHalfAsMuch()
         {
-            var s = new IslandState(4); s.ReceiveOrder(); s.FinishInscription(); s.StartHammer(3);
+            var s = San(); s.StartHammer(3);
             for (int i = 0; i < 3; i++) Assert.IsFalse(s.Hit(false));
             Assert.IsTrue(s.Hit(false)); Assert.IsTrue(s.Planted.Contains(3));
         }
         [Test] public void BigWaveLiftsStakeOnlyWhenNotHeld()
         {
-            var s = new IslandState(4); s.ReceiveOrder(); s.FinishInscription(); Assert.IsFalse(s.BigWave(false)); s.StartHammer(1); s.Hit(true); s.Hit(false); float d = s.HammerDepth;
+            var s = San(); Assert.IsFalse(s.BigWave(false)); s.StartHammer(1); s.Hit(true); s.Hit(false); float d = s.HammerDepth;
             Assert.IsFalse(s.BigWave(true)); Assert.AreEqual(d, s.HammerDepth); Assert.IsTrue(s.BigWave(false)); Assert.Less(s.HammerDepth, d); s.BigWave(false); s.BigWave(false); Assert.GreaterOrEqual(s.HammerDepth, 0);
         }
         [Test] public void TideTopplesTwoStakesThatCanBePlantedAgain()

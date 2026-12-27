@@ -38,6 +38,8 @@ namespace HTK
         public virtual void Ve(float dt) { }
         public virtual void Roi() { }
         public virtual bool GiupDuoc => false;
+        /// <summary>Bước đang làm, để đếm số lần sai và số lần xem gợi ý riêng cho từng bước. Mặc định: mỗi lời nhắc là một bước.</summary>
+        public virtual string KhoaBuoc => Buoc ?? "";
         public virtual void Giup() { }
         public virtual J GoiY => def["hints"];
         /// <summary>Đồng hồ gợi ý tạm dừng (đang xem cảnh, đã xong việc)</summary>
@@ -77,7 +79,7 @@ namespace HTK
         }
         void DauDe(VisualElement b)
         {
-            var m = ND.Man(ND.ManCua(id)); U.L(b, "dau-de lora", $"◆  {m["years"].S} · Hoạt động {def["key"].S} · {def["title"].S}");
+            var m = ND.Man(ND.ManCua(id)); U.L(b, "dau-de lora", $"{m["years"].S} · {def["title"].S}");
             if (!ND.DanThoai(id) && ND.LoiDan(def) is { } c) U.L(b, "serif loi-dan", c.chu);
         }
         /// <summary>Bàn làm việc: nội dung xếp giữa màn hình trên tranh nền của màn</summary>

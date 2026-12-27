@@ -6,7 +6,7 @@ namespace HTK
     /// <summary>
     /// Luật ghép chứng cứ: ba hàng, bốn cột (ai, làm gì, khi nào, sách nào). Chỉ xét khi đã điền đủ, và chỉ xác nhận khi cả ba hàng cùng đúng,
     /// nên không thể dò từng ô. Hàng nào chứa bộ nào cũng được. Mẩu có bộ = -1 là mẩu gây nhiễu.
-    /// Để người chơi không bí: có thể ghi sẵn một cột (Neo), xét sai thì khóa hàng đã đúng, và biết ô nào lệch để chỉ (Lech).
+    /// Để người chơi không bí: có thể ghi sẵn một ô (Neo), xét sai thì khóa hàng đã đúng, và biết ô nào lệch để chỉ (Lech).
     /// </summary>
     public class LapLuan
     {
@@ -31,11 +31,11 @@ namespace HTK
         public void Go(int h, int c) { if (!Xong && !khoa[h, c]) o[h, c] = -1; }
         /// <summary>Ô đã chắc chắn đúng, không đổi được nữa</summary>
         public bool Khoa(int h, int c) => khoa[h, c];
-        /// <summary>Ghi sẵn một cột: hàng h nhận bộ h</summary>
-        public void Neo(int c) { for (int h = 0; h < Hang; h++) { Dat(h, mau.FindIndex(m => m.bo == h && m.cot == c)); khoa[h, c] = true; } }
+        /// <summary>Ghi sẵn đúng một ô: hàng h, cột c nhận mẩu của bộ b. Các hàng khác người chơi tự tìm.</summary>
+        public void Neo(int h, int c, int b) { Dat(h, mau.FindIndex(m => m.bo == b && m.cot == c)); khoa[h, c] = true; }
         static readonly int[][] HoanVi = { new[] { 0, 1, 2 }, new[] { 0, 2, 1 }, new[] { 1, 0, 2 }, new[] { 1, 2, 0 }, new[] { 2, 0, 1 }, new[] { 2, 1, 0 } };
-        /// <summary>Mỗi hàng đang gần với bộ nào nhất (ba hàng ba bộ khác nhau)</summary>
-        public int[] Gan() => HoanVi.OrderByDescending(p => Enumerable.Range(0, Hang * Cot).Count(i => o[i / Cot, i % Cot] is >= 0 and var m && mau[m].bo == p[i / Cot])).First();
+        /// <summary>Mỗi hàng đang gần với bộ nào nhất (ba hàng ba bộ khác nhau); ô đã khóa thì chắc chắn đúng nên tính nặng hơn mọi ô khác</summary>
+        public int[] Gan() => HoanVi.OrderByDescending(p => Enumerable.Range(0, Hang * Cot).Sum(i => o[i / Cot, i % Cot] is >= 0 and var m && mau[m].bo == p[i / Cot] ? khoa[i / Cot, i % Cot] ? 100 : 1 : 0)).First();
         /// <summary>Mẩu đúng cho một ô, tính theo những gì hàng đó đang có</summary>
         public int DungCho(int h, int c) { int b = Gan()[h]; return mau.FindIndex(m => m.bo == b && m.cot == c); }
         public bool Lech(int h, int c) => o[h, c] >= 0 && o[h, c] != DungCho(h, c);

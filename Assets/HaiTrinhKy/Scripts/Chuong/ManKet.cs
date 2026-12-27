@@ -7,13 +7,16 @@ namespace HTK
     /// <summary>Kết 1: kéo thanh thời gian từ thế kỷ XVII tới 2026, công trình lần lượt mọc lên</summary>
     public class ThanhThoiGian : HoatDong
     {
-        static J D => ND.G["outro"]; Slider s; Label nam; int cu; public override void Vao()
+        static J D => ND.G["outro"]; Slider s; Label nam; int cu; const float MoiMoc = 100;
+        /// <summary>Các mốc nằm cách đều trên thanh, dù khoảng năm giữa chúng dài ngắn khác nhau: vị trí trên thanh đổi ra năm</summary>
+        public static int NamTai(float v) { var m = D["TIMELINE_MARKS"]; int n = m.Count - 1, i = Mathf.Clamp((int)(v / MoiMoc), 0, n - 1); return Mathf.RoundToInt(Mathf.Lerp(m[i]["year"].I, m[i + 1]["year"].I, v / MoiMoc - i)); }
+        public override void Vao()
         {
-            int dau = D["TIMELINE_START"].I, cuoi = D["TIMELINE_END"].I; cu = dau; sk.nam = dau; var b = Bang("bang-rong"); var tren = U.O(b, "hang gian"); nam = U.L(tren, "nam-lon lora son", dau.ToString()); var ten = U.L(tren, "tua lora", ""); s = new Slider(dau, cuoi) { value = dau, focusable = false }; s.AddToClassList("cd-keo"); s.AddToClassList("thanh-nam"); b.Add(s); var h = U.O(b, "moc-nam");
-            foreach (var m in D["TIMELINE_MARKS"]) U.L(h, "nho mo", m["year"].S); var n = U.Nut(b, "nut phai-nut", Chu["outro"]["timeline"].S, () => Xong()); n.SetEnabled(false);
-            s.RegisterValueChangedCallback(v => { int y = Mathf.RoundToInt(v.newValue); nam.text = y.ToString(); sk.nam = y; foreach (var m in D["TIMELINE_MARKS"]) if (m["year"].I > cu && m["year"].I <= y) Sfx("pop"); cu = y; int k = 0; foreach (var m in D["TIMELINE_MARKS"]) { var l = h[k++]; bool qua = m["year"].I <= y; l.EnableInClassList("mo", !qua); l.EnableInClassList("b", qua); } var c = D["TIMELINE_MARKS"].LastOrDefault(m => m["year"].I <= y); ten.text = c != null ? c["label"].S : ""; if (y >= cuoi) n.SetEnabled(true); });
+            int dau = D["TIMELINE_START"].I, cuoi = D["TIMELINE_END"].I; cu = dau; sk.nam = dau; var b = Bang("bang-rong"); var tren = U.O(b, "hang gian"); nam = U.L(tren, "nam-lon lora son", dau.ToString()); var ten = U.L(tren, "tua lora", ""); s = new Slider(0, (D["TIMELINE_MARKS"].Count - 1) * MoiMoc) { value = 0, focusable = false }; s.AddToClassList("cd-keo"); s.AddToClassList("thanh-nam"); b.Add(s); var h = U.O(b, "moc-nam");
+            foreach (var m in D["TIMELINE_MARKS"]) U.L(h, "nho mo giua-chu", m["year"].S); var n = U.Nut(b, "nut phai-nut", Chu["outro"]["timeline"].S, () => Xong()); n.SetEnabled(false);
+            s.RegisterValueChangedCallback(v => { int y = NamTai(v.newValue); nam.text = y.ToString(); sk.nam = y; foreach (var m in D["TIMELINE_MARKS"]) if (m["year"].I > cu && m["year"].I <= y) Sfx("pop"); cu = y; int k = 0; foreach (var m in D["TIMELINE_MARKS"]) { var l = h[k++]; bool qua = m["year"].I <= y; l.EnableInClassList("mo", !qua); l.EnableInClassList("b", qua); } var c = D["TIMELINE_MARKS"].LastOrDefault(m => m["year"].I <= y); ten.text = c != null ? c["label"].S : ""; if (y >= cuoi) n.SetEnabled(true); });
         }
-        public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; s.value = s.highValue; } public void Bot() { if (s.value < s.highValue) s.value = Mathf.Min(s.highValue, s.value + 60); else Xong(); }
+        public override bool GiupDuoc => true; public override void Giup() { nhoGiup = true; s.value = s.highValue; } public void Bot() { if (s.value < s.highValue) s.value = Mathf.Min(s.highValue, s.value + 80); else Xong(); }
     }
     /// <summary>Kết 2: Thẻ Căn Cước Hải Trình</summary>
     public class CanCuoc : HoatDong

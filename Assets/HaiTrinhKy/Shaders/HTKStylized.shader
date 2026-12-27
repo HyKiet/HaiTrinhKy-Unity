@@ -107,11 +107,11 @@ Shader "HTK/Stylized"
                 half yard = 1-smoothstep(2.14,4.42,dot(junction,junction)+net.r*1.6);
                 meadow *= 1-yard;
                 half tint = smoothstep(.26h,.59h,base.r);
-                half3 grass = lerp(half3(.054,.277,.102),half3(.218,.43,.088),tint);
+                half3 grass = lerp(half3(.16,.32,.09),half3(.36,.42,.13),tint);
                 // Cảnh có đồng cỏ GPU (DongCo.cs): đất dưới cỏ lấy đúng màu gốc cỏ, nhìn xa dần về màu chung
                 [branch] if (_HTKCoNgon.a > 0) { half xaCo = DoXaCo(distance(_WorldSpaceCameraPos, i.w)); grass = lerp(MauGocCo(i.w.xz), MauCoXa(MauNgonCo(i.w.xz)), xaCo * .88h); }
-                half3 sand = lerp(alb,half3(.85,.673,.414)*i.col.rgb,smoothstep(.42,.7,base.g)*.75);
-                sand = lerp(sand,half3(.889,.704,.431)*i.col.rgb,yard);
+                half3 sand = lerp(alb,half3(.93,.84,.66)*i.col.rgb,smoothstep(.66h,.84h,base.g)*.6h);
+                sand = lerp(sand,half3(.75,.59,.35)*i.col.rgb,yard*.5h);
                 alb = lerp(sand,grass*i.col.rgb,meadow)*(1 + net.r*.7h + net.g*.22h);
                 n = normalize(lerp(n, float3(0,1,0), 0.8));
                 #else

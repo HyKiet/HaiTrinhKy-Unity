@@ -14,7 +14,7 @@
 .quest-text { font-size: 25px; flex-shrink: 1; }
 .tide { position: absolute; top: 30px; align-self: center; padding: 12px 28px; font-size: 24px; }
 .warn { color: #94382B; }
-.keys { position: absolute; right: 36px; top: 30px; padding: 20px 30px; font-size: 19px; }
+.keys { position: absolute; right: 36px; top: 104px; padding: 20px 30px; font-size: 19px; }
 
 .tags { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
 .tag { position: absolute; translate: -50% -100%; background-color: rgba(34,39,51,0.84); color: #FCF4E4; padding: 6px 16px; border-radius: 8px; font-size: 21px; border-width: 1px; border-color: rgba(244,203,146,0.55); }
@@ -91,3 +91,15 @@
 .nhip-chu { font-size: 30px; color: #fff4d4; }
 .nhip-ray { width: 230px; height: 6px; margin-top: 9px; border-radius: 3px; background-color: rgba(9,36,46,0.55); }
 .nhip-thanh { height: 6px; border-radius: 3px; background-color: #f1c878; }
+
+/* Tạm dừng, mũi tên chỉ hướng, chỗ chưa tới lượt */
+.nut-dung { position: absolute; right: 36px; top: 30px; flex-direction: row; align-items: center; margin: 0; padding: 9px 14px 9px 22px; font-size: 21px; color: #fff4d4; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 26px; }
+.nut-dung:hover { background-color: rgba(20,66,80,0.95); }
+.nut-dung-phim { font-size: 17px; color: #20312f; background-color: #ffe7ae; border-radius: 5px; padding: 2px 9px; margin: 0 0 0 12px; }
+.tam-dung .hang-nut { flex-direction: row; align-items: center; margin-bottom: 14px; }
+.tam-dung .hang-nut > .btn { margin: 0 16px 0 0; }
+.hang { flex-direction: row; align-items: center; }
+.mui { position: absolute; translate: -50% -50%; align-items: center; }
+.mui-tam { width: 84px; height: 84px; }
+.mui-chu { font-size: 21px; color: #fff4d4; background-color: rgba(9,36,46,0.88); border-radius: 8px; padding: 4px 14px; margin: 0; white-space: nowrap; }
+.root .tag.tag-chua { opacity: 0.72; }

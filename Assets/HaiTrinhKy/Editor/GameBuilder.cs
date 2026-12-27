@@ -160,7 +160,7 @@ namespace HTK.EditorTools
 
             // Sân khấu
             var sk = new GameObject("SanKhau", typeof(SanKhau)).GetComponent<SanKhau>(); sk.saBan = ds["SaBan"]; sk.laBan = ds["LaBan"]; sk.tramBao = ds["TramBao"]; sk.dungBia = ds["DungBia"]; sk.daoXanh = ds["DaoXanh"]; sk.haiTrinh = ht; sk.bienDao = dao;
-            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh", "GiayBay", "HopChongNuoc", "NapHop", "KhoaHop", "MonChauBan", "MonNghiDinh", "MonSoTruc", "MonToanDo", "MonDenBao", "MonAoMua", "MonAmTra", "CocMoc", "BangGo", "DaoLon", "DaoNho", "ConCat", "DaoHoangSa", "RuongGo", "NapRuong", "ConChan", "SoHaiTrinh", "SoNoi0", "SoNoi2" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
+            sk.may = cam.GetComponent<MayQuay>(); sk.nang = sun; sk.bien = bien; sk.bienHaiTrinh = bht; sk.mo = moNen; sk.doDao = new[] { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "LeuTiepTe", "ThuyenThung", "ChumNuoc", "CaiThuyen", "ThucTapSinh", "ThuyThuHocViec", "GiayBay", "HopChongNuoc", "NapHop", "KhoaHop", "MonChauBan", "MonNghiDinh", "MonSoTruc", "MonToanDo", "MonDenBao", "MonAoMua", "MonAmTra", "CocMoc", "BangGo", "DaoLon", "DaoNho", "ConCat", "DaoHoangSa", "RuongGo", "NapRuong", "ConChan", "SoHaiTrinh", "SoNoi0", "SoNoi2" }.Select(Prefab).ToArray(); sk.ghe = ghe.transform;
             sk.haiDangTia = null;
             sk.vatSang = Mat("M_Sang", "HTK/Sang", null); sk.vatLieu = Mat("M_MauDinh", "HTK/Stylized", null);
             sk.vatMo = Mat("M_SangMo", "HTK/Sang", m => { m.SetFloat("_Src", (float)BlendMode.SrcAlpha); m.SetFloat("_Dst", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent"); });
@@ -175,7 +175,7 @@ namespace HTK.EditorTools
             var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.voices = Clips("Audio/Voice/Web"); au.sfx = Clips("Audio/Sfx"); au.seaVolume = 0;
 
             // Điều phối và giao diện
-            var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = Load<PanelSettings>("Settings/GiaoDien.asset"); var game = g.GetComponent<Game>();
+            var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = ChuDuPhong.Gan(Load<PanelSettings>("Settings/GiaoDien.asset")); var game = g.GetComponent<Game>();
             game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.loiChoi = Load<TextAsset>("Data/loi-choi-moi.json"); game.banDo = Load<TextAsset>("Data/sa-ban.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
             game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
             game.anhTen = game.anh.Select(t => AssetDatabase.GetAssetPath(t)[(Root + "UI/Web/").Length..^4]).ToArray();

@@ -156,17 +156,18 @@ namespace HTK
         public static void Tat() { CatNay = null; Shader.SetGlobalVector("_HTCat", Vector4.zero); }
     }
 
-    /// <summary>Hai người trên ghe bầu: thực tập sinh đứng phía mũi, Cai thuyền ở giữa thân. Đứng yên trên ghe qua mọi cảnh trên biển.</summary>
+    /// <summary>Hai người trên ghe bầu: người chơi trong vai thủy thủ học việc đứng phía mũi, Cai thuyền ở giữa thân. Đứng yên trên ghe qua mọi cảnh trên biển.</summary>
     public static class ThuyenVien
     {
+        public const string NguoiChoi = "ThuyThuHocViec";
         public static Transform Len(SanKhau sk)
         {
             var co = sk.ghe.Find("ThuyenVien"); if (co) return co; var goc = new GameObject("ThuyenVien").transform; goc.SetParent(sk.ghe, false);
             void Nguoi(string ten, float x, float y, float ry, Vector2 tay) { var o = Object.Instantiate(sk.doDao.First(g => g.name == ten), goc); o.name = ten; foreach (var cc in o.GetComponentsInChildren<Collider>()) Object.Destroy(cc); foreach (var t in o.GetComponentsInChildren<Transform>()) if (t.name == "DayThung") t.gameObject.SetActive(false); o.transform.localPosition = new(x, y, -.05f); o.transform.localRotation = Quaternion.Euler(0, ry, 0); o.transform.localScale = Vector3.one * 1.2f; var p = o.AddComponent<NpcPose>(); p.model = o.transform; p.phaseOffset = x; p.tayVuon = tay; }
-            Nguoi("ThucTapSinh", -2.16f, .94f, 60, new(-1.05f, -.3f)); Nguoi("CaiThuyen", .66f, .82f, -62, new(-.5f, .6f)); return goc;
+            Nguoi(NguoiChoi, -2.16f, .94f, 60, new(-1.05f, -.3f)); Nguoi("CaiThuyen", .66f, .82f, -62, new(-.5f, .6f)); return goc;
         }
         /// <summary>Ai đang nói thì người đó đưa tay</summary>
-        public static void Noi(SanKhau sk, string nguoi) { var g = sk.ghe.Find("ThuyenVien"); if (!g) return; for (int i = 0; i < g.childCount; i++) if (g.GetChild(i).TryGetComponent<NpcPose>(out var p)) p.speaking = nguoi != null && string.Equals(p.name, nguoi == "intern" ? "ThucTapSinh" : nguoi, System.StringComparison.OrdinalIgnoreCase); }
+        public static void Noi(SanKhau sk, string nguoi) { var g = sk.ghe.Find("ThuyenVien"); if (!g) return; for (int i = 0; i < g.childCount; i++) if (g.GetChild(i).TryGetComponent<NpcPose>(out var p)) p.speaking = nguoi != null && string.Equals(p.name, nguoi == "intern" ? NguoiChoi : nguoi, System.StringComparison.OrdinalIgnoreCase); }
         public static void Xuong(SanKhau sk) { var co = sk.ghe.Find("ThuyenVien"); if (co) { co.name = "x"; Object.Destroy(co.gameObject); } }
     }
 }

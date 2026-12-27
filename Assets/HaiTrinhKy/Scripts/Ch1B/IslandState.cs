@@ -4,8 +4,9 @@ using System.Collections.Generic;
 namespace HTK
 {
     /// <summary>
-    /// Luật chơi 1B, không phụ thuộc cảnh 3D (GDD 4, Chương 1B): nhận chỉ dụ → đặt miếu, dựng bia → trồng cây →
-    /// khắc chữ → đóng 10 cọc → rời đảo. Thiếu cây thì tàu buôn mắc cạn, quay lại trồng bù; không có thua.
+    /// Luật chơi 1B, không phụ thuộc cảnh 3D (GDD 4, Chương 1B): nhận chỉ dụ → dựng miếu → lập bia → trồng cây →
+    /// khắc chữ → đóng 10 cọc → rời đảo. Phải ghi chép xong miếu và bia mới được trồng cây, khắc cọc. Trồng cây thì được bỏ qua:
+    /// thiếu cây tàu buôn sẽ mắc cạn, quay lại trồng bù; không có thua.
     /// </summary>
     public class IslandState
     {
@@ -29,17 +30,25 @@ namespace HTK
         /// <summary>Đủ mọi việc trừ cây</summary>
         public bool CoreDone => Inscribed && Planted.Count == Stakes && Recorded.Contains("mieu") && Recorded.Contains("bia");
         public bool AllDone => CoreDone && Trees.Count >= TreesNeeded;
+        /// <summary>Miếu và bia dựng xong, đã ghi vào Sổ</summary>
+        public bool MocXong => Recorded.Contains("mieu") && Recorded.Contains("bia");
+
+        /// <summary>MỘT việc nên làm lúc này: captain, mieu, bia, cay, trai (khắc chữ), coc, ghebau. Ai bỏ qua cây mà đi khắc cọc thì cho đóng cho xong cọc đã.</summary>
+        public string Viec => !Ordered ? "captain" : !Recorded.Contains("mieu") ? "mieu" : !Recorded.Contains("bia") ? "bia"
+            : Inscribed && Planted.Count < Stakes ? "coc" : Trees.Count < TreesNeeded ? "cay" : !Inscribed ? "trai" : "ghebau";
+        /// <summary>Việc phải làm trước khi tới lượt chỗ này ("mieu" hoặc "bia"); null là làm được rồi</summary>
+        public string ChuaToi(string cho) => cho is "captain" or "mieu" || MocXong ? null : !Recorded.Contains("mieu") ? "mieu" : cho == "bia" ? null : "bia";
 
         public void ReceiveOrder() { if (Ordered) return; Ordered = true; Recorded.Add("trai"); Notify(); }
         public bool Place(string id)
         {
-            if (!Ordered || (id != "mieu" && id != "bia") || !Placed.Add(id)) return false;
+            if (!Ordered || (id != "mieu" && id != "bia") || ChuaToi(id) != null || !Placed.Add(id)) return false;
             Notify(); return true;
         }
         public void Record(string id) { if (Recorded.Add(id)) Notify(); }
         public bool PlantTree(int n)
         {
-            if (!Ordered || Trees.Count >= TreesNeeded || !Trees.Add(n)) return false;
+            if (!MocXong || Trees.Count >= TreesNeeded || !Trees.Add(n)) return false;
             Notify(); return true;
         }
         /// <summary>Trả về các ô chọn sai; rỗng là khắc đúng</summary>
@@ -50,7 +59,7 @@ namespace HTK
             Mistakes += wrong.Count;
             return wrong;
         }
-        public void FinishInscription() { if (!Ordered || Inscribed) return; Inscribed = true; Recorded.Add("khac"); Notify(); }
+        public void FinishInscription() { if (!MocXong || Inscribed) return; Inscribed = true; Recorded.Add("khac"); Notify(); }
         public bool StartHammer(int slot)
         {
             if (!Inscribed || slot < 1 || slot > Stakes || Planted.Contains(slot)) return false;
@@ -91,25 +100,21 @@ namespace HTK
         }
 
         /// <summary>MỘT việc kế tiếp hiện trên HUD</summary>
-        public string Quest()
+        public string Quest() => Viec switch
         {
-            if (!Ordered) return "Gặp Chánh đội trưởng ở trại để nhận chỉ dụ";
-            if (!Recorded.Contains("mieu")) return Placed.Contains("mieu") ? "Ghi chép về miếu vào Sổ" : "Đặt miếu ở giữa đảo";
-            if (!Recorded.Contains("bia")) return Placed.Contains("bia") ? "Ghi chép về bia đá vào Sổ" : "Dựng bia đá cạnh miếu";
-            if (Trees.Count < TreesNeeded) return $"Trồng cây quanh miếu ({Trees.Count}/{TreesNeeded})";
-            if (!Inscribed) return "Về trại khắc chữ lên cọc mốc";
-            if (Planted.Count < Stakes) return $"Đóng cọc dọc bờ đông ({Planted.Count}/{Stakes})";
-            return "Xong việc rồi. Lên ghe bầu để trở về";
-        }
-        public string Hint(IslandContent.Hints h)
+            "captain" => "Gặp Chánh đội trưởng ở trại để nhận chỉ dụ",
+            "mieu" => Placed.Contains("mieu") ? "Ghi chép về miếu vào Sổ" : "Đặt miếu ở giữa đảo",
+            "bia" => Placed.Contains("bia") ? "Ghi chép về bia đá vào Sổ" : "Dựng bia đá cạnh miếu",
+            "cay" => $"Trồng cây quanh miếu ({Trees.Count}/{TreesNeeded})",
+            "trai" => "Về trại khắc chữ lên cọc mốc",
+            "coc" => $"Đóng cọc dọc bờ đông ({Planted.Count}/{Stakes})",
+            _ => "Xong việc rồi. Lên ghe bầu để trở về"
+        };
+        public string Hint(IslandContent.Hints h) => Viec switch
         {
-            if (!Ordered) return h.order;
-            if (!Recorded.Contains("mieu")) return h.mieu;
-            if (!Recorded.Contains("bia")) return h.bia;
-            if (Trees.Count < TreesNeeded) return h.trees;
-            if (!Inscribed) return h.inscribe;
-            return Planted.Count < Stakes ? h.stakes : h.leave;
-        }
+            "captain" => h.order, "mieu" => Placed.Contains("mieu") ? h.record : h.mieu, "bia" => Placed.Contains("bia") ? h.record : h.bia,
+            "cay" => h.trees, "trai" => h.inscribe, "coc" => h.stakes, _ => h.leave
+        };
         public int StepsDone => (Ordered ? 1 : 0) + (Recorded.Contains("mieu") ? 1 : 0) + (Recorded.Contains("bia") ? 1 : 0) + (Trees.Count >= TreesNeeded ? 1 : 0) + (Inscribed ? 1 : 0) + (Planted.Count == Stakes ? 1 : 0);
     }
 }

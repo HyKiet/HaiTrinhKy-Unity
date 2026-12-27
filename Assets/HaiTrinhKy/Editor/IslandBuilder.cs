@@ -23,7 +23,7 @@ namespace HTK.EditorTools
         internal static Vector3 V(float[] a) => new(a[0], a[1], a[2]);
         internal static T Load<T>(string p) where T : UnityEngine.Object => AssetDatabase.LoadAssetAtPath<T>(Root + p);
         internal static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
-        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien", "KyThuatVien" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien", "CayCon" };
+        static readonly HashSet<string> Rigged = new() { "CaiThuyen", "PhamHuuNhat", "ThuyThu", "ThucTapSinh", "DaiDienPhanBien", "KyThuatVien", "ThuyThuHocViec", "KyThuatVienKhiTuong" }, Plants = new() { "CayPhongBa", "CayPhongBa2", "CayBangVuong", "CoCat", "MuongBien", "CayCon", "BuiRam" };
 
         [MenuItem("Hải Trình Ký/Dựng lại cảnh/Chương 1B - Đảo Hoàng Sa", false, 42)]
         public static void Build()
@@ -128,6 +128,7 @@ namespace HTK.EditorTools
                 case "DaReu1": case "DaReu2": case "DaReu3": foreach (var f in g.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>(); break;
                 case "CayPhongBa": case "CayPhongBa2": case "CayBangVuong": Pole(.35f); break;
                 case "CocGo": Pole(.16f); break;
+                case "HaiAu": g.AddComponent<HaiAu>(); break;
                 case "CaiThuyen": case "PhamHuuNhat": Pole(.32f); break;
             }
             if (name is "Tham" or "VomTroi" or "DiaHinh" or "SanHo" or "CoCat" or "MuongBien") foreach (var r in g.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
@@ -142,8 +143,8 @@ namespace HTK.EditorTools
         internal static bool BoCay(Item x, IslandContent c, Vector3 dock) { var p = V(x.p); return x.m.StartsWith("Cay") && (p.z > 28 && p.z < 39 && p.x < dock.x + 3 && p.x > dock.x - 12 || c.StakeSlots().Any(s => Vector2.Distance(new(p.x, p.z), new(s.Pos.x, s.Pos.z)) < 3.1f)); }
         internal static DongCo DongCo1B(Transform cha)
         {
-            var co = new GameObject("DongCo", typeof(DongCo)).GetComponent<DongCo>(); co.transform.SetParent(cha, false); co.so = Load<TextAsset>("Data/Ch1B/dong-co-1b.bytes"); co.loai = new[] { DaoBuilder.CoDay(.33f, 80, .42f, .68f), DaoBuilder.HoaDo(.7f, 52, .1f) };
-            co.rieng = new() { bat = true, ngon = Hex("#B9D95A"), kho = Hex("#D9DE66"), goc = Hex("#3F8F52"), phuongGio = 60, manhGio = .42f }; return co;
+            var co = new GameObject("DongCo", typeof(DongCo)).GetComponent<DongCo>(); co.transform.SetParent(cha, false); co.so = Load<TextAsset>("Data/Ch1B/dong-co-1b.bytes"); co.loai = new[] { DaoBuilder.CoDay(.36f, 80, .26f, .46f) }; // cồn cát 1836: cỏ thấp, thưa, không hoa
+            co.rieng = new() { bat = true, ngon = Hex("#B4C564"), kho = Hex("#D6CB74"), goc = Hex("#6F9650"), phuongGio = 60, manhGio = .42f }; return co;
         }
 
         static void Scene1B()
@@ -167,7 +168,7 @@ namespace HTK.EditorTools
             }
             foreach (var g in made["VomTroi"]) g.transform.localScale = Vector3.one;
 
-            // Đồng cỏ: cùng hệ với đảo chương 2, mặt nạ do Tools/dung-dong-co.py đọc từ T_Cat
+            // Vài mảng cỏ thấp: cùng hệ với đảo chương 2, mặt nạ do Tools/dung-dong-co.py đọc từ T_Cat (Tools/ve-cat-1b.py vẽ)
             var co = DongCo1B(plants);
             var xem = new GameObject("XemDongCo", typeof(XemDongCo)) { tag = "EditorOnly" }; xem.transform.SetParent(co.transform); xem.GetComponent<XemDongCo>().dong = co;
 
@@ -213,7 +214,7 @@ namespace HTK.EditorTools
             // Người chơi
             var pl = new GameObject("NguoiChoi", typeof(CharacterController), typeof(PlayerController), typeof(PlayerRig)); pl.layer = 2; pl.transform.SetParent(people);
             var cc = pl.GetComponent<CharacterController>(); cc.height = 1.7f; cc.radius = .3f; cc.skinWidth = .03f; cc.center = Vector3.up * .88f; cc.stepOffset = .35f; cc.slopeLimit = 60;
-            var body = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThucTapSinh"), pl.transform); var sp = content.MarkOf("Mark_Spawn").Pos; pl.transform.position = h.OnGround(sp.x, sp.z);
+            var body = (GameObject)PrefabUtility.InstantiatePrefab(Prefab("ThuyThuHocViec"), pl.transform); var sp = content.MarkOf("Mark_Spawn").Pos; pl.transform.position = h.OnGround(sp.x, sp.z);
             var rig = pl.GetComponent<PlayerRig>(); rig.model = body.transform; rig.mallet = Tool("VoGo", pl.transform, true); rig.hoe = Tool("Cuoc", pl.transform, false);
             var pc = pl.GetComponent<PlayerController>(); pc.rig = rig;
 
@@ -241,14 +242,14 @@ namespace HTK.EditorTools
             // Giao diện
             var panel = Load<PanelSettings>("Settings/GiaoDien.asset");
             if (!panel) { panel = ScriptableObject.CreateInstance<PanelSettings>(); panel.themeStyleSheet = Load<ThemeStyleSheet>("UI/HTK.tss"); panel.scaleMode = PanelScaleMode.ScaleWithScreenSize; panel.referenceResolution = new Vector2Int(1920, 1080); panel.match = .5f; AssetDatabase.CreateAsset(panel, Root + "Settings/GiaoDien.asset"); }
-            var uiGo = new GameObject("GiaoDien", typeof(UIDocument), typeof(IslandUI)); uiGo.transform.SetParent(game); uiGo.GetComponent<UIDocument>().panelSettings = panel; var ui = uiGo.GetComponent<IslandUI>();
-            ui.style = Load<StyleSheet>("UI/Island.uss"); ui.faceCalm = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-calm.png"); ui.faceProud = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-proud.png"); ui.faceWorried = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-worried.png"); ui.faceOng = Load<Texture2D>("UI/PhamHuuNhat.png"); ui.gull = Load<Texture2D>("UI/HaiAu.png");
+            var uiGo = new GameObject("GiaoDien", typeof(UIDocument), typeof(IslandUI)); uiGo.transform.SetParent(game); uiGo.GetComponent<UIDocument>().panelSettings = ChuDuPhong.Gan(panel); var ui = uiGo.GetComponent<IslandUI>();
+            ui.style = Load<StyleSheet>("UI/Island.uss"); ui.faceCalm = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-calm.png"); ui.faceProud = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-proud.png"); ui.faceWorried = Load<Texture2D>("UI/Web/chan-dung/cai-thuyen-worried.png"); ui.faceOng = Load<Texture2D>("UI/PhamHuuNhat.png"); ui.faceOngVui = Load<Texture2D>("UI/PhamHuuNhat_proud.png"); ui.gull = Load<Texture2D>("UI/HaiAu.png");
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
             var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.transform.SetParent(game); au.voices = Clips("Audio/Voice/Ch1B"); au.sfx = Clips("Audio/Sfx"); au.sea = Load<AudioClip>("Audio/Sfx/sea_loop.wav");
 
             var ig = new GameObject("DieuPhoi", typeof(IslandGame)).GetComponent<IslandGame>(); ig.transform.SetParent(game);
             ig.data = Load<TextAsset>("Data/Ch1B/ch1b.json"); ig.player = pc; ig.cam = orbit; ig.ui = ui; ig.sound = au; ig.caiThuyen = cai; ig.captain = nhat.transform; ig.doiTruong = dt; ig.cayConPrefab = Prefab("CayCon"); ig.doXayPrefab = Prefab("DoXay"); ig.bui = bu; ig.vatDay = Mat("M_MauDinh", "HTK/Stylized", null); ig.dongCoc = made["DongGo"].OrderBy(g => Vector3.Distance(g.transform.position, nhat.transform.position)).First().transform; ig.water = sea.transform;
-            ig.mieu = made["Mieu"][0]; ig.binhPhong = made["BinhPhong"][0]; ig.bia = made["BiaDa"][0]; ig.stakePrefab = Prefab("CocGo"); ig.treePrefab = Prefab("CayPhongBa"); ig.shipPrefab = Prefab("TauNuocNgoai"); ig.gocCocTrong = Load<Texture2D>("Art/Textures/T_CocGoTrong.png"); ig.boats = boats; ig.sand = ps; ig.dock = dock; ig.deck = deck; ig.sun = sun; ig.sky = made["VomTroi"][0].GetComponentInChildren<Renderer>();
+            ig.mieu = made["Mieu"][0]; ig.binhPhong = made["BinhPhong"][0]; ig.bia = made["BiaDa"][0]; ig.stakePrefab = Prefab("CocGo"); ig.treePrefab = Prefab("CayPhongBa"); ig.shipPrefab = Prefab("TauNuocNgoai"); ig.haiAuPrefab = Prefab("HaiAu"); ig.gocCocTrong = Load<Texture2D>("Art/Textures/T_CocGoTrong.png"); ig.boats = boats; ig.sand = ps; ig.dock = dock; ig.deck = deck; ig.sun = sun; ig.sky = made["VomTroi"][0].GetComponentInChildren<Renderer>();
 
             EditorSceneManager.SaveScene(scene, Scene);
             var list = EditorBuildSettings.scenes.Where(s => s.path != Scene).ToList(); list.Add(new EditorBuildSettingsScene(Scene, true)); EditorBuildSettings.scenes = list.ToArray();

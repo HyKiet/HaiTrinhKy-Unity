@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -48,7 +49,7 @@ namespace HTK
                 q.material.SetFloat("_Dst",1);
                 var s=new Tau { t=cha, den=d.transform, quang=q.transform, sang=d.material, mo=q.material,
                     cho=dau, duong=duong, huong=Mathf.Atan2(duong[0].x-dau.x,duong[0].y-dau.y)+Mathf.PI*.6f };
-                tau.Add(s);
+                tau.Add(s); cha.gameObject.SetActive(D["vong"].Any(v=>v["hinh"].I==k)); // chỉ những tàu có trong dữ liệu mới ra khơi
                 DatThanTau(s,false,0,k,0);
             }
         }

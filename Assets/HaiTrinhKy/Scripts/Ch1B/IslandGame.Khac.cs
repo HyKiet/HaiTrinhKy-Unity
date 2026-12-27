@@ -110,7 +110,7 @@ namespace HTK
             float len = Time.time; cam.Shot(() => { float k = Em(Mathf.Clamp01((Time.time - len) / 4.2f)); return (Vector3.Lerp(new(-10, 7, 35.5f), new(-15, 15.5f, 35), k), Vector3.Lerp(new(-24, 1, 22), new(-35, 0, 9), k), 50f); }, 1.8f); yield return new WaitForSeconds(1); CaHai(DangLam.Kieu.Xep, 1);
             for (int i = 0; i < ca.Length; i++) { var c = ca[ca.Length - 1 - i]; StartCoroutine(Tha(c, i + 1)); yield return new WaitForSeconds(.16f); }
             IEnumerator Tha(Transform c, int n) { var (p, q) = ChoNam(n); c.SetParent(transform, true); cocNam[n] = c; yield return Chay(.45f, t => c.SetPositionAndRotation(p + Vector3.up * (3.2f * (1 - t * t)), q * Quaternion.Euler(0, 0, 70 * (1 - t)))); sound.Sfx("thud", .6f, .8f + .05f * n); Bui(p, 7, .8f, Cat, 1.5f); Bui(p + Vector3.up * .3f, 5, .9f, Vang, .3f); Puff(p, 10, .7f); }
-            yield return new WaitForSeconds(1.1f); khieng = false; Destroy(don.gameObject); CaHai(DangLam.Kieu.Khong); player.enabled = true; player.Teleport(ta.position + Vector3.up * .05f); doiTruong.Thoi(); cam.yaw = 250; cam.Shot(null); Busy = false; ui.HudVisible(true); State.FinishInscription(); ui.Toast(Content.rai);
+            yield return new WaitForSeconds(1.1f); khieng = false; Destroy(don.gameObject); CaHai(DangLam.Kieu.Khong); player.enabled = true; player.Teleport(ta.position + Vector3.up * .05f); doiTruong.Thoi(); cam.yaw = 250; cam.Shot(null); Busy = false; ui.HudVisible(true); State.FinishInscription(); NoiViec();
         }
         /// <summary>Chỗ cọc nằm chờ: phía trong bờ, cạnh chỗ sẽ đóng, ngửa mặt chữ lên trời</summary>
         (Vector3, Quaternion) ChoNam(int n)

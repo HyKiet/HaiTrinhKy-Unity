@@ -17,7 +17,7 @@ namespace HTK
             if (!caiDat && !choi) return; lopSo.Clear(); am.Sfx("paper"); var phu = U.O(lopSo, "phu"); var s = U.SoMo(phu); s.style.backgroundImage = new StyleBackground(Anh("so/trang-doi")); U.Vao(s, "duoi"); var a = new ScrollView(); a.AddToClassList("so-trai"); s.Add(a); soPhai = U.O(s, "so-phai");
             U.L(a, "so-ten lora", "Sổ Hải Trình"); var ba = U.O(a, "hang so-khoa"); foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { bool co = td.soKhoa.Contains(n["id"].S); var h = U.O(ba, "so-khoa-o" + (co ? "" : " mo")); U.L(h, "so-khoa-so lora giua-chu" + (co ? " son" : ""), co ? n["value"].S : "?"); U.L(h, "nho giua-chu", co ? n["meaning"].S : "Chưa giải mã"); }
             U.L(a, "tua lora", "Bốn trang, bốn thế hệ"); foreach (var id in ND.CacMan) { var m = ND.Man(id); if (!m["page"].Co) continue; bool xong = td.manXong.Contains(id); var d = U.O(a, "hang gian so-trang" + (xong ? "" : " so-trang-chua")); U.L(d, "b" + (xong ? " son" : ""), $"Trang {m["page"].I} · {m["title"].S}"); U.L(d, "nho", $"({m["years"].S})"); if (xong) U.L(a, "so-trich serif nghieng", m["diary"]["text"].S); }
-            U.L(a, "tua lora", "Huy hiệu"); if (td.huyHieu.Count == 0) U.L(a, "nho mo", "Chưa có huy hiệu nào."); else foreach (var x in td.huyHieu) U.L(a, "nho b son", "✦ " + ND.G["progression"]["BADGES"][x].S);
+            U.L(a, "tua lora", "Huy hiệu"); if (td.huyHieu.Count == 0) U.L(a, "nho", "Chưa có huy hiệu nào."); else foreach (var x in td.huyHieu) U.L(a, "nho b son", "✦ " + ND.G["progression"]["BADGES"][x].S);
             if (caiDat) MoCaiDat(); else if (the > 0) MoThe(the); else MoLuoiThe();
         }
         void DauSo(int tab)
@@ -54,12 +54,11 @@ namespace HTK
 
         void MoCaiDat()
         {
-            DauSo(1); var b = U.O(soPhai, "cai-dat"); void Keo(string ten, Func<float> doc, Action<float> ghi) { var h = U.O(b, "hang cd-dong"); U.L(h, "cd-ten b", ten); var s = new Slider(0, 1) { value = doc(), focusable = false }; s.AddToClassList("cd-keo"); h.Add(s); s.RegisterValueChangedCallback(e => ghi(e.newValue)); }
-            void Chon(string ten, string[] nhan, Func<int> doc, Action<int> ghi) { var h = U.O(b, "hang cd-dong"); U.L(h, "cd-ten b", ten); var ds = new List<Button>(); for (int i = 0; i < nhan.Length; i++) { int k = i; ds.Add(U.Nut(h, "tab" + (doc() == i ? " tab-on" : ""), nhan[i], () => { ghi(k); for (int j = 0; j < ds.Count; j++) ds[j].EnableInClassList("tab-on", j == k); })); } }
-            Keo("Nhạc", () => CaiDat.Nhac, v => CaiDat.Nhac = v); Keo("Hiệu ứng", () => CaiDat.HieuUng, v => CaiDat.HieuUng = v); Keo("Giọng nói", () => CaiDat.Giong, v => CaiDat.Giong = v);
-            Chon("Đồ họa", new[] { "Thấp (máy yếu)", "Vừa", "Cao" }, () => CaiDat.DoHoa, v => CaiDat.DoHoa = v); Chon("Độ nét cảnh 3D", new[] { "Tự động", "Theo màn hình", "Tiết kiệm" }, () => CaiDat.DoNet, v => CaiDat.DoNet = v); Chon("Cỡ chữ", new[] { "Vừa", "Lớn", "Rất lớn" }, () => Mathf.RoundToInt((CaiDat.CoChu - 1) * 8), v => CaiDat.CoChu = 1 + v * .125f);
-            if (!PhienChoi.ThucNghiem) Danh(b, ND.G["title"]["TITLE"]["relaxed"].S, () => td.thuTha, v => { td.thuTha = v; if (choi) Luu(); });
-            if (choi) U.Nut(b, "nut nut-nhe", "Về màn hình đầu", () => { Luu(); nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "title")); lopSo.Clear(); RoiViec(); sanKhau.Mo(San.Ban, "intro"); MoTieuDe(); });
+            DauSo(1); var b = U.O(soPhai, "cai-dat");
+            if (choi) { var h = U.O(b, "hang cd-ve"); U.Nut(h, "nut", "Chơi tiếp", DongSo); U.Nut(h, "nut nut-nhe", "Về màn hình đầu", VeTieuDe); U.L(b, "nho cd-luu", ND.G["luuRoi"].S); }
+            BangCaiDat.Dung(b); if (!PhienChoi.ThucNghiem) Danh(b, ND.G["title"]["TITLE"]["relaxed"].S, () => td.thuTha, v => { td.thuTha = v; if (choi) Luu(); });
         }
+        /// <summary>Lưu rồi nghỉ, về màn hình đầu; lần sau bấm Chơi tiếp là vào đúng chỗ đang dở</summary>
+        void VeTieuDe() { Luu(); nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "title")); lopSo.Clear(); RoiViec(); sanKhau.Mo(San.Ban, "intro"); MoTieuDe(); }
     }
 }

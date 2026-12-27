@@ -20,7 +20,9 @@ namespace HTK
         {
             if (het || (con -= dt) > 0) return; con = dai;
             if (++i < dong.Count) { khung.Clear(); U.Vao(U.L(khung, "phu-de-chu serif", dong[i])); vaoDong?.Invoke(i); return; }
-            het = true; if (trien != null) { h.g.am.Sfx("stamp"); U.Vao(U.L(khung, "trien trien-lon b", trien), "truoc-to"); } o.Q<Label>(null, "phu-de-nho")?.RemoveFromHierarchy(); U.Nut(o, "nut", "Tiếp tục", xong);
+            het = true; if (trien != null) { h.g.am.Sfx("stamp"); U.Vao(U.L(khung, "trien trien-lon b", trien), "truoc-to"); } o.Q<Label>(null, "phu-de-nho")?.RemoveFromHierarchy();
+            // Nút nằm riêng ở góc phải, hiện sau dấu triện một nhịp để kịp đọc dấu
+            var l = h.g.LopViec; o.schedule.Execute(() => { if (o.panel != null) U.Vao(U.Nut(l, "nut nut-phim", "Tiếp tục", xong), "ngang"); }).StartingIn(trien != null ? 1000 : 300);
         }
     }
 }

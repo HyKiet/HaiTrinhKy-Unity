@@ -26,7 +26,8 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/Scripts/Chung/` | Thứ dùng chung: người chơi, máy quay, âm thanh, cầu nối Game với 1B |
 | `…/Data/Web/`, `chu-chuong.json` | Nội dung các chương; chữ kể chuyện vốn nằm trong code bản web |
 | `…/UI/Game.uss`, `UI/Web/` | Giao diện và ảnh |
-| `…/Khung/BangCaiDat.cs`, `SanKhau/HaiAu.cs`, `Editor/ChuDuPhong.cs` | Bảng Cài đặt dùng chung cho Sổ Hải Trình và 1B; hải âu (bay đàn, đậu, bay tới chỉ chỗ); gắn font ký hiệu dự phòng `Fonts/KyHieu.ttf` (do `Tools/dung-ky-hieu.py` cắt) để ◆ ✦ ▸ không thành ô vuông |
+| `…/Khung/BangCaiDat.cs`, `SanKhau/HaiAu.cs`, `Editor/ChuDuPhong.cs` | Bảng Cài đặt dùng chung cho Sổ Hải Trình và 1B; hải âu (bay đàn, đậu, bay tới chỉ chỗ); gắn font ký hiệu dự phòng `Fonts/KyHieu.ttf` (do `Tools/dung-ky-hieu.py` cắt) để ◆ ✦ ▸ không thành ô vuông. `KyHieu.asset` phải để Dynamic: bộ dựng chữ của UI Toolkit bỏ qua phông tĩnh |
+| `…/Editor/TatThuThap.cs` | Tắt Engine Diagnostics (Unity tự gửi số liệu), vì công tắc này nằm trong `Library/` riêng từng máy |
 | `…/Data/loi-choi-moi.json` | Lối chơi mới (GDD mục 17), gộp đè lên `Data/Web` lúc chạy. Đổi thứ tự hoạt động, thêm chữ mới ở đây |
 | `…/Scripts/Chuong/PhongKyUc.cs`, `SanKhau/PhongLuuTru.cs`, `Editor/PhongBuilder.cs` | Hoạt động trong Phòng Lưu trữ; máy quay và đèn của phòng; xếp đồ vào phòng |
 | `…/Scripts/Chuong/Chuong2*.cs`, `SanKhau/DaoTram.cs`, `Editor/DaoBuilder.cs` | Chương 2 trên đảo đi lại được: từng hoạt động; trời, gió, đi bộ, máy quay của đảo; xếp đảo vào cảnh |

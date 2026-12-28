@@ -41,6 +41,8 @@ namespace HTK.Tests
             var a = PhienChoi.Mo("P01"); a.exp = 123; a.Xong("intro.flashlight"); PhienChoi.Luu(a); PhienChoi.Luu(a); Assert.AreEqual(0, PhienChoi.Mo("P02").xong.Count); var b = PhienChoi.Mo("P01"); Assert.AreEqual(a.exp, b.exp); CollectionAssert.AreEqual(a.xong, b.xong);
             File.WriteAllText(Path.Combine(thu, "luu-P02.json"), "{hỏng"); UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Bản lưu hỏng")); Assert.AreEqual(0, PhienChoi.Mo("P02").exp);
         }
+        /// <summary>Góp ý E5: game chỉ gửi số liệu về Supabase của nhóm, không gửi cho Unity</summary>
+        [Test] public void KhongGuiSoLieuChoUnity() { Assert.IsFalse(UnityEditor.EngineDiagnostics.EngineDiagnosticsSettings.enabled, "Project Settings đang bật Engine Diagnostics"); Assert.IsFalse(UnityEditor.Analytics.AnalyticsSettings.enabled); }
         [Test] public void BuoiThucNghiemKhoaThuTha() { PhienChoi.Mo("P03"); var a = new TienDo { thuTha = true }; PhienChoi.Luu(a); Assert.IsFalse(PhienChoi.Mo("P03").thuTha); }
         [TestCase(" p01 ", "P01")] [TestCase("a", null)] [TestCase("Nguyễn", null)] [TestCase("a b", null)] public void ChuanHoaMa(string vao, string ra) => Assert.AreEqual(ra, PhienChoi.ChuanHoa(vao));
 

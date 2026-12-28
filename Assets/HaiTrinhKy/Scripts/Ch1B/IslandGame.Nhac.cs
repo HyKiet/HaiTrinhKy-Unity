@@ -28,7 +28,7 @@ namespace HTK
         {
             if (!free || cam.Intro < 1) { im = 0; ui.HideHint(); return; }
             bool dong = k != null && k.anyKey.isPressed || m != null && (m.leftButton.isPressed || m.rightButton.isPressed || m.scroll.ReadValue().y != 0); im = dong ? 0 : im + Time.deltaTime; chua += Time.deltaTime;
-            int muc = MucNhac(im, chua); if (muc > mucNhac || muc > 0 && Time.time - nhacLuc > 25) { mucNhac = Mathf.Max(mucNhac, muc); nhacLuc = Time.time; ui.Hint(State.Hint(Content.hints)); }
+            int muc = MucNhac(im, chua); if (muc > mucNhac || muc > 0 && Time.time - nhacLuc > 25) { mucNhac = Mathf.Max(mucNhac, muc); nhacLuc = Time.time; HienGoiY(muc, false); }
             if (mucNhac == 2 && !chimNhac && spots.Find(s => s.primary) is { } cho)
             {
                 var ve = Bang(player.transform.position - cho.foot).normalized; var t = cam.transform; chimNhac = Instantiate(haiAuPrefab, t.position - t.forward * 3 + t.right * 5 + Vector3.up * 4, t.rotation, transform).GetComponent<HaiAu>();
@@ -64,6 +64,6 @@ namespace HTK
             if (Dung) return; Dung = true; tocDo = Time.timeScale; Time.timeScale = 0; cam.InputEnabled = false; holdButton = false; sound.Sfx("paper"); ui.TamDung(Content.tamDung, ChoiTiep, CauNoi.TuGame ? VeDau : null);
         }
         public void ChoiTiep() { if (!Dung) return; Dung = false; Time.timeScale = tocDo; cam.InputEnabled = true; ui.HetTamDung(); }
-        void VeDau() { Time.timeScale = tocDo; Dung = false; CauNoi.TuGame = CauNoi.Xong = false; CauNoi.Nghi = true; SceneManager.LoadScene(CauNoi.CanhGame); }
+        void VeDau() { CatGhi("title"); Time.timeScale = tocDo; Dung = false; CauNoi.TuGame = CauNoi.Xong = false; CauNoi.Nghi = true; SceneManager.LoadScene(CauNoi.CanhGame); }
     }
 }

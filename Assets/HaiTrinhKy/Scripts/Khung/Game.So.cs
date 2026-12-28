@@ -59,6 +59,6 @@ namespace HTK
             BangCaiDat.Dung(b); if (!PhienChoi.ThucNghiem) Danh(b, ND.G["title"]["TITLE"]["relaxed"].S, () => td.thuTha, v => { td.thuTha = v; if (choi) Luu(); });
         }
         /// <summary>Lưu rồi nghỉ, về màn hình đầu; lần sau bấm Chơi tiếp là vào đúng chỗ đang dở</summary>
-        void VeTieuDe() { Luu(); nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "title")); lopSo.Clear(); RoiViec(); sanKhau.Mo(San.Ban, "intro"); MoTieuDe(); }
+        void VeTieuDe() { Luu(); nk.Ghi("session_end", td.dangLam, NhatKy.ThongTinMay(td, "title", td.man)); lopSo.Clear(); RoiViec(); sanKhau.Mo(San.Ban, "intro"); MoTieuDe(); }
     }
 }

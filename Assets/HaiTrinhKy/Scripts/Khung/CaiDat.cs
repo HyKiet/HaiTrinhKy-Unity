@@ -25,8 +25,12 @@ namespace HTK
             card = card.ToLowerInvariant(); foreach (var x in new[] { "intel", "llvmpipe", "software", "basic render" }) if (card.Contains(x)) return 0;
             foreach (var x in new[] { "nvidia", "geforce", "rtx", "gtx", "quadro", "radeon rx", "radeon pro" }) if (card.Contains(x)) return 2; return 1;
         }
+        /// <summary>Số hình mỗi giây: 60 là đủ mượt, vẽ hơn chỉ tốn pin (góp ý E7). Đồ họa thấp hoặc đang mở Sổ thì 30.</summary>
+        public static int NhipHinh(int doHoa, bool nghi) => nghi || doHoa == 0 ? 30 : 60;
+        public static void ApNhip(bool nghi) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = NhipHinh(DoHoa, nghi); }
         public static void ApDung(Camera cam)
         {
+            ApNhip(false);
             int q = DoHoa; float net = DoNet == 1 ? 1 : DoNet == 2 ? .7f : q == 0 ? .8f : 1;
             if (cam)
             {

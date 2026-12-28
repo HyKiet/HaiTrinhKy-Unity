@@ -55,6 +55,42 @@ namespace HTK.Tests
             PhienChoi.Mo("P04"); var n = new NhatKy(thu); t.Ghi = n.Ghi; t.BatDau("ch2.station"); t.Sai("ch2.station", "lỗi \"lạ\""); n.Cat(); var m = new NhatKy(thu); Assert.AreEqual(2, m.ConLai); Assert.IsFalse(m.DaNoi);
             var d = J.Doc(File.ReadAllLines(Path.Combine(thu, "nhat-ky.jsonl"))[1]); Assert.AreEqual("P04", d["session_code"].S); Assert.AreEqual("attempt_fail", d["event_name"].S); Assert.AreEqual("lỗi \"lạ\"", d["payload"]["errorType"].S);
         }
+        // ---------- Số liệu thực nghiệm (góp ý nhóm E) ----------
+        static List<J> DongLog(string file) => File.ReadAllLines(file).Select(J.Doc).ToList();
+        [Test] public void HaiMaChoHaiBoDuLieuRieng()
+        {
+            var n = new NhatKy(thu); foreach (var ma in new[] { "A01", "A02", "A01" }) { var a = PhienChoi.Mo(ma); a.Ghi = n.Ghi; a.GoiY("ch2.storm", 1); n.Cat(); }
+            var m1 = DongLog(NhatKy.FileRieng(thu, "A01")); Assert.AreEqual(2, m1.Count); Assert.IsTrue(m1.All(d => d["session_code"].S == "A01")); Assert.AreEqual(1, DongLog(NhatKy.FileRieng(thu, "A02")).Count); Assert.AreEqual(3, n.ConLai);
+        }
+        [Test] public void ThoiGianLamCongDonQuaHaiLanMo()
+        {
+            var a = PhienChoi.Mo("A03"); a.BatDau("ch2.storm"); for (int i = 0; i < 3600; i++) a.Troi(1 / 60.0); PhienChoi.Luu(a);
+            var b = PhienChoi.Mo("A03"); long ms = 0; b.Ghi = (s, _, c) => { if (s == "activity_end") ms = (long)J.Doc(c)["durationMs"].F; }; b.Troi(5); b.BatDau("ch2.storm"); b.Troi(60); b.Xong("ch2.storm"); Assert.AreEqual(120000, ms, 50); Assert.AreEqual(125, b.phienGiay, .05);
+        }
+        [Test] public void HetGioChiTinhKhiCoMa()
+        {
+            var a = PhienChoi.Mo("A04"); a.Troi(119); Assert.IsFalse(a.HetGio(2)); a.Troi(1); Assert.IsTrue(a.HetGio(2)); Assert.IsFalse(a.HetGio(0), "0 phút là không giới hạn"); PhienChoi.Luu(a); Assert.IsTrue(PhienChoi.Mo("A04").HetGio(2), "mở lại game không được thêm giờ");
+            var td = PhienChoi.Mo((string)null); td.Troi(9999); Assert.IsFalse(td.HetGio(2)); foreach (var k in new[] { "tua", "loi", "dangGui", "thoat" }) Assert.AreNotEqual("", ND.G["hetGio"][k].S);
+        }
+        [Test] public void DocSoPhutCuaBuoi()
+        {
+            var f = Path.Combine(thu, "thuc-nghiem.json"); Assert.AreEqual(0, PhienChoi.DocPhut(f)); File.WriteAllText(f, "{\"phut\":2.5}"); Assert.AreEqual(2.5f, PhienChoi.DocPhut(f));
+            File.WriteAllText(f, "hỏng"); UnityEngine.TestTools.LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("thuc-nghiem.json hỏng")); Assert.AreEqual(0, PhienChoi.DocPhut(f)); Assert.Greater(PhienChoi.DocPhut("Assets/StreamingAssets/thuc-nghiem.json"), 0);
+        }
+        [Test] public void GoiYGhiDuMoiLanVaBietAiGoi()
+        {
+            var c = new List<J>(); t.Ghi = (s, id, x) => { Assert.AreEqual("hint_shown", s); Assert.AreEqual(Game.Dao1B, id); c.Add(J.Doc(x)); }; t.GoiY(Game.Dao1B, 1); t.GoiY(Game.Dao1B, 2); t.GoiY(Game.Dao1B, 1, true); Assert.AreEqual(3, c.Count); Assert.IsTrue(c[2]["asked"].B); Assert.IsFalse(c[0]["asked"].B); Assert.AreEqual(3, t.SoGoiY(Game.Dao1B));
+        }
+        [Test] public void DongTinManHinhDau()
+        {
+            var thuBan = Game.CacTin("ch2").ToList(); Assert.AreEqual("Bản chơi thử: màn mở đầu và hai chương", thuBan[0]); Assert.IsFalse(thuBan.Any(x => x.Contains("33"))); CollectionAssert.Contains(thuBan, "Chuột kết hợp phím tắt"); Assert.AreEqual("Khoảng 33 phút", Game.CacTin(null).First());
+        }
+        [Test] public void NhipHinhKhongQua60() { Assert.AreEqual(60, CaiDat.NhipHinh(2, false)); Assert.AreEqual(60, CaiDat.NhipHinh(1, false)); Assert.AreEqual(30, CaiDat.NhipHinh(0, false)); Assert.AreEqual(30, CaiDat.NhipHinh(2, true)); }
+        [Test] public void DoiTenCongTyKhongMatBanLuu()
+        {
+            var cu = Path.Combine(thu, "DefaultCompany", "HaiTrinhKy"); var moi = Path.Combine(thu, "HaiTrinhKy", "Moi"); Directory.CreateDirectory(cu); File.WriteAllText(Path.Combine(cu, "luu-P01.json"), "a"); PhienChoi.ChuyenBanCu(moi); Assert.AreEqual("a", File.ReadAllText(Path.Combine(moi, "luu-P01.json"))); Assert.IsTrue(File.Exists(Path.Combine(cu, "luu-P01.json")));
+            File.WriteAllText(Path.Combine(moi, "luu-P01.json"), "b"); PhienChoi.ChuyenBanCu(moi); Assert.AreEqual("b", File.ReadAllText(Path.Combine(moi, "luu-P01.json")), "đã có bản mới thì không chép đè");
+        }
         /// <summary>Câu đã sửa chữ theo góp ý nhưng chưa thu lại giọng: trong game chỉ hiện chữ. Thu xong thì xóa dòng ở đây.</summary>
         static readonly string[] ChoThuLai = { "Tấm toàn đồ khoảng năm 1838 chỉ còn thiếu hai cái tên" };
         [Test] public void MaGiongKhopFileAmThanhCuaWeb()

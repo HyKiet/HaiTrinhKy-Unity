@@ -102,11 +102,11 @@ namespace HTK
             sound.Sfx("paper"); /* từ Game thì câu "hai năm sau" để cảnh toàn đồ nói */ ui.Ending(CauNoi.TuGame ? System.Array.Empty<string>() : Content.leaveLines[1..], Content.leaveCard, () =>
             {
                 if (!CauNoi.TuGame) { SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); return; }
-                CauNoi.TuGame = false; CauNoi.Xong = true; CauNoi.SoLoi = State.Mistakes; StartCoroutine(VeGame());
+                CauNoi.TuGame = false; CauNoi.Xong = true; StartCoroutine(VeGame());
             });
         }
         /// <summary>Sóng phủ kín rồi mới về cảnh Game; con sóng đi theo và rút xuống ở bên ấy</summary>
-        IEnumerator VeGame() { ui.TatDem(); sound.Sfx("wave", .8f); song ??= new SongPhu(); yield return song.Dang(1.2f); CauNoi.Song = song; SceneManager.LoadScene(CauNoi.CanhGame); }
+        IEnumerator VeGame() { CatGhi(); ui.TatDem(); sound.Sfx("wave", .8f); song ??= new SongPhu(); yield return song.Dang(1.2f); CauNoi.Song = song; SceneManager.LoadScene(CauNoi.CanhGame); }
         /// <summary>Mấy mùa trôi qua trên đảo: nắng lên xuống, cây con lớn thành hàng cây quanh miếu</summary>
         IEnumerator CayLon()
         {

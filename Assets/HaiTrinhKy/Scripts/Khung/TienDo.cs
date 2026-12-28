@@ -12,11 +12,14 @@ namespace HTK
     public class TienDo
     {
         [Serializable] public class Dem { public string id; public int n; }
+        [Serializable] public class Luc { public string id; public double giay; }
         public int exp; public string man = "intro", avatar = "a";
         public bool thuTha;
         public List<string> xong = new(), nhoHaiAu = new(), manXong = new(), huyHieu = new(), soKhoa = new(), daDocNhatKy = new(), giayLot = new();
         public List<int> the = new(); public List<Dem> sai = new(), goiY = new(); public bool daSuaGiay;
-        [NonSerialized] public string dangLam; [NonSerialized] public DateTime tuLuc; [NonSerialized] public bool thucNghiem;
+        /// <summary>Số giây đã ngồi làm từng hoạt động, cộng dồn qua mọi lần chơi; và tổng số giây đã chơi của người này</summary>
+        public List<Luc> daLam = new(); public double phienGiay;
+        [NonSerialized] public string dangLam; [NonSerialized] public bool thucNghiem;
 
         /// <summary>Có phần thưởng: EXP vừa cộng, số thẻ vừa mở (0 = không phải thẻ)</summary>
         public event Action<int, int> Thuong;
@@ -44,16 +47,23 @@ namespace HTK
         }
         public List<string> LamDuoc() => LamDuoc(ND.Man(man), xong);
 
-        public bool BatDau(string id) { if (xong.Contains(id) || dangLam == id) return false; Ghi("activity_start", id, "{}"); dangLam = id; tuLuc = DateTime.UtcNow; return true; }
+        /// <summary>Người chơi vừa ngồi chơi thêm bấy nhiêu giây (PhienMay.GiayChoi)</summary>
+        public void Troi(double giay) { phienGiay += giay; if (dangLam == null) return; var l = daLam.Find(x => x.id == dangLam); if (l == null) daLam.Add(l = new Luc { id = dangLam }); l.giay += giay; }
+        public double DaLam(string id) => daLam.Find(x => x.id == id)?.giay ?? 0;
+        /// <summary>Hết khung thời gian của buổi thực nghiệm. Chơi tự do thì không bao giờ hết.</summary>
+        public bool HetGio(float phut) => thucNghiem && phut > 0 && phienGiay >= phut * 60;
+
+        public bool BatDau(string id) { if (xong.Contains(id) || dangLam == id) return false; Ghi("activity_start", id, "{}"); dangLam = id; return true; }
         public void Sai(string id, string loi) { DemCua(id); saiBuoc++; int n = Tang(sai, id); Ghi("attempt_fail", id, $"{{\"errorType\":{J.Viet(loi)},\"attempt\":{n}}}"); }
-        public void GoiY(string id, int muc) { Ghi("hint_shown", id, $"{{\"level\":{muc}}}"); DemCua(id); goiYBuoc++; Tang(goiY, id); }
+        /// <summary>tuXin: người chơi tự hỏi, không phải hải âu tự nhắc</summary>
+        public void GoiY(string id, int muc, bool tuXin = false) { Ghi("hint_shown", id, $"{{\"level\":{muc},\"asked\":{(tuXin ? "true" : "false")}}}"); DemCua(id); goiYBuoc++; Tang(goiY, id); }
 
         public void Xong(string id, float chinhXac = 0, bool nhoGiup = false)
         {
             if (xong.Contains(id)) return; var def = ND.HoatDong(id); int loi = SoLanSai(id); bool dau = loi == 0 && !nhoGiup;
             float k = def["measured"].B ? Math.Clamp(chinhXac, 0, 1) : 0;
             int them = def["kind"].S != "play" ? 0 : Diem["activity"].I + (dau ? Diem["firstTry"].I : 0) + (int)Math.Floor(k * Diem["accuracyMax"].I + .5f);
-            long ms = dangLam == id ? (long)(DateTime.UtcNow - tuLuc).TotalMilliseconds : 0;
+            long ms = (long)(DaLam(id) * 1000);
             if (nhoGiup) { Ghi("auto_resolved", id, $"{{\"fails\":{loi},\"hints\":{SoGoiY(id)}}}"); nhoHaiAu.Add(id); }
             Ghi("activity_end", id, $"{{\"durationMs\":{ms},\"exp\":{them},\"firstTry\":{(dau ? "true" : "false")},\"assisted\":{(nhoGiup ? "true" : "false")}}}");
             exp += them; xong.Add(id); dangLam = null; if (them > 0) Thuong?.Invoke(them, 0);

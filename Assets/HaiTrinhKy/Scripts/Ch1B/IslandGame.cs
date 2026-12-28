@@ -77,7 +77,7 @@ namespace HTK
             player.transform.rotation = Quaternion.LookRotation(to); cam.yaw = Quaternion.LookRotation(to).eulerAngles.y;
             cam.PlayIntro(new Vector3(-62, 34, 66), new Vector3(-8, 0, 2));
             song = CauNoi.Song; CauNoi.Song = null; if (song is { CoSong: true }) StartCoroutine(SongRut());
-            State.Changed += Refresh; Refresh();
+            NoiGhi(); State.Changed += Refresh; Refresh();
             Busy = true; player.locked = true; ui.NutDung(Content.tamDung.nut, TamDung);
             yield return new WaitForSeconds(2.6f);
             player.locked = false; Busy = false;
@@ -121,7 +121,7 @@ namespace HTK
         }
         /// <summary>Mặt khắc chữ quay ra phía có nắng, mỗi cọc lệch một chút</summary>
         Quaternion HuongCoc(int n) => Quaternion.LookRotation(-Bang(sun.transform.forward)) * Quaternion.Euler(0, n * 47 % 24 - 12, 0);
-        void OnDestroy() { CaiDat.Doi -= ApDungCaiDat; if (Dung) Time.timeScale = tocDo; foreach (var s in spots) s.vien?.Bo(); spots.Clear(); if (CauNoi.Song != song) song?.Bo(); }
+        void OnDestroy() { CaiDat.Doi -= ApDungCaiDat; dungHinh?.Bo(); if (Dung) Time.timeScale = tocDo; foreach (var s in spots) s.vien?.Bo(); spots.Clear(); if (CauNoi.Song != song) song?.Bo(); }
         Vector3 Ground(IslandContent.Mark m) => Content.height.OnGround(m.Pos.x, m.Pos.z);
         static float Flat(Vector3 a, Vector3 b) { a.y = b.y = 0; return Vector3.Distance(a, b); }
 
@@ -130,7 +130,7 @@ namespace HTK
         {
             var k = Keyboard.current; var mouse = Mouse.current;
             if (k != null && k.escapeKey.wasPressedThisFrame) { if (Dung) ChoiTiep(); else TamDung(); }
-            if (Dung) return; bool free = !Busy && !ui.HasModal && !cutscene && !driving;
+            dungHinh?.Khung(Dung); if (GhiKhung()) return; if (Dung) return; bool free = !Busy && !ui.HasModal && !cutscene && !driving;
             player.locked = !free;
             near = free ? spots.Where(s => Flat(player.transform.position, s.foot) < s.radius + Reach).OrderBy(s => Flat(player.transform.position, s.foot) - s.radius - (s.primary ? .6f : 0) + (s.chua != null ? 6 : 0)).FirstOrDefault() : null;
             foreach (var s in spots) if (s.vien != null) { s.vien.an = !free || cam.Intro < 1; s.vien.ganLai = s == near; s.vien.manh = s == near ? 1 : s.primary ? .85f : .5f; }
@@ -142,7 +142,7 @@ namespace HTK
                 else if (ui.Talking && (go || k.eKey.wasPressedThisFrame)) ui.TalkNext();
                 else if (State.HammerSlot > 0 && go) Strike();
                 else if (free && near != null && (k.eKey.wasPressedThisFrame || go)) Act(near.id);
-                else if (free && k.hKey.wasPressedThisFrame) ui.Hint(State.Hint(Content.hints));
+                else if (free && k.hKey.wasPressedThisFrame) HienGoiY(Mathf.Max(1, mucNhac), true);
             }
             if (choNhip && mouse != null && mouse.leftButton.wasPressedThisFrame) bamNhip = true;
             if (free && mouse != null && mouse.leftButton.wasPressedThisFrame) Click(mouse.position.ReadValue());

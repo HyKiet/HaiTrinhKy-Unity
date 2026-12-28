@@ -24,6 +24,9 @@ namespace HTK
         public static string DungSau;
         /// <summary>Đọc màn dừng từ {"dungSau":"ch2"}, file do .claude/skills/build-windows/ban-thu.sh đặt vào StreamingAssets của bản build</summary>
         public static string DocBanThu(string file) { try { return System.IO.File.Exists(file) && J.Doc(System.IO.File.ReadAllText(file))["dungSau"].S is { Length: > 0 } m ? m : null; } catch (Exception) { return null; } }
+        /// <summary>Số phút của một buổi thực nghiệm, 0 = không giới hạn; chỉ tính khi có mã. Sửa ở StreamingAssets/thuc-nghiem.json {"phut":33}, hoặc HaiTrinhKy.exe -code P01 -phut 2</summary>
+        public static float Phut;
+        public static float DocPhut(string file) { try { return System.IO.File.Exists(file) ? Mathf.Max(0, J.Doc(System.IO.File.ReadAllText(file))["phut"].F) : 0; } catch (Exception) { Debug.LogWarning("[HTK] thuc-nghiem.json hỏng, buổi này không giới hạn thời gian"); return 0; } }
         public const string KhoaVao = "htk-vao-thang";
         static string File => Path.Combine(ThuMuc, $"luu-{Ma ?? "tu-do"}.json");
 
@@ -32,13 +35,24 @@ namespace HTK
         static void Dat()
         {
             Ma = null; MaGhi = null; ThuMucThu = null; VaoThang = null; var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-code"); if (i >= 0 && i + 1 < a.Length) Ma = ChuanHoa(a[i + 1]);
-            i = Array.IndexOf(a, "-vao"); if (i >= 0 && i + 1 < a.Length) VaoThang = a[i + 1];
+            Phut = DocPhut(Path.Combine(Application.streamingAssetsPath, "thuc-nghiem.json")); i = Array.IndexOf(a, "-phut"); if (i >= 0 && i + 1 < a.Length && float.TryParse(a[i + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float ph)) Phut = Mathf.Max(0, ph);
+            ChuyenBanCu(Application.persistentDataPath); i = Array.IndexOf(a, "-vao"); if (i >= 0 && i + 1 < a.Length) VaoThang = a[i + 1];
 #if UNITY_EDITOR
             VaoThang = UnityEditor.SessionState.GetString(KhoaVao, null); UnityEditor.SessionState.EraseString(KhoaVao);
 #endif
             DungSau = DocBanThu(Path.Combine(Application.streamingAssetsPath, "ban-thu.json")); if (string.IsNullOrEmpty(VaoThang)) VaoThang = null;
             if (VaoThang == null && DungSau == null) return;
             Ma = null; ThuMucThu = Path.Combine(Application.persistentDataPath, VaoThang != null ? "choi-thu" : "ban-thu"); Directory.CreateDirectory(ThuMucThu);
+        }
+        /// <summary>Tên công ty từng là DefaultCompany (góp ý E9), đổi tên thì Unity đổi luôn thư mục lưu. Lần đầu mở bản mới: chép bản lưu và nhật ký cũ sang, bản cũ để nguyên.</summary>
+        public static void ChuyenBanCu(string moi)
+        {
+            try
+            {
+                var cu = Path.Combine(moi, "..", "..", "DefaultCompany", "HaiTrinhKy"); if (!Directory.Exists(cu) || Directory.Exists(moi) && Directory.GetFiles(moi, "luu-*.json").Length > 0) return; Directory.CreateDirectory(moi);
+                foreach (var f in Directory.GetFiles(cu, "luu-*.json")) System.IO.File.Copy(f, Path.Combine(moi, Path.GetFileName(f)), false); var nk = Path.Combine(cu, "nhat-ky.jsonl"); if (System.IO.File.Exists(nk) && !System.IO.File.Exists(Path.Combine(moi, "nhat-ky.jsonl"))) System.IO.File.Copy(nk, Path.Combine(moi, "nhat-ky.jsonl"));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Debug.LogWarning($"[HTK] Chưa chép được bản lưu cũ: {e.Message}"); }
         }
         public static TienDo Mo(string ma) { Ma = ma; return Mo(); }
         public static TienDo Mo()

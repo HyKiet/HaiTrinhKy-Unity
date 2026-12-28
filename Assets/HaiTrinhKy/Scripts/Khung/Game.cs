@@ -51,7 +51,7 @@ namespace HTK
         {
             ND.Nap(noiDung.text, chuChuong.text, loiChoi.text, banDo.text); for (int i = 0; i < anh.Length; i++) kho[anhTen[i]] = anh[i];
             td = PhienChoi.Mo(); sanKhau.am = am; sanKhau.DaXong = id => td.xong.Contains(id);
-            song = CauNoi.Song ?? new SongPhu(); CauNoi.Song = null; nk = new NhatKy(PhienChoi.ThuMuc, PhienChoi.ThuMucThu != null ? null : Path.Combine(Application.streamingAssetsPath, "supabase.json"));
+            song = CauNoi.Song ?? new SongPhu(); CauNoi.Song = null; nk = PhienMay.NhatKy;
         }
         void Start()
         {
@@ -61,9 +61,10 @@ namespace HTK
             VisualElement Lop(string lop) { var e = U.O(r, "lop " + lop); e.pickingMode = PickingMode.Ignore; return e; }
             lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopPhim = Lop("lop-phim"); lopSo = Lop("lop-so"); anhCu = Lop("anh-cu hide"); che = Lop("che");
             Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
-            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); sanKhau.DaGanLaBan = () => td.xong.Contains("intro.compass"); sanKhau.Mo(San.Ban, "intro");
-            if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); }
-            else if (CauNoi.Nghi) { CauNoi.Nghi = false; nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "title")); MoTieuDe(); if (song.Kin) StartCoroutine(song.Rut()); }
+            DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); dungHinh = new DungHinh(sanKhau.may.Cam, r); sanKhau.DaGanLaBan = () => td.xong.Contains("intro.compass"); sanKhau.Mo(San.Ban, "intro");
+            if (CauNoi.HetGio) { CauNoi.HetGio = false; td.dangLam = Dao1B; HetGio(); }
+            else if (CauNoi.Xong) { CauNoi.Xong = false; VaoLai1B(); }
+            else if (CauNoi.Nghi) { CauNoi.Nghi = false; MoTieuDe(); if (song.Kin) StartCoroutine(song.Rut()); }
             else if (PhienChoi.VaoThang is { } dich)
             {
                 PhienChoi.VaoThang = null; var t = TienDo.NhayToi(dich); if (t == null) { Debug.LogWarning("[HTK] Không có màn hay hoạt động " + dich); MoTieuDe(); return; }
@@ -71,8 +72,8 @@ namespace HTK
             }
             else MoTieuDe();
         }
-        void OnDestroy() { if (daDung) Time.timeScale = 1; if (CauNoi.Song != song) song.Bo(); CaiDat.Doi -= ApDungCaiDat; if (bang) Destroy(bang); }
-        void OnApplicationQuit() { if (choi) nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "quit")); nk.Cat(); }
+        void OnDestroy() { if (daDung) Time.timeScale = 1; if (CauNoi.Song != song) song.Bo(); CaiDat.Doi -= ApDungCaiDat; dungHinh?.Bo(); if (bang) Destroy(bang); }
+        void OnApplicationQuit() { if (choi) { nk.Ghi("session_end", td.dangLam, NhatKy.ThongTinMay(td, "quit", td.man)); PhienChoi.Luu(td); } nk.Cat(); }
         void OnApplicationPause(bool p) { if (p) nk?.Cat(); }
         void ApDungCaiDat()
         {
@@ -89,11 +90,13 @@ namespace HTK
         // ---------- Dòng chảy ----------
         void VaoGame()
         {
+            if (td.HetGio(PhienChoi.Phut)) { TrangHetGio(); return; }
             choi = true; moLuc = Time.realtimeSinceStartup; nk.Ghi("session_start", null, NhatKy.ThongTinMay(td)); SangMan();
         }
+        public const string Dao1B = "ch1.markers";
         void VaoLai1B()
         {
-            choi = true; const string id = "ch1.markers"; td.BatDau(id); td.tuLuc = CauNoi.TuLuc; for (int i = 0; i < CauNoi.SoLoi; i++) td.Sai(id, "1b"); td.Xong(id); Luu(); sanKhau.Mo(San.SaBan, "ch1"); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan("dao-hoang-sa", false); SangMan(); if (song.Kin) StartCoroutine(song.Rut());
+            choi = true; td.dangLam = Dao1B; td.Xong(Dao1B); /* lỗi, gợi ý, thời gian: đảo 1B tự ghi (IslandGame.Ghi.cs) */ Luu(); sanKhau.Mo(San.SaBan, "ch1"); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan("dao-hoang-sa", false); SangMan(); if (song.Kin) StartCoroutine(song.Rut());
         }
         /// <summary>Đi tiếp theo tiến độ: đọc nhật ký, làm hoạt động kế, chọn việc, hay lật trang cuối màn</summary>
         void SangMan()
@@ -114,7 +117,7 @@ namespace HTK
         {
             var def = ND.HoatDong(id); var man = ND.ManCua(id); bool dauMan = !td.xong.Any(x => ND.ManCua(x) == man); td.BatDau(id); Luu();
             if (def["kind"].S == "optional") { yield return DoiEm(() => { sanKhau.Mo(San.Ban, man); MoTuongNiem(id); }); dangVao = null; yield break; }
-            var h = id == "ch1.markers" ? null : TaoHoatDong(id); if (h != null) { h.g = this; h.def = def; }
+            var h = id == Dao1B ? null : TaoHoatDong(id); if (h != null) { h.g = this; h.def = def; }
             var tieu = def["focus"].S; var troi = h?.TroiSaBan; string khiSa = troi?.tu ?? man; bool doiTroi = troi is { } dt && dt.tu != dt.toi;
             void SaBan(bool luot) { if (sanKhau.Dang != San.SaBan) luot = false; sanKhau.Mo(San.SaBan, khiSa); sanKhau.MoLaBan(false); sanKhau.LamMoiSaBan(tieu, luot); if (troi != null) am.Nen(sanKhau.TiengTroi); }
             // Hai ca trực nối nhau trên cùng đảo. Giữ máy quay hiện tại trong lúc mây kéo tới.
@@ -144,7 +147,7 @@ namespace HTK
             if (h == null)
             {
                 // Ra đảo 1B: sóng phủ kín rồi mới nạp cảnh; con sóng đi theo sang bên ấy và rút xuống khi đảo hiện ra
-                am.Sfx("wave", .8f); yield return song.Dang(); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.TuLuc = td.tuLuc; CauNoi.Song = song; U.L(lopPhim, "dang-tai lora", ND.G["dangTai"].S); yield return SceneManager.LoadSceneAsync(CauNoi.Canh1B); yield break;
+                am.Sfx("wave", .8f); yield return song.Dang(); Luu(); CauNoi.TuGame = true; CauNoi.Xong = false; CauNoi.Song = song; U.L(lopPhim, "dang-tai lora", ND.G["dangTai"].S); yield return SceneManager.LoadSceneAsync(CauNoi.Canh1B); yield break;
             }
             string nen = NenMan(man); choNoi = ND.DanThoai(id) && !h.CanCanh && h is not TrongPhong; bool saSan = h.San == San.SaBan && sanKhau.Dang == San.SaBan;
             // Vừa đọc nhật ký giữa biển xong thì làm việc luôn trên cảnh biển đó; đang ở trong phòng mà hoạt động tự mở bằng phim thì phim nối tiếp luôn khung hình đang có
@@ -179,11 +182,18 @@ namespace HTK
             _ => throw new ArgumentException("Chưa có hoạt động " + id)
         };
 
-        bool daDung;
+        /// <summary>Hết giờ buổi thực nghiệm (góp ý E3): lưu, ghi đang làm dở hoạt động nào, gửi nhật ký rồi hiện trang cảm ơn</summary>
+        void HetGio()
+        {
+            GhiDocThe(); lopSo.Clear(); nk.Ghi("session_end", td.dangLam, NhatKy.ThongTinMay(td, "timeout", td.man)); choi = false; RoiViec(); Luu(); TrangHetGio();
+        }
+        DungHinh dungHinh; bool daDung, nghiHinh;
         void Update()
         {
             // Mở Sổ giữa lúc chơi: thời gian đứng yên, nên mọi đồng hồ, nhịp và hoạt cảnh cùng dừng
             if (daDung != (Dung && choi)) { daDung = !daDung; Time.timeScale = daDung ? 0 : 1; am.TamNgung(daDung); }
+            if (nghiHinh != Dung) CaiDat.ApNhip(nghiHinh = Dung); dungHinh.Khung(Dung);
+            if (choi) { td.Troi(PhienMay.GiayChoi); if (td.HetGio(PhienChoi.Phut) && !DangVao && !dangCat && !dangPhim && !song.CoSong) HetGio(); } // đang chuyển cảnh thì chờ chuyển xong
             bool noi = Thoai.Dang || choNoi; sanKhau.roNen = song.CoSong || DangVao && !Dung || noi && Hd != null; sanKhau.MoSau(Dung || !Thoai.Dang && (Hd != null ? Hd.NenMo : sanKhau.Dang == San.Phong && lopTrang.childCount > 0));
             PhimTat(); float dt = Mathf.Min(Time.deltaTime, .1f); LopViec.EnableInClassList("dang-noi", noi); lopSan.EnableInClassList("hide", song.CoSong); LopViec.pickingMode = PickingMode.Ignore;
             if (!Dung)
@@ -191,7 +201,7 @@ namespace HTK
                 Thoai.Khung(); gio += dt; for (int i = 0; i < hen.Count; i++) if (hen[i].luc <= gio) { var a = hen[i].a; hen.RemoveAt(i--); a(); if (i >= hen.Count) break; }
                 if (Hd != null && !DangVao && !noi) Hd.Khung(dt);
             }
-            Hd?.Ve(Dung ? 0 : dt); KhungHud(); if ((guiLuc -= Time.unscaledDeltaTime) < 0) { guiLuc = 20; StartCoroutine(nk.Gui()); }
+            Hd?.Ve(Dung ? 0 : dt); KhungHud(); if ((guiLuc -= Time.unscaledDeltaTime) < 0) { guiLuc = 20; if (choi) PhienChoi.Luu(td); PhienMay.Gui(); }
         }
         void PhimTat()
         {

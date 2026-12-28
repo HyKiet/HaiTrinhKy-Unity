@@ -22,8 +22,10 @@ namespace HTK
             U.L(cot, "tieu-phu b", c["subtitle"].S.ToUpper()); U.L(cot, "tieu-ten lora", c["name"].S); var g = U.O(cot, "tieu-gach"); g.generateVisualContent += VeSong; U.L(cot, "tieu-loi serif", c["blurb"].S); MenuChinh(U.O(cot, "tieu-giua"));
             // Ba con số của Sổ: dấu hỏi cho tới khi người chơi tự tìm ra
             var so3 = U.O(t, "tieu-so3"); foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { bool mo = td.soKhoa.Contains(n["id"].S); var o = U.O(so3, "tieu-so" + (mo ? " tieu-so-mo" : "")); o.generateVisualContent += VanhSo; U.L(o, "lora", mo ? n["value"].S : "?"); } U.Vao(so3, "ngang", 250);
-            U.L(t, "tieu-tin", string.Join("   ·   ", c["facts"].Select(x => x.S)) + "\n" + c["honesty"].S);
+            U.L(t, "tieu-tin", string.Join("   ·   ", CacTin(PhienChoi.DungSau)) + "\n" + c["honesty"].S);
         }
+        /// <summary>Dòng tin cuối màn hình đầu. Bản chơi thử chưa đủ sáu màn thì nói rõ có tới đâu, không ghi thời lượng của cả game (góp ý E6).</summary>
+        public static IEnumerable<string> CacTin(string dungSau) { var tin = ND.G["title"]["TITLE"]["facts"].Select(x => x.S); return dungSau != null && ND.G["banThu"]["dai"][dungSau].S is { Length: > 0 } dai ? tin.Skip(1).Prepend(dai) : tin; }
         // Vạch chia trên ba ô số lấy theo vành la bàn. Chỉ vẽ lại khi ô đổi.
         static void VanhSo(MeshGenerationContext ctx)
         {
@@ -138,9 +140,16 @@ namespace HTK
             if (choi) { nk.Ghi("session_end", null, NhatKy.ThongTinMay(td, "finished")); choi = false; } var tt = U.L(b, "giua-chu nho", "");
             if (PhienChoi.ThucNghiem)
             {
-                tt.text = "Đang lưu kết quả…"; StartCoroutine(nk.Gui(xong => tt.text = xong ? "<b>Đã lưu xong.</b> Mời bạn chuyển sang làm phiếu khảo sát sau trải nghiệm." : nk.DaNoi ? $"Chưa gửi được {nk.ConLai} dòng log (mất mạng?). Hãy báo người điều phối; dữ liệu vẫn lưu trong máy." : "Bản chạy thử chưa nối Supabase: log chỉ nằm trong máy.")); return;
+                tt.text = "Đang lưu kết quả…"; GuiVaBao(tt); return;
             }
-            StartCoroutine(nk.Gui()); var h = U.O(b, "hang giua xuong"); U.Nut(h, "nut", "Kho Tư Liệu Thật", MoKhoTuLieu); U.Nut(h, "nut", "Góc Giám Định Sử Học", () => { nk.Ghi("optional_opened", null, "{\"item\":\"appraisal\"}"); GiamDinh(0, 0); }); U.Nut(h, "nut nut-nhe", "Về màn hình đầu", MoTieuDe);
+            PhienMay.Gui(); var h = U.O(b, "hang giua xuong"); U.Nut(h, "nut", "Kho Tư Liệu Thật", MoKhoTuLieu); U.Nut(h, "nut", "Góc Giám Định Sử Học", () => { nk.Ghi("optional_opened", null, "{\"item\":\"appraisal\"}"); GiamDinh(0, 0); }); U.Nut(h, "nut nut-nhe", "Về màn hình đầu", MoTieuDe);
+        }
+        void GuiVaBao(Label tt) => PhienMay.Gui(xong => tt.text = xong ? "<b>Đã lưu xong.</b> Mời bạn chuyển sang làm phiếu khảo sát sau trải nghiệm." : nk.DaNoi ? $"Chưa gửi được {nk.ConLai} dòng log (mất mạng?). Hãy báo người điều phối; dữ liệu vẫn lưu trong máy." : "Bản chạy thử chưa nối Supabase: log chỉ nằm trong máy.");
+        /// <summary>Trang cảm ơn khi hết giờ thực nghiệm. Mở lại game bằng mã này vẫn vào đây.</summary>
+        void TrangHetGio()
+        {
+            lopHud.parent.RemoveFromClassList("tram-48860"); am.Nen("nen_archive"); sanKhau.Mo(San.Ban, "intro", "tieuDe"); var x = ND.G["hetGio"]; var b = U.O(Trang("cuoi-man"), "to-lon"); U.Vao(b, "duoi"); U.L(b, "so-ten lora giua-chu", x["tua"].S); U.L(b, "giua-chu", x["loi"].S);
+            var tt = U.L(b, "giua-chu nho", x["dangGui"].S); GuiVaBao(tt); U.Nut(b, "nut giua-nut", x["thoat"].S, Application.Quit);
         }
         void MoKhoTuLieu()
         {

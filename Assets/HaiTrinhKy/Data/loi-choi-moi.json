@@ -2,7 +2,9 @@
   "_ghiChu": "Lối chơi mới cho bản Unity (mục 17 của GDD). File này GỘP ĐÈ lên noi-dung.json: danh sách có id thì ghép theo id. Dữ kiện lấy từ thẻ 1-4, FORUM_ROUNDS và ch1Voyage đã có. TODO(su): cả bốn thẻ đang ở trạng thái draft; ba bộ lập luận, luận điệu 2-3 của phản đòn và mọi câu trả lời dưới đây do nhóm soạn từ các thẻ đó, chờ duyệt.",
   "dangTai": "Đang ra đảo Hoàng Sa…",
   "luuRoi": "Tiến độ đã được lưu. Lần sau bạn có thể chơi tiếp từ đây.",
-  "banThu": { "tua": "Bản chơi thử dừng ở đây", "loi": "Cảm ơn bạn đã chơi tới hết chương 2. Chương 3 và chương 4 đang được hoàn thiện.", "nut": "Về màn hình đầu" },
+  "title": { "TITLE": { "facts": ["Khoảng 33 phút", "Chuột kết hợp phím tắt", "Nên đeo tai nghe"] } },
+  "hetGio": { "tua": "Hết thời gian", "loi": "Cảm ơn bạn đã tham gia. Tiến độ của bạn đã được lưu.", "dangGui": "Đang gửi kết quả…", "thoat": "Thoát" },
+  "banThu": { "dai": { "ch1": "Bản chơi thử: màn mở đầu và một chương", "ch2": "Bản chơi thử: màn mở đầu và hai chương", "ch3": "Bản chơi thử: màn mở đầu và ba chương" }, "tua": "Bản chơi thử dừng ở đây", "loi": "Cảm ơn bạn đã chơi tới hết chương 2. Chương 3 và chương 4 đang được hoàn thiện.", "nut": "Về màn hình đầu" },
   "phim": {
     "nhanh": "Bấm để xem nhanh",
     "matDien": [

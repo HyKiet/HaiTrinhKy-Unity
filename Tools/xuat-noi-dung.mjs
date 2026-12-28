@@ -5,6 +5,7 @@ import path from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { catBoi4 } from './cat-anh-boi-4.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const WEB = path.resolve(process.argv[2] || path.join(REPO, '../hai-trinh-ky'))
@@ -35,10 +36,10 @@ fs.writeFileSync(path.join(OUT, 'Data/Web/noi-dung.json'), JSON.stringify(out, n
 let n = 0
 for (const e of fs.readdirSync(path.join(WEB, 'public/ui'), { recursive: true })) {
   const f = String(e).replaceAll('\\', '/')
-  if (!f.endsWith('.webp')) continue
+  if (!f.endsWith('.webp') || /-(b|c)-\w+\.webp$/.test(f)) continue // bộ mặt b, c của bản web: Unity chỉ có một Thực tập sinh
   const to = path.join(OUT, 'UI/Web', f.replace('.webp', '.png'))
   fs.mkdirSync(path.dirname(to), { recursive: true })
-  await sharp(path.join(WEB, 'public/ui', f)).png({ compressionLevel: 9 }).toFile(to)
+  fs.writeFileSync(to, (await catBoi4(path.join(WEB, 'public/ui', f))).buf)
   n++
 }
 // Giọng đọc: tên file là khóa của câu thoại (Scripts/Khung/NoiDung.cs KhoaGiong), đọc nhanh 1,2 lần như bản web

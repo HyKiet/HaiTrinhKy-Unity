@@ -46,7 +46,7 @@ namespace HTK.EditorTools
                 if (path.Contains("T_LaTan") || path.Contains("T_LaTron") || path.Contains("T_CoHoa")) { t.alphaIsTransparency = t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = .4f; t.wrapMode = TextureWrapMode.Clamp; }
                 if (path.Contains("T_MayTroi") || path.Contains("T_DaoTram")) { t.alphaIsTransparency = false; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 if (path.Contains("T_TrangSo")) { t.alphaIsTransparency = false; t.npotScale = TextureImporterNPOTScale.None; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; } // kênh A là phần biển trong tranh
-                bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = 4096; t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
+                bool ui = path.Contains("/UI/"); t.userData = "htk"; t.maxTextureSize = CoToiDa(path); t.mipmapEnabled = !ui; t.anisoLevel = ui ? 1 : 8;
                 if (ui) { t.npotScale = TextureImporterNPOTScale.None; t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
                 if (path.Contains("T_DaoTram")) t.wrapMode = TextureWrapMode.Clamp; if (path.Contains("T_MayTroi")) { t.wrapModeU = TextureWrapMode.Repeat; t.wrapModeV = TextureWrapMode.Clamp; }
                 else if (path.Contains("T_Lagoon") || path.Contains("T_May")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
@@ -56,6 +56,8 @@ namespace HTK.EditorTools
             void Gan(string shader, string o, string anh) { var sh = (ShaderImporter)AssetImporter.GetAtPath(Root + $"Shaders/{shader}.shader"); var a = Load<Texture2D>($"Art/Textures/{anh}.png"); if (sh.GetNonModifiableTexture(o) == a) return; sh.SetNonModifiableTextures(new[] { o }, new Texture[] { a }); sh.SaveAndReimport(); }
             Gan("HTKStylized", "_NetCo", "T_NetCo"); Gan("HTKBienHaiTrinh", "_Song", "T_SongNuoc"); Gan("HTKWater", "_Song", "T_SongNuoc"); Gan("HTKTrangSo", "_Song", "T_SongNuoc"); Gan("HTKDayCat", "_Song", "T_SongNuoc"); Gan("HTKMatCat", "_Song", "T_SongNuoc"); Gan("Resources/HTKSongPhu", "_Song", "T_SongNuoc");
         }
+        /// <summary>Cạnh dài nhất của ảnh (góp ý E8). Ảnh có chữ phải đọc sát, bầu trời trải cả vòng và mặt đất cả đảo thì được lớn hơn 1024.</summary>
+        internal static int CoToiDa(string path) => path.Contains("/UI/") ? 2048 : System.Text.RegularExpressions.Regex.IsMatch(path, "T_(HaiDo|ToanDo|BanDo1838|CocGo|May|Cat|Lagoon|WebSaBan)") ? 2048 : 1024;
         internal static Material Mat(string name, string shader, Action<Material> set)
         {
             var path = Root + $"Art/Materials/{name}.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(path); if (m) return m;

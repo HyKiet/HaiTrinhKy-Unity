@@ -177,7 +177,7 @@ namespace HTK.EditorTools
             // Điều phối và giao diện
             var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = ChuDuPhong.Gan(Load<PanelSettings>("Settings/GiaoDien.asset")); var game = g.GetComponent<Game>();
             game.noiDung = Load<TextAsset>("Data/Web/noi-dung.json"); game.chuChuong = Load<TextAsset>("Data/chu-chuong.json"); game.loiChoi = Load<TextAsset>("Data/loi-choi-moi.json"); game.banDo = Load<TextAsset>("Data/sa-ban.json"); game.kieu = Load<StyleSheet>("UI/Game.uss"); game.sanKhau = sk; game.am = au;
-            game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
+            game.anh = AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "UI/Web" }).Select(AssetDatabase.GUIDToAssetPath).Where(p => !p.Contains("/boi-canh/") && !p.Contains("/vao-game/")) /* tranh nền của bản web, ở đây đã có cảnh 3D */.Select(AssetDatabase.LoadAssetAtPath<Texture2D>).ToArray();
             game.anhTen = game.anh.Select(t => AssetDatabase.GetAssetPath(t)[(Root + "UI/Web/").Length..^4]).ToArray();
 
             if (man != null) { CanhMan.Bay(man, sk, c); if (!EditorSceneManager.SaveScene(scene, man.Duong)) throw new IOException("Không lưu được " + man.Duong); Debug.Log($"[HTK] Đã dựng {man.Duong}. Bấm Play để chơi thử."); return; }

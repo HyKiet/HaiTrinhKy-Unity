@@ -21,8 +21,10 @@ namespace HTK.EditorTools
             {
                 var ttf = Load<Font>("Fonts/KyHieu.ttf"); f = FontAsset.CreateFontAsset(ttf, 90, 9, GlyphRenderMode.SDFAA, 1024, 1024, AtlasPopulationMode.Dynamic, false); f.name = "KyHieu";
                 AssetDatabase.CreateAsset(f, Root + "Fonts/KyHieu.asset"); f.TryAddCharacters(KyTu(ttf), out var thieu); if (!string.IsNullOrEmpty(thieu)) Debug.LogWarning("[HTK] KyHieu.ttf thiếu: " + thieu);
-                f.material.name = "KyHieu"; f.atlasTexture.name = "KyHieu Atlas"; AssetDatabase.AddObjectToAsset(f.material, f); AssetDatabase.AddObjectToAsset(f.atlasTexture, f); f.atlasPopulationMode = AtlasPopulationMode.Static; EditorUtility.SetDirty(f);
+                f.material.name = "KyHieu"; f.atlasTexture.name = "KyHieu Atlas"; AssetDatabase.AddObjectToAsset(f.material, f); AssetDatabase.AddObjectToAsset(f.atlasTexture, f); EditorUtility.SetDirty(f);
             }
+            // Bộ dựng chữ của UI Toolkit không nhận phông tĩnh: ký hiệu thành khoảng trống mà không báo lỗi trong game
+            if (f.atlasPopulationMode != AtlasPopulationMode.Dynamic) { f.atlasPopulationMode = AtlasPopulationMode.Dynamic; EditorUtility.SetDirty(f); }
             var s = Load<PanelTextSettings>("Settings/ChuGiaoDien.asset"); if (!s) { s = ScriptableObject.CreateInstance<PanelTextSettings>(); AssetDatabase.CreateAsset(s, Root + "Settings/ChuGiaoDien.asset"); }
             if (s.fallbackFontAssets == null || !s.fallbackFontAssets.Contains(f)) { s.fallbackFontAssets = new() { f }; EditorUtility.SetDirty(s); }
             if (p.textSettings != s) { p.textSettings = s; EditorUtility.SetDirty(p); } AssetDatabase.SaveAssets(); return p;

@@ -112,7 +112,7 @@
 .nhan-chu { white-space: nowrap; }
 /* Đứng cạnh vật có viền sáng: phím E nổi lên bên trái tên việc */
 .nhan-giay.nhan-e { padding: 7px 20px 7px 8px; font-size: 24px; color: #fff4d4; background-image: none; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 30px; }
-.nhan-e .nhan-phim { width: 44px; height: 44px; margin-right: 12px; font-size: 27px; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0; }
+.nhan-e .nhan-phim { min-width: 44px; height: 44px; margin-right: 12px; font-size: 21px; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0 13px; }
 .nhan-dong { -unity-background-image-tint-color: #F0C070; }
 .bien { position: absolute; }
 .bien-chu { font-size: 20px; color: #172f33; -unity-font-definition: url("../Fonts/Lora-Bold.ttf"); letter-spacing: -0.3px; }
@@ -506,6 +506,9 @@
 .hang-phim { position: absolute; bottom: 26px; align-self: center; flex-direction: row; align-items: center; transition-property: opacity; transition-duration: 0.8s; }
 .hang-phim-mo { opacity: 0.66; }
 .hang-phim:hover { opacity: 1; }
+.phim-loi { font-size: 20px; color: #fff2d4; margin-right: 10px; background-color: rgba(8,24,32,0.78); border-radius: 9px; padding: 9px 14px; }
+/* Vòng nhỏ ở chỗ vừa nhấp trên mặt nước, ghe đang lái tới đó */
+.dich-lai { position: absolute; width: 64px; height: 30px; translate: -50% -50%; border-width: 3px; border-color: #ffd36b; border-radius: 32px; }
 .phim-bam { flex-direction: row; align-items: center; background-color: rgba(8,24,32,0.78); border-width: 0; border-radius: 9px; padding: 7px 13px; margin: 0 4px; }
 .phim-bam:hover { background-color: rgba(145,57,33,0.85); }
 .phim-bam .phim-nut { font-size: 21px; min-width: 38px; margin: 0; }
@@ -592,7 +595,29 @@
 .tram-48860 .thuong { right: auto; left: 23px; top: 310px; align-items: flex-start; }
 
 /* Bản đồ nhỏ ở trạm khí tượng: chọn đúng giấy thì quần đảo tương ứng sáng lên */
-.ban-do-sang { position: absolute; left: 50%; top: 50%; width: 660px; height: 660px; translate: -50% -50%; padding: 10px; background-color: #f1e3bf; border-width: 2px; border-color: #6b4a2b; border-radius: 12px; }
+/* Bàn gỗ để ghép giấy rách, soi mẫu vật (chương 2) */
+.ban-go { position: absolute; left: 50%; top: 52%; width: 1500px; height: 850px; translate: -50% -50%; align-items: center; background-color: #6d4a30; border-width: 10px; border-color: #4a2f1d; border-radius: 18px; padding: 16px 30px; }
+.ban-go-tua { font-size: 30px; color: #fff2d4; -unity-text-align: middle-center; margin-bottom: 10px; }
+.ban-go-dem { font-size: 25px; color: #ffe7ae; -unity-text-align: middle-center; margin-top: 12px; }
+.ban-go-nut { position: absolute; right: 30px; bottom: 24px; margin: 0; }
+.khung-ghep { background-color: rgba(30,17,9,0.35); border-radius: 4px; }
+.manh-giay { position: absolute; left: 0; top: 0; }
+.khay-mau { flex-direction: row; justify-content: space-between; width: 1120px; margin-top: 30px; padding: 26px; background-color: #8a6242; border-width: 6px; border-color: #57381f; border-radius: 12px; }
+.o-mau { background-color: #efe3c6; border-radius: 10px; align-items: center; justify-content: flex-end; }
+.o-mau-xong { background-color: #fff6da; }
+.o-mau-anh { position: absolute; left: 0; top: 0; right: 0; bottom: 0; -unity-background-scale-mode: scale-to-fit; }
+.o-mau-ten { font-size: 25px; color: #4a2f1d; margin-bottom: -58px; background-color: #f1e3bf; border-radius: 8px; padding: 2px 16px; }
+.kinh-soi { position: absolute; border-width: 0; }
+.kinh-soi-long { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; border-radius: 135px; background-color: #f7efd8; border-width: 10px; border-color: #b5813a; }
+.o-mau-to { position: absolute; margin: -10px 0 0 -10px; -unity-background-scale-mode: scale-to-fit; }
+.mau-loi { font-size: 28px; margin-top: 90px; }
+.mau-hu-cau { font-size: 23px; color: #f3dcb4; margin-top: 10px; -unity-font-style: italic; }
+.ban-do-sang-tua { font-size: 28px; color: #4a2f1d; -unity-text-align: middle-center; }
+.ban-do-sang-loi { font-size: 24px; color: #5c4027; -unity-text-align: middle-center; margin-bottom: 8px; }
+.ghim-nam { position: absolute; translate: -50% -100%; align-items: center; }
+.ghim-nam-chu { font-size: 27px; color: #fff2d4; background-color: #91291b; border-radius: 8px; padding: 3px 14px; }
+.ghim-nam-mui { width: 20px; height: 18px; margin-top: -1px; }
+.ban-do-sang { position: absolute; left: 50%; top: 50%; width: 700px; height: 790px; translate: -50% -50%; padding: 10px; background-color: #f1e3bf; border-width: 2px; border-color: #6b4a2b; border-radius: 12px; }
 .ban-do-sang-bien { flex-grow: 1; background-color: #2f7f8c; border-radius: 6px; overflow: hidden; }
 .ban-do-sang-ten { position: absolute; translate: -50% 0; font-size: 24px; color: #e6f1ea; -unity-text-align: upper-center; white-space: nowrap; }
 .ban-do-sang-chon { font-size: 30px; color: #ffe28a; }

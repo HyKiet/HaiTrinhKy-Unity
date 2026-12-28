@@ -3,7 +3,7 @@ using UnityEngine.InputSystem;
 
 namespace HTK
 {
-    /// <summary>Máy quay sau lưng nhân vật: giữ chuột phải để xoay, lăn chuột để gần xa. Cảnh phim thì giao cho Shot().</summary>
+    /// <summary>Máy quay sau lưng nhân vật: giữ chuột phải hoặc Q / E để xoay, lăn chuột hoặc + / − để gần xa. Cảnh phim thì giao cho Shot().</summary>
     [RequireComponent(typeof(Camera))]
     public class OrbitCamera : MonoBehaviour
     {
@@ -38,6 +38,7 @@ namespace HTK
         {
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             var mouse = Mouse.current;
+            if (InputEnabled && !shot) { yaw += PhimMay.Xoay * 80 * dt; if (PhimMay.Xoay != 0) turnTo = null; distance = Mathf.Clamp(distance * Mathf.Exp(PhimMay.Xa * dt), distanceRange.x, distanceRange.y); }
             if (InputEnabled && !shot && mouse != null)
             {
                 if (mouse.rightButton.isPressed)

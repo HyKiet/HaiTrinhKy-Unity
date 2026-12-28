@@ -78,7 +78,7 @@ namespace HTK
             cam.PlayIntro(new Vector3(-62, 34, 66), new Vector3(-8, 0, 2));
             song = CauNoi.Song; CauNoi.Song = null; if (song is { CoSong: true }) StartCoroutine(SongRut());
             NoiGhi(); State.Changed += Refresh; Refresh();
-            Busy = true; player.locked = true; ui.NutDung(Content.tamDung.nut, TamDung);
+            Busy = true; player.locked = true; ui.NutDung(Content.tamDung.nut, TamDung); ui.BangPhim(Content.phim.bang, Content.phim.lam);
             yield return new WaitForSeconds(2.6f);
             player.locked = false; Busy = false;
             Say(null, "open");
@@ -139,9 +139,9 @@ namespace HTK
                 if (k.mKey.wasPressedThisFrame) { GameAudio.Muted = !GameAudio.Muted; ui.Toast(GameAudio.Muted ? "Đã tắt tiếng" : "Đã bật tiếng"); }
                 bool go = k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame;
                 if (choNhip && go) bamNhip = true;
-                else if (ui.Talking && (go || k.eKey.wasPressedThisFrame)) ui.TalkNext();
+                else if (ui.Talking && go) ui.TalkNext();
                 else if (State.HammerSlot > 0 && go) Strike();
-                else if (free && near != null && (k.eKey.wasPressedThisFrame || go)) Act(near.id);
+                else if (free && near != null && go) Act(near.id);
                 else if (free && k.hKey.wasPressedThisFrame) HienGoiY(Mathf.Max(1, mucNhac), true);
             }
             if (choNhip && mouse != null && mouse.leftButton.wasPressedThisFrame) bamNhip = true;

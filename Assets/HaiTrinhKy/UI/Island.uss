@@ -20,7 +20,7 @@
 .tag { position: absolute; translate: -50% -100%; background-color: rgba(34,39,51,0.84); color: #FCF4E4; padding: 6px 16px; border-radius: 8px; font-size: 21px; border-width: 1px; border-color: rgba(244,203,146,0.55); }
 .tag { flex-direction: row; align-items: center; }
 .tag-near { padding: 7px 20px 7px 8px; background-color: rgba(9,36,46,0.88); border-width: 2px; border-color: #e9bd64; border-radius: 30px; color: #fff4d4; font-size: 24px; }
-.tag-phim { width: 44px; height: 44px; margin-right: 12px; font-size: 27px; -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0; }
+.tag-phim { min-width: 44px; height: 44px; margin-right: 12px; font-size: 21px; -unity-text-align: middle-center; color: #20312f; background-color: #ffe7ae; border-radius: 22px; border-width: 2px 2px 4px 2px; border-color: #c98f3a; padding: 0 13px; }
 
 .toasts { position: absolute; top: 118px; align-self: center; align-items: center; }
 .toast { background-color: rgba(34,39,51,0.9); color: #FCF4E4; padding: 12px 28px; border-radius: 10px; margin-bottom: 8px; max-width: 900px; font-size: 23px; }

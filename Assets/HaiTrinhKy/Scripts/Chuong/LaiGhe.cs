@@ -21,6 +21,9 @@ namespace HTK
         public class ChangDuong { public Tron[] da, xoay; public (float x, float d, float w, float l)[] gio; public Vector2[] duong; public int[] sau; public float giat; /* chỗ ghe tấp vào: x, d, hướng mũi (rad); null là chặng không có bến */ public Vector3? ben; }
         public readonly ChangDuong[] chan; readonly int an;
         public float x, d = 8, huong, toc = 6, qua, doLuc, gio, xaNhat, mat, capBen; public int chang, dung, doSau; public Pha pha; public Vua vua; public bool trai, phai, nhanh, tuLai, trongGio;
+        /// <summary>Chỗ người chơi vừa nhấp trên mặt nước (x, Tai). Tới nơi thì ghe tự trả lái, chạy thẳng tới; bẻ lái bằng phím là bỏ điểm này.</summary>
+        public Vector2? diem; bool traLai;
+        public void LaiToi(float x, float tai) { diem = new(Mathf.Clamp(x, -Bien, Bien), Mathf.Max(tai, Tai + 7)); traLai = false; }
         /// <summary>Luồng nào đã dò hoặc đã mắc cạn thì biết độ sâu</summary>
         public readonly bool[] biet = new bool[3]; Vector2 day, luiTu, capTu; float capHuong, capGiay, capToc; float huongLui, xoayLai, nghi; int luongLui; bool daQua;
 
@@ -32,7 +35,7 @@ namespace HTK
         static int GanLuong(float x) => Enumerable.Range(0, 3).OrderBy(i => Mathf.Abs(XLuong[i] - x)).First();
         /// <summary>Thả dây dò: gần rạn thì đo luồng gần nhất, xa thì chỉ thấy nước sâu</summary>
         public void Do() { if (pha == Pha.Chay && doLuc <= 0) { doLuc = 2.4f; doSau = -1; } }
-        public void DiTiep() { if (pha != Pha.Cho) return; chang++; pha = Pha.Chay; qua = doLuc = 0; x = 0; huong = 0; d = Dau + 8; toc = 6; daQua = false; day = default; Array.Clear(biet, 0, 3); }
+        public void DiTiep() { if (pha != Pha.Cho) return; chang++; pha = Pha.Chay; qua = doLuc = 0; x = 0; huong = 0; d = Dau + 8; toc = 6; daQua = traLai = false; diem = null; day = default; Array.Clear(biet, 0, 3); }
 
         void Day(Vector2 v, float matMat, Vua viec) { day = v; mat += matMat; toc = 1.5f; nghi = .7f; vua = viec; }
         public void Buoc(float dt)
@@ -42,7 +45,9 @@ namespace HTK
             if (doLuc > 0) { float cu = doLuc; doLuc = Mathf.Max(0, doLuc - dt); if (cu > 1.2f && doLuc <= 1.2f) { int k = GanLuong(x); bool gan = !daQua && Ran - Tai < 62; doSau = gan ? Nay.sau[k] : 20; if (gan) biet[k] = true; vua = Vua.DoXong; } }
             if (pha == Pha.Lui) { float t = Mathf.Clamp01(qua / 2.1f); t = t * t * (3 - 2 * t); x = Mathf.Lerp(luiTu.x, XLuong[luongLui], t); d = Mathf.Lerp(luiTu.y, Dau + Ran - 36, t); huong = Mathf.LerpAngle(huongLui * Mathf.Rad2Deg, 0, t) * Mathf.Deg2Rad; toc = 0; if (qua >= 2.1f) { pha = Pha.Chay; qua = 0; } return; }
 
-            float lai = (phai ? 1 : 0) - (trai ? 1 : 0); if (tuLai) { var m = Dich(); lai = Mathf.Clamp((Mathf.Atan2(m.x - x, m.y - Tai) - huong) * 2.6f, -1, 1); }
+            float lai = (phai ? 1 : 0) - (trai ? 1 : 0); if (trai || phai) { diem = null; traLai = false; } if (diem is { } di && Tai > di.y - 5) { diem = null; traLai = true; }
+            if (diem is { } dn) lai = Mathf.Clamp((Mathf.Atan2(dn.x - x, dn.y - Tai) - huong) * 2.6f, -1, 1); else if (traLai) { lai = Mathf.Clamp(-huong * 2.6f, -1, 1); if (Mathf.Abs(huong) < .02f) traLai = false; }
+            if (tuLai) { var m = Dich(); lai = Mathf.Clamp((Mathf.Atan2(m.x - x, m.y - Tai) - huong) * 2.6f, -1, 1); }
             xoayLai += (lai * 1.25f - xoayLai) * (1 - Mathf.Exp(-dt * 5)); huong = Mathf.Clamp(huong + xoayLai * dt, -2, 2); trongGio = Nay.gio.Any(g => Mathf.Abs(x - g.x) < g.w && Mathf.Abs(Tai - g.d) < g.l);
             float muon = (doLuc > 0 ? 5 : nhanh ? 15 : 10.5f) + (trongGio ? 5 : 0); toc += (muon - toc) * (1 - Mathf.Exp(-dt * 1.4f)); var v = new Vector2(Mathf.Sin(huong), Mathf.Cos(huong)) * toc + day; day *= Mathf.Exp(-dt * 2.6f); v.x += Nay.giat * Mathf.Sin(gio * .8f);
             foreach (var o in Nay.xoay)

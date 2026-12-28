@@ -130,20 +130,20 @@
   "phimNho": {
     "_ghiChu": "Chú thích phím ở góc trái màn hình: [phím, việc]. Khóa là id hoạt động hoặc tên pha trong mã. Dấu _ là khoảng trắng.",
     "soiDen": [["Chuột", "Rọi đèn"]],
-    "intro.sandtable": [["Kéo_chuột", "Xoay"], ["Lăn_chuột", "Phóng to"], ["Nhấp", "Chọn nhãn"]],
-    "phong": [["W A S D", "Đi"], ["E", "Làm việc"], ["Chuột_phải", "Nhìn quanh"]],
+    "intro.sandtable": [["Kéo_chuột Q E", "Xoay"], ["Lăn_chuột + −", "Phóng to, thu nhỏ"], ["Nhấp", "Chọn nhãn"]],
+    "phong": [["Nhấp_chuột", "Đi tới, làm việc"], ["W A S D", "Đi"], ["Space", "Làm việc"], ["Chuột_phải Q E", "Xoay"], ["Lăn_chuột + −", "Phóng to, thu nhỏ"]],
     "keoTha": [["Kéo_thả", "Đặt vào chỗ"]],
     "ch3.conveyor": [["Rê_chuột", "Soi kính lúp"], ["Nhấp", "Đóng dấu"]],
     "ch3.records": [["Rê_chuột", "Soi kính lúp"], ["Nhấp", "Đóng dấu"]],
-    "ch3.stele1956": [["Kéo_thả", "Đặt bia, đặt dấu"], ["Cách", "Nện bia"], ["Chuột_phải", "Xoay cảnh"]],
+    "ch3.stele1956": [["Kéo_thả", "Đặt bia, đặt dấu"], ["Nhấp Space", "Nện bia"], ["Chuột_phải Q E", "Xoay cảnh"]],
     "ch4.legalChart": [["Nhấp", "Thả phao"]],
-    "dao": [["W A S D", "Đi"], ["E", "Làm việc"], ["Chuột_phải", "Nhìn quanh"]],
-    "daoXoay": [["A D", "Xoay người"]],
-    "daoGo": [["Cách", "Gõ mã"]],
-    "daoQuay": [["Giữ_Cách", "Quay máy phát"]],
-    "daoDay": [["Giữ_Cách", "Giữ dây"]],
-    "daoXem": [["Cách", "Xem tiếp"]],
-    "canCanh": [["Nhấp", "Chọn vật viền sáng"], ["Chuột_phải", "Xoay cảnh"], ["Lăn_chuột", "Phóng to"]]
+    "dao": [["Nhấp_chuột", "Đi tới, làm việc"], ["W A S D", "Đi"], ["Space", "Làm việc"], ["Chuột_phải Q E", "Xoay"], ["Lăn_chuột + −", "Phóng to, thu nhỏ"]],
+    "daoXoay": [["Giữ_nút A D", "Xoay người"]],
+    "daoGo": [["Nhấp_nút Space", "Gõ mã"]],
+    "daoQuay": [["Giữ_nút Space", "Quay máy phát"]],
+    "daoDay": [["Giữ_nút Space", "Giữ dây"]],
+    "daoXem": [["Space", "Xem tiếp"]],
+    "canCanh": [["Nhấp", "Chọn vật viền sáng"], ["Chuột_phải Q E", "Xoay cảnh"], ["Lăn_chuột + −", "Phóng to, thu nhỏ"]]
   },
   "scenes": {
     "ALL_ACTIVITIES": [],
@@ -159,9 +159,9 @@
             "line": "", "fail": "Loại chứng cứ này chưa đánh trúng luận điệu.",
             "hints": ["Người ta nói đảo không có chủ. Vậy phải cho thấy ai đã đứng ra trông coi đảo.", "Tìm dấu vết của triều đình: lệnh, cọc mốc, sổ sách."]
           },
-          { "id": "ch1.voyage", "cards": [1, 2], "does": "Ghép mảnh bản đồ cổ đặt đúng \"Bãi Cát Vàng\"; lái thuyền gỗ qua 3 chặng, thả dây dò né rạn; phân loại 2 trang ghi chép phương Tây (Amphitrite 1701, cắm cờ 1816).", "hints": ["Tới gần dải rạn thì nhấn S thả dây dò. Ba luồng chỉ có một luồng đủ sâu.", "Nước sẫm màu là nước sâu. Luồng nào từ năm sải trở lên thì lái vào giữa hai phao đỏ."] },
+          { "id": "ch1.voyage", "cards": [1, 2], "does": "Ghép mảnh bản đồ cổ đặt đúng \"Bãi Cát Vàng\"; lái thuyền gỗ qua 3 chặng, thả dây dò né rạn; phân loại 2 trang ghi chép phương Tây (Amphitrite 1701, cắm cờ 1816).", "hints": ["Tới gần dải rạn thì bấm nút Thả dây dò. Ba luồng chỉ có một luồng đủ sâu.", "Nước sẫm màu là nước sâu. Luồng nào từ năm sải trở lên thì lái vào giữa hai phao đỏ."] },
           { "id": "ch1.markers", "cards": [3] },
-          { "id": "ch1.reef", "fail": "Chì xuống tới đáy sâu, chỗ này nằm ngoài rạn. Canh lúc dây ngay trên mỏm san hô rồi hãy thả.", "hints": ["Rạn là mấy mỏm san hô cam đỏ nhô lên khỏi đáy cát.", "Đưa dây dò tới ngay trên vòng sáng vàng rồi nhấn S."] },
+          { "id": "ch1.reef", "fail": "Chì xuống tới đáy sâu, chỗ này nằm ngoài rạn. Canh lúc dây ngay trên mỏm san hô rồi hãy thả.", "hints": ["Rạn là mấy mỏm san hô cam đỏ nhô lên khỏi đáy cát.", "Nhấp vào mặt nước ngay trên vòng sáng vàng, ghe tới nơi thì bấm nút Thả chì."] },
           { "id": "ch1.map1838", "line": "Số đo gửi hết về kinh rồi. Tấm toàn đồ khoảng năm 1838 chỉ còn thiếu hai cái tên ngoài biển. Con đặt vô cho đúng chỗ nghen." },
           {
             "id": "ch1.lapLuan", "key": "D", "title": "Lập luận", "minutes": 1.5, "stage": "room", "kind": "play",
@@ -295,7 +295,7 @@
   "haiTrinh": {
     "_ghiChu": "Lái ghe nhìn chéo xuống. Mét: [x sang phải, d đi tới, bán kính]. Dải rạn ở d = 150, ba luồng ở x = -34 (bắc), 0 (giữa), 34 (nam), độ sâu lấy từ ch1Voyage.LEGS. duong là đường Cai thuyền lái giúp.",
     "chu": {
-      "buom": "Căng buồm", "do": "Thả dây dò", "nho": "Nhờ Cai thuyền", "thoiNho": "Tự lái", "luong": "Lương, nước",
+      "nhapDo": "Nhấp vào mặt nước để đưa ghe tới đó", "nhapLai": "Nhấp vào mặt nước để lái ghe tới đó", "buom": "Căng buồm", "do": "Thả dây dò", "nho": "Nhờ Cai thuyền", "thoiNho": "Tự lái", "luong": "Lương, nước",
       "re": "Bẻ lái", "dua": "Đưa dây dò", "capBen": "Ghe đang tấp vào Bãi Cát Vàng", "gio": "Trúng luồng gió!", "quaRan": "Đã qua rạn!",
       "da": "Va đá! Rớt mất ít lương", "xoay": "Xoáy nước hất ghe ra!", "can": "Mắc cạn, luồng này có {0} sải", "doSau": "{0} sải, đủ sâu!", "doCan": "{0} sải, cạn lắm!", "doSauXa": "Chưa tới rạn, nước còn sâu",
       "tha": "Thả chì", "veLai": "Về lái ghe  ▸", "buocDo": "Thả chì từng luồng, tìm chỗ sâu từ {0} sải", "buocVe": "Tìm ra luồng sâu rồi, về lái ghe thôi", "mepRan": "Chạm mép rạn, dịch ra giữa luồng", "vaoLuong": "{0} đủ sâu, lái vào đó!", "nuocDau": "Đã qua rạn an toàn", "nuocTa": "Cồn cát nằm ngay trước mũi ghe. Dừng một lát, múc đầy mấy chum nước ngọt rồi hẵng đi tiếp.", "nuocLay": "Ghé lấy nước  ·  +{0}%", "nuocBo": "Đi tiếp, không ghé"
@@ -322,6 +322,18 @@
     "dung": {
       "nhat": "Nhặt giấy tờ bị gió thổi bay: {0}/5", "gap": "Tới gặp đồng nghiệp ở bãi cọc", "dungTram": "Mang giấy tờ tới các bãi cọc: {0}/4", "toGiay": "Giấy tờ", "tiep": "Tiếp tục", "ban": "Đồng nghiệp",
       "huCau": "Cảnh công trình hiện lên là hư cấu, để bạn thấy từng mốc giấy tờ được ghi lại.",
+      "_moi": "TODO(su): chữ mới của góp ý G4 (ghep, soi, ghim) chờ nhóm duyệt. Ba mẫu vật và lời tả là hư cấu, chỉ nói điều nhìn thấy, không gắn với hiện vật nào của tàu De Lanessan.",
+      "manh": { "patenotre": 4, "phap-thanh": 3 },
+      "ghep": { "viec": "Ghép lại tờ giấy rách", "tua": "Tờ này bị gió xé rách. Kéo các mảnh vào khung cho liền lại.", "con": "Còn {0} mảnh", "xong": "Liền lại rồi, giờ thì đọc được.", "nut": "Cất vào xấp giấy" },
+      "soi": {
+        "to": "de-lanessan", "viec": "Soi mẫu vật kèm tờ hải đồ", "tua": "Tờ hải đồ kèm một khay mẫu vật. Soi kính lúp từng mẫu trước đã.", "dan": "Đưa kính lúp tới mẫu vật và giữ yên một chút.", "huCau": "Ba mẫu vật này là hư cấu, vẽ để minh họa.", "nut": "Nhận tờ hải đồ",
+        "mau": [
+          { "ma": "da", "ten": "Đá", "chu": "Đá: mặt đầy lỗ rỗ li ti, cầm thấy ráp tay." },
+          { "ma": "san-ho", "ten": "San hô", "chu": "San hô: cành tỏa ra như cây, đầu cành nhạt màu, thân lấm tấm nốt nhỏ." },
+          { "ma": "oc-bien", "ten": "Sinh vật biển", "chu": "Vỏ ốc biển: các vòng xoắn lớn dần từ đỉnh ra miệng." }
+        ]
+      },
+      "ghim": { "viec": "Ghim mốc {0} lên bản đồ", "tua": "{0}  {1}. Kéo ghim tới đúng quần đảo.", "sai": "Đọc lại tờ giấy xem văn bản nhắc tới quần đảo nào nhé." },
       "choGiay": {
         "patenotre": [[6.5, 49.5], [9.5, 41]], "phap-thanh": [[-15, 33]], "de-lanessan": [[-1.5, 34], [4.5, 30.5]], "ba-ria": [[17, 21]], "thua-thien": [[-9.5, 15], [-5, 14]]
       },
@@ -416,7 +428,7 @@
     }
   },
   "loiChoi": {
-    "phim": "E",
+    "phim": "Space",
     "so": "Sổ Hải Trình", "goi": "Trả lời Diễn đàn",
     "nam": "Năm luận điệu phải bác bỏ",
     "khoa": "Chưa mở",

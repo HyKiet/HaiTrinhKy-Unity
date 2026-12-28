@@ -144,9 +144,8 @@ namespace HTK
             ChimVat(Time.deltaTime);
             if (hienDoiThu != muonHien || muonHien > 0) { hienDoiThu = Mathf.MoveTowards(hienDoiThu, muonHien, Time.deltaTime / (muonHien > 0 ? 1.7f : 1)); muc.SetFloat("_Hien", hienDoiThu); if (hienDoiThu <= 0 && muonHien <= 0) bongDoiThu.gameObject.SetActive(false); }
         }
-        /// <summary>Điểm gần nhân vật nhất trong tầm với, để bấm phím E</summary>
+        /// <summary>Điểm gần nhân vật nhất trong tầm với, để bấm Space</summary>
         public Diem GanNhat(IReadOnlyList<Diem> ds) { Diem hay = null; float gan = 1.5f; foreach (var d in ds) { var v = Web.T3(d.cho) - nguoi.transform.position; v.y = 0; if (v.magnitude < gan) { gan = v.magnitude; hay = d; } } return hay; }
         public void DiToi(Diem d) { var p = Web.T3(d.cho); nguoi.GoTo(p, .35f, () => d.lam?.Invoke()); }
-        public static bool PhimE => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
     }
 }

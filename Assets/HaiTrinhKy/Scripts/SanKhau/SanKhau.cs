@@ -85,7 +85,7 @@ namespace HTK
         {
             if (doiKhi != null) { StopCoroutine(doiKhi); doiKhi = null; } muaMuc = 1; Dang = s; if (s != San.Ban) nen = null; if (nen != null) { s = CacNen[nen].san; khiSac = CacNen[nen].khi; } canh = s; coNen = nen != null; tenNen = nen; netRo = nen is "tieuDe" or "hoSo"; MoSau(false, true); MatCat.Tat(); ThuyenVien.Xuong(this); ghe.localScale = Vector3.one;
             saBan.Hien(s == San.SaBan); laBan.Hien(false); tramBao.Hien(s == San.TramBao); dungBia.Hien(s == San.DungBia); daoXanh.Hien(s == San.DaoXanh); haiTrinh.Hien(s == San.HaiTrinh); HienPhong(s); bienDao.SetActive(s is San.TramBao or San.DungBia or San.DaoXanh);
-            may.tuDat = null; may.phimXoay = true; may.khoa = Dang == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
+            may.tuDat = null; may.khoa = Dang == San.Ban; may.GiuVat = null; may.gioiPhuong = new(-1e9f, 1e9f); may.Cam.fieldOfView = s == San.SaBan ? 30 : 35; may.Cam.farClipPlane = s == San.SaBan ? 80 : 3500; may.Cam.nearClipPlane = s == San.SaBan ? .05f : .3f; may.Cam.cullingMask = s == San.Ban ? 0 : ~0;
             if (s == San.SaBan) { may.gioiXa = new(1.1f, 15); may.gioiNghieng = new(Mathf.PI / 7, Mathf.PI / 2.5f); }
             foreach (var n in nhanSaBan) n.e.EnableInClassList("hide", s != San.SaBan); DatKhi(khiSac); if (s == San.SaBan && khiSac is "introToi" or "introBien") { phong.DatDen(false); phong.Bao(true); } DonTam(); if (s == San.Phong) MoPhong(khiSac); if (s == San.TramBao) dao.Mo(this, khiSac); if (coNen) DatNen(nen);
         }
@@ -191,7 +191,7 @@ namespace HTK
             foreach (var d in diem) { d.vien?.Bo(); d.tam?.RemoveFromHierarchy(); } diem.Clear(); reTren = null;
             foreach (var d in ds)
             {
-                if (!d.anNhan) { var c = d; d.tam = U.O(lopNhan, "nhan-giay hang giua" + (d.chinh ? " nhan-chinh" : "")); d.phim = U.L(d.tam, "nhan-phim hide", "E"); d.chu = U.L(d.tam, "b nhan-chu", d.nhan); d.tam.RegisterCallback<ClickEvent>(_ => { if (diem.Contains(c)) c.lam?.Invoke(); }); }
+                if (!d.anNhan) { var c = d; d.tam = U.O(lopNhan, "nhan-giay hang giua" + (d.chinh ? " nhan-chinh" : "")); d.phim = U.L(d.tam, "nhan-phim hide", ND.G["loiChoi"]["phim"].S); d.chu = U.L(d.tam, "b nhan-chu", d.nhan); d.tam.RegisterCallback<ClickEvent>(_ => { if (diem.Contains(c)) c.lam?.Invoke(); }); }
                 diem.Add(d);
             }
         }
@@ -231,7 +231,7 @@ namespace HTK
         }
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); } KhungPhong(); KhungDao();
+            float dt = Mathf.Min(Time.deltaTime, .1f); VeMua(); if (Dang == San.SaBan) { KhungSaBan(dt); KhungLaBan(); }
             var re = may.TrenCanh && !may.khoa ? DiemDuoi(may.Chuot) : null; var ganDay = DiemCanh();
             foreach (var d in diem)
             {

@@ -30,7 +30,9 @@ namespace HTK
         public Card aground, leaveCard;
         public string safePass, tideWarning, tideTopple, waveWarning, waveHeld, waveHit, waveHold, nhip, nhipPhim, cayLon, tauHien;
         public string[] leaveLines;
-        public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung;
+        /// <summary>lam: chữ trên phím làm việc; bang: bảng phím ở góc màn hình</summary>
+        [Serializable] public class Phim { public string lam, bang; }
+        public Phim phim; public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung;
         public int trees;
         public float tideSeconds;
         public Mark[] marks;

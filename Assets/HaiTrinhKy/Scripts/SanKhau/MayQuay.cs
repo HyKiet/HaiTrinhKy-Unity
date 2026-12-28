@@ -16,7 +16,6 @@ namespace HTK
         /// <summary>Khóa thao tác của người chơi (cảnh phim)</summary>
         [NonSerialized] public bool khoa;
         /// <summary>Q / E xoay máy quay; tắt ở nơi dùng E để làm việc</summary>
-        [NonSerialized] public bool phimXoay = true;
         /// <summary>Khác null: cảnh tự đặt máy quay, bỏ qua xoay quanh tâm</summary>
         [NonSerialized] public Action<Camera> tuDat;
         public Func<Vector2, bool> TrenGiaoDien = _ => false;
@@ -54,7 +53,7 @@ namespace HTK
         void NhanTay(float dt)
         {
             var p = Pointer.current; if (p == null) return; Chuot = p.position.ReadValue(); TrenCanh = !TrenGiaoDien(Chuot) && Chuot.x >= 0 && Chuot.y >= 0 && Chuot.x <= Screen.width && Chuot.y <= Screen.height;
-            var m = Mouse.current; var kb = Keyboard.current; bool xuong = p.press.wasPressedThisFrame || m != null && m.rightButton.wasPressedThisFrame, dang = p.press.isPressed || m != null && m.rightButton.isPressed;
+            var m = Mouse.current; bool xuong = p.press.wasPressedThisFrame || m != null && m.rightButton.wasPressedThisFrame, dang = p.press.isPressed || m != null && m.rightButton.isPressed;
             if (xuong && TrenCanh) { giu = p.press.wasPressedThisFrame && GiuVat != null && GiuVat(Chuot); keo = !giu; keoXa = 0; truoc = Chuot; }
             if (giu) { KeoVat?.Invoke(Chuot); if (!dang) { giu = false; ThaVat?.Invoke(); } return; }
             if (keo)
@@ -67,9 +66,7 @@ namespace HTK
             }
             if (khoa) return;
             if (m != null && TrenCanh) { float s = m.scroll.ReadValue().y; if (s != 0) { dXa *= Mathf.Pow(.9f, Mathf.Clamp(s, -3, 3)); toc = 8; } }
-            if (kb == null) return;
-            if (!phimXoay) return; if (kb.qKey.isPressed) dPhuong -= 1.4f * dt; if (kb.eKey.isPressed) dPhuong += 1.4f * dt;
-            float z = (kb.minusKey.isPressed || kb.numpadMinusKey.isPressed ? 1 : 0) - (kb.equalsKey.isPressed || kb.numpadPlusKey.isPressed ? 1 : 0); if (z != 0) { dXa *= Mathf.Exp(z * dt); toc = 8; }
+            dPhuong += PhimMay.Xoay * 1.4f * dt; float z = PhimMay.Xa; if (z != 0) { dXa *= Mathf.Exp(z * dt); toc = 8; }
         }
     }
 }

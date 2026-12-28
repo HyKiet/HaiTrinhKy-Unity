@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 
 namespace HTK
 {
-    /// <summary>Hoạt động diễn ra trong Phòng Lưu trữ: đi bộ góc sau lưng, lại gần vật có viền sáng rồi bấm E, hoặc nhấp chuột vào nó.</summary>
+    /// <summary>Hoạt động diễn ra trong Phòng Lưu trữ: đi bộ góc sau lưng, lại gần vật có viền sáng rồi bấm Space, hoặc nhấp chuột vào nó.</summary>
     public abstract class TrongPhong : HoatDong
     {
         protected static readonly Vector3 ChoSo = new(-.62f, 0, .45f), ChoGoi = new(.2f, 0, .45f);

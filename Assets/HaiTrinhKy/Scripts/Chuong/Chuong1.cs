@@ -31,8 +31,10 @@ namespace HTK
         /// <summary>Hàng phím dưới đáy, dùng chung với cảnh dò luồng của hải trình</summary>
         public static VisualElement BanLai(VisualElement cha, Action tha, Action<bool> trai, Action<bool> phai, string dua)
         {
-            var t = ND.G["haiTrinh"]["chu"]; var h = HangPhim.Dung(cha); HangPhim.Giu(h, "A", null, trai); HangPhim.Giu(h, "D", dua, phai); HangPhim.Bam(h, "S", t["tha"].S, tha); HangPhim.Moi(h); return h;
+            var t = ND.G["haiTrinh"]["chu"]; var h = HangPhim.Dung(cha); U.L(h, "phim-loi", t["nhapDo"].S).pickingMode = PickingMode.Ignore; HangPhim.Giu(h, "A", null, trai); HangPhim.Giu(h, "D", dua, phai); HangPhim.Bam(h, "S", t["tha"].S, tha); HangPhim.Moi(h); return h;
         }
+        /// <summary>Giữ hay nhấp chuột trên mặt nước thì ghe trôi tới ngay trên chỗ đó</summary>
+        public static void LaiToiChuot(SanKhau sk, MatCat mc, ThaDo tha) { if (sk.may.TrenCanh && Pointer.current is { } p && p.press.isPressed && mc.XTai(sk.may.Chuot) is { } x) tha.dich = Mathf.Clamp(x, -tha.rong, tha.rong); }
         void Dem() => Buoc = string.Format(C["buoc"].S, thay.Count, mom.Length);
         void VeBanNho(MeshGenerationContext m)
         {
@@ -44,7 +46,7 @@ namespace HTK
         public override void PhimCach() => Tha();
         public override void Khung(float dt)
         {
-            if (mc != null && !mc.DaMo) return; if (xong) { tha.lai = 0; tha.Buoc(dt); return; } var k = Keyboard.current; tha.lai = (nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed) ? 1 : 0) - (nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed) ? 1 : 0); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Tha(); tha.Buoc(dt); var v = tha.vua; tha.vua = ThaDo.Vua.Khong;
+            if (mc != null && !mc.DaMo) return; if (xong) { tha.lai = 0; tha.Buoc(dt); return; } var k = Keyboard.current; tha.lai = (nutPhai || k != null && (k.dKey.isPressed || k.rightArrowKey.isPressed) ? 1 : 0) - (nutTrai || k != null && (k.aKey.isPressed || k.leftArrowKey.isPressed) ? 1 : 0); if (k != null && (k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame)) Tha(); LaiToiChuot(sk, mc, tha); tha.Buoc(dt); var v = tha.vua; tha.vua = ThaDo.Vua.Khong;
             if (v != ThaDo.Vua.Cham) return; mc.Cham(); Sfx("thud", .7f); int i = Array.FindIndex(mom, m => Mathf.Abs(m.x - tha.x) < ThaDo.NuaMom);
             if (i < 0) { truot++; Sfx("miss"); Sai("reef:miss"); mc.Bao(string.Format(C["truot"].S, tha.ketQua), false); return; } if (!thay.Add(i)) { mc.Bao(C["roi"].S, false); return; }
             Sfx("ok"); mc.Bao(string.Format(C["trung"].S, tha.ketQua), true); Dem(); banNho.MarkDirtyRepaint(); CoPhao(i); if (i < vang.Count && vang[i]) vang[i].gameObject.SetActive(false); if (thay.Count < mom.Length) return; xong = true; Hen(1.1f, () => g.Phim(k => new KhepRan(sk, mc, mom).Chay(k), VeSaBan));

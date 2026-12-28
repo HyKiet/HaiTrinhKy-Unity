@@ -209,7 +209,7 @@ namespace HTK
             if (k.tabKey.wasPressedThisFrame && choi && !dangPhim) { if (Dung) DongSo(); else MoSo(); return; }
             if (k.escapeKey.wasPressedThisFrame) { if (Dung) DongSo(); else if (choi && !dangPhim) MoSo(0, true); return; }
             if (Dung) return; bool cach = k.spaceKey.wasPressedThisFrame, vao = k.enterKey.wasPressedThisFrame;
-            if ((cach || vao) && Thoai.Dang) { Thoai.Tiep(); return; } if (cach && Hd != null && !DangVao) Hd.PhimCach();
+            if ((cach || vao) && Thoai.Dang) { Thoai.Tiep(); return; } if (cach && Hd != null && !DangVao && !sanKhau.LamViecCanh()) Hd.PhimCach();
         }
     }
 }

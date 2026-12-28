@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -5,34 +7,52 @@ using UnityEngine.UIElements;
 namespace HTK
 {
     /// <summary>
-    /// Bản đồ nhỏ hiện chừng hai giây: bờ biển nước ta, cả hai quần đảo, và quần đảo gắn với tờ giấy vừa chọn sáng lên.
+    /// Bản đồ nhỏ: bờ biển nước ta và cả hai quần đảo. Người chơi kéo ghim năm (hoặc nhấp thẳng lên bản đồ) tới quần đảo mà tờ giấy nhắc tới; đúng thì quần đảo sáng lên chừng hai giây (góp ý G4).
     /// Hình lấy từ dữ liệu sa bàn (bản đồ thật), nên Hoàng Sa và Trường Sa luôn đứng đúng chỗ.
     /// </summary>
     public class BanDoSang
     {
         public const float Dai = 2.3f; const float Ria = 4.31f;
-        readonly VisualElement o, bien; readonly string nhom; readonly float luc = Time.time; readonly J D = ND.G["archipelago"];
-        public BanDoSang(VisualElement cha, string nhom)
+        readonly VisualElement o, bien; readonly string nhom; float luc = float.MaxValue; readonly J D = ND.G["archipelago"]; readonly VisualElement ghim; readonly Label loi; readonly List<(string id, Vector2 tam, Label ten)> dam = new(); readonly Action xong; readonly Action<string> sai; readonly string chuSai, tom; int keo = -1; Vector2 tuKeo; bool nhoGiup;
+        public bool DaGhim => luc < float.MaxValue;
+        /// <summary>Hải âu chỉ chỗ: tên quần đảo đúng sáng lên</summary>
+        public void Giup() { nhoGiup = true; bien.MarkDirtyRepaint(); }
+        public BanDoSang(VisualElement cha, string nhom, string nam, string tua, string tom, string chuSai, Action xong, Action<string> sai)
         {
-            this.nhom = nhom; o = U.O(cha, "ban-do-sang"); o.pickingMode = PickingMode.Ignore; bien = U.O(o, "ban-do-sang-bien"); bien.pickingMode = PickingMode.Ignore; bien.generateVisualContent += c => Ve(c.painter2D, bien.contentRect);
+            this.nhom = nhom; this.xong = xong; this.sai = sai; this.chuSai = chuSai; this.tom = tom; o = U.O(cha, "ban-do-sang"); o.pickingMode = PickingMode.Ignore; U.L(o, "ban-do-sang-tua lora", tua).pickingMode = PickingMode.Ignore; loi = U.L(o, "ban-do-sang-loi", tom); loi.pickingMode = PickingMode.Ignore; bien = U.O(o, "ban-do-sang-bien"); bien.generateVisualContent += c => Ve(c.painter2D, bien.contentRect);
             foreach (var n in D["GROUP_LABELS"])
             {
                 var dao = D["ISLANDS"].Where(x => x["group"].S == n["id"].S).ToList(); if (dao.Count == 0) continue;
-                var l = U.L(bien, "ban-do-sang-ten lora", n["name"].S); l.pickingMode = PickingMode.Ignore; l.EnableInClassList("ban-do-sang-chon", n["id"].S == nhom);
+                var l = U.L(bien, "ban-do-sang-ten lora", n["name"].S); l.pickingMode = PickingMode.Ignore; dam.Add((n["id"].S, new(dao.Average(x => x["x"].F), dao.Average(x => x["z"].F)), l));
                 l.style.left = Length.Percent(Ti(Mathf.Max(.9f, dao.Average(x => x["x"].F))) * 100); l.style.top = Length.Percent(Ti(dao.Max(x => x["z"].F) + .45f) * 100);
             }
+            ghim = U.O(bien, "ghim-nam"); U.L(ghim, "ghim-nam-chu lora", nam).pickingMode = PickingMode.Ignore; var mui = U.O(ghim, "ghim-nam-mui"); mui.pickingMode = PickingMode.Ignore; mui.generateVisualContent += c => { var p = c.painter2D; var r = mui.contentRect; p.BeginPath(); p.MoveTo(new(0, 0)); p.LineTo(new(r.width, 0)); p.LineTo(new(r.width / 2, r.height)); p.LineTo(new(0, 0)); p.fillColor = Web.Mau("#91291b"); p.Fill(); };
+            VeCho(); ghim.RegisterCallback<PointerDownEvent>(e => { if (DaGhim || keo >= 0) return; keo = e.pointerId; tuKeo = e.position; ghim.CapturePointer(keo); e.StopPropagation(); });
+            ghim.RegisterCallback<PointerMoveEvent>(e => { if (keo == e.pointerId) DatGhim(bien.WorldToLocal(e.position)); });
+            ghim.RegisterCallback<PointerUpEvent>(e => { if (keo != e.pointerId) return; keo = -1; ghim.ReleasePointer(e.pointerId); if (((Vector2)e.position - tuKeo).magnitude < 6) VeCho(); else Tha(bien.WorldToLocal(e.position)); });
+            bien.RegisterCallback<PointerDownEvent>(e => { if (!DaGhim && keo < 0) Tha(bien.WorldToLocal(e.position)); });
             U.Vao(o, "truoc-nho"); o.schedule.Execute(bien.MarkDirtyRepaint).Every(33);
         }
+        void DatGhim(Vector2 p) { ghim.style.left = p.x; ghim.style.top = p.y; }
+        /// <summary>Ghim nằm chờ ở góc dưới bản đồ, trên đất liền phía tây nam</summary>
+        void VeCho() { ghim.style.left = Length.Percent(12); ghim.style.top = Length.Percent(90); }
+        void Tha(Vector2 p)
+        {
+            var r = bien.contentRect; if (DaGhim || r.width <= 0) return; Vector2 q = new(p.x / r.width * 2 * Ria - Ria, p.y / r.height * 2 * Ria - Ria); var gan = dam.OrderBy(d => (d.tam - q).sqrMagnitude).First(); if ((gan.tam - q).magnitude > 1.9f) { VeCho(); return; }
+            if (gan.id != nhom) { VeCho(); loi.text = chuSai; U.Rung(loi); sai(gan.id); return; }
+            loi.text = tom; luc = Time.time; DatGhim(new(Ti(gan.tam.x) * r.width, Ti(gan.tam.y) * r.height)); gan.ten.AddToClassList("ban-do-sang-chon"); ghim.pickingMode = PickingMode.Ignore; xong();
+        }
+        public void Bot() { var r = bien.contentRect; var d = dam.First(x => x.id == nhom); Tha(new(Ti(d.tam.x) * r.width, Ti(d.tam.y) * r.height)); }
         public void Bo() => o.RemoveFromHierarchy();
         static float Ti(float v) => (v + Ria) / (2 * Ria);
         void Ve(Painter2D p, Rect r)
         {
-            Vector2 X(float x, float z) => new(r.x + Ti(x) * r.width, r.y + Ti(z) * r.height); float k = r.width / 640, t = Time.time - luc;
+            Vector2 X(float x, float z) => new(r.x + Ti(x) * r.width, r.y + Ti(z) * r.height); float k = r.width / 640, t = DaGhim ? Time.time - luc : Time.time;
             p.lineJoin = LineJoin.Round; p.BeginPath(); var bo = D["COAST"].Select(c => X(c[0].F, c[1].F)).ToList(); p.MoveTo(bo[0]); foreach (var c in bo.Skip(1)) p.LineTo(c); p.LineTo(X(-Ria, -Ria)); p.LineTo(bo[0]); p.fillColor = Web.Mau("#d9c48f"); p.Fill();
             p.BeginPath(); p.MoveTo(bo[0]); foreach (var c in bo.Skip(1)) p.LineTo(c); p.strokeColor = Web.Mau("#6b4a2b"); p.lineWidth = 2.5f * k; p.Stroke();
             foreach (var d in D["ISLANDS"])
             {
-                bool chon = d["group"].S == nhom; var tam = X(d["x"].F, d["z"].F); float len = chon ? Mathf.SmoothStep(0, 1, (t - .35f) / .5f) : 0;
+                bool chon = d["group"].S == nhom; var tam = X(d["x"].F, d["z"].F); float len = !chon ? 0 : DaGhim ? Mathf.SmoothStep(0, 1, t / .5f) : nhoGiup ? .6f : 0;
                 if (len > 0) for (int i = 3; i > 0; i--) Tron(p, tam, (7 + i * (7 + 2.5f * Mathf.Sin(t * 5))) * k * len, Web.Mau("#ffd35c", .16f));
                 Tron(p, tam, Mathf.Lerp(3.5f, 6.5f, len) * k, Color.Lerp(Web.Mau("#f3e6c0"), Web.Mau("#fff3b0"), len));
             }

@@ -301,7 +301,11 @@
   "coc": "Năm 1836: Phạm Hữu Nhật đem mười cọc gỗ ra cắm mốc."
  },
  "nhip": "Hò… dô!",
- "nhipPhim": "Phím Cách",
+ "nhipPhim": "Space",
+ "phim": {
+  "lam": "Space",
+  "bang": "<b>Nhấp chuột</b>: đi tới, làm việc\n<b>W A S D</b>: đi  ·  <b>Space</b>: làm việc\n<b>Chuột phải</b> hoặc <b>Q E</b>: xoay\n<b>Lăn chuột</b> hoặc <b>+ −</b>: phóng to, thu nhỏ\n<b>H</b>: gợi ý  ·  <b>M</b>: tắt tiếng"
+ },
  "tauHien": "Chiều tối, một tàu buôn nước ngoài hiện ra ngoài khơi…",
  "cayLon": "Trên đảo, hàng cây non cứ mỗi mùa một cao.",
  "chuaToi": {

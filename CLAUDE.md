@@ -40,7 +40,10 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/SanKhau/SanKhau.LaBan.cs`, `BanMo.cs`, `Shaders/HTKSaBanBien.shader` | Màn la bàn ngay trên bàn của Phòng Lưu trữ (một la bàn duy nhất: prefab `LaBanKy`), bàn tách đôi, sa bàn dâng lên từ khoảng hở (hải đồ giấy loang thành biển) rồi khép lại |
 | `…/Chuong/ToanDo1838.cs`, `SanKhau/BuiVang.cs`, `SoHien.cs` | Cảnh trải Đại Nam Nhất Thống Toàn Đồ trên ghe với Cai thuyền; bụi vàng và nét mực hiện dần |
 | `…/Chuong/Chuong2.Bao.cs`, `SanKhau/LuongBao.cs`, `SongTin.cs`, `DaiBay.cs`, `Shaders/Resources/HTKDaiBay.shader`, `HTKMatSong.shader` | Đêm bão: dải gió cuốn về tâm bão sau khi đo gió; sóng tin tỏa từ ăng ten, chấm gạch Morse bay tới tàu |
-| `…/Chuong/BanDoSang.cs` | Bản đồ nhỏ ở trạm chương 2: chọn đúng giấy thì quần đảo khai ở `sang` (trong `loi-choi-moi.json`) sáng lên |
+| `…/Chuong/BanDoSang.cs` | Bản đồ nhỏ ở trạm chương 2: người chơi ghim mốc 1933, 1938 lên đúng quần đảo khai ở `sang` (trong `loi-choi-moi.json`) thì quần đảo sáng lên |
+| `…/TroChoi/GhepManh.cs`, `SoiMau.cs` | Ghép tờ giấy bị xé (số mảnh ở `manh`), soi ba mẫu vật bằng kính lúp ở trạm chương 2. Mẫu vật là hư cấu, ảnh ở `Resources/MauVat` do `Tools/dung-mau-vat.py` dựng |
+| `…/Chung/PhimMay.cs` | Phím chung (góp ý G3): Space làm việc (`Game.PhimTat`), Q / E xoay, + / − gần xa. Mọi việc phải làm được chỉ bằng chuột; ghe lái bằng cách nhấp mặt nước (`LaiGhe.LaiToi`, `ThaDo.dich`) |
+| `…/Khung/PhienMay.cs`, `SanKhau/DungHinh.cs`, `StreamingAssets/thuc-nghiem.json` | Phần sống qua mọi cảnh: nhật ký chung của Game và 1B, giờ chơi, hết giờ thực nghiệm (`phut`); đứng hình cảnh 3D khi mở Sổ hay tạm dừng |
 | `…/Chuong/Chuong2.Hop.cs`, `SanKhau/HopKin.cs` | Hộp hồ sơ chương 2: đồ bay vào ô trong lòng hộp, đậy nắp, gài khóa, hai người khiêng đi |
 | `…/SanKhau/MayChieu.cs`, `Shaders/HTKBongMuc.shader` | Máy tính bảng chiếu Đại diện phản biện ra giữa phòng; người dựng dần theo `PhongLuuTru.MucHien` |
 | `…/SanKhau/KhepRan.cs`, `VanhSang.cs`, `VetSang.cs` | Đo rạn xong: cột sáng và cả đoàn mừng trên ghe, rồi đường sáng khép vành rạn trên sa bàn. `VetSang` dựng nét, quạt, cột sáng dùng lại được |

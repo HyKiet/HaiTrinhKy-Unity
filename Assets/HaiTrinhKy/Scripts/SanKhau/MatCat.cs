@@ -112,6 +112,8 @@ namespace HTK
         public void Cham() { chamLuc = buiLuc = Time.time; chamCho = new(tha.x, -tha.sau * Sai); }
         public void Bao(string s, bool tot) { bao.text = s; bao.EnableInClassList("do-tot", tot); bao.EnableInClassList("do-xau", !tot); bao.RemoveFromClassList("hide"); U.Vao(bao, "do-nho"); var c = s; bao.schedule.Execute(() => { if (bao.text == c) bao.AddToClassList("hide"); }).StartingIn(2300); }
         /// <summary>Vị trí trên lát cắt; truoc: mét về phía máy quay</summary>
+        /// <summary>Chỗ con trỏ chỉ vào trên mặt cắt, tính bằng x của ThaDo</summary>
+        public float? XTai(Vector2 chuot) { Vector3 a = Cho(0, 0), b = Cho(1, 0); var tia = sk.may.Cam.ScreenPointToRay(chuot); return new Plane(a, b, Cho(0, 1)).Raycast(tia, out float t) ? Vector3.Dot(tia.GetPoint(t) - a, (b - a).normalized) : null; }
         public Vector3 Cho(float x, float sau, float truoc = .3f) => Web.T3(x, -sau * Sai, z0 + truoc);
         static float Em(float t) { t = Mathf.Clamp01(t); return t * t * t * (t * (6 * t - 15) + 10); }
         /// <summary>Lát cắt luôn đi trước mạn ghe, từ phía máy quay quét vào</summary>

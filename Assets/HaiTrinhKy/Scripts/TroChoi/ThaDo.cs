@@ -15,7 +15,8 @@ namespace HTK
         public enum Vua { Khong, Cham }
         /// <summary>Các mốc đáy (x, độ sâu) xếp từ trái sang phải</summary>
         public readonly Vector2[] day; public readonly float rong, dong;
-        public float x, v, sau, gio, toc = 14; public Pha pha; public Vua vua; public int lai; public int ketQua { get; private set; } float cho;
+        public float x, v, sau, gio, toc = 14; public Pha pha; public Vua vua; public int lai; /// <summary>Chỗ vừa nhấp trên mặt nước; ghe trôi tới đó rồi ghì lại, dòng nước không đẩy đi; bấm phím đưa ghe là bỏ</summary>
+        public float? dich; public int ketQua { get; private set; } float cho;
 
         public ThaDo(IEnumerable<Vector2> day, float rong, float dong) { this.day = day.OrderBy(p => p.x).ToArray(); this.rong = rong; this.dong = dong; }
         public float Day(float x)
@@ -25,7 +26,7 @@ namespace HTK
         public bool Tha() { if (pha != Pha.Cho) return false; pha = Pha.Xuong; sau = 0; return true; }
         public void Buoc(float dt)
         {
-            gio += dt; float muon = pha == Pha.Cho ? lai * toc + dong * Mathf.Sin(gio * .55f) : 0; v += (muon - v) * (1 - Mathf.Exp(-dt * (pha == Pha.Cho ? 3 : 9))); x += v * dt; if (Mathf.Abs(x) > rong) { x = Mathf.Sign(x) * rong; v = 0; }
+            gio += dt; if (lai != 0) dich = null; float re = dich is { } m ? Mathf.Clamp((m - x) * .45f, -1, 1) : lai, muon = pha == Pha.Cho ? re * toc + dong * Mathf.Sin(gio * .55f) : 0; v += (muon - v) * (1 - Mathf.Exp(-dt * (pha == Pha.Cho ? 3 : 9))); x += v * dt; if (Mathf.Abs(x) > rong) { x = Mathf.Sign(x) * rong; v = 0; }
             if (pha == Pha.Xuong)
             {
                 sau += 6.5f * dt;

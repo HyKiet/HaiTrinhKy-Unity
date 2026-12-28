@@ -51,7 +51,7 @@ namespace HTK
             tags = El<VisualElement>(root, "tags"); tags.pickingMode = PickingMode.Ignore;
             var q = El<VisualElement>(root, "paper quest"); questStep = L(q, "quest-step b", ""); quest = L(q, "quest-text b", "");
             tide = L(root, "paper tide b hide", "");
-            keys = L(root, "paper keys", "<b>W A S D</b> hoặc nhấp chuột: đi\n<b>Chuột phải</b>: xoay máy   <b>E</b>: làm việc\n<b>H</b>: gợi ý   <b>M</b>: tắt tiếng");
+            keys = L(root, "paper keys", "");
             nutDung = Btn(root, "nut-dung b hide", "", () => BamDung?.Invoke());
             mui = El<VisualElement>(root, "mui hide"); mui.pickingMode = PickingMode.Ignore; var tam = El<VisualElement>(mui, "mui-tam"); tam.pickingMode = PickingMode.Ignore; tam.generateVisualContent += VeMui; muiChu = L(mui, "mui-chu b", ""); muiChu.pickingMode = PickingMode.Ignore;
             nam = El<VisualElement>(root, "nam hide"); L(nam, "nam-chu lora", "").pickingMode = PickingMode.Ignore; nam.pickingMode = PickingMode.Ignore;
@@ -91,8 +91,8 @@ namespace HTK
         }
         static void Show(VisualElement e, bool on) => e.EnableInClassList("hide", !on);
         public bool HasModal => modal.childCount > 0;
-        public void HideKeys() => Show(keys, false);
-        public void HudVisible(bool on) { Show(quest.parent, on); Show(tags, on); if (!on) { Show(mui, false); Show(tide, false); Show(gullBox, false); HideKeys(); } }
+        bool daBietPhim; public void HideKeys() { daBietPhim = true; Show(keys, false); }
+        public void HudVisible(bool on) { Show(quest.parent, on); Show(tags, on); if (!on) { Show(mui, false); Show(tide, false); Show(gullBox, false); } Show(keys, on && !daBietPhim); } // đoạn phim mở đầu chỉ giấu tạm bảng phím
         public void ClearModal() { modal.Clear(); needle = null; talkText = null; talkNext = null; }
 
         /// <summary>Con trỏ có đang ở trên bảng nào không (tọa độ màn hình, gốc dưới trái)</summary>
@@ -116,15 +116,17 @@ namespace HTK
         public void Nam(string text) { nam.Q<Label>().text = text; Show(nam, true); toasts.AddToClassList("toasts-ha"); namHet?.Pause(); namHet = nam.schedule.Execute(() => { Show(nam, false); toasts.RemoveFromClassList("toasts-ha"); }); namHet.ExecuteLater(4000); }
         IVisualElementScheduledItem namHet;
         public void Hint(string text) { hint.text = text; Show(gullBox, true); hintUntil = Time.time + 9; }
+        string phimLam = "";
+        public void BangPhim(string bang, string lam) { keys.text = bang; phimLam = lam; }
         public void HideHint() => Show(gullBox, false);
 
-        /// <summary>Nhãn trên vật có viền sáng: việc chính luôn hiện, việc khác chỉ hiện khi lại gần; đứng cạnh thì phím E nổi lên</summary>
+        /// <summary>Nhãn trên vật có viền sáng: việc chính luôn hiện, việc khác chỉ hiện khi lại gần; đứng cạnh thì phím Space nổi lên</summary>
         public void Tags(List<SpotMarker> spots, SpotMarker near, Camera cam, Vector3 player, bool visible)
         {
             foreach (var gone in tagOf.Keys.Where(k => !spots.Contains(k)).ToList()) { tagOf[gone].o.RemoveFromHierarchy(); tagOf.Remove(gone); }
             foreach (var s in spots)
             {
-                if (!tagOf.TryGetValue(s, out var t)) { var o = El<VisualElement>(tags, "tag"); t = tagOf[s] = (o, L(o, "tag-phim b", "E"), L(o, "b", "")); foreach (var e in new VisualElement[] { t.o, t.phim, t.chu }) e.pickingMode = PickingMode.Ignore; }
+                if (!tagOf.TryGetValue(s, out var t)) { var o = El<VisualElement>(tags, "tag"); t = tagOf[s] = (o, L(o, "tag-phim b", phimLam), L(o, "b", "")); foreach (var e in new VisualElement[] { t.o, t.phim, t.chu }) e.pickingMode = PickingMode.Ignore; }
                 var l = t.o; var top = s.Tip; var v = cam.WorldToViewportPoint(top);
                 bool on = visible && v.z > 0 && v.x > .02f && v.x < .98f && v.y > .02f && v.y < .98f && (s == near || s.primary || Vector3.Distance(player, s.foot) < (s.chua == null ? 9 : 5));
                 Show(l, on); if (!on) continue;
@@ -225,7 +227,7 @@ namespace HTK
             L(top, "lora talk-name", $"Đóng cọc số {slot} · đã xong {daDong}/{IslandState.Stakes}"); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
             var bar = El<VisualElement>(p, "bar"); var z = El<VisualElement>(bar, "zone"); z.style.left = Length.Percent((.5f - zone / 2) * 100); z.style.width = Length.Percent(zone * 100);
             needle = El<VisualElement>(bar, "needle");
-            var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấn phím Cách khi kim vào vùng xanh.").style.flexGrow = 1;
+            var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấp chuột hoặc bấm Space khi kim vào vùng xanh.").style.flexGrow = 1;
             Btn(end, "btn btn-soft", "Để sau", cancel); var h = El<VisualElement>(end, "btn btn-soft hold"); L(h, "", holdLabel).pickingMode = PickingMode.Ignore; h.RegisterCallback<PointerDownEvent>(e => { h.CapturePointer(e.pointerId); hold(true); }); h.RegisterCallback<PointerUpEvent>(e => { h.ReleasePointer(e.pointerId); hold(false); }); h.RegisterCallback<PointerCaptureOutEvent>(_ => hold(false)); Btn(end, "btn b", "Nện vồ", strike);
         }
         public void HammerTick(float pos, float depth) { if (needle == null) return; needle.style.left = Length.Percent(pos * 100); sink.text = $"Lún {Mathf.RoundToInt(depth * 100)}%"; }

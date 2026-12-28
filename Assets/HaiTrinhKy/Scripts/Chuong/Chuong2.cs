@@ -80,13 +80,13 @@ namespace HTK
         };
     }
 
-    /// <summary>2A: gió thổi bay năm tờ giấy, chạy trên đồng cỏ nhặt lại rồi mang tới từng bãi cọc; đúng tờ thì công trình mọc lên</summary>
+    /// <summary>2A: gió thổi bay năm tờ giấy, chạy trên đồng cỏ nhặt lại (tờ rách thì ghép mảnh, tờ hải đồ thì soi mẫu vật) rồi mang tới từng bãi cọc; đúng tờ, ghim đúng mốc thì công trình mọc lên</summary>
     public partial class TramKhiTuong : CanhDao
     {
         class To { public string ma; public Transform t; public Vector3[] cho; public Vector3 tu, toi, mat; public float luc, dai; public int chang; public bool nhat; }
-        enum P { Vao, Nhat, Gap, Dung, Hoi, Xong } P p; static J D => T["dung"]; public override string Khi => "ngayTram"; public override (string, string, string)? TroiSaBan => ("ch2", "ch2nang", T["troi"]["tan"].S); static J Buoc1(string id) => D["buoc"].First(x => x["id"].S == id);
-        readonly List<To> to = new(); To dich; J dang; bool sang; VisualElement b; readonly List<(string ma, VisualElement e)> the = new(); readonly HashSet<string> daDung = new(); readonly Dictionary<string, GameObject> coc = new(); Action tiep; readonly List<(Transform t, Vector3 dich, float tu, float luc)> moc = new(); readonly List<(MeshRenderer r, float luc, float to)> bui = new();
-        public override bool DungGoiY => p != P.Hoi; public override string KhoaBuoc => p == P.Hoi ? dang["id"].S : "";
+        enum P { Vao, Nhat, Ghep, Soi, Gap, Dung, Hoi, Ghim, Xong } P p; static J D => T["dung"]; public override string Khi => "ngayTram"; public override (string, string, string)? TroiSaBan => ("ch2", "ch2nang", T["troi"]["tan"].S); static J Buoc1(string id) => D["buoc"].First(x => x["id"].S == id);
+        GhepManh ghep; SoiMau soi; BanDoSang banDo; readonly List<To> to = new(); To dich; J dang; bool sang; VisualElement b; readonly List<(string ma, VisualElement e)> the = new(); readonly HashSet<string> daDung = new(); readonly Dictionary<string, GameObject> coc = new(); Action tiep; readonly List<(Transform t, Vector3 dich, float tu, float luc)> moc = new(); readonly List<(MeshRenderer r, float luc, float to)> bui = new();
+        public override bool DungGoiY => p != P.Hoi; public override string KhoaBuoc => p == P.Hoi ? dang["id"].S : p == P.Ghim ? "ghim:" + dang["id"].S : "";
 
         public override void Vao()
         {
@@ -122,9 +122,20 @@ namespace HTK
             block.SetFloat("_Net", .08f);
             hinh.SetPropertyBlock(block);
         }
+        static int SoManh(string ma) => D["manh"].Has(ma) ? D["manh"][ma].I : 0;
+        /// <summary>Tờ giấy bay. Tờ rách là một chùm mảnh nhỏ, mỗi mảnh in một góc của tờ</summary>
+        Transform TaoTo(string ma)
+        {
+            var mau = sk.doDao.First(d => d.name == "GiayBay"); int n = SoManh(ma); if (n == 0) { var t = Object.Instantiate(mau, sk.Tam).transform; t.localScale = Vector3.one * 1.7f; InGiay(t, ma); return t; }
+            var c = new GameObject("GiayRach").transform; c.SetParent(sk.Tam, false); for (int i = 0; i < n; i++)
+            {
+                var t = Object.Instantiate(mau, c).transform; t.localScale = Vector3.one * 1.05f; t.localPosition = new((i % 2 - .5f) * .62f, (i * 37 % 5 - 2) * .06f, (i / 2 - .5f) * .74f); t.localRotation = Quaternion.Euler(8 * (i % 3 - 1), i * 47 - 60, 10 * (i % 2)); InGiay(t, ma); var r = t.GetComponentInChildren<MeshRenderer>(true); var k = new MaterialPropertyBlock(); r.GetPropertyBlock(k); k.SetVector("_BaseMap_ST", new(.5f, .5f, i % 2 * .5f, i / 2 * .5f)); r.SetPropertyBlock(k);
+            }
+            return c;
+        }
         void GioGiat()
         {
-            Sfx("rise"); dao.Khoa(true); int n = 0; foreach (var ma in D["choGiay"].Khoa) { var t = Object.Instantiate(sk.doDao.First(d => d.name == "GiayBay"), sk.Tam).transform; t.localScale = Vector3.one * 1.7f; InGiay(t,ma); var o = new To { ma = ma, t = t, cho = D["choGiay"][ma].Select(c => { var w = Web.T3(c[0].F, 0, c[1].F); w.y = dao.co.Dat.cao.Sample(w.x, w.z) + 1.15f; return w; }).ToArray() }; to.Add(o); BayToi(o, dao.ban.transform.position + Vector3.up * 1.3f, o.cho[0], 2.6f + n++ * .35f); }
+            Sfx("rise"); dao.Khoa(true); int n = 0; foreach (var ma in D["choGiay"].Khoa) { var t = TaoTo(ma); var o = new To { ma = ma, t = t, cho = D["choGiay"][ma].Select(c => { var w = Web.T3(c[0].F, 0, c[1].F); w.y = dao.co.Dat.cao.Sample(w.x, w.z) + 1.15f; return w; }).ToArray() }; to.Add(o); BayToi(o, dao.ban.transform.position + Vector3.up * 1.3f, o.cho[0], 2.6f + n++ * .35f); }
             phim = ""; dao.Phim(new(6.4f, 3.4f, 65.6f), new(1, 3.4f, 48), 50, 2.6f); giatLuc = Time.time; Hen(3.2f, () => Noi(ND.CacCau(D["gio"]), () => { dao.AnBan(); p = P.Nhat; Sfx("card"); DiLai(); ChonDich(); }));
         }
         float giatLuc = -99;
@@ -136,7 +147,13 @@ namespace HTK
         }
         void Nhat(To o)
         {
-            o.nhat = true; o.t.gameObject.SetActive(false); Sfx("paper"); Sfx("ok", .5f); Lop.Clear(); var y = D["giay"][o.ma]; var c = U.O(Lop, "the-dap dao-the"); c.pickingMode = PickingMode.Ignore; U.L(c, "the-dap-nhan b", $"<color=#91291b>{y["nam"].S}</color>  {y["ten"].S}"); U.L(c, "the-dap-chu", y["tom"].S); U.Vao(c, "ngang"); c.schedule.Execute(c.RemoveFromHierarchy).StartingIn(6500); ChonDich();
+            o.nhat = true; o.t.gameObject.SetActive(false); Sfx("paper"); Sfx("ok", .5f); Lop.Clear(); int n = SoManh(o.ma); if (n == 0 && D["soi"]["to"].S != o.ma) { CatTo(o); return; }
+            sk.XepDiem(Array.Empty<Diem>()); phim = ""; void Xong_() { ghep = null; soi = null; p = P.Nhat; DiLai(); CatTo(o); } // đứng yên cho tới khi làm xong
+            if (n > 0) { p = P.Ghep; Buoc = D["ghep"]["viec"].S; ghep = new(this, Lop, o.ma, n, D["ghep"], Xong_); } else { p = P.Soi; Buoc = D["soi"]["viec"].S; soi = new(this, Lop, D["soi"], Xong_); }
+        }
+        void CatTo(To o)
+        {
+            Lop.Clear(); var y = D["giay"][o.ma]; var c = U.O(Lop, "the-dap dao-the"); c.pickingMode = PickingMode.Ignore; U.L(c, "the-dap-nhan b", $"<color=#91291b>{y["nam"].S}</color>  {y["ten"].S}"); U.L(c, "the-dap-chu", y["tom"].S); U.Vao(c, "ngang"); c.schedule.Execute(c.RemoveFromHierarchy).StartingIn(6500); ChonDich();
         }
         void DuGiay()
         {
@@ -160,7 +177,9 @@ namespace HTK
         void Chon(string ma, VisualElement e)
         {
             if (p != P.Hoi || !e.enabledSelf) return; var x = dang; if (ma != x["dung"].S) { Sfx("bad"); Sai($"station:{x["id"].S}:{ma}"); e.SetEnabled(false); U.Rung(e); BaoSai(b, D["giay"][ma]["vi"].S, false); return; }
-            p = P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (x["sang"].S == "") Dung(x); else { Sfx("rise", .6f); var bd = new BanDoSang(Lop, x["sang"].S); Hen(BanDoSang.Dai, () => { bd.Bo(); Dung(x); }); }
+            bool ghim = x["sang"].S != ""; p = ghim ? P.Ghim : P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (!ghim) { Dung(x); return; }
+            // Ghim mốc năm lên đúng quần đảo rồi công trình mới hiện
+            var y = D["giay"][ma]; var c = D["ghim"]; Buoc = string.Format(c["viec"].S, y["nam"].S); banDo = new(Lop, x["sang"].S, y["nam"].S, string.Format(c["tua"].S, y["nam"].S, y["ten"].S), y["tom"].S, c["sai"].S, () => { p = P.Xong; Sfx("stamp"); Sfx("rise", .6f); Buoc = string.Format(D["dungTram"].S, daDung.Count); Hen(BanDoSang.Dai, () => { banDo.Bo(); banDo = null; Dung(x); }); }, q => { Sfx("bad"); Sai($"station:ghim:{x["id"].S}:{q}"); });
         }
         void Dung(J x)
         {
@@ -196,14 +215,14 @@ namespace HTK
             if (o.chang + 1 < o.cho.Length && xa < 4) { o.chang++; BayToi(o, o.t.position, o.cho[o.chang], 1.7f); giatLuc = t - .9f; Sfx("rise", .6f); if (dich == o) ChonDich(); return; } if (xa < 1.9f) Nhat(o);
         }
         public override void DoiGoiY(int muc) { sang = muc == 2 || nhoGiup; Sang(); }
-        public override bool GiupDuoc => p == P.Hoi; public override void Giup() { nhoGiup = sang = true; Sang(); }
+        public override bool GiupDuoc => p is P.Hoi or P.Ghim; public override void Giup() { nhoGiup = true; if (p == P.Ghim) banDo.Giup(); else { sang = true; Sang(); } }
         public void Bot()
         {
             if (DangXem) { PhimCach(); return; } if (tiep != null) { Tiep(); return; }
             switch (p)
             {
                 case P.Nhat: { var o = to.FirstOrDefault(x => !x.nhat && Time.time > x.luc + x.dai); if (o != null) dao.nguoi.Teleport(o.toi - Vector3.up); break; }
-                case P.Gap: GapBan(); break; case P.Dung: sk.CacDiem.FirstOrDefault()?.lam(); break; case P.Hoi: foreach (var (ma, e) in the) if (ma == dang["dung"].S) { Chon(ma, e); return; } break;
+                case P.Ghep: ghep.Bot(); break; case P.Soi: soi.Bot(); break; case P.Ghim: banDo.Bot(); break; case P.Gap: GapBan(); break; case P.Dung: sk.CacDiem.FirstOrDefault()?.lam(); break; case P.Hoi: foreach (var (ma, e) in the) if (ma == dang["dung"].S) { Chon(ma, e); return; } break;
             }
         }
     }

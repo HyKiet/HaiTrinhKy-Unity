@@ -218,7 +218,7 @@ namespace HTK
         public void VaChamHet(bool co_) { foreach (var v in vaCham) v.gameObject.SetActive(co_); coNha = co_; }
 
         // ---------- Máy quay ----------
-        public void DiBo(bool cat = false) { Kieu = Nhin.DiBo; bay = null; nguoi.locked = false; may.tuDat = DatMay; may.khoa = false; may.phimXoay = false; may.gioiXa = new(2.6f, 9); may.gioiNghieng = new(.8f, 1.66f); if (cat) { nhayMay = true; NhinSau(); } }
+        public void DiBo(bool cat = false) { Kieu = Nhin.DiBo; bay = null; nguoi.locked = false; may.tuDat = DatMay; may.khoa = false; may.gioiXa = new(2.6f, 9); may.gioiNghieng = new(.8f, 1.66f); if (cat) { nhayMay = true; NhinSau(); } }
         /// <summary>Xoay máy quay về sau lưng nhân vật</summary>
         public void NhinSau(float xa = 5.4f, float nghieng = 1.36f) { var f = nguoi.transform.forward; float p = Mathf.Atan2(f.x, -f.z); may.phuong = may.dPhuong = p; may.nghieng = may.dNghieng = nghieng; may.xa = may.dXa = xa; xaThat = xa; }
         /// <summary>Nhân vật đứng yên, máy quay lướt tới nhìn một chỗ (toạ độ web)</summary>
@@ -245,7 +245,7 @@ namespace HTK
             viTri = Vector3.Lerp(viTri, p, k); quay = Quaternion.Slerp(quay, q, k); goc = Mathf.Lerp(goc, g, k); nhayMay = false; cam.transform.SetPositionAndRotation(viTri, quay); cam.fieldOfView = goc;
         }
 
-        // ---------- Tới gần thì bấm E ----------
+        // ---------- Tới gần thì bấm Space ----------
         public Diem GanNhat(IReadOnlyList<Diem> ds) { Diem hay = null; float gan = 1e9f; foreach (var d in ds) { var v = Web.T3(d.cho) - nguoi.transform.position; v.y = 0; float m = v.magnitude - Mathf.Max(d.r, 1); if (m < 1.1f && m < gan) { gan = m; hay = d; } } return hay; }
         public void DiToi(Diem d) { var p = Web.T3(d.cho); nguoi.GoTo(p, Mathf.Max(d.r, 1) + .5f, () => d.lam?.Invoke()); }
         public bool DangDi => Kieu == Nhin.DiBo && !nguoi.locked;

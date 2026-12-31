@@ -17,6 +17,11 @@ namespace HTK
             if (!caiDat && !choi) return; lopSo.Clear(); am.Sfx("paper"); var phu = U.O(lopSo, "phu"); var s = U.SoMo(phu); s.style.backgroundImage = new StyleBackground(Anh("so/trang-doi")); U.Vao(s, "duoi"); var a = new ScrollView(); a.AddToClassList("so-trai"); s.Add(a); soPhai = U.O(s, "so-phai");
             U.L(a, "so-ten lora", "Sổ Hải Trình"); var ba = U.O(a, "hang so-khoa"); foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { bool co = td.soKhoa.Contains(n["id"].S); var h = U.O(ba, "so-khoa-o" + (co ? "" : " mo")); U.L(h, "so-khoa-so lora giua-chu" + (co ? " son" : ""), co ? n["value"].S : "?"); U.L(h, "nho giua-chu", co ? n["meaning"].S : "Chưa giải mã"); }
             U.L(a, "tua lora", "Bốn trang, bốn thế hệ"); foreach (var id in ND.CacMan) { var m = ND.Man(id); if (!m["page"].Co) continue; bool xong = td.manXong.Contains(id); var d = U.O(a, "hang gian so-trang" + (xong ? "" : " so-trang-chua")); U.L(d, "b" + (xong ? " son" : ""), $"Trang {m["page"].I} · {m["title"].S}"); U.L(d, "nho", $"({m["years"].S})"); if (xong) U.L(a, "so-trich serif nghieng", m["diary"]["text"].S); }
+            if (td.xong.Contains("ch3.stele1956"))
+            {
+                U.L(a, "tua lora", ND.Chu["vanKho"]["banDap"].S);
+                BanDap.Mau(a,true);
+            }
             U.L(a, "tua lora", "Huy hiệu"); if (td.huyHieu.Count == 0) U.L(a, "nho", "Chưa có huy hiệu nào."); else foreach (var x in td.huyHieu) U.L(a, "nho b son", "✦ " + ND.G["progression"]["BADGES"][x].S);
             if (caiDat) MoCaiDat(); else if (the > 0) MoThe(the); else MoLuoiThe();
         }

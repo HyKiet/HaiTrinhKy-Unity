@@ -50,6 +50,7 @@ namespace HTK
         }
         void KhungHud()
         {
+            U.Hien(lopHud, !(dangPhim && td?.man == "ch3"));
             bool co = choi && (lopTrang.childCount == 0 || chonMan == td.man) && !(Hd?.AnHud ?? false) && che.resolvedStyle.opacity < .99f && !DangVao;
             U.Hien(hudTrai, co && !(Hd?.HudBien ?? false)); U.Hien(hudGiua, co); U.Hien(hudPhai, choi && (lopTrang.childCount == 0 || chonMan == td.man) && che.resolvedStyle.opacity < .99f && !DangVao && !dangPhim && !song.CoSong); // nút Sổ luôn ở góc, kể cả lúc thu gọn phần còn lại U.Hien(haiAu, false);
             if (hudPhai.style.display != DisplayStyle.None) { exp.text = td.exp + " EXP"; int i = 0; foreach (var n in ND.G["progression"]["KEY_NUMBERS"]) { so[i].text = td.soKhoa.Contains(n["id"].S) ? n["value"].S : "?"; i++; } }

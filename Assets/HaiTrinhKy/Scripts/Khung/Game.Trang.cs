@@ -126,7 +126,7 @@ namespace HTK
 
         void MoTuongNiem(string id)
         {
-            var c = ND.G["memorials"]["MEMORIALS"].First(x => x["activityId"].S == id); am.Nen(null); var t = Trang("tuong-niem"); U.Vao(t, "truoc-cham"); void Ra(bool bo) { td.XongTuyChon(id, c["item"].S, bo); Luu(); SangMan(); }
+            var c = ND.G["memorials"]["MEMORIALS"].First(x => x["activityId"].S == id); am.Nen(null); var t = Trang("tuong-niem"); U.Vao(t, "truoc-cham"); void Ra(bool bo) { if (manChuyen3 != null) return; td.XongTuyChon(id, c["item"].S, bo); Luu(); if (td.man == "ch3") SangSau3(); else SangMan(); }
             U.L(t, "niem-ngay lora", c["date"].S); U.L(t, "niem-ten lora", c["title"].S); foreach (var d in c["text"].LaDay ? c["text"].Select(x => x.S) : c["text"].S.Split('\n')) U.L(t, "niem-chu serif", d);
             U.Nut(t, "nut nut-sang", "Tiếp tục hải trình", () => Ra(false)); U.Nut(t, "nut-chu niem-bo", "Bỏ qua", () => Ra(true));
         }

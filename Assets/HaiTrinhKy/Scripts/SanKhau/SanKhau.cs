@@ -110,7 +110,8 @@ namespace HTK
             else if (dao)
             {
                 var m = bienDao.GetComponentInChildren<MeshRenderer>().material; m.SetVector("_SunDir", Web.T3(k.huong).normalized); m.SetFloat("_TheoCanh", 1); void Bien(string nong, string sau, string troi, string dinh, string bot) { m.SetColor("_Shallow", Web.Mau(nong)); m.SetColor("_Mid", Color.Lerp(Web.Mau(nong), Web.Mau(sau), .5f)); m.SetColor("_Deep", Web.Mau(sau)); m.SetColor("_Sky", Web.Mau(troi)); m.SetColor("_Dinh", Web.Mau(dinh)); m.SetColor("_Foam", Web.Mau(bot)); }
-                if (k.bao) Bien("#2c6468", "#0a2030", "#2a3b5c", "#1c2942", "#7f93ad"); else Bien("#68c7bc", "#1b5675", "#cde4ee", "#6fb0dc", "#f7f3e8");
+                if (k.bao) Bien("#2c6468", "#0a2030", "#2a3b5c", "#1c2942", "#7f93ad"); else if (canh == San.DungBia) Bien("#54d4b8", "#135678", "#ffe4bc", "#82cce1", "#fffae9");
+                else Bien("#68c7bc", "#1b5675", "#cde4ee", "#6fb0dc", "#f7f3e8");
                 if (canh != San.TramBao) TroiCho(m, canh == San.DungBia ? "suong" : "nang", k.huong);
             }
             mua.SetActive(k.bao && (canh is San.SaBan or San.TramBao));

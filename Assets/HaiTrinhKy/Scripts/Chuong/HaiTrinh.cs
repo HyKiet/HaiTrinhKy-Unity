@@ -62,7 +62,7 @@ namespace HTK
             the?.RemoveFromHierarchy(); var t = ten.Split(" · "); the = U.O(Lop, "ten-chang"); the.pickingMode = PickingMode.Ignore; var ho = U.O(the, "ten-chang-la-ban"); ho.generateVisualContent += LaBan; var c = U.O(the, ""); U.L(c, "ten-chang-nho", t[0].ToUpper()); U.L(c, "ten-chang-to", t[^1].ToUpper()); U.Vao(the, "ngang"); var nay = the;
             Hen(3.1f, () => nay.AddToClassList("truoc")); Hen(3.6f, () => { nay.RemoveFromHierarchy(); if (the == nay) the = null; });
         }
-        static void LaBan(MeshGenerationContext m)
+        internal static void LaBan(MeshGenerationContext m)
         {
             var p = m.painter2D; var o = m.visualElement.contentRect.center; float r = o.x - 3; p.strokeColor = Web.Mau("#f0c471"); p.lineWidth = 3; p.BeginPath(); p.Arc(o, r * .78f, 0, 360); p.Stroke();
             for (int i = 0; i < 8; i++) { float dai = i % 2 == 0 ? r : r * .5f, a = i * Mathf.PI / 4; Vector2 V(float g, float x) => o + new Vector2(Mathf.Sin(g), -Mathf.Cos(g)) * x; for (int k = -1; k <= 1; k += 2) { p.fillColor = Web.Mau(k < 0 ? "#f7d793" : "#b9822f"); p.BeginPath(); p.MoveTo(o); p.LineTo(V(a, dai)); p.LineTo(V(a + k * Mathf.PI / 8, r * .24f)); p.LineTo(o); p.Fill(); } }

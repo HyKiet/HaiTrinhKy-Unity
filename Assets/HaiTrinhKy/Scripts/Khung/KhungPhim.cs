@@ -17,6 +17,7 @@ namespace HTK
         public bool Kin => loaMuc > .985f;
         /// <summary>Người chơi muốn bỏ qua đoạn này</summary>
         public bool Nhanh { get; private set; }
+        internal bool ChoSong => g.DangChuyen3;
         /// <summary>Đoạn nào có việc cần làm khi bấm xem nhanh thì gắn vào đây</summary>
         public System.Action khiNhanh;
 

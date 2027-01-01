@@ -35,6 +35,9 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 | `…/SanKhau/MatCat.cs`, `Shaders/HTKCat.hlsl`, `HTKDayCat.shader`, `HTKMatCat.shader` | Biển cắt đứng nhìn chéo ở cảnh dò luồng và đo rạn, luật ở `TroChoi/ThaDo.cs`. `MatCat.SoMau` phải bằng cỡ mảng `_MCSauDay` trong shader |
 | `…/SanKhau/DongCo.cs`, `Shaders/HTKCoDay.shader`, `XemDongCo.cs` | Cỏ hoa rải bằng GPU, chung cho đảo 1B và chương 2; ba mức chi tiết chung một bộ cánh nên đổi mức không thấy nhảy. Khóm cỏ và mặt nạ 1B do `Tools/dung-dong-co.py` sinh |
 | `…/SanKhau/SanKhau.cs`: `CacKhi`, `DoiKhi` | Trời của từng cảnh, chuyển dần sang nhau. Sa bàn phải cùng trời với cảnh sắp vào: khai ở `HoatDong.TroiSaBan` |
+| `…/Scripts/AnhSang/AnhSang.cs`, `Shaders/HTKAnhSang.hlsl` | Không khí từng trời: chỉnh màu, độ lóa, khe khuất (GTAO), nắng hắt từ đất, mép bóng ấm, bóng mây. Cảnh chỉ gọi `AnhSang.Dat("tên trời")`; số nằm trong bảng `Cac`. Volume này đè lên `HauKy_*` nên sửa bloom, màu ở đây chứ không sửa trong `Settings/` |
+| `…/Scripts/AnhSang/TiaSang.cs`, `Shaders/HTKTiaSang.shader` | Tia nắng, quầng đèn, chùm đèn pin trong không khí (nửa độ phân giải). Gắn trong `Assets/Settings/PC_Renderer.asset` |
+| `Tools/anh_sang/` | `chup.sh` chụp 23 góc máy cố định và đo ms mỗi khung, `do.py` (OpenCV) so hai bộ ảnh. Chụp bộ "trước" rồi mới đổi ánh sáng |
 | `…/SanKhau/VienSang.cs`, `Shaders/Resources/HTKVien.shader` | Viền sáng quanh vật có việc cần làm. Mỗi `Diem` phải có `vien`; không vẽ vòng tròn hay mũi tên dưới chân vật nữa |
 | `…/SanKhau/MoKyUc.cs`, `SongPhu.cs`, `Khung/Game.KyUc.cs` | Chuyển cảnh có hình: sổ tự mở rồi nước dâng ngập phòng (bước vào ký ức), sóng phủ rồi rút (ra biển, về phòng, sang 1B và ngược lại). Chương 2 dùng trang đêm bão (`TrangBao`) |
 | `…/Khung/KhungPhim.cs`, `SanKhau/MatDien.cs`, `SoSang.cs`, `Shaders/HTKMuaKinh.shader` | Đoạn phim ngắn nối cảnh: khung phim (phụ đề, bấm để xem nhanh), đường máy quay `MocMay`; các đoạn trong phòng (vào phòng, mất điện, ba đốm sáng chui vào tủ kính ở `MatDien.BaDom.cs`, ánh sáng sổ tụ vào la bàn, có điện lại). Thêm phim: gọi `Game.Phim`. Không cắt cảnh đột ngột: dùng `Game.HoaCanh` để tan cảnh này vào cảnh kia |
@@ -108,6 +111,8 @@ Mỗi lần sửa mô hình đều phải qua `Tools/nghiem_thu/` (OpenCV, chạ
 - Editor không ở phía trước thì Play đứng ở khung hình 1. `/kiem-tra` đã lo việc này. Tự Play thì chạy trước `unity command editor set_auto_tick` và `unity command editor.playmode set_run_in_background`, xác nhận `Time.frameCount` có tăng, xong thì chạy lại cả hai với `--enabled false`.
 - Đổi nhánh hay `git restore` làm đổi file cảnh đang mở thì Unity hiện hộp thoại "modified externally" và chặn mọi lệnh `unity command` (mã thoát 18). Nhờ người dùng bấm **Reload** trong Unity.
 - Chơi thử bằng lệnh mà nhảy thẳng tới một hoạt động sẽ ghi đè bản lưu chơi tự do của máy. Đặt `PhienChoi.ThuMucThu` trước (menu Chơi thử và bot đã tự lo).
+- AO của URP 6.7 chỉ đọc từ Volume (`ScreenSpaceAmbientOcclusionVolumeOverride`); số trong Renderer Feature không có tác dụng.
+- Nhiễu trong shader cộng dồn theo thời gian thì băm bằng số nguyên (`MayBam` trong `HTKDao.hlsl`): băm kiểu `frac(p * 123.34)` ở tọa độ lớn bị gãy thành đường thẳng.
 - Painter2D: `ClosePath()` sau đường cong vẽ thêm tia về góc (0, 0). Kéo `LineTo` về điểm đầu, như trong `Net.cs`.
 - Lệnh thêm package có thể báo mất kết nối dù đã cài xong, do Editor nạp lại script. Đọc `Packages/manifest.json` và `packages-lock.json` trước khi chạy lại.
 

@@ -58,8 +58,8 @@ namespace HTK
             ["ngayTram"] = new() { nen = "#cfe5ec", amb = "#ffffff", a = 0, troi = "#cde4ee", dat = "#e6d5b8", h = 1.1f, nang = "#ffeccb", n = 2.6f, N = .3f, M = .6f, huong = new(-.62f, .66f, .52f) },
             ["baoDao"] = new() { nen = "#0a1120", amb = "#ffffff", a = 0, troi = "#5470a3", dat = "#10151f", h = .75f, nang = "#9db3de", n = .5f, huong = new(.75f, .62f, -.25f), suong = "#101a2b", bao = true },
             // Phòng Lưu trữ lúc mất điện (chỉ có trăng qua cửa sổ) và lúc đèn sáng
-            ["phongToi"] = new() { nen = "#050a14", amb = "#1c3352", a = .1f, troi = "#24405f", dat = "#0a1018", h = .08f, nang = "#8fb4e8", n = .7f, N = .5f, huong = new(-.8f, .5f, .22f) },
-            ["phong"] = new() { nen = "#0a1220", amb = "#7a6046", a = .3f, troi = "#cfa878", dat = "#33221a", h = .3f, nang = "#8fb4e8", n = 1.2f, N = .5f, huong = new(-.8f, .5f, .22f) },
+            ["phongToi"] = new() { nen = "#050a14", amb = "#26405f", a = .14f, troi = "#35587c", dat = "#141d29", h = .12f, nang = "#8fb4e8", n = 1.25f, N = .5f, huong = new(-.8f, .5f, .22f) },
+            ["phong"] = new() { nen = "#0a1220", amb = "#7a6046", a = .3f, troi = "#cfa878", dat = "#8a5636", h = .42f, nang = "#8fb4e8", n = 2.1f, N = .5f, huong = new(-.8f, .5f, .22f) },
             ["binhMinh"] = new() { nen = "#f3c9a4", amb = "#ffffff", a = .1f, troi = "#ffe0bd", dat = "#c9b3c4", h = 1.1f, nang = "#ffc08a", n = 2.3f, huong = new(60, 34, -45) },
             ["haiTrinh"] = new() { nen = "#cfe6ee", amb = "#ffffff", a = .1f, troi = "#fff5de", dat = "#c6d9ed", h = 1.25f, nang = "#ffe0aa", n = 2.5f, huong = new(60, 70, -45) },
         };
@@ -100,6 +100,7 @@ namespace HTK
             (RenderSettings.fogStartDistance, RenderSettings.fogEndDistance) = canh == San.SaBan ? k.bao ? (7f, 34f) : (200f, 900f) : canh == San.HaiTrinh ? (78f, 207f) : k.bao ? (30f, 320f) : (80f, 900f);
             Shader.SetGlobalVector(DenViTri, Web.T3(k.denCho)); Shader.SetGlobalColor(DenMau, k.den == null || canh != San.SaBan ? Color.black : L(k.den) * (k.d * .02f));
             if (!Application.isPlaying) return; // xem trong Editor: không đụng vật liệu và file cấu hình
+            if (canh == San.Phong) AnhSang.Dat(ten == "phongToi" ? ten : "phong"); else if (canh == San.SaBan) AnhSang.Dat(k.bao || ten is "introToi" or "introBien" ? "saBanToi" : "saBan", doiKhi != null ? 1.5f : 0); else if (canh == San.HaiTrinh) AnhSang.Dat(ten == "binhMinh" ? "rangDong" : "nang");
             // Bóng đổ: sa bàn chỉ rộng 8 đơn vị, đảo rộng cả trăm mét
             TamBong(canh is San.SaBan or San.Phong ? 24 : 170);
             nang.shadowStrength = k.bao ? .6f : 1;
@@ -143,9 +144,9 @@ namespace HTK
         public string TiengTroi => khi.tieng != null ? khi.tieng : khi.bao ? "nen_storm" : "nen_sea";
         Material troiVe;
         /// <summary>Vòm trời vẽ cho cảnh ngoài trời không phải đảo trạm</summary>
-        void TroiCho(Material nuoc, string ten, Vector3? huong = null) { if (!troiVe) troiVe = new Material(dao.vatTroi); DaoTram.TroiCho(this, troiVe, nuoc, ten, huong); }
+        void TroiCho(Material nuoc, string ten, Vector3? huong = null) { if (!troiVe) troiVe = new Material(dao.vatTroi); AnhSang.Dat(ten); DaoTram.TroiCho(this, troiVe, nuoc, ten, huong); }
         /// <summary>Vòm trời của cảnh hải trình: tên trời của đảo trạm, chân trời lấy màu sương đang dùng</summary>
-        public void VomTroi(string ten, Vector3 huong) { if (!troiVe) troiVe = new Material(dao.vatTroi); DaoTram.Vom(troiVe, ten, RenderSettings.fogColor, huong); RenderSettings.skybox = troiVe; may.Cam.clearFlags = CameraClearFlags.Skybox; }
+        public void VomTroi(string ten, Vector3 huong) { if (!troiVe) troiVe = new Material(dao.vatTroi); AnhSang.Dat(ten, .8f); DaoTram.Vom(troiVe, ten, RenderSettings.fogColor, huong); RenderSettings.skybox = troiVe; may.Cam.clearFlags = CameraClearFlags.Skybox; }
         /// <summary>Đèn trong cảnh (một ngọn): vị trí web, màu, độ mạnh</summary>
         public void DatDen(Vector3 web, Color mau, float manh) { Shader.SetGlobalVector(DenViTri, Web.T3(web)); Shader.SetGlobalColor(DenMau, mau.linear * manh); }
         /// <summary>Ánh sáng môi trường (màu tuyến tính) do cảnh tự đặt</summary>

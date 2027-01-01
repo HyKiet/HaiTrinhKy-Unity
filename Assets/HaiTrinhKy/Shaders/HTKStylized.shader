@@ -69,6 +69,7 @@ Shader "HTK/Stylized"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _CLUSTER_LIGHT_LOOP
             #include "HTKDao.hlsl"
+            #include "HTKAnhSang.hlsl"
             struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float3 n:TEXCOORD1; float2 uv:TEXCOORD2; half4 col:COLOR; half fog:TEXCOORD3; float3 p:TEXCOORD4; float3 no:TEXCOORD5; UNITY_VERTEX_OUTPUT_STEREO };
             V vert(A v)
             {
@@ -121,32 +122,38 @@ Shader "HTK/Stylized"
                 half ndl = dot(n, l.direction) + net.b * 0.34;
                 half lit = smoothstep(_Edge - _Soft, _Edge + _Soft, ndl);
                 lit *= lerp(1, l.shadowAttenuation, 0.94);
+                [branch] if (_HTKMay.x > 0) lit *= BongMay(i.w.xz);
+                l.color *= MepBong(lit);
                 half ao = 1;
                 #ifdef _SCREEN_SPACE_OCCLUSION
                 ao = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.hcs)).indirectAmbientOcclusion;
                 #endif
-                half3 amb = SampleSH(n);
+                half3 amb = SampleSH(n) + NangHat(n), khe = KheMau(ao, alb);
+                #ifdef _FLATUP
+                // Đất gần như phẳng: nắng xiên vẫn phải cho thấy chỗ gồ, chỗ trũng
+                l.color *= clamp(1 + (dot(normalize(i.n), l.direction) - l.direction.y) * 1.5, .78, 1.14);
+                #endif
                 half3 shade = alb * _ShadeTint.rgb * (amb * 1.05 + 0.10);
                 half3 light = alb * (l.color * lerp(0.86, 1.04, saturate(ndl)) + amb * 0.32);
                 float3 v = normalize(GetWorldSpaceViewDir(i.w)); half3 kd = lerp(1, 0.62, _Kim);
-                half3 c = kd * lerp(shade, light, lit) * lerp(0.62, 1, ao);
+                half3 c = kd * lerp(shade * khe, light * lerp(1, khe, .45), lit);
                 float3 toDen = _HTKDenViTri.xyz - i.w; float dDen = length(toDen);
                 c += alb * _HTKDenMau.rgb * (pow(saturate(1 - pow(dDen / 13, 4)), 2) / (3.14159 * pow(max(dDen, 0.3), 1.8))) * (0.35 + 0.65 * smoothstep(-0.1, 0.4, dot(n, toDen / max(dDen, 0.01))));
                 c += Bong(alb, l.color * lit, n, v, l.direction);
                 // Kim loại, sơn bóng: phản chiếu trời và sàn giả lập
-                float3 rf = reflect(-v, n); c += (amb * 0.5 + 0.04) * _Bong * smoothstep(-0.2, 0.9, rf.y + net.b * 0.3) * lerp(half3(0.2,0.2,0.2), alb * 2.2, _Kim);
+                float3 rf = reflect(-v, n); c += (amb * 0.5 + 0.04) * (_Bong * ao) * smoothstep(-0.2, 0.9, rf.y + net.b * 0.3) * lerp(half3(0.2,0.2,0.2), alb * 2.2, _Kim);
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0; inputData.positionWS = i.w; inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.hcs);
                 uint soDen = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(soDen)
                     Light d = GetAdditionalLight(lightIndex, i.w, half4(1,1,1,1));
                     half manh = d.distanceAttenuation * d.shadowAttenuation, nl = dot(n, d.direction) + net.b * 0.3;
-                    c += alb * kd * d.color * (manh * (0.12 + 0.88 * smoothstep(-0.12, 0.75, nl))) + Bong(alb, d.color * manh * saturate(nl * 4), n, v, d.direction);
+                    c += alb * kd * lerp(khe, 1, .4) * d.color * (manh * (0.12 + 0.88 * smoothstep(-0.12, 0.75, nl))) + Bong(alb, d.color * manh * saturate(nl * 4), n, v, d.direction);
                 LIGHT_LOOP_END
                 #endif
                 half rim = pow(1 - saturate(dot(n, v)), 4) * _Rim * (0.35 + 0.65 * lit);
                 c += rim * l.color * (alb * 0.6 + 0.2);
-                return half4(MixFog(c, i.fog), 1);
+                return half4(SuongNang(c, i.w, i.fog), 1);
             }
             ENDHLSL
         }

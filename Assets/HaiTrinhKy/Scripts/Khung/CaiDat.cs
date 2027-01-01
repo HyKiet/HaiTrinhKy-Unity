@@ -28,16 +28,17 @@ namespace HTK
         /// <summary>Số hình mỗi giây: 60 là đủ mượt, vẽ hơn chỉ tốn pin (góp ý E7). Đồ họa thấp hoặc đang mở Sổ thì 30.</summary>
         public static int NhipHinh(int doHoa, bool nghi) => nghi || doHoa == 0 ? 30 : 60;
         public static void ApNhip(bool nghi) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = NhipHinh(DoHoa, nghi); }
-        public static void ApDung(Camera cam)
+        public static void ApDung(Camera cam) => ApDung(cam, DoHoa);
+        /// <summary>q: mức đồ họa 0..2</summary>
+        public static void ApDung(Camera cam, int q)
         {
-            ApNhip(false);
-            int q = DoHoa; float net = DoNet == 1 ? 1 : DoNet == 2 ? .7f : q == 0 ? .8f : 1;
+            ApNhip(false); float net = DoNet == 1 ? 1 : DoNet == 2 ? .7f : q == 0 ? .8f : 1;
             if (cam)
             {
                 var d = cam.GetUniversalAdditionalCameraData(); d.renderPostProcessing = q > 0; d.renderShadows = q > 0;
-                cam.allowMSAA = q == 2; Shader.SetGlobalFloat("_HTKMsaa", q == 2 ? 1 : 0);
+                AnhSang.ApMuc(q); cam.allowMSAA = q == 2; Shader.SetGlobalFloat("_HTKMsaa", q == 2 ? 1 : 0);
             }
-            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset && !Application.isEditor) ((UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline).renderScale = net;
+            if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset rp && !Application.isEditor) { rp.renderScale = net; rp.mainLightShadowmapResolution = q == 2 ? 4096 : 2048; }
         }
     }
 }

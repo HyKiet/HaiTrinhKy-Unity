@@ -29,6 +29,7 @@ Shader "HTK/CoDay"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "HTKDao.hlsl"
+            #include "HTKAnhSang.hlsl"
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             CBUFFER_START(UnityPerMaterial)
                 half _Xuyen, _Anh, _Poppy;
@@ -36,7 +37,7 @@ Shader "HTK/CoDay"
             StructuredBuffer<float4> _Khom; uint _Dau; float _Dem, _Xa; float4 _Muc; // _Muc: từ, đến (m) của lưới này; z = 1 nếu loài có nhiều mức; w = hệ số máy yếu
             struct A { float4 pos:POSITION; float2 uv:TEXCOORD0; half4 col:COLOR; uint id:SV_InstanceID; };
             // centroid: cánh cỏ mảnh hơn một điểm ảnh thì MSAA lấy màu ngoài mép tam giác, vọt lên thành đốm sáng
-            struct V { float4 hcs:SV_POSITION; centroid float2 uv:TEXCOORD0; centroid half4 col:TEXCOORD1; centroid half3 sang:TEXCOORD2; centroid half3 mau:TEXCOORD3; centroid half fog:TEXCOORD4; };
+            struct V { float4 hcs:SV_POSITION; centroid float2 uv:TEXCOORD0; centroid half4 col:TEXCOORD1; centroid half3 sang:TEXCOORD2; centroid half3 mau:TEXCOORD3; centroid half fog:TEXCOORD4; centroid half3 suong:TEXCOORD5; };
             static const half3 HOA[6] = { half3(.98,.24,.17), half3(.47,.44,.98), half3(1,.97,.93), half3(.98,.52,.70), half3(.72,.42,.92), half3(1,.80,.24) };
             float Buoc(float a, float b, float x) { return saturate((x - a) / (b - a)); }
             V vert(A v)
@@ -82,8 +83,8 @@ Shader "HTK/CoDay"
                 o.mau = lerp(goc, ngon, h*(.62+.38*h)) * (.84 + .25 * v.col.b);
                 o.mau = lerp(o.mau, MauCoXa(non) * (.95h + .1h * h), .88h * xa) + half3(.07,.08,.03) * luong * h * h;
                 #endif
-                Light l = GetMainLight(TransformWorldToShadowCoord(a.xyz + float3(0, .35, 0))); half bong = l.shadowAttenuation * BongMay(a.xz); half3 amb = SampleSH(float3(0,1,0)); float3 vn = normalize(_WorldSpaceCameraPos - w);
-                half3 am = half3(.50,.60,.80) * (amb * 1.05 + .08), nang = l.color * lerp(.88, 1.06, lerp(h, .7, xa)) + amb * .32; nang += l.color * half3(1,.95,.45) * (_Xuyen * (1 - .7 * xa) * h * h * pow(saturate(dot(vn, -l.direction) * .5 + .5), 3)); o.sang = lerp(am, nang, bong * lerp(.72, 1, lerp(h, .8, xa))); o.fog = ComputeFogFactor(o.hcs.z); return o;
+                Light l = GetMainLight(TransformWorldToShadowCoord(a.xyz + float3(0, .35, 0))); half bong = l.shadowAttenuation * BongMay(a.xz); half3 amb = SampleSH(float3(0,1,0)); l.color *= MepBong(bong); float3 vn = normalize(_WorldSpaceCameraPos - w);
+                half3 am = half3(.50,.60,.80) * (amb * 1.05 + .08), nang = l.color * lerp(.88, 1.06, lerp(h, .7, xa)) + amb * .32; nang += l.color * half3(1,.95,.45) * (_Xuyen * (1 - .7 * xa) * h * h * pow(saturate(dot(vn, -l.direction) * .5 + .5), 3)); o.sang = lerp(am, nang, bong * lerp(.72, 1, lerp(h, .8, xa))); o.fog = ComputeFogFactor(o.hcs.z); o.suong = MauSuong(w); return o;
             }
             half4 frag(V i):SV_Target
             {
@@ -97,7 +98,7 @@ Shader "HTK/CoDay"
                 #endif
                 #endif
                 // Chặn dưới ngưỡng lóa sáng của hậu kỳ để ngọn cỏ không chớp
-                return half4(MixFog(min(alb * i.sang, .88h), i.fog), phu);
+                return half4(MixFogColor(min(alb * i.sang, .88h), i.suong, i.fog), phu);
             }
             ENDHLSL
         }

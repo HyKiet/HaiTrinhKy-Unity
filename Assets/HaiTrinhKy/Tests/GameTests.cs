@@ -555,6 +555,8 @@ namespace HTK.Tests
             foreach (var id in ND.Man("ch2")["activities"].Select(a => a["id"].S)) { var h = Game.TaoHoatDong(id); Assert.IsTrue(h.TroiSaBan.HasValue, id); var (tu, toi, chu) = h.TroiSaBan.Value; Assert.AreEqual(Bao(h.Khi), Bao(toi), id); Bao(tu); if (tu != toi) Assert.IsNotEmpty(chu, id); }
         }
         /// <summary>Game đổi tầm bóng đổ lúc ở sa bàn và trong phòng; dừng Play phải trả lại, nếu không cảnh ngoài trời mở lên mất bóng ở xa</summary>
+        [Test] public void MoiTroiDeuCoKhongKhi() { foreach (var t in DaoTram.CacTroi.Concat(new[] { "phong", "phongToi", "saBan", "saBanToi", "dao1B" })) CollectionAssert.Contains(AnhSang.CacVe, t, "AnhSang.Cac thiếu trời này nên cảnh giữ màu của cảnh trước"); }
+        [Test] public void TiaSangDaGanVaoBoVe() { var t = AssetDatabase.LoadAllAssetsAtPath("Assets/Settings/PC_Renderer.asset").FirstOrDefault(x => x && x.name == "TiaSang"); Assert.IsNotNull(t, "PC_Renderer chưa có TiaSang"); var o = new SerializedObject(t); Assert.IsNotNull(o.FindProperty("shader").objectReferenceValue, "TiaSang mất shader thì bản build không có tia nắng"); Assert.IsTrue(o.FindProperty("m_Active").boolValue); }
         [Test] public void TamBongDoConDungTamNgoaiTroi() => Assert.AreEqual(170, new SerializedObject(AssetDatabase.LoadMainAssetAtPath("Assets/HaiTrinhKy/Settings/HTK_RP.asset")).FindProperty("m_ShadowDistance").floatValue);
         /// <summary>Nhịp lắc của cỏ không được nhân thời gian với sức gió đang đổi: pha sẽ nhảy, cỏ rung bần bật</summary>
         [Test] public void NhipCoKhongPhuThuocSucGioDangDoi()

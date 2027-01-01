@@ -171,7 +171,7 @@ Shader "HTK/Water"
                     float gleam = dot(normalize(p - _WorldSpaceCameraPos.xz + .0001), _HTKSet.xy); col += bao * _HTKChop * half3(.35,.53,.81) * (.075 + smoothstep(.94, 1, gleam) * (.35 + .48 * spray + k.doc.x));
                 }
                 col += nang * (1 - foam); half3 sangBot = ml.color * .62 * k.bongMat + lerp(.40, .52, bao) + .08 * g.cao; col = lerp(col, _Foam.rgb * sangBot, foam); col = lerp(col, half3(.81,.965,1), wake * .36);
-                return half4(MixFog(col, i.fog), 1);
+                return half4(SuongNang(col, i.w, i.fog), 1);
             }
             ENDHLSL
         }

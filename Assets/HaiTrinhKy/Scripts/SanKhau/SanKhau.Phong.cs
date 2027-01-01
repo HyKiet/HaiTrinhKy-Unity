@@ -16,7 +16,7 @@ namespace HTK
         public void PhaPhong(string tu, string toi, float k, float chop = 0)
         {
             Khi a = CacKhi[tu], b = CacKhi[toi]; khi = k < .5f ? a : b; Color L(string h) => Web.Mau(h).linear; Color Troi(Khi x) => (L(x.amb) * x.a + L(x.troi) * x.h) * x.M; Color Dat(Khi x) => (L(x.amb) * x.a + L(x.dat) * x.h) * x.M;
-            nang.color = Color.Lerp(Color.Lerp(Web.Mau(a.nang), Web.Mau(b.nang), k), Web.Mau("#dbe8ff"), chop); nang.intensity = Mathf.Lerp(a.n * a.N, b.n * b.N, k) + 5.5f * chop; may.Cam.backgroundColor = Color.Lerp(Web.Mau(a.nen), Web.Mau(b.nen), k); ambTroi = Color.Lerp(Troi(a), Troi(b), k); ambDat = Color.Lerp(Dat(a), Dat(b), k); ApAmb(chop * .16f); phong.ChopNgoai(chop);
+            nang.color = Color.Lerp(Color.Lerp(Web.Mau(a.nang), Web.Mau(b.nang), k), Web.Mau("#dbe8ff"), chop); nang.intensity = Mathf.Lerp(a.n * a.N, b.n * b.N, k) + 5.5f * chop; may.Cam.backgroundColor = Color.Lerp(Web.Mau(a.nen), Web.Mau(b.nen), k); ambTroi = Color.Lerp(Troi(a), Troi(b), k); ambDat = Color.Lerp(Dat(a), Dat(b), k); ApAmb(chop * .16f); phong.ChopNgoai(chop); AnhSang.Pha(tu, toi, k);
         }
         bool NhapPhong(Vector2 p)
         {

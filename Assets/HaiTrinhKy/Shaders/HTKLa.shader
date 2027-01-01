@@ -25,6 +25,7 @@ Shader "HTK/La"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "HTKDao.hlsl"
+        #include "HTKAnhSang.hlsl"
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         CBUFFER_START(UnityPerMaterial)
             half4 _Sang1, _Toi1, _Sang2, _Toi2, _Hoa; half _LoangCay, _LoangCum, _Cat, _Xuyen; float _Gio, _TanGan;
@@ -94,13 +95,13 @@ Shader "HTK/La"
                     half3 root = lerp(half3(.024,.18,.11),half3(.095,.287,.055),sac);
                     half3 tip = lerp(half3(.127,.603,.185),half3(.667,.86,.18),sac);
                     half3 blade = lerp(root,tip,r*(.46h+.54h*r));
-                    Light sun = GetMainLight(TransformWorldToShadowCoord(i.w));
+                    Light sun = GetMainLight(TransformWorldToShadowCoord(i.w)); [branch] if (_HTKMay.x > 0) sun.shadowAttenuation *= BongMay(i.w.xz);
                     half3 amb = SampleSH(half3(0,1,0));
                     half3 lighting = lerp(half3(.62,.74,.88)*(amb*1.05h+.1h),sun.color*.98h+amb*.32h,
                                           .25h+.75h*sun.shadowAttenuation);
                     half back = saturate(dot(normalize(GetWorldSpaceViewDir(i.w)),-sun.direction));
                     half3 glow = tip*sun.color*(_Xuyen*back*back*back*r*(.3h+.7h*sun.shadowAttenuation));
-                    return half4(MixFog(min(blade*lighting+glow,.88h),i.fog),1);
+                    return half4(SuongNang(min(blade*lighting+glow,.88h),i.w,i.fog),1);
                 }
                 half4 la = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv); half phu = saturate((la.a - _Cat) / max(fwidth(la.a), .001) + .5); phu = min(phu, PhuGan(i.hcs)); clip(phu - .1);
                 half hoa = step(0.92, i.col.g), sac = saturate(lerp(0.5, i.cay, _LoangCay) + (min(i.col.g, 0.8) / 0.8 - 0.5) * 2 * _LoangCum);
@@ -118,7 +119,7 @@ Shader "HTK/La"
                 Light l = GetMainLight(TransformWorldToShadowCoord(i.w));
                 half ndl = dot(n, l.direction), lit = smoothstep(-0.35, 0.55, ndl) * lerp(0.25, 1, l.shadowAttenuation);
                 [branch] if (_HTKMay.x > 0) lit *= BongMay(i.w.xz);
-                half3 amb = SampleSH(n);
+                half3 amb = SampleSH(n) + NangHat(n); l.color *= MepBong(lit);
                 half3 c = alb * lerp(half3(.67,.77,.72) * (amb * 1.05 + 0.1), l.color * 0.98 + amb * 0.32, lit);
                 if (_LoangCay > .5 && _Gio > .001)
                 {
@@ -129,7 +130,7 @@ Shader "HTK/La"
                 c += dinh * l.color * (_Xuyen * pow(saturate(dot(v, -l.direction)), 3) * r * lerp(0.3, 1, l.shadowAttenuation));
                 half edge=1-saturate(dot(n,v));
                 c+=_HTKBao*half3(.037,.084,.102)*edge*edge*r*(.48+_HTKChop);
-                return half4(MixFog(min(c, .94h), i.fog), phu);
+                return half4(SuongNang(min(c, .94h), i.w, i.fog), phu);
             }
             ENDHLSL
         }

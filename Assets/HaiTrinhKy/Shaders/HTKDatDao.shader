@@ -19,6 +19,7 @@ Shader "HTK/DatDao"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "HTKDao.hlsl"
+        #include "HTKAnhSang.hlsl"
         TEXTURE2D(_MatNa); SAMPLER(sampler_MatNa); TEXTURE2D(_NetCo); SAMPLER(sampler_NetCo);
         CBUFFER_START(UnityPerMaterial)
             float4 _Vung; half4 _Cat, _Loi, _LoiToi, _Soi, _Bong;
@@ -36,6 +37,7 @@ Shader "HTK/DatDao"
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             struct V { float4 hcs:SV_POSITION; float3 w:TEXCOORD0; float3 n:TEXCOORD1; half fog:TEXCOORD2; };
             V vert(A v) { V o; o.w = TransformObjectToWorld(v.pos.xyz); o.hcs = TransformWorldToHClip(o.w); o.n = TransformObjectToWorldNormal(v.n); o.fog = ComputeFogFactor(o.hcs.z); return o; }
             /// Sỏi: mỗi ô một viên lệch tâm; trả về (phủ, sáng tối, sắc riêng)
@@ -67,7 +69,10 @@ Shader "HTK/DatDao"
                 alb *= lerp(half3(1,1,1), half3(.74,.72,.72), (1 - smoothstep(.12, .5, i.w.y + net * .12)) * (1 - co));
                 alb *= 1 - .33 * m.a * lerp(1, .6, lo);
                 float3 n = normalize(i.n); Light l = GetMainLight(TransformWorldToShadowCoord(i.w)); half ndl = dot(normalize(lerp(n, float3(0,1,0), .35)), l.direction), lit = smoothstep(-.05, .45, ndl + soi_ * .1) * l.shadowAttenuation * BongMay(xz);
-                half3 amb = SampleSH(n), c = alb * lerp(_Bong.rgb * (amb * 1.05 + .08), l.color * lerp(.9, 1.06, saturate(ndl)) + amb * .32, lit);
+                half3 amb = SampleSH(n); l.color *= MepBong(lit); half3 c = alb * lerp(_Bong.rgb * (amb * 1.05 + .08), l.color * lerp(.9, 1.06, saturate(ndl)) + amb * .32, lit);
+                #ifdef _SCREEN_SPACE_OCCLUSION
+                half3 khe = KheMau(GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.hcs)).indirectAmbientOcclusion, alb); c *= lerp(khe, 1, .55 * lit);
+                #endif
                 float3 den = _HTKDenViTri.xyz - i.w; float dd = length(den); c += alb * _HTKDenMau.rgb * (pow(saturate(1 - pow(dd / 13, 4)), 2) / (3.14159 * pow(max(dd, .3), 1.8)));
                 [branch] if(_HTKBao>0 && co<.96 && xa<47) {
                     float wet=_HTKBao*(1-co)*(1-smoothstep(26,47,xa))*smoothstep(.72,.96,n.y);
@@ -80,7 +85,7 @@ Shader "HTK/DatDao"
                     c*=1-wet*(.24+.27*pool);
                     c+=wet*half3(.106,.178,.234)*(.21*pool+ring*(.21+pool)*step(.35,seed))*(.57+_HTKChop);
                 }
-                return half4(MixFog(c, i.fog), 1);
+                return half4(SuongNang(c, i.w, i.fog), 1);
             }
             ENDHLSL
         }

@@ -17,11 +17,11 @@ namespace HTK
         class Troi { public string dinh, giua, chan, mayS, mayT, quang, nang, ambTroi, ambDat, nong, sau, bot, ngon = "#81d566", goc = "#397f56", kho = "#d3e868"; public float n = 1, amb = .66f, phu, gio = .3f, bong, mayTroi = .004f, s0 = 90, s1 = 900, xoay; public Vector3 huong; }
         static readonly Dictionary<string, Troi> Cac = new()
         {
-            ["nang"] = new() { dinh = "#1f5fc9", giua = "#4c9ce8", chan = "#bfe5f3", mayS = "#fffdf6", mayT = "#a3bfe6", quang = "#ffedc0", nang = "#fff0d5", n = 1.035f, ambTroi = "#a1cfff", ambDat = "#deb88c", amb = .94f, gio = .34f, bong = .19f, s0 = 40, s1 = 650, nong = "#5cebd3", sau = "#174991", bot = "#fffdf4", huong = new(-.78f, .56f, .44f) },
+            ["nang"] = new() { dinh = "#1f5fc9", giua = "#4c9ce8", chan = "#bfe5f3", mayS = "#fffdf6", mayT = "#a3bfe6", quang = "#ffedc0", nang = "#fff0d5", n = 1.035f, ambTroi = "#a1cfff", ambDat = "#deb88c", amb = .94f, gio = .34f, bong = .45f, s0 = 40, s1 = 650, nong = "#5cebd3", sau = "#174991", bot = "#fffdf4", huong = new(-.78f, .56f, .44f) },
             ["bao"] = new() { dinh = "#0b162b", giua = "#273f60", chan = "#576e88", mayS = "#829cbe", mayT = "#121d32", quang = "#8fa8d8", nang = "#a8bdea", n = .48f, ambTroi = "#7090ba", ambDat = "#1f2d3a", amb = .62f, phu = 1, gio = 1.15f, bong = .25f, mayTroi = .03f, s0 = 19, s1 = 182, nong = "#267880", sau = "#0b2941", bot = "#a2d9e7", ngon = "#7fa86a", goc = "#2f5c48", kho = "#93a86c", huong = new(.5f, .72f, .35f) },
-            ["rangDong"] = new() { dinh = "#4a74c4", giua = "#e0a3a0", chan = "#ffd9a0", mayS = "#ffe9c8", mayT = "#a98bb4", quang = "#ffc98a", nang = "#ffcf96", n = .95f, ambTroi = "#cbbfe0", ambDat = "#c2ad96", amb = .62f, gio = .22f, bong = .2f, s0 = 60, s1 = 700, nong = "#6fcfc4", sau = "#2f6a94", bot = "#fff0dc", huong = new(.78f, .3f, .35f), xoay = .2f },
-            ["suong"] = new() { dinh = "#5f8fc0", giua = "#9dbfd4", chan = "#eee6d0", mayS = "#fff8e8", mayT = "#b3bccb", quang = "#ffe9c0", nang = "#ffe6bd", n = .97f, ambTroi = "#b7d6f5", ambDat = "#d7bc96", amb = .84f, gio = .25f, bong = .23f, s0 = 34, s1 = 420, nong = "#74c9bf", sau = "#2b6d8c", bot = "#fbf5e6", ngon = "#77ca6d", goc = "#428456", kho = "#c3db68", huong = new(-.6f, .5f, .55f), xoay = .35f },
-            ["hoangHon"] = new() { dinh = "#3a57a6", giua = "#e58f72", chan = "#ffd896", mayS = "#ffdcae", mayT = "#a8708f", quang = "#ffb765", nang = "#ffb878", n = 1.05f, ambTroi = "#b9a4cc", ambDat = "#b0917a", amb = .6f, gio = .3f, bong = .25f, s0 = 70, s1 = 800, nong = "#79c4bd", sau = "#34608f", bot = "#ffe9cf", huong = new(-.82f, .24f, -.2f), xoay = .6f },
+            ["rangDong"] = new() { dinh = "#4a74c4", giua = "#e0a3a0", chan = "#ffd9a0", mayS = "#ffe9c8", mayT = "#a98bb4", quang = "#ffc98a", nang = "#ffcf96", n = .95f, ambTroi = "#cbbfe0", ambDat = "#c2ad96", amb = .62f, gio = .22f, bong = .4f, s0 = 60, s1 = 700, nong = "#6fcfc4", sau = "#2f6a94", bot = "#fff0dc", huong = new(.78f, .3f, .35f), xoay = .2f },
+            ["suong"] = new() { dinh = "#5f8fc0", giua = "#9dbfd4", chan = "#eee6d0", mayS = "#fff8e8", mayT = "#b3bccb", quang = "#ffe9c0", nang = "#ffe6bd", n = .97f, ambTroi = "#b7d6f5", ambDat = "#d7bc96", amb = .84f, gio = .25f, bong = .45f, s0 = 34, s1 = 420, nong = "#74c9bf", sau = "#2b6d8c", bot = "#fbf5e6", ngon = "#77ca6d", goc = "#428456", kho = "#c3db68", huong = new(-.6f, .5f, .55f), xoay = .35f },
+            ["hoangHon"] = new() { dinh = "#3a57a6", giua = "#e58f72", chan = "#ffd896", mayS = "#ffdcae", mayT = "#a8708f", quang = "#ffb765", nang = "#ffb878", n = 1.05f, ambTroi = "#b9a4cc", ambDat = "#b0917a", amb = .6f, gio = .3f, bong = .4f, s0 = 70, s1 = 800, nong = "#79c4bd", sau = "#34608f", bot = "#ffe9cf", huong = new(-.82f, .24f, -.2f), xoay = .6f },
         };
         public static IEnumerable<string> CacTroi => Cac.Keys;
 
@@ -73,7 +73,11 @@ namespace HTK
         }
 
         void Awake() { co.Dat.ToString(); nguoi.ground = co.Dat.cao; nguoi.speed = 5.4f; nguoi.cam = Camera.main.transform; nguoi.minGround = .12f; nguoi.san = SanCau; }
+        /// <summary>Đảo trạm đang mở: bóng mây do ApTroi tự trôi</summary>
+        public static bool DangMo { get; private set; }
+        void OnEnable() => DangMo = true;
         void OnDisable() {
+            DangMo = false;
             if (locBien && locBien.sharedMesh==luoiBien) locBien.sharedMesh=bienGoc;
             Shader.SetGlobalFloat("_HTKBao",0);
             Shader.SetGlobalFloat("_HTKChop",0);
@@ -95,7 +99,7 @@ namespace HTK
         /// <summary>Đổi trời theo tên cảnh trong SanKhau.CacKhi</summary>
         public void DoiKhi(string khiSac, float giay) => DoiTroi(khiSac == "baoDao" ? "bao" : "nang", giay);
         /// <summary>Đổi trời trong một số giây</summary>
-        public void DoiTroi(string ten, float giay) { if (toi != null && giay > 0) tu = Tron(tu, toi, Web.Em(doi)); else tu = Cac[ten]; toi = Cac[ten]; dangTroi = ten; if (sk) sk.am.Nen(ten == "bao" ? "nen_storm" : "nen_sea"); doi = giay > 0 ? 0 : 1; doiDai = Mathf.Max(giay, .01f); }
+        public void DoiTroi(string ten, float giay) { if (toi != null && giay > 0) tu = Tron(tu, toi, Web.Em(doi)); else tu = Cac[ten]; toi = Cac[ten]; dangTroi = ten; AnhSang.Dat(ten, giay); if (sk) sk.am.Nen(ten == "bao" ? "nen_storm" : "nen_sea"); doi = giay > 0 ? 0 : 1; doiDai = Mathf.Max(giay, .01f); }
         public string DangTroi => dangTroi;
         /// <summary>Gió giật thêm (0..1) do lối chơi gây ra</summary>
         public void Giat(float k) => manhThem = k;

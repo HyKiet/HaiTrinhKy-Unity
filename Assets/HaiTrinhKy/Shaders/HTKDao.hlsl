@@ -28,9 +28,16 @@ float2 GioLay(float2 xz, float rieng, float luong)
     float doc = sin(t * nhip + pha + dot(xz, d) * .30) * .7 + sin(t * nhip * .57 + pha * 2.7 + dot(xz, n) * .43) * .3, ngang = sin(t * nhip * .71 + pha * 4.1 + dot(xz, n) * .36);
     return d * (m * (.09 + (.17 + .29 * bao) * luong) + (.17 - .06 * bao) * doc) + n * ((.115 - .04 * bao) * ngang);
 }
+// Băm bằng số nguyên: mây trôi xa bao nhiêu cũng không mất độ chính xác (DaoBam thì gãy thành đường thẳng)
+float MayBam(int2 i) { uint h = (uint)i.x * 374761393u + (uint)i.y * 668265263u; h = (h ^ (h >> 13)) * 1274126177u; return ((h ^ (h >> 16)) & 0xffffu) / 65535.0; }
+float MayOn(float2 p)
+{
+    float2 o = floor(p), f = p - o; int2 i = (int2)o; f = f * f * (3 - 2 * f);
+    return lerp(lerp(MayBam(i), MayBam(i + int2(1,0)), f.x), lerp(MayBam(i + int2(0,1)), MayBam(i + int2(1,1)), f.x), f.y);
+}
 half BongMay(float2 xz)
 {
-    float2 p = xz + _HTKMay.yz; float n = DaoOn(p * .017) * .68 + DaoOn(p * .05 + 3) * .32; return 1 - _HTKMay.x * smoothstep(.5, .64, n);
+    float2 p = xz + _HTKMay.yz; float n = MayOn(p * .034) * .66 + MayOn(p * .093 + 3) * .34; return 1 - _HTKMay.x * smoothstep(.47, .66, n);
 }
 /// Màu ngọn cỏ ở một chỗ: mảng xanh non xen mảng ngả vàng, như quệt màu lớn
 half3 MauNgonCo(float2 xz) { float a = DaoOn(xz * .055) * .65 + DaoOn(xz * .19 + 9) * .35; return lerp(_HTKCoNgon.rgb, _HTKCoKho.rgb, smoothstep(.32, .80, a)); }

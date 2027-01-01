@@ -4,6 +4,7 @@
 #define HTK_NUOC_INCLUDED
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
+#include "HTKAnhSang.hlsl"
 TEXTURE2D(_Song); SAMPLER(sampler_Song);
 
 // Bốn con sóng lớn: hướng x, z, số sóng, biên độ (m). Trùng với SongBien.cs để thuyền nhấp nhô đúng mặt nước.
@@ -62,5 +63,5 @@ float BotBo(float sau, float t, float mang, float botTo, float rong)
     return max(mep * (.30 + .70 * smoothstep(.22, .55, mang)), BotTan(mang * .8 + botTo * .2, lan * xa * .92)) * smoothstep(0, .03, sau);
 }
 /// Sương theo khoảng cách, giống mọi vật trong cảnh (fog kiểu Linear)
-half3 SuongNuoc(half3 c, float3 w) { float z = -mul(UNITY_MATRIX_V, float4(w, 1)).z; return unity_FogParams.z == 0 && unity_FogParams.w == 0 ? c : lerp(unity_FogColor.rgb, c, saturate(z * unity_FogParams.z + unity_FogParams.w)); }
+half3 SuongNuoc(half3 c, float3 w) { float z = -mul(UNITY_MATRIX_V, float4(w, 1)).z; return unity_FogParams.z == 0 && unity_FogParams.w == 0 ? c : lerp(MauSuong(w), c, saturate(z * unity_FogParams.z + unity_FogParams.w)); }
 #endif

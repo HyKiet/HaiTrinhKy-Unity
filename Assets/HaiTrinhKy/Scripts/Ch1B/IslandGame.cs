@@ -43,18 +43,21 @@ namespace HTK
         readonly Dictionary<int, Transform> standing = new(); Transform driving; float waveAt; int waveStep; bool holdButton; float strikeAt = -9, needlePhase, needle; bool striking;
 
         // Ánh sáng ban ngày của đảo 1B. Dùng chung cho Play Mode và máy ảnh duyệt mẫu.
+        /// <summary>Hướng tới mặt trời: nắng xiên từ bên hông đường trại - miếu, cao 31 độ, để nhà, người và gò cát đổ bóng dài sang ngang</summary>
+        public static readonly Vector3 HuongNang = (new Vector3(.95f, 0, .31f).normalized * Mathf.Cos(31 * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(31 * Mathf.Deg2Rad)).normalized;
         public void ApplyIslandDaylight()
         {
+            sun.transform.rotation = Quaternion.LookRotation(-HuongNang);
             sun.color = new Color(1f,.943f,.835f);
-            sun.intensity = 1.035f;
+            sun.intensity = 1.04f;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = .91f;
             sun.shadowBias = .24f;
             sun.shadowNormalBias = .26f;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(.63f,.811f,1f);
-            RenderSettings.ambientEquatorColor = new Color(.78f,.84f,.93f);
-            RenderSettings.ambientGroundColor = new Color(.87f,.72f,.55f);
+            RenderSettings.ambientSkyColor = new Color(.6f,.77f,.98f);
+            RenderSettings.ambientEquatorColor = new Color(.74f,.8f,.9f);
+            RenderSettings.ambientGroundColor = new Color(.86f,.71f,.54f);
             RenderSettings.fogColor = new Color(.62f,.84f,.961f);
             RenderSettings.fogStartDistance = 26f;
             RenderSettings.fogEndDistance = 390f;
@@ -62,7 +65,7 @@ namespace HTK
 
         void Awake()
         {
-            ApplyIslandDaylight();
+            ApplyIslandDaylight(); AnhSang.Dat("dao1B");
             Content = IslandContent.Load(data); State = new IslandState(Content.trees); slots = Content.StakeSlots(); tideLeft = Content.tideSeconds;
             player.ground = Content.height;
             var m = mieu.transform.position;

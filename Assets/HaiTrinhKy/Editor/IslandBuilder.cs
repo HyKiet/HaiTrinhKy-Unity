@@ -177,7 +177,7 @@ namespace HTK.EditorTools
             var xem = new GameObject("XemDongCo", typeof(XemDongCo)) { tag = "EditorOnly" }; xem.transform.SetParent(co.transform); xem.GetComponent<XemDongCo>().dong = co;
 
             // Nắng, trời, sương
-            var sunDir = new Vector3(.7788f, 0, .6054f).normalized * Mathf.Cos(34 * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(34 * Mathf.Deg2Rad);
+            var sunDir = IslandGame.HuongNang;
             var sun = new GameObject("MatTroi", typeof(Light)).GetComponent<Light>(); sun.transform.SetParent(env); sun.type = LightType.Directional; sun.transform.rotation = Quaternion.LookRotation(-sunDir);
             sun.color = Hex("#FFEBCB"); sun.intensity = 1.12f; sun.shadows = LightShadows.Soft; sun.shadowStrength = 1; RenderSettings.sun = sun; RenderSettings.skybox = null;
             RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = Hex("#B9DCF2"); RenderSettings.ambientEquatorColor = Hex("#C6D3DC"); RenderSettings.ambientGroundColor = Hex("#CDB795");

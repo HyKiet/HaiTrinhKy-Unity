@@ -11,7 +11,7 @@ namespace HTK
         /// <summary>Ngả nắng về chiều trong cảnh tàu buôn (0 = ban ngày, 1 = chiều tối)</summary>
         IEnumerator Dusk(float to, float giay = 2.5f)
         {
-            day ??= (sun.color, sun.intensity, RenderSettings.fogColor, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor); var d = day.Value; float from = dusk;
+            day ??= (sun.color, sun.intensity, RenderSettings.fogColor, RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor); var d = day.Value; float from = dusk; AnhSang.Dat(to > .5f ? "hoangHon" : "dao1B", giay);
             for (float t = 0; t <= 1; t += Time.deltaTime / giay)
             {
                 dusk = Mathf.Lerp(from, to, Mathf.SmoothStep(0, 1, t));

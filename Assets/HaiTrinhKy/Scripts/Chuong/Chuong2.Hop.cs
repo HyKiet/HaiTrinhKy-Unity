@@ -126,18 +126,24 @@ namespace HTK
         }
 
         // ---------- 1951: bốn tin đồn ----------
+        /// <summary>Báo trước và sau bốn tin đồn rằng đây là dữ liệu giả lập, để không ai chụp màn hình rồi nhớ nhầm thành chuyện thật (góp ý C2.10)</summary>
+        void BaoGiaLap(bool truoc, Action sau)
+        {
+            var g0 = ND.G["giaLap"]; var o = U.O(Lop.Q(className: "to-dap"), "gia-lap"); U.Vao(o, "truoc"); U.L(o, "trien trien-gia-to b", g0["dau"].S); U.L(o, "tua lora giua-chu", g0[truoc ? "tuaTruoc" : "tuaSau"].S); U.L(o, "lora giua-chu gia-lap-chu", g0["chu"].S); giaLap = () => { giaLap = null; Sfx("click"); o.RemoveFromHierarchy(); sau(); }; U.Nut(o, "nut giua-nut", g0[truoc ? "vao" : "ra"].S, () => giaLap?.Invoke());
+        }
+        Action giaLap;
         void TinDon()
         {
             tram = null; Buoc = S["buocTin"].S; var o = U.O(Ban(), "to-lon to-dap"); U.L(o, "nho serif", S["phien"].S); var giay = cho.Keys.Select(Mon).Where(m => m["evidence"].B).ToList(); int r0 = 0;
             // Mỗi tin đồn chỉ đưa ra ba tờ (có tờ đúng) để đọc kịp
             var vong = D["RUMORS"].Select(r => { int k = r0++; var ds = giay.Count <= 3 ? giay : giay.Where(m => m["id"].S != giay.Where(x => x["id"].S != r["evidence"].S).ElementAt(k % (giay.Count - 1))["id"].S).ToList(); var the = ds.Select(m => new TheDap { id = m["id"].S, nhan = m["label"].S, chu = H["mon"][m["id"].S].S, dung = m["id"].S == r["evidence"].S, vi = Chu["box"]["why"].S }).ToList(); if (the.All(t => !t.dung)) the.Add(new TheDap { id = "weak", nhan = "Không có giấy tờ", chu = D["WEAK_REPLY"]["label"].S, yeu = true, vi = D["WEAK_REPLY"]["why"].S }); return new VongDap { luanDieu = r["claim"].S, traLoi = r["reply"].S, the = the }; }).ToList();
-            dap = new DoiDap(this, o, vong, Chu["box"]["speaker"].S, 0, (r, t) => td.Ghi("debate_answer", id, $"{{\"round\":{r + 1},\"cardChosen\":{J.Viet(t.id)},\"correct\":{(t.dung ? "true" : "false")}}}"), (r, t) => Sai($"rumor:{D["RUMORS"][r]["id"].S}:{t.id}"), _ => { }, () => Noi(Giay == 4 ? "rumorsDone" : "rumorsMissing", () => Xong())) { Sang = sang }; dap.BatDau();
+            dap = new DoiDap(this, o, vong, Chu["box"]["speaker"].S, 0, (r, t) => td.Ghi("debate_answer", id, $"{{\"round\":{r + 1},\"cardChosen\":{J.Viet(t.id)},\"correct\":{(t.dung ? "true" : "false")}}}"), (r, t) => Sai($"rumor:{D["RUMORS"][r]["id"].S}:{t.id}"), _ => { }, () => { o.Clear(); BaoGiaLap(false, () => { Lop.Clear(); Noi(Giay == 4 ? "rumorsDone" : "rumorsMissing", () => Xong()); }); }) { Sang = sang, DauGia = ND.G["giaLap"]["dau"].S }; BaoGiaLap(true, dap.BatDau);
         }
         public override void DoiGoiY(int muc) { bool s = muc == 2 || nhoGiup, doi = s != sang; sang = s; if (dap != null) dap.Sang = s; else if (doi && ranh) { if (b == B.Xep) XepMon(); else if (b == B.Sua) XepCho(); } }
         public override bool DungGoiY => b != B.TinDon && !ranh; public override bool GiupDuoc => b is B.TinDon || b == B.Xep && ranh; public override void Giup() { nhoGiup = true; DoiGoiY(2); }
         public void Bot()
         {
-            if (DangXem) { PhimCach(); return; } if (b == B.TinDon) { dap?.ChonDung(); return; } if (!ranh) return; if (b == B.Sua) { Sua(S["cho"].First(x => !daSua.Contains(x["id"].S))); return; }
+            if (DangXem) { PhimCach(); return; } if (b == B.TinDon) { if (giaLap != null) giaLap(); else dap?.ChonDung(); return; } if (!ranh) return; if (b == B.Sua) { Sua(S["cho"].First(x => !daSua.Contains(x["id"].S))); return; }
             foreach (var m in D["BOX_ITEMS"].Where(m => m["evidence"].B && !cho.ContainsKey(m["id"].S))) { Cat(m["id"].S); return; } DongNap();
         }
     }

@@ -58,22 +58,10 @@ namespace HTK
                 Hd = h;
                 return h;
             }
-            var q = (ThachThuc)Open("ch1.thachThuc");
             var phong = sanKhau.phong;
             phong.DatDen(true);
             phong.DatNguoi(true,new Vector3(.5f,0,-.45f),0);
             phong.NhayMay();
-            q.ReviewMayChieu();
-            yield return new WaitForSecondsRealtime(5.25f);
-            Thoai.Tiep();
-            yield return null;
-            Thoai.Tiep();
-            yield return null;
-            Thoai.Tiep();
-            yield return Snap("PhanBien");
-            yield return Layouts("PhanBien");
-            Thoai.Xoa();
-            phong.HienDoiThu(false,true);
             phong.kyUc.Xem(sanKhau,song,6.94f);
             yield return Snap("NuocDang");
             phong.kyUc.DonDep();
@@ -132,10 +120,6 @@ namespace HTK
             sk.Mo(San.Ban, "ch2", "tramNgay");
             TinDon();
         }
-    }
-    public partial class ThachThuc
-    {
-        internal void ReviewMayChieu() { buoc = 2; NhinBan(); Nghe(); }
     }
     public partial class TramKhiTuong
     {

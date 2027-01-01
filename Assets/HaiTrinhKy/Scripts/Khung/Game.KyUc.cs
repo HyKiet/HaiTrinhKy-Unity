@@ -13,12 +13,6 @@ namespace HTK
     {
         SongPhu song; bool dangPhim, dangCat, choNoi; KhungPhim khungPhim;
 
-        /// <summary>Phim bước vào ký ức. phuDe hiện ở chân màn hình; xong chạy lúc sóng đã phủ kín, cảnh kế tiếp hiện ra khi sóng rút.</summary>
-        public void VaoKyUc(IReadOnlyList<Cau> phuDe, Action xong)
-        {
-            var k = sanKhau.phong.kyUc; if (!k) { xong(); return; } var chu = new[] { (1.3f, 6.6f, new Cau("narrator", null, string.Join(" ", phuDe.Select(c => c.chu)))) };
-            Phim(p => { p.khiNhanh = k.XemNhanh; return k.Chay(sanKhau, song, t => { p.Theo(t, chu); if (t > 7) p.Het(); }); }, xong);
-        }
         /// <summary>Chạy một đoạn phim nối cảnh trong khung hai dải đen; xong thì làm việc tiếp theo. Phím và chuột của game nghỉ trong lúc này.</summary>
         public void Phim(Func<KhungPhim, IEnumerator> phim, Action xong) { LopViec.Clear(); dangVao = StartCoroutine(Co()); IEnumerator Co() { yield return PhimCo(phim); dangVao = null; xong(); } }
         IEnumerator PhimCo(Func<KhungPhim, IEnumerator> phim) { dangPhim = true; catThang = false; khungPhim = new KhungPhim(this, lopPhim); yield return phim(khungPhim); catThang = khungPhim.Kin; khungPhim.Dong(); khungPhim = null; dangPhim = false; }
@@ -29,15 +23,15 @@ namespace HTK
         IEnumerator NhatKyCo(string man)
         {
             if (man == "intro") { yield return PhimCo(new MatDien(sanKhau).VaoPhong); TrangNhatKy(man); dangVao = null; yield break; } // đêm mở đầu: phim đưa tới cuốn sổ rồi trang sổ mở ra ngay trên cảnh ấy
-            if (man == "ch2" && sanKhau.phong.kyUc) yield return TrangBao(); else yield return song.Dang();
+            if (man is "ch1" or "ch2" && sanKhau.phong.kyUc) yield return TrangSo(man == "ch2"); else yield return song.Dang();
             sanKhau.Mo(San.Ban, man, NenMan(man)); StartCoroutine(song.Rut()); yield return new WaitForSeconds(1.9f); TrangNhatKy(man); dangVao = null;
         }
-        /// <summary>Sang chương 2: căn phòng nổi gió, cuốn sổ tự lật tới trang đánh máy, đêm bão trong tranh tràn ra ngoài. Câu của thực tập sinh nói luôn trong phim.</summary>
-        IEnumerator TrangBao()
+        /// <summary>Bước vào ký ức: cuốn sổ mở ra, nước biển trong tranh dâng ngập phòng. Sang chương 2 (bao) thì nổi gió, sổ lật tới trang đánh máy, và câu của thực tập sinh nói luôn trong phim.</summary>
+        IEnumerator TrangSo(bool bao)
         {
-            if (sanKhau.TenNen != "phong") { yield return DoiEm(() => sanKhau.Mo(San.Ban, "ch1", "phong")); yield return new WaitForSeconds(1); } else yield return new WaitForSeconds(.5f); // tờ giấy vừa bay đi, chờ cảnh nét lại
-            var cam = sanKhau.may.Cam; float goc = cam.fieldOfView; sanKhau.Mo(San.Phong, "phong"); cam.fieldOfView = goc; var loi = ND.CacCau(ND.G["narration"]["SCENE_ENTRY"]["ch2"]).Where(c => c.nguoi == "intern").ToList(); daKe.UnionWith(loi.Select(c => c.chu)); var chu = loi.Select(c => (1.0f, 7.2f, c)).ToList(); var k = sanKhau.phong.kyUc;
-            yield return PhimCo(p => { p.khiNhanh = k.XemNhanh; return k.Chay(sanKhau, song, t => { p.Theo(t, chu); if (t > 7.3f) p.Het(); }, true); });
+            if (sanKhau.TenNen != "phong") { yield return DoiEm(() => sanKhau.Mo(San.Ban, bao ? "ch1" : "intro", "phong")); yield return new WaitForSeconds(1); } else yield return new WaitForSeconds(.5f); // tờ giấy vừa bay đi, chờ cảnh nét lại
+            var cam = sanKhau.may.Cam; float goc = cam.fieldOfView; sanKhau.Mo(San.Phong, "phong"); cam.fieldOfView = goc; var loi = bao ? ND.CacCau(ND.G["narration"]["SCENE_ENTRY"]["ch2"]).Where(c => c.nguoi == "intern").ToList() : new List<Cau>(); daKe.UnionWith(loi.Select(c => c.chu)); var chu = loi.Select(c => (1.0f, 7.2f, c)).ToList(); var k = sanKhau.phong.kyUc;
+            yield return PhimCo(p => { p.khiNhanh = k.XemNhanh; return k.Chay(sanKhau, song, t => { p.Theo(t, chu); if (t > 7.3f) p.Het(); }, bao); });
         }
         readonly HashSet<string> daKe = new();
         /// <summary>Lời nói khi vào một hoạt động, bỏ những câu phim nối cảnh đã nói rồi</summary>

@@ -180,7 +180,7 @@ namespace HTK
             {
                 ClearModal();
                 var p = El<VisualElement>(El<VisualElement>(modal, "dim"), "sheet panel");
-                L(p, "kicker b", "Khắc chữ lên cọc mốc"); L(p, "title lora", carved ? "Dòng chữ đã khắc xong" : "Chọn chữ cho từng ô trống, rồi khắc lên cọc");
+                L(p, "kicker b", c.chu.khac); L(p, "title lora", carved ? c.chu.khacXong : c.chu.chon);
                 var wood = El<VisualElement>(p, "wood");
                 foreach (var part in c.parts)
                 {
@@ -200,7 +200,7 @@ namespace HTK
                     });
                 }
                 foreach (var (b, why) in wrong) L(p, "why", $"<b>Ô {c.blanks[b].meaning} chưa ổn.</b> {why}");
-                Btn(El<VisualElement>(p, "end"), "btn b", "Khắc lên cọc", () =>
+                Btn(El<VisualElement>(p, "end"), "btn b", c.chu.nutKhac, () =>
                 {
                     var bad = st.Carve(c.blanks, picked); wrong = bad.Select(b => (b, c.blanks[b].options[picked[b]].why)).ToList();
                     if (bad.Count == 0) { sfx("stamp"); ClearModal(); khac(() => { carved = true; Draw(); }); return; } else { sfx("bad"); foreach (var b in bad) picked[b] = -1; active = bad[0]; }
@@ -209,22 +209,21 @@ namespace HTK
             }
             void Finished(VisualElement p)
             {
-                L(p, "source", "Nguyên văn chữ Hán, đọc theo âm Hán Việt:").style.marginTop = 16;
-                L(p, "note-text serif", "\"Minh Mạng thập thất niên Bính Thân, thủy quân chánh đội trưởng suất đội Phạm Hữu Nhật, phụng mệnh vãng Hoàng Sa tương độ chí thử.\"");
+                L(p, "source", c.chu.nguon).style.marginTop = 16;
                 var row = El<VisualElement>(p, "row"); row.style.marginTop = 14; row.style.flexWrap = Wrap.NoWrap; row.style.alignItems = Align.Stretch;
                 for (int b = 0; b < picked.Length; b++) L(row, "proof", $"<b>{c.blanks[b].options[picked[b]].text}</b>\nchứng minh {c.blanks[b].meaning}");
-                L(p, "note-text", "Ba thứ này gộp lại cho thấy cọc mốc là <b>hành động của nhà nước</b>, không phải việc riêng của ai. Đó là điều làm nên một dấu mốc chủ quyền.").style.marginTop = 14;
-                Btn(El<VisualElement>(p, "end"), "btn b", "Mang cọc ra bờ đông", () => { ClearModal(); done(); });
+                L(p, "note-text", c.chu.yNghia).style.marginTop = 14; L(p, "source", c.chu.phongDung).style.marginTop = 10;
+                Btn(El<VisualElement>(p, "end"), "btn b", c.chu.nutMang, () => { ClearModal(); done(); });
             }
             Draw();
         }
 
         // ---------- Đóng cọc ----------
-        public void Hammer(int slot, int daDong, float zone, Action strike, Action cancel, string holdLabel, Action<bool> hold)
+        public void Hammer(IslandContent.Chu c, int slot, int daDong, float zone, Action strike, Action cancel, string holdLabel, Action<bool> hold)
         {
             ClearModal();
             var p = El<VisualElement>(modal, "paper hammer"); var top = El<VisualElement>(p, "hammer-top");
-            L(top, "lora talk-name", $"Đóng cọc số {slot} · đã xong {daDong}/{IslandState.Stakes}"); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
+            L(top, "lora talk-name", string.Format(c.dong, slot, daDong, IslandState.Stakes)); hitMsg = L(top, "b", ""); sink = L(top, "b", "Lún 0%");
             var bar = El<VisualElement>(p, "bar"); var z = El<VisualElement>(bar, "zone"); z.style.left = Length.Percent((.5f - zone / 2) * 100); z.style.width = Length.Percent(zone * 100);
             needle = El<VisualElement>(bar, "needle");
             var end = El<VisualElement>(p, "end"); L(end, "talk-next", "Nhấp chuột hoặc bấm Space khi kim vào vùng xanh.").style.flexGrow = 1;

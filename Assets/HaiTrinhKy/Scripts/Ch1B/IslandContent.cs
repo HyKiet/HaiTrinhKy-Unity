@@ -7,8 +7,7 @@ namespace HTK
     [Serializable]
     public class IslandContent
     {
-        [Serializable] public class Line { /// <summary>Chữ đã đổi mà file giọng còn là câu cũ: không phát, chờ thu lại rồi xóa cờ này trong ch1b.json</summary>
-            public bool choThuLai; public string id, expr, text; /// <summary>"nhat" = Chánh đội trưởng nói, bỏ trống = cai thuyền</summary>
+        [Serializable] public class Line { public string id, expr, text; /// <summary>"nhat" = Chánh đội trưởng nói, bỏ trống = cai thuyền</summary>
             public string ai; }
         [Serializable] public class Note { public string id, title, source, text; public int card; }
         [Serializable] public class Option { public string text, why; public bool ok; }
@@ -21,6 +20,8 @@ namespace HTK
         /// <summary>Câu báo khi tới một chỗ chưa đến lượt</summary>
         [Serializable] public class ChuaToi { public string mieu, bia; }
         [Serializable] public class TamDung { public string tua, nut, tiep, veDau, nhac; }
+        /// <summary>Chữ trên nhãn, nút và bảng khắc</summary>
+        [Serializable] public class Chu { public string khac, nhanMoc, len, du, viecKhac, viecDong, viecVe, chon, khacXong, nutKhac, nguon, yNghia, nutMang, dong, phongDung; }
         [Serializable] public class Mark { public string id, role; public int order; public float[] p; public Vector3 Pos => new(p[0], p[1], p[2]); }
 
         public Line[] lines;
@@ -32,7 +33,7 @@ namespace HTK
         public string[] leaveLines;
         /// <summary>lam: chữ trên phím làm việc; bang: bảng phím ở góc màn hình</summary>
         [Serializable] public class Phim { public string lam, bang; }
-        public Phim phim; public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung;
+        public Phim phim; public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung; public Chu chu;
         public int trees;
         public float tideSeconds;
         public Mark[] marks;

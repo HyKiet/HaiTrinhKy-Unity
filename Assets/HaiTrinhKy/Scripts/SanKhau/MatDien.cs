@@ -113,22 +113,6 @@ namespace HTK
             Object.Destroy(goc.gameObject); k.Loa(1, Web.Mau("#ffd790"));
         }
 
-        // ---------- Đoạn 4: có điện lại ----------
-        /// <summary>Phòng tối, đèn chập chờn rồi sáng lại từng ngọn; cuốn sổ trên bàn tự sáng lên. Câu của thực tập sinh nói luôn trong phim.</summary>
-        public IEnumerator CoDien(KhungPhim k, IReadOnlyList<Cau> loi)
-        {
-            const float LucNoi = 2.7f; float dai = LucNoi + Mathf.Max(4.6f, loi.Sum(x => KhungPhim.DocXong(x.chu))) + .2f; may.Clear(); may.AddRange(new MocMay[] { new(0, new(2.55f, 2.0f, 2.35f), new(-.6f, 1.05f, -.5f), 52), new(2.4f, new(1.35f, 1.75f, 2.75f), new(-.25f, 1.08f, .1f), 48), new(4.6f, new(-.05f, 1.50f, 2.62f), new(-.12f, 1.10f, .38f), 42), new(dai, new(-.28f, 1.36f, 2.12f), new(-.38f, 1.02f, .62f), 38) });
-            t = 0; tieng = 0; P.Phim(May); P.DatNguoi(true, new Vector3(.38f, 0, .10f), 0); P.DatDen(false); P.Bao(true); var ng = P.nguoi; ng.Quay(Quaternion.identity); float ngang = 0, len = 0; ng.rig.them = r => r.Pha("Head", 1, len, ngang); var chu = KhungPhim.Xep(LucNoi, loi); var bat = new float[P.den.Length]; bat[1] = .95f; bat[2] = 1.40f; bat[0] = 1.95f; bat[3] = 2.25f; for (int i = 4; i < bat.Length; i++) bat[i] = 2.3f + .13f * (i - 4);
-            var so = SoSang.Tao(sk, P); so.muc = 0;
-            while (t < dai && !k.Nhanh)
-            {
-                t += Buoc(); k.Theo(t, chu); Tieng((.95f, "click", .9f, .8f), (1.0f, "thud", .35f, 1.5f), (1.40f, "click", .9f, .72f), (1.95f, "click", 1, .66f), (2.0f, "thud", .5f, 1.2f), (2.3f, "gear", .16f, .8f), (LucNoi + 1.5f, "rise", .55f, 1));
-                float con = 0; for (int i = 0; i < bat.Length; i++) { float x = t - bat[i], s = x < 0 ? 0 : x < .5f ? Mathf.PerlinNoise(t * 24, i * 9) > .45f ? 1.15f : .08f : 1 + .25f * Mathf.Exp(-(x - .5f) * 6); P.Sang(i, s); if (i < 3) con += Mathf.Min(1, s) / 3; } P.ManHinh(Mathf.Clamp01((t - 2.35f) * 3)); sk.PhaPhong("phong", "phongToi", 1 - con);
-                float n = 1 - Mathf.Exp(-6 * Time.deltaTime); bool thay = t > LucNoi + 1.5f; ngang = Mathf.Lerp(ngang, t < 1.2f ? .5f : t < 2 ? -.55f : thay ? -.75f : .1f, n); len = Mathf.Lerp(len, t < 2.6f ? -.22f : thay ? .25f : 0, n); so.muc = M(LucNoi + 1.3f, LucNoi + 2.8f, t); yield return null;
-            }
-            ng.rig.them = null; so.muc = 1; P.DatDen(true); P.Bao(false); sk.PhaPhong("phong", "phongToi", 0);
-        }
-
         // ---------- Vạch sáng của máy quét ----------
         void MayQuet(bool co)
         {

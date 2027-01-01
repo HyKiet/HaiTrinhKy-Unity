@@ -91,8 +91,8 @@ namespace HTK
                     root.Q(className: "lop-trang").Clear();
                     foreach (var sample in new[] {
                         ("So", ND.Nhip("sandtableDone").First(c => c.nguoi == "narrator")),
-                        ("PhanBien", new Cau("phanBien","calm",ND.G["loiChoi"]["phanDon"]["vong"][0]["noi"].S)),
-                        ("PhanBien2", new Cau("phanBien","flustered",ND.G["loiChoi"]["phanDon"]["vong"][1]["noi"].S))
+                        ("PhanBien", new Cau("phanBien","calm",ND.G["ch4Forum"]["FORUM_ROUNDS"][0]["claim"].S)),
+                        ("PhanBien2", new Cau("phanBien","flustered",ND.G["ch4Forum"]["FORUM_ROUNDS"][1]["claim"].S))
                     })
                     {
                         game.Thoai.Noi(sample.Item2); game.Thoai.Tiep();

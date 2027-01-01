@@ -139,7 +139,7 @@
   "records": { "round": "Hồ sơ 1961 – 1973", "maps": ["1838", "1961", "1973"], "done": "Ba lớp bản đồ chồng khít: cùng một vùng biển, quản lý không đứt quãng." },
   "stele": { "wrong": "Chỗ đó khớp bảng luật rồi. Đối chiếu lại: 1956, Phước Tuy, Sắc lệnh 143/NV.", "fixed": "Hồ sơ đã sửa đúng. Trở lại hòm gỗ để lấy bia." },
   "april": { "line": "{0} · {1} sáng đèn, lá cờ được kéo lên.", "last": "Từ đó, các đảo luôn có người Việt Nam sinh sống và bảo vệ." },
-  "legal": { "title": "Gắn 5 mốc pháp lý lên hải đồ", "fail": "Mốc thời gian chưa khớp văn bản. Đọc lại thẻ đã mở trong Sổ Hải Trình." },
-  "green": { "scan": "Xoay vỏ tàu ĐNa 90152 dưới kính lúp. Tia laser chỉ quét được mặt đang quay về phía nó.", "decrees": "<b>✓ Vỏ tàu đã thành bản số.</b> Mở từng cuộn sắc bằng thủy quân triều Nguyễn." },
-  "outro": { "timeline": "Hải trình liền mạch thế kỷ XVII – 2026", "pass": "Thẻ Căn Cước Hải Trình · Boarding Pass", "archive": "Tư liệu gốc được nhắc tới trong game. Ảnh hiện vật sẽ được bổ sung kèm nguồn." }
+  "legal": { "title": "Gắn 6 mốc lên hải đồ", "fail": "Mốc thời gian chưa khớp văn bản. Đọc lại thẻ đã mở trong Sổ Hải Trình." },
+  "green": { "scan": "Xoay vỏ tàu ĐNa 90152 dưới kính lúp. Tia laser chỉ quét được mặt đang quay về phía nó.", "decrees": "Mở từng cuộn sắc bằng triều Nguyễn." },
+  "outro": { "timeline": "Hải trình nối tiếp từ thế kỷ XVII", "pass": "Thẻ Căn Cước Hải Trình · Boarding Pass", "archive": "Tư liệu gốc được nhắc tới trong game. Ảnh hiện vật sẽ được bổ sung kèm nguồn." }
 }

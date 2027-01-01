@@ -100,15 +100,15 @@ namespace HTK
         }
 
         /// <summary>MỘT việc kế tiếp hiện trên HUD</summary>
-        public string Quest() => Viec switch
+        public string Quest(IslandContent.Chu c) => Viec switch
         {
             "captain" => "Gặp Chánh đội trưởng ở trại để nhận chỉ dụ",
             "mieu" => Placed.Contains("mieu") ? "Ghi chép về miếu vào Sổ" : "Đặt miếu ở giữa đảo",
             "bia" => Placed.Contains("bia") ? "Ghi chép về bia đá vào Sổ" : "Dựng bia đá cạnh miếu",
             "cay" => $"Trồng cây quanh miếu ({Trees.Count}/{TreesNeeded})",
-            "trai" => "Về trại khắc chữ lên cọc mốc",
-            "coc" => $"Đóng cọc dọc bờ đông ({Planted.Count}/{Stakes})",
-            _ => "Xong việc rồi. Lên ghe bầu để trở về"
+            "trai" => c.viecKhac,
+            "coc" => string.Format(c.viecDong, Planted.Count, Stakes),
+            _ => c.viecVe
         };
         public string Hint(IslandContent.Hints h) => Viec switch
         {

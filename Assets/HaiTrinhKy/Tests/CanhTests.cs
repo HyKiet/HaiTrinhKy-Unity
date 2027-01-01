@@ -111,12 +111,7 @@ namespace HTK.Tests
             }
             Assert.Greater(dem, 8);
         }
-        [Test] public void VaoKyUcCoDuLoiVaTrangNhatKy()
-        {
-            var loi = ND.Nhip("thachThucXong"); Assert.IsTrue(loi.Any(c => c.nguoi == "phanBien")); Assert.AreEqual("narrator", loi[^1].nguoi, "câu cuối là phụ đề của đoạn phim"); Assert.IsNotEmpty(ND.G["phim"]["nhanh"].S);
-            // Chơi thử từ đầu Chương 1 vẫn phải đọc nhật ký sau đoạn phim; vào giữa chương thì coi như đã đọc
-            Assert.IsFalse(TienDo.NhayToi("ch1.thachThuc").daDocNhatKy.Contains("ch1")); Assert.IsTrue(TienDo.NhayToi("ch1.voyage").daDocNhatKy.Contains("ch1"));
-        }
+        [Test] public void NhayVaoChuongThiNhatKyVanDung() { Assert.IsNotEmpty(ND.G["phim"]["nhanh"].S); Assert.IsTrue(TienDo.NhayToi("ch1.reef").daDocNhatKy.Contains("ch1")); }
         [Test] public void ShaderChuyenCanhVaVienSangCoTrongBanBuild() { foreach (var s in new[] { "HTKSongPhu", "HTKVien", "HTKKhacGo", "HTKTiaChieu", "HTKVetSang", "HTKDaiBay", "HTKMatSong" }) { var x = Resources.Load<Shader>(s); Assert.IsNotNull(x, s); Assert.IsTrue(x.isSupported, s); } }
         [Test] public void CuonSoMoDuocCoOMoiCanhCoPhong()
         {

@@ -80,7 +80,7 @@ namespace HTK
         };
     }
 
-    /// <summary>2A: gió thổi bay năm tờ giấy, chạy trên đồng cỏ nhặt lại (tờ rách thì ghép mảnh, tờ hải đồ thì soi mẫu vật) rồi mang tới từng bãi cọc; đúng tờ, ghim đúng mốc thì công trình mọc lên</summary>
+    /// <summary>2A: gió thổi bay năm tờ giấy, chạy trên đồng cỏ nhặt lại (tờ rách thì ghép mảnh, tờ hải đồ thì soi mẫu vật) rồi mang tới từng bãi căng dây; đúng tờ, ghim đúng mốc thì công trình mọc lên</summary>
     public partial class TramKhiTuong : CanhDao
     {
         class To { public string ma; public Transform t; public Vector3[] cho; public Vector3 tu, toi, mat; public float luc, dai; public int chang; public bool nhat; }
@@ -162,10 +162,10 @@ namespace HTK
         void GapBan() { if (p != P.Gap) return; p = P.Vao; sk.XepDiem(Array.Empty<Diem>()); Noi(ND.CacCau(D["nhatDu"]), () => { p = P.Dung; XepBai(); }); }
 
         // ---------- Dựng trạm ----------
-        /// <summary>Ba bãi đầu làm theo thứ tự nào cũng được; nhà trạm và hải đăng dựng sau cùng</summary>
+        /// <summary>Bãi thường làm theo thứ tự nào cũng được. Xong hết mới tới ba mốc hành chính (thuTu), lần lượt theo năm 1932, 1933, 1938</summary>
         void XepBai()
         {
-            Buoc = string.Format(D["dungTram"].S, daDung.Count); var con = D["buoc"].Where(x => !daDung.Contains(x["id"].S)).ToList(); if (con.Count > 1) con.RemoveAt(con.Count - 1); else coc[con[0]["id"].S].SetActive(true);
+            Buoc = string.Format(D["dungTram"].S, daDung.Count); var con = D["buoc"].Where(x => !daDung.Contains(x["id"].S)).ToList(); if (con.Any(x => !x["thuTu"].B)) con.RemoveAll(x => x["thuTu"].B); else con = con.Take(1).ToList(); foreach (var x in con) coc[x["id"].S].SetActive(true);
             sk.XepDiem(con.Select(x => { var c = x; var s = x["dung_"]; var v = Web.T3(s[0].F, 0, s[1].F); v.y = dao.DoCao(v); return new Diem { id = c["id"].S, nhan = c["ten"].S, cho = Web.T3(v), cao = 2.6f, r = 1.3f, xa = true, lam = () => Hoi(c), vien = VienSang.Bong(.07f, c["vat"].Select(k => tram[k.S]).ToArray()) }; }));
         }
         void Hoi(J x)
@@ -179,11 +179,16 @@ namespace HTK
             if (p != P.Hoi || !e.enabledSelf) return; var x = dang; if (ma != x["dung"].S) { Sfx("bad"); Sai($"station:{x["id"].S}:{ma}"); e.SetEnabled(false); U.Rung(e); BaoSai(b, D["giay"][ma]["vi"].S, false); return; }
             bool ghim = x["sang"].S != ""; p = ghim ? P.Ghim : P.Xong; daDung.Add(x["id"].S); Sfx("stamp"); td.Ghi("station_paper", id, $"{{\"step\":{daDung.Count},\"paper\":{J.Viet(ma)}}}"); Lop.Clear(); Buoc = string.Format(D["dungTram"].S, daDung.Count); coc[x["id"].S].SetActive(false); if (!ghim) { Dung(x); return; }
             // Ghim mốc năm lên đúng quần đảo rồi công trình mới hiện
-            var y = D["giay"][ma]; var c = D["ghim"]; Buoc = string.Format(c["viec"].S, y["nam"].S); banDo = new(Lop, x["sang"].S, y["nam"].S, string.Format(c["tua"].S, y["nam"].S, y["ten"].S), y["tom"].S, c["sai"].S, () => { p = P.Xong; Sfx("stamp"); Sfx("rise", .6f); Buoc = string.Format(D["dungTram"].S, daDung.Count); Hen(BanDoSang.Dai, () => { banDo.Bo(); banDo = null; Dung(x); }); }, q => { Sfx("bad"); Sai($"station:ghim:{x["id"].S}:{q}"); });
+            var y = D["giay"][ma]; var c = D["ghim"]; Buoc = string.Format(c["viec"].S, y["nam"].S); banDo = new(Lop, x["sang"].S, y["nam"].S, string.Format(c["tua"].S, y["nam"].S, y["ten"].S), y["tom"].S, c["sai"].S, x["noi"].S == "" ? null : D["tinh"][x["noi"].S], () => { p = P.Xong; Sfx("stamp"); Sfx("rise", .6f); Buoc = string.Format(D["dungTram"].S, daDung.Count); Hen(banDo.Dai, () => { banDo.Bo(); banDo = null; Dung(x); }); }, q => { Sfx("bad"); Sai($"station:ghim:{x["id"].S}:{q}"); });
         }
         void Dung(J x)
         {
-            Moc(x); Hen(2.4f, () => { var k = U.O(Lop, "bang bang-duoi bang-xong"); U.L(k, "tua lora xanh", "✓ " + x["ten"].S); U.L(k, "", x["xong"].S); if (x["sang"].S != "") U.L(k, "nho mo nghieng", D["huCau"].S); tiep = Tiep; U.Nut(k, "nut giua-nut", D["tiep"].S, Tiep); });
+            Moc(x); Hen(2.4f, () => { var k = U.O(Lop, "bang bang-duoi bang-xong"); U.L(k, "tua lora xanh", "✓ " + x["ten"].S); U.L(k, "", x["xong"].S); if (x["sang"].S != "") U.L(k, "nho mo nghieng", D["huCau"].S); ThemThamKhao(k, x["them"].S); tiep = Tiep; U.Nut(k, "nut giua-nut", D["tiep"].S, Tiep); });
+        }
+        /// <summary>Văn bản tham khảo thêm, không bắt buộc xem (góp ý C2.3)</summary>
+        void ThemThamKhao(VisualElement k, string ma)
+        {
+            if (ma == "") return; var y = D["them"][ma]; Button n = null; n = U.Nut(k, "nut nut-nhe giua-nut", D["themNut"].S, () => { Sfx("paper"); var o = U.O(k, "ket-tot"); k.Insert(k.IndexOf(n), o); n.RemoveFromHierarchy(); U.L(o, "b", $"<color=#91291b>{y["nam"].S}</color>  {y["ten"].S}"); U.L(o, "", y["chu"].S); });
         }
         void Tiep()
         {

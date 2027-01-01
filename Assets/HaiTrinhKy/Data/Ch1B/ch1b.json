@@ -3,28 +3,32 @@
   {
    "id": "open",
    "expr": "calm",
-   "text": "Cát nóng bỏng chân. Chánh đội trưởng Phạm Hữu Nhật đang đợi ở trại kìa. Mười cái cọc, một hàng cây, mà nước sắp lên rồi. Lẹ tay nghen!"
+   "text": "Cát nóng bỏng chân. Chánh đội trưởng Phạm Hữu Nhật đang đợi ở trại kìa. Mười bài gỗ, một hàng cây, mà nước sắp lên rồi. Lẹ tay nghen!"
   },
   {
    "id": "order1",
    "expr": "calm",
-   "text": "Ra tới đây đâu phải để ngắm biển, con. Đội mình phụng mệnh vua: đo đạc, vẽ bản đồ, cắm mốc."
+   "text": "Đội ta phụng mệnh vua ra đo đạc, vẽ bản đồ, cắm mốc."
   },
   {
    "id": "order2",
    "expr": "calm",
-   "text": "Mười cái cọc này phải nói được ba điều: năm nào, ai cắm, cắm để làm chi. Thiếu một điều thôi, trăm năm sóng gió là mất dấu hết."
+   "text": "Mười mốc này phải ghi rõ ba điều: cắm năm nào, ai cắm và cắm để làm gì."
   },
   {
    "id": "order3",
-   "choThuLai": true,
    "expr": "proud",
-   "text": "Dựng miếu, lập bia rồi trồng cây quanh đó, để ghe thuyền ngoài xa còn nhận ra đảo. Xong thì khắc cọc, đem đóng dọc bờ đông."
+   "text": "Dựng miếu, lập bia rồi trồng cây quanh đó, để ghe thuyền ngoài xa còn nhận ra đảo. Xong thì khắc bài gỗ, đem cắm dọc bờ đông."
+  },
+  {
+   "id": "thuy_quan",
+   "expr": "calm",
+   "text": "Thủy quân triều đình đảm trách việc đo đạc và cắm bài gỗ ghi dấu, còn những người thạo luồng lạch tiếp nối truyền thống Đội Hoàng Sa lo dẫn đường, cầm lái."
   },
   {
    "id": "done",
    "expr": "proud",
-   "text": "Cọc cắm xong, cây cũng bén đất rồi. Ra ghe bầu thôi bây, nước sắp lên tới nơi!"
+   "text": "Cắm xong mười mốc, cây cũng bén đất rồi. Ra ghe thôi bây, nước sắp lên tới nơi!"
   },
   {
    "id": "nhat_cung",
@@ -84,13 +88,13 @@
    "id": "nhat_vac",
    "ai": "nhat",
    "expr": "calm",
-   "text": "Ghé vai khiêng với ta. Ra bờ đông, mỗi chỗ thả một cây."
+   "text": "Ghé vai khiêng với ta. Ra bờ đông, mỗi chỗ thả một tấm."
   },
   {
    "id": "nhat_coc",
    "ai": "nhat",
    "expr": "calm",
-   "text": "Ta giữ cọc cho thẳng, cậu cứ nện. Đừng lo trúng tay ta."
+   "text": "Ta giữ tấm gỗ cho thẳng, cậu cứ nện. Đừng lo trúng tay ta."
   },
   {
    "id": "nhat_song",
@@ -102,7 +106,7 @@
    "id": "nhat_coc_xong",
    "ai": "nhat",
    "expr": "proud",
-   "text": "Đủ mười cọc. Từ nay ai đi ngang cũng biết đảo này có chủ."
+   "text": "Đã cắm đủ mười mốc. Từ nay, thuyền bè qua đây đều biết đảo này đã có chủ."
   },
   {
    "id": "cai_len_ghe",
@@ -114,7 +118,7 @@
    "id": "nhat_ngoai_nhin",
    "ai": "nhat",
    "expr": "proud",
-   "text": "Ngoái lại coi. Từ ngoài này vẫn thấy rõ hàng cọc."
+   "text": "Ngoái lại coi. Từ ngoài này vẫn thấy rõ hàng mốc."
   },
   {
    "id": "viec_mieu",
@@ -137,19 +141,19 @@
    "id": "viec_khac",
    "ai": "nhat",
    "expr": "calm",
-   "text": "Cây trồng đủ rồi. Về trại với ta, còn khắc chữ lên cọc."
+   "text": "Cây trồng đủ rồi. Về trại với ta, còn khắc chữ lên bài gỗ."
   },
   {
    "id": "viec_coc",
    "ai": "nhat",
    "expr": "calm",
-   "text": "Cọc nằm sẵn dọc bờ đông rồi đó. Tới cây đang sáng mà đóng."
+   "text": "Bài gỗ nằm sẵn dọc bờ đông rồi đó. Tới tấm đang sáng mà đóng."
   },
   {
    "id": "viec_thieu_cay",
    "ai": "nhat",
    "expr": "calm",
-   "text": "Cọc xong, mà quanh miếu còn thiếu cây. Quay lại trồng cho đủ rồi hãy ra ghe."
+   "text": "Mốc cắm xong, mà quanh miếu còn thiếu cây. Quay lại trồng cho đủ rồi hãy ra ghe."
   }
  ],
  "notes": [
@@ -157,27 +161,27 @@
    "id": "trai",
    "card": 2,
    "title": "Trại Đội Hoàng Sa",
-   "source": "Theo Phủ Biên Tạp Lục (1776)",
-   "text": "Người trong đội có tên trong sổ, ra đảo theo lệnh chứ không tự ý đi. Tháng Giêng nhận lệnh, tháng Tám trở về. Đến đời Minh Mạng, thủy quân vẫn ra đây đo đạc, vẽ bản đồ."
+   "source": "Theo Phủ biên tạp lục (1776)",
+   "text": "Người trong đội có tên trong sổ, ra đảo theo lệnh chứ không tự ý đi. Tháng ba ra đi, tháng tám trở về. Đến đời Minh Mạng, thủy quân vẫn ra đây đo đạc, vẽ bản đồ."
   },
   {
    "id": "khac",
-   "title": "Dòng chữ khắc trên cọc mốc",
-   "source": "Cọc gỗ, năm 1836",
-   "text": "Năm Minh Mạng thứ 17 (1836), Chánh đội trưởng suất đội thủy quân Phạm Hữu Nhật vâng mệnh ra Hoàng Sa xem xét đo đạc, đến đây lưu dấu để ghi nhớ."
+   "title": "Dòng chữ khắc trên bài gỗ",
+   "source": "Nguồn: Nguyễn Nhã (2003, tr. 91).",
+   "text": "Năm Minh Mạng thứ 17, năm Bính Thân, thủy quân chánh đội trưởng suất đội Phạm Hữu Nhật, vâng mệnh ra Hoàng Sa xem xét đo đạc, đến đây lưu dấu để ghi nhớ."
   },
   {
    "id": "mieu",
    "card": 3,
    "title": "Miếu Hoàng Sa",
-   "source": "Theo Đại Nam Thực Lục",
-   "text": "Năm 1833 vua dụ dựng miếu, lập bia, trồng cây. Năm 1835 miếu xong, phía trước có bình phong. Miếu trong game là phỏng dựng, vì sử liệu không để lại bản vẽ."
+   "source": "Theo Đại Nam thực lục",
+   "text": "Năm 1833, vua Minh Mạng truyền dựng miếu, lập bia, trồng cây. Năm 1835, Cai đội Phạm Văn Nguyên dựng miếu. Phía trước miếu có bình phong. Miếu trong game là phỏng dựng."
   },
   {
    "id": "bia",
    "title": "Bia đá bên tả miếu",
-   "source": "Theo Đại Nam Thực Lục",
-   "text": "Bia ghi việc triều đình sai người ra đảo xây dựng. Một công trình nhà nước dựng giữa biển là lời tuyên bố không cần micro: nơi này có người quản lý."
+   "source": "Theo Đại Nam thực lục",
+   "text": "Công trình do nhà nước dựng trên đảo là lời khẳng định rằng nơi này được quản lý. Bia trong game là phỏng dựng, mặt bia để trống chữ vì chưa có nguồn ghi nội dung bia."
   }
  ],
  "blanks": [
@@ -208,11 +212,11 @@
    "options": [
     {
      "why": "",
-     "text": "Chánh đội trưởng Phạm Hữu Nhật",
+     "text": "thủy quân chánh đội trưởng suất đội Phạm Hữu Nhật",
      "ok": true
     },
     {
-     "why": "Người đi buôn không đại diện cho triều đình. Cọc do người có chức vụ cắm mới là hành động của nhà nước.",
+     "why": "Người đi buôn không đại diện cho triều đình. Mốc do người có chức vụ cắm mới là hành động của nhà nước.",
      "text": "một người đi buôn",
      "ok": false
     },
@@ -229,17 +233,17 @@
    "options": [
     {
      "why": "",
-     "text": "mệnh vua",
+     "text": "vâng mệnh",
      "ok": true
     },
     {
-     "why": "Tự ý ra đảo thì chỉ là chuyện cá nhân. \"Vâng mệnh vua\" cho thấy đây là việc nhà nước giao.",
-     "text": "ý riêng",
+     "why": "Tự ý ra đảo thì chỉ là chuyện cá nhân. \"Vâng mệnh\" cho thấy đây là việc nhà nước giao.",
+     "text": "theo ý riêng",
      "ok": false
     },
     {
      "why": "Lời rủ rê không có giá trị pháp lý. Phải là mệnh lệnh của triều đình.",
-     "text": "lời rủ của bạn",
+     "text": "nghe bạn rủ",
      "ok": false
     }
    ]
@@ -263,7 +267,7 @@
    "blank": "nguoi"
   },
   {
-   "text": " vâng ",
+   "text": ", ",
    "blank": ""
   },
   {
@@ -277,28 +281,28 @@
  ],
  "aground": {
   "title": "Tàu buôn mắc cạn",
-  "text": "Chiều tối, một tàu buôn nước ngoài lướt qua. Không có hàng cây làm mốc, họ không nhận ra đảo và đâm thẳng vào rạn. Quay lại trồng đủ cây đã."
+  "text": "Chiều tối, một tàu buôn nước ngoài đi ngang qua. Do không có hàng cây làm dấu, tàu không nhận ra đảo và mắc cạn trên rạn san hô."
  },
- "safePass": "Chiều tối, một tàu buôn nước ngoài lướt qua. Thấy hàng cây và cọc mốc từ xa, họ bẻ lái tránh rạn an toàn.",
- "tideTopple": "Sóng đánh đổ {0} cọc ngoài cùng. Ra đóng lại trước khi rời đảo.",
- "waveWarning": "Sóng lớn! Giữ Shift để ghì cọc",
+ "safePass": "Chiều tối, một tàu buôn nước ngoài đi ngang qua. Thấy hàng cây và hàng mốc từ xa, họ bẻ lái tránh rạn an toàn.",
+ "tideTopple": "Sóng đánh đổ {0} bài gỗ ngoài cùng. Ra đóng lại trước khi rời đảo.",
+ "waveWarning": "Sóng lớn! Giữ Shift để ghì tấm gỗ",
  "waveHeld": "Ghì được rồi!",
- "waveHit": "Cọc bị trồi lên",
- "waveHold": "Ghì cọc",
- "tideWarning": "Nước bắt đầu dâng. Cọc và cây phải xong trước khi bãi cát chìm.",
+ "waveHit": "Tấm gỗ bị trồi lên",
+ "waveHold": "Ghì gỗ",
+ "tideWarning": "Nước bắt đầu dâng. Mốc và cây phải xong trước khi bãi cát chìm.",
  "leaveLines": [
   "Tháng Tám, đội thuyền về tới đất liền.",
   "Hai năm sau, khoảng năm 1838…"
  ],
  "leaveCard": {
   "title": "Tấm toàn đồ đang chờ",
-  "text": "Mọi số đo từ Hoàng Sa đã về kinh, còn mười cọc mốc ở lại giữ đảo. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai khoảng trống.",
-  "ghiChu": "Ghi chú Hải trình: chuyến đi này là hư cấu, gộp các việc của nhiều năm."
+  "text": "Mọi số đo từ Hoàng Sa đã về kinh, còn mười bài gỗ ở lại giữ đảo. Triều đình chuẩn bị vẽ một tấm bản đồ cho cả nước, và ngoài biển còn hai chỗ chưa ghi tên.",
+  "ghiChu": "Ghi chú Hải trình: chuyến đi này là hư cấu. Game đã gộp các sự kiện của nhiều năm."
  },
  "moc": {
-  "lenh": "Năm 1833: vua Minh Mạng truyền dựng miếu, lập bia, trồng cây.",
-  "mieu": "Năm 1835: miếu được dựng.",
-  "coc": "Năm 1836: Phạm Hữu Nhật đem mười cọc gỗ ra cắm mốc."
+  "lenh": "Năm 1833, vua Minh Mạng truyền dựng miếu, lập bia, trồng cây.",
+  "mieu": "Năm 1835, Cai đội Phạm Văn Nguyên dựng miếu.",
+  "coc": "Năm 1836, Chánh đội trưởng Phạm Hữu Nhật đem 10 bài gỗ có khắc chữ ra cắm làm mốc."
  },
  "nhip": "Hò… dô!",
  "nhipPhim": "Space",
@@ -312,6 +316,23 @@
   "mieu": "Dựng miếu trước đã.",
   "bia": "Lập bia trước đã."
  },
+ "chu": {
+  "khac": "Khắc chữ lên bài gỗ",
+  "nhanMoc": "Mốc {0}",
+  "len": "Lên ghe, trở về",
+  "du": "Đủ 10 mốc dọc bờ đông!",
+  "viecKhac": "Về trại khắc chữ lên bài gỗ",
+  "viecDong": "Cắm mốc dọc bờ đông ({0}/{1})",
+  "viecVe": "Xong việc rồi. Lên ghe để trở về",
+  "chon": "Chọn chữ cho từng ô trống, rồi khắc lên bài gỗ",
+  "khacXong": "Dòng chữ đã khắc xong",
+  "nutKhac": "Khắc lên bài gỗ",
+  "nguon": "Nguồn: Nguyễn Nhã (2003, tr. 91).",
+  "yNghia": "Ba thứ này gộp lại cho thấy mười mốc là <b>hành động của nhà nước</b>, không phải việc riêng của ai. Đó là điều làm nên một dấu mốc chủ quyền.",
+  "nutMang": "Mang bài gỗ ra bờ đông",
+  "dong": "Mốc số {0} · đã cắm {1}/{2}",
+  "phongDung": "Các mốc được xếp dọc một bờ cho dễ chơi. Trên thực tế, mốc được cắm ở nhiều nơi."
+ },
  "tamDung": {
   "tua": "Tạm dừng",
   "nut": "Tạm dừng",
@@ -324,10 +345,10 @@
   "mieu": "Bóng ngôi miếu sáng mờ ở giữa đảo là chỗ sẽ dựng miếu.",
   "bia": "Bia đá dựng bên tả miếu, ngay chỗ cái bóng sáng cạnh miếu.",
   "trees": "Mầm cây quanh miếu đang chờ được trồng.",
-  "inscribe": "Về trại, tới chỗ cọc kê trên giá để khắc chữ.",
-  "stakes": "Còn cọc chưa đóng ở bờ đông. Đi dọc bãi cát, chỗ nào sáng là chỗ đóng.",
+  "inscribe": "Về trại, tới chỗ bài gỗ kê trên giá để khắc chữ.",
+  "stakes": "Còn bài gỗ chưa đóng ở bờ đông. Đi dọc bãi cát, chỗ nào sáng là chỗ đóng.",
   "record": "Còn miếu hoặc bia đá chưa ghi chép vào Sổ. Nhấp vào nhãn của nó.",
-  "leave": "Xong việc rồi, ra ghe bầu để trở về."
+  "leave": "Xong việc rồi, ra ghe để trở về."
  },
  "trees": 4,
  "tideSeconds": 150,

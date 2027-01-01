@@ -16,10 +16,11 @@ namespace HTK.Tests
             for (int i = 1; i <= 10; i++) { Assert.IsTrue(s.StartHammer(i)); Assert.IsFalse(s.Hit(true)); Assert.IsTrue(s.Hit(true)); }
             return s;
         }
-        /// <summary>Câu giao việc đã đổi chữ (góp ý B3) nhưng file giọng còn là câu cũ thì không được phát</summary>
-        [Test] public void CauChoThuLaiKhongPhatGiongCu()
+        /// <summary>Ghép đúng ba ô thì ra nguyên câu chuyên gia đã duyệt (C1.8), chữ nào trên đảo cũng lấy từ dữ liệu</summary>
+        [Test] public void CauKhacTrenBaiGoDungNguyenVan()
         {
-            var c = IslandContent.Load(UnityEditor.AssetDatabase.LoadAssetAtPath<UnityEngine.TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json")); Assert.IsNull(IslandGame.GiongCua(c.LineOf("order3"))); Assert.AreEqual("CaiThuyen_open", IslandGame.GiongCua(c.LineOf("open")));
+            var c = Content(); Assert.AreEqual("Năm Minh Mạng thứ 17, năm Bính Thân, thủy quân chánh đội trưởng suất đội Phạm Hữu Nhật, vâng mệnh ra Hoàng Sa xem xét đo đạc, đến đây lưu dấu để ghi nhớ.", string.Concat(c.parts.Select(p => string.IsNullOrEmpty(p.blank) ? p.text : c.blanks.First(b => b.id == p.blank).options.First(o => o.ok).text)));
+            foreach (var f in typeof(IslandContent.Chu).GetFields()) Assert.IsNotEmpty((string)f.GetValue(c.chu), f.Name); Assert.IsNotNull(c.LineOf("thuy_quan"));
         }
         [Test] public void NothingBeforeOrder()
         {

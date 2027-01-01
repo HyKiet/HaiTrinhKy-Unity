@@ -343,12 +343,10 @@ namespace HTK.Tests
             var cu = Path.Combine(thu, "DefaultCompany", "HaiTrinhKy"); var moi = Path.Combine(thu, "HaiTrinhKy", "Moi"); Directory.CreateDirectory(cu); File.WriteAllText(Path.Combine(cu, "luu-P01.json"), "a"); PhienChoi.ChuyenBanCu(moi); Assert.AreEqual("a", File.ReadAllText(Path.Combine(moi, "luu-P01.json"))); Assert.IsTrue(File.Exists(Path.Combine(cu, "luu-P01.json")));
             File.WriteAllText(Path.Combine(moi, "luu-P01.json"), "b"); PhienChoi.ChuyenBanCu(moi); Assert.AreEqual("b", File.ReadAllText(Path.Combine(moi, "luu-P01.json")), "đã có bản mới thì không chép đè");
         }
-        /// <summary>Câu đã sửa chữ theo góp ý nhưng chưa thu lại giọng: trong game chỉ hiện chữ. Thu xong thì xóa dòng ở đây.</summary>
-        static readonly string[] ChoThuLai = { "Tấm toàn đồ khoảng năm 1838 chỉ còn thiếu hai cái tên" };
-        [Test] public void MaGiongKhopFileAmThanhCuaWeb()
+        /// <summary>Bản thử không có giọng đọc (góp ý D1); mã giọng vẫn phải ổn định để sau này thu lại</summary>
+        [Test] public void KhongConGiongDoc()
         {
-            var co = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/HaiTrinhKy/Audio" }).Select(g => Path.GetFileNameWithoutExtension(AssetDatabase.GUIDToAssetPath(g))).ToHashSet(); var thieu = new List<string>();
-            foreach (var id in new[] { "ch1.voyage", "ch1.map1838" }) foreach (var c in ND.LoiVao(ND.HoatDong(id), false)) if (!co.Contains(ND.KhoaGiong(c, "a")) && !ChoThuLai.Any(c.chu.Contains)) thieu.Add(id + ": " + c.chu); Assert.IsEmpty(thieu);
+            Assert.IsFalse(AssetDatabase.IsValidFolder("Assets/HaiTrinhKy/Audio/Voice"));
             var x = new Cau("narrator", "calm", "Hoàng Sa".Normalize(NormalizationForm.FormD)); Assert.AreEqual(ND.KhoaGiong(new Cau("narrator", "", "Hoàng Sa"), "a"), ND.KhoaGiong(x, "a"));
         }
         /// <summary>Mỗi thời một vai: đủ ba chân dung, có tên, và đồ của Thực tập sinh không lọt vào năm 1836 (góp ý C1)</summary>
@@ -412,42 +410,27 @@ namespace HTK.Tests
         [Test] public void KhongConMocDaBo()
         {
             var s = string.Join("\n", new[] { ND.G["outro"], ND.G["cards"], ND.G["scenes"], ND.G["ch4Forum"], ND.G["loiChoi"], ND.G["progression"] }.SelectMany(MoiChu)); StringAssert.DoesNotContain("1490", s); StringAssert.DoesNotContain("48860 năm 1938", s);
-            Assert.AreEqual(1686, ND.G["outro"]["TIMELINE_START"].I); foreach (var b in TramDung()["buoc"]) if (b["sang"].S != "") CollectionAssert.Contains(ND.G["archipelago"]["GROUP_LABELS"].Select(x => x["id"].S), b["sang"].S); Assert.AreEqual(2, TramDung()["buoc"].Count(b => b["sang"].S != "")); Assert.IsNotEmpty(TramDung()["huCau"].S);
+            Assert.AreEqual(1686, ND.G["outro"]["TIMELINE_START"].I); foreach (var b in TramDung()["buoc"]) if (b["sang"].S != "") CollectionAssert.Contains(ND.G["archipelago"]["GROUP_LABELS"].Select(x => x["id"].S), b["sang"].S); Assert.IsNotEmpty(TramDung()["huCau"].S);
+        }
+        /// <summary>Chữ đã bỏ theo bản thẩm định sử ngày 31/12/2026 không được lọt lại vào dữ liệu. Chương 3 (cả overlayDone và chu/records) có người khác sửa nên chưa xét; ch1Island là dữ liệu bản web, game không dùng.</summary>
+        [Test] public void KhongConChuDaBoTheoThamDinh()
+        {
+            var bo = new[] { "gió nồm", "ghe bầu", "cọc mốc", "cọc gỗ", "gián đoạn", "chồng khít", "15/6/1938", "đơn vị thủy quân đặc trách", "hai trăm năm trước" }; var sai = new List<string>();
+            void Xet(J x, string noi) { if (new[] { "ch3", "ch1Island", "/_", "overlayDone", "chu/records" }.Any(noi.Contains)) return; if (x.Count == 0) { foreach (var b in bo) if (x.S.ToLowerInvariant().Contains(b)) sai.Add($"{noi}: {b} | {x.S}"); return; } if (x.Khoa.Any()) foreach (var k in x.Khoa) Xet(x[k], noi + "/" + k); else { int i = 0; foreach (var c in x) Xet(c, noi + "/" + (c.Khoa.Any() && c["id"].S != "" ? c["id"].S : (i++).ToString())); } }
+            Xet(ND.G, ""); Xet(ND.Chu, "chu"); Xet(J.Doc(File.ReadAllText("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json")), "1b"); Assert.IsEmpty(sai, string.Join("\n", sai));
         }
         static IEnumerable<string> MoiChu(J x) => x.Count == 0 ? new[] { x.S } : x.SelectMany(MoiChu);
         static J TramDung() => ND.G["tram"]["dung"];
-        [Test] public void Chuong1BatDauBangThachThucKetBangPhanDon()
+        /// <summary>Chương 1 kết ở tấm toàn đồ, không còn phần lập luận và phản đòn (góp ý G5)</summary>
+        [Test] public void Chuong1DiTuHaiTrinhToiToanDo()
         {
             t.man = "ch1"; var thuTu = new List<string>(); for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) { thuTu.Add(l[0]); t.Xong(l[0]); }
-            Assert.AreEqual("ch1.thachThuc", thuTu[0]); CollectionAssert.AreEqual(new[] { "ch1.map1838", "ch1.lapLuan", "ch1.phanDon" }, thuTu.Skip(thuTu.Count - 3)); Assert.IsNotEmpty(ND.G["scenes"]["SCENES"].First(m => m["id"].S == "ch1")["title"].S);
-        }
-        static LapLuan Bang() => new(ND.G["loiChoi"]["lapLuan"]);
-        static int Mau(LapLuan l, int bo, int cot) => l.mau.FindIndex(m => m.bo == bo && m.cot == cot);
-        [Test] public void LapLuanChiXacNhanKhiCaBaHangDung()
-        {
-            var l = Bang(); Assert.IsFalse(l.Kiem()); Assert.AreEqual(0, l.LanSai, "chưa đủ thì không tính sai");
-            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) l.Dat(h, Mau(l, (h + 1) % 3, c)); // khác thứ tự hàng vẫn đúng
-            int nhieu = Mau(l, -1, 1), dung = l.O(0, 1); l.Dat(0, nhieu); Assert.IsTrue(l.CoNhieu); Assert.IsFalse(l.Kiem()); Assert.AreEqual(2, l.SoHangDung); Assert.AreEqual(1, l.LanSai); l.Dat(0, dung); Assert.IsTrue(l.Kiem()); Assert.IsTrue(l.Xong);
-        }
-        [Test] public void LapLuanDoiMauSangHangKhacKhongNhanDoi() { var l = Bang(); int m = Mau(l, 0, 0); l.Dat(0, m); l.Dat(2, m); Assert.AreEqual(-1, l.O(0, 0)); Assert.AreEqual(m, l.O(2, 0)); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
-        [Test] public void LapLuanGhiSanVaGoiYLuonDanToiLoiGiai()
-        {
-            var l = Bang(); l.Neo(0, 1, 0); int viec = l.O(0, 1); l.Go(0, 1); l.Dat(2, viec); Assert.AreEqual(viec, l.O(0, 1), "ô ghi sẵn không đổi được"); Assert.AreEqual(1, Enumerable.Range(0, 12).Count(i => l.O(i / 4, i % 4) >= 0), "chỉ ghi sẵn một ô");
-            for (int h = 0; h < 3; h++) for (int c = 0; c < 4; c++) if (h != 0 || c != 1) l.Dat(h, Mau(l, h == 2 && c == 0 ? -1 : h, c)); Assert.IsFalse(l.Kiem()); Assert.IsTrue(l.Khoa(0, 0) && l.Khoa(1, 3) && !l.Khoa(2, 0)); Assert.IsTrue(l.Lech(2, 0)); Assert.IsFalse(l.Lech(2, 2));
-            l.Dat(2, l.DungCho(2, 0)); Assert.IsTrue(l.Kiem());
-        }
-        [Test] public void LapLuanGoiYBamTheoOGhiSanDuDienLech()
-        {
-            for (int bo = 0; bo < 3; bo++) { var l = Bang(); l.Neo(0, 1, bo); foreach (int c in new[] { 0, 2, 3 }) l.Dat(0, Mau(l, (bo + 1) % 3, c)); Assert.AreEqual(bo, l.Gan()[0], "ô ghi sẵn quyết định bộ của hàng"); for (int i = 0; i < 3; i++) l.XepMotHang(); Assert.IsTrue(l.Kiem()); }
-        }
-        [Test] public void CauGoiYLapLuanCoTrongThe()
-        {
-            foreach (var b in ND.G["loiChoi"]["lapLuan"]["bo"]) { var c = ND.G["cards"]["CARDS"].First(x => x["id"].I == b["trang"].I); var chu = c["years"].S + "|" + c["text"].S + "|" + c["source"].S; foreach (var x in b["cau"]) StringAssert.Contains(x.S, chu); }
+            CollectionAssert.AreEqual(new[] { "ch1.voyage", "ch1.markers", "ch1.reef", "ch1.map1838" }, thuTu);
         }
         // ---------- Chương 2 ----------
         [Test] public void MoiCauDungTramCoDungMotToGiay()
         {
-            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(4, dung.Distinct().Count()); CollectionAssert.AreEquivalent(d["choGiay"].Khoa, d["giay"].Khoa); Assert.AreEqual(5, d["giay"].Khoa.Count(), "câu nào cũng chọn trong đủ năm tờ"); foreach (var y in dung) Assert.IsTrue(d["giay"].Has(y), y); foreach (var y in d["giay"].Khoa) Assert.IsNotEmpty(d["giay"][y]["vi"].S, y);
+            var d = ND.G["tram"]["dung"]; var dung = d["buoc"].Select(x => x["dung"].S).ToList(); Assert.AreEqual(5, dung.Distinct().Count()); CollectionAssert.AreEquivalent(d["choGiay"].Khoa, d["giay"].Khoa); Assert.AreEqual(5, d["giay"].Khoa.Count(), "câu nào cũng chọn trong đủ năm tờ"); foreach (var y in dung) Assert.IsTrue(d["giay"].Has(y), y); foreach (var y in d["giay"].Khoa) Assert.IsNotEmpty(d["giay"][y]["vi"].S, y);
         }
         [Test] public void QuayLungVePhiaGioTayTraiChiTamBao()
         {
@@ -471,17 +454,6 @@ namespace HTK.Tests
         {
             var d = ND.G["ch2"]; Assert.AreEqual(d["BOX_COLS"].I * d["BOX_ROWS"].I, d["BOX_ITEMS"].Where(x => x["evidence"].B).Sum(x => x["w"].I), "bốn món giấy tờ vừa khít, mang đồ dùng thì phải bỏ bớt giấy"); foreach (var x in d["BOX_ITEMS"]) Assert.IsNotEmpty(ND.G["tram"]["hop"]["mon"][x["id"].S].S); foreach (var r in d["RUMORS"]) Assert.IsTrue(d["BOX_ITEMS"].Any(x => x["evidence"].B && x["id"].S == r["evidence"].S)); Assert.AreEqual(4, ND.G["tram"]["sua"]["cho"].Count);
         }
-        [Test] public void PhanDonSaiThiChonLaiChuKhongThua()
-        {
-            var v = ND.G["loiChoi"]["phanDon"]["vong"]; var p = new PhanDon(v); for (int i = 0; i < 20; i++) Assert.IsFalse(p.Tra((p.CauDung + 1) % p.Chon.Count)); Assert.Greater(p.The, 0); Assert.AreEqual(0, p.Vong);
-            while (p.pha != PhanDon.Pha.Het) { Assert.IsTrue(p.Tra(p.CauDung)); Assert.IsTrue(p.Tra(p.CauDung)); Assert.AreEqual(PhanDon.Pha.Dap, p.pha); p.Tiep(); } Assert.AreEqual(1, p.The);
-        }
-        [Test] public void MoiLuaChonCoMotCauDungVaCauSaiCoLyDo()
-        {
-            var d = ND.G["loiChoi"]; var ds = new List<J> { d["thachThuc"]["chon"] }; foreach (var v in d["phanDon"]["vong"]) { ds.Add(v["thuDoan"]); ds.Add(v["chungCu"]); }
-            foreach (var l in ds) { Assert.AreEqual(1, l.Count(c => c["dung"].B)); foreach (var c in l.Where(c => !c["dung"].B)) Assert.IsNotEmpty(c["vi"].S); }
-        }
-
         [Test] public void ThanhNamDungOMocNaoCungCachDeu()
         {
             var m = ND.G["outro"]["TIMELINE_MARKS"]; for (int i = 0; i < m.Count; i++) Assert.AreEqual(m[i]["year"].I, ThanhThoiGian.NamTai(i * 100)); for (int v = 1; v <= (m.Count - 1) * 100; v++) Assert.GreaterOrEqual(ThanhThoiGian.NamTai(v), ThanhThoiGian.NamTai(v - 1));
@@ -534,9 +506,10 @@ namespace HTK.Tests
         }
         [Test] public void DungTramDuBaViecTrongThietKe()
         {
-            var d = ND.G["tram"]["dung"]; foreach (var ma in new[] { "patenotre", "phap-thanh" }) Assert.That(d["manh"][ma].I, Is.InRange(3, 4), ma); foreach (var ma in d["manh"].Khoa.Append(d["soi"]["to"].S)) { Assert.IsTrue(d["giay"].Has(ma)); Assert.IsNotNull(Resources.Load<Texture2D>("PhieuTram/" + ma)); }
+            var d = ND.G["tram"]["dung"]; Assert.That(d["manh"]["patenotre"].I, Is.InRange(3, 4)); Assert.IsFalse(d["giay"].Has("phap-thanh"), "Công ước 1887 chỉ để tham khảo thêm"); foreach (var b in d["buoc"].Where(b => b["them"].S != "")) Assert.IsNotEmpty(d["them"][b["them"].S]["chu"].S); foreach (var ma in d["manh"].Khoa.Append(d["soi"]["to"].S)) { Assert.IsTrue(d["giay"].Has(ma)); Assert.IsNotNull(Resources.Load<Texture2D>("PhieuTram/" + ma)); }
             Assert.AreEqual(3, d["soi"]["mau"].Count); foreach (var m in d["soi"]["mau"]) Assert.IsNotNull(Resources.Load<Texture2D>("MauVat/" + m["ma"].S), m["ma"].S); StringAssert.Contains("hư cấu", d["soi"]["huCau"].S);
-            CollectionAssert.AreEquivalent(new[] { "1933", "1938" }, d["buoc"].Where(b => b["sang"].S != "").Select(b => d["giay"][b["dung"].S]["nam"].S));
+            foreach (var b in d["buoc"].Where(b => b["noi"].S != "")) Assert.IsTrue(d["tinh"].Has(b["noi"].S)); Assert.IsTrue(d["buoc"].All(b => b["thuTu"].B == (b["sang"].S != "")), "ba mốc hành chính xếp theo thứ tự năm");
+            CollectionAssert.AreEqual(new[] { "1932", "1933", "1938" }, d["buoc"].Where(b => b["sang"].S != "").Select(b => d["giay"][b["dung"].S]["nam"].S));
         }
         [Test] public void BeLaiBangPhimThiBoDiemVuaNhap() { var g = Ghe(); g.LaiToi(30, 60); g.trai = true; g.Buoc(1 / 60f); Assert.IsNull(g.diem); }
         [Test] public void NhapMatNuocThiGheTroiToiDo()

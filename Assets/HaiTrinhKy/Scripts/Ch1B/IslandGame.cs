@@ -98,9 +98,9 @@ namespace HTK
                 if (!s.Recorded.Contains("mieu")) want.Add(("mieu", s.Placed.Contains("mieu") ? "Ghi chép về miếu" : "Đặt miếu", mieu.transform.position, 5.2f, s.Placed.Contains("mieu") ? 7 : 2.4f, viec == "mieu"));
                 if (!s.Recorded.Contains("bia")) want.Add(("bia", s.Placed.Contains("bia") ? "Ghi chép về bia đá" : "Dựng bia đá", bia.transform.position, 1.3f, 3, viec == "bia"));
                 if (s.Trees.Count < s.TreesNeeded) for (int i = 0; i < trees.Length; i++) if (!s.Trees.Contains(i + 1)) { want.Add(("cay:" + (i + 1), "Trồng cây", trees[i], .5f, 1.6f, viec == "cay" && dau)); dau = false; }
-                if (!s.Inscribed) want.Add(("trai", "Khắc chữ lên cọc", trai, 1.4f, 1.9f, viec == "trai"));
-                else { dau = true; foreach (var x in slots) if (!s.Planted.Contains(x.order) && s.HammerSlot != x.order) { want.Add(("coc:" + x.order, "Cọc " + x.order, Ground(x), .35f, 1.7f, viec == "coc" && dau)); dau = false; } }
-                if (s.CoreDone) want.Add(("ghebau", "Lên ghe bầu, trở về", dock, 1, 2.2f, viec == "ghebau"));
+                if (!s.Inscribed) want.Add(("trai", Content.chu.khac, trai, 1.4f, 1.9f, viec == "trai"));
+                else { dau = true; foreach (var x in slots) if (!s.Planted.Contains(x.order) && s.HammerSlot != x.order) { want.Add(("coc:" + x.order, string.Format(Content.chu.nhanMoc, x.order), Ground(x), .35f, 1.7f, viec == "coc" && dau)); dau = false; } }
+                if (s.CoreDone) want.Add(("ghebau", Content.chu.len, dock, 1, 2.2f, viec == "ghebau"));
             }
             foreach (var x in spots.Where(x => want.All(w => w.id != x.id)).ToList()) { spots.Remove(x); x.vien?.Bo(); }
             foreach (var w in want)
@@ -110,7 +110,7 @@ namespace HTK
                 // Chưa tới lượt thì để yên, không viền sáng
                 string kieu = x.chua != null ? "chua" : s.Placed.Contains(w.id) ? "vat" : "bong"; if (x.kieu != kieu) { x.vien?.Bo(); x.kieu = kieu; x.vien = x.chua != null ? null : Vien(w.id, w.p); }
             }
-            ui.Quest(s.Quest(), Mathf.Min(7, s.StepsDone + 1)); ThoiNhac();
+            ui.Quest(s.Quest(Content.chu), Mathf.Min(7, s.StepsDone + 1)); ThoiNhac();
         }
         /// <summary>Người và ghe thì viền quanh, vật chưa dựng thì hiện bóng của nó đúng chỗ sẽ đứng</summary>
         VienSang Vien(string id, Vector3 p)
@@ -184,7 +184,7 @@ namespace HTK
             var s = spots.Find(x => x.id == id); if (s != null) player.Face(s.foot);
             if (s?.chua != null) { sound.Sfx("miss", .6f); ui.Toast(s.chua); return; }
             ThoiNhac();
-            if (id == "captain") Say(() => { doiTruong.DiCung(); State.ReceiveOrder(); sound.Sfx("stamp"); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf("trai").title); ui.Nam(Content.moc.lenh); }, "order1", "order2", "order3", "nhat_cung", "viec_mieu"); // nghe lệnh xong thì ông đi cùng
+            if (id == "captain") Say(() => { doiTruong.DiCung(); State.ReceiveOrder(); sound.Sfx("stamp"); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf("trai").title); ui.Nam(Content.moc.lenh); }, "order1", "order2", "thuy_quan", "order3", "nhat_cung", "viec_mieu"); // nghe lệnh xong thì ông đi cùng
             else if (id == "mieu" || id == "bia") { if (State.Placed.Contains(id)) OpenNote(id); else StartCoroutine(Build(id)); }
             else if (id == "trai") ui.Inscription(Content, State, sound.Sfx, xong => StartCoroutine(KhacCoc(xong)), () => StartCoroutine(MangCoc()));
             else if (id.StartsWith("cay:")) StartCoroutine(Dig(int.Parse(id[4..])));
@@ -200,7 +200,7 @@ namespace HTK
             }
             Next(0);
         }
-        string noi; public static string GiongCua(IslandContent.Line l) => l.choThuLai ? null : (l.ai == "nhat" ? "PhamHuuNhat_" : "CaiThuyen_") + l.id;
+        string noi; public static string GiongCua(IslandContent.Line l) => (l.ai == "nhat" ? "PhamHuuNhat_" : "CaiThuyen_") + l.id;
         static string Ten(IslandContent.Line l) => l.ai == "nhat" ? "Chánh đội trưởng Phạm Hữu Nhật" : "Cai thuyền"; static string TenNgan(IslandContent.Line l) => l.ai == "nhat" ? "Phạm Hữu Nhật" : "Cai thuyền";
         void OpenNote(string id) { sound.Sfx("paper"); ui.Note(Content.NoteOf(id), () => { sound.Sfx("stamp"); State.Record(id); cam.Zoom(1); cam.StopLook(); ui.Toast("Đã ghi vào Sổ Hải Trình: " + Content.NoteOf(id).title); NoiViec(); }); }
         void Puff(Vector3 p, int n, float spread)
@@ -255,7 +255,7 @@ namespace HTK
             var stake = driving; int slot = State.HammerSlot; if (!State.Hit(good)) yield break; standing[slot] = stake; waveStep = 0;
             var g = Content.height.OnGround(stake.position.x, stake.position.z); stake.position = g;
             yield return new WaitForSeconds(.2f); int ke = KeTiep(slot); EndHammer(ke == 0); StartCoroutine(ChenDa(stake, ke > 0)); if (ke > 0) StartHammer(ke);
-            if (State.Planted.Count == IslandState.Stakes) { choKet = Time.time + 5.5f; ui.Toast("Đủ 10 cọc mốc dọc bờ đông!"); ui.Nam(Content.moc.coc); } // chờ Chánh đội trưởng nói xong rồi cai thuyền mới gọi ra ghe
+            if (State.Planted.Count == IslandState.Stakes) { choKet = Time.time + 5.5f; ui.Toast(Content.chu.du); ui.Nam(Content.moc.coc); } // chờ Chánh đội trưởng nói xong rồi cai thuyền mới gọi ra ghe
         }
     }
 }

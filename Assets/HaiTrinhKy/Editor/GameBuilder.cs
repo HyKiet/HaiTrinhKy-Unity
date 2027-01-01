@@ -172,7 +172,7 @@ namespace HTK.EditorTools
 
             // Âm thanh
             AudioClip[] Clips(string f) => AssetDatabase.FindAssets("t:AudioClip", new[] { Root + f }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<AudioClip>).ToArray();
-            var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.voices = Clips("Audio/Voice/Web"); au.sfx = Clips("Audio/Sfx"); au.seaVolume = 0;
+            var au = new GameObject("AmThanh", typeof(GameAudio)).GetComponent<GameAudio>(); au.sfx = Clips("Audio/Sfx"); au.seaVolume = 0;
 
             // Điều phối và giao diện
             var g = new GameObject("DieuPhoi", typeof(UIDocument), typeof(Game)); g.GetComponent<UIDocument>().panelSettings = ChuDuPhong.Gan(Load<PanelSettings>("Settings/GiaoDien.asset")); var game = g.GetComponent<Game>();

@@ -114,7 +114,7 @@ namespace HTK {
  Thoai.Noi(line);Thoai.Tiep();yield return Snap("Thoai");Thoai.Xoa();
  var after=ND.G["narration"]["AFTER_OPENING"];
  foreach(var sample in new[]{
- new Cau("phanBien","calm",ND.G["loiChoi"]["phanDon"]["vong"][0]["noi"].S),
+ new Cau("phanBien","calm",ND.G["ch4Forum"]["FORUM_ROUNDS"][0]["claim"].S),
  ND.CacCau(after["ch4.greenIsland"]).First(c=>c.nguoi=="khaoSatVien"),
  ND.CacCau(after["ch3.stele1956"]).First(c=>c.nguoi=="chuyenVien"),
  ND.Nhip("sandtableDone").First(c=>c.nguoi=="narrator")}){
@@ -123,7 +123,7 @@ namespace HTK {
  TrangNhatKy("ch2");yield return Snap("NhatKy",1.8f);
  }
  choi=true;
- foreach(var id in new[]{"intro.flashlight","intro.compass","intro.sandtable","ch1.voyage","ch1.reef","ch1.map1838","ch1.thachThuc","ch1.lapLuan","ch1.phanDon","ch2.station","ch2.storm","ch2.archiveBox","ch2.handover","ch3.conveyor","ch3.stele1956","ch3.records","ch3.april1975","ch4.bulletin","ch4.legalChart","ch4.greenIsland","ch4.forum","outro.timeline","outro.summary","outro.pledge"}){
+ foreach(var id in new[]{"intro.flashlight","intro.compass","intro.sandtable","ch1.voyage","ch1.reef","ch1.map1838","ch2.station","ch2.storm","ch2.archiveBox","ch2.handover","ch3.conveyor","ch3.stele1956","ch3.records","ch3.april1975","ch4.bulletin","ch4.legalChart","ch4.greenIsland","ch4.forum","outro.timeline","outro.summary","outro.pledge"}){
  if(!CheckLayout && id.StartsWith("ch2.") && id!="ch2.station")continue;
  RoiViec();lopTrang.Clear();td=TienDo.NhayToi(id);if(td==null){Debug.LogWarning(id);continue;}
  td.BatDau(id);NoiTienDo();var h=TaoHoatDong(id);h.g=this;h.def=ND.HoatDong(id);
@@ -151,7 +151,7 @@ namespace HTK {
  }
  static IEnumerator AtlasShots(IslandGame g){
  try{
- yield return Snap("Dao",2);g.enabled=false;g.ui.ClearModal();g.ui.HudVisible(true);yield return Snap("DaoHUD");g.ui.Note(g.Content.NoteOf("trai"),()=>{});yield return Snap("GhiChep");g.ui.ClearModal();g.ui.Hammer(1,0,.44f,()=>{},()=>{},"Giữ",x=>{});yield return Snap("Coc");
+ yield return Snap("Dao",2);g.enabled=false;g.ui.ClearModal();g.ui.HudVisible(true);yield return Snap("DaoHUD");g.ui.Note(g.Content.NoteOf("trai"),()=>{});yield return Snap("GhiChep");g.ui.ClearModal();g.ui.Hammer(g.Content.chu,1,0,.44f,()=>{},()=>{},"Giữ",x=>{});yield return Snap("Coc");
  if(CheckLayout){
  g.ui.ClearModal();var l=g.Content.lines.First(x=>x.ai!="nhat");
  g.ui.Talk(l.text,l.expr,"Cai thuyền",false,()=>{});g.ui.TalkNext();yield return Snap("DaoThoai");

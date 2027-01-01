@@ -26,8 +26,6 @@ namespace HTK
         /// <summary>Trời trên sa bàn lúc bay tới hoạt động này, phải khớp với cảnh sắp vào: từ trời nào sang trời nào (CacKhi) và câu kể lúc trời đổi. null: theo trời chung của màn</summary>
         public virtual (string tu, string toi, string chu)? TroiSaBan => null;
         public bool CanCanh => San is San.TramBao or San.DungBia or San.DaoXanh;
-        /// <summary>Vừa từ ký ức trở về: sóng phủ rồi rút thay cho tối dần</summary>
-        public virtual bool TuKyUc => false;
         /// <summary>Tự mở đầu bằng một đoạn phim nối tiếp cảnh đang có trong phòng, nên không che màn hình lúc vào</summary>
         public virtual bool MoBangPhim => false;
         public abstract void Vao();

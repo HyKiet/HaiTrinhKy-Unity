@@ -18,13 +18,10 @@ namespace HTK.EditorTools
         [MenuItem(M0 + "3. Làm quen sa bàn", false, 32)] static void A3() => Vao("intro.sandtable");
 
         [MenuItem(M1 + Ca, false, 12)] static void B() => Vao("ch1");
-        [MenuItem(M1 + "1. Lời thách thức", false, 30)] static void B1() => Vao("ch1.thachThuc");
-        [MenuItem(M1 + "2. Hải trình", false, 31)] static void B2() => Vao("ch1.voyage");
-        [MenuItem(M1 + "3a. Dựng mốc Hoàng Sa (1B)", false, 32)] static void B3() => Vao("ch1.markers");
-        [MenuItem(M1 + "3b. Đo rạn Hoàng Sa", false, 33)] static void B4() => Vao("ch1.reef");
-        [MenuItem(M1 + "4. Đại Nam Nhất Thống Toàn Đồ", false, 34)] static void B5() => Vao("ch1.map1838");
-        [MenuItem(M1 + "5. Lập luận", false, 35)] static void B6() => Vao("ch1.lapLuan");
-        [MenuItem(M1 + "6. Phản đòn", false, 36)] static void B7() => Vao("ch1.phanDon");
+        [MenuItem(M1 + "1. Hải trình", false, 30)] static void B2() => Vao("ch1.voyage");
+        [MenuItem(M1 + "2a. Dựng mốc Hoàng Sa (1B)", false, 31)] static void B3() => Vao("ch1.markers");
+        [MenuItem(M1 + "2b. Đo rạn Hoàng Sa", false, 32)] static void B4() => Vao("ch1.reef");
+        [MenuItem(M1 + "3. Đại Nam Nhất Thống Toàn Đồ", false, 33)] static void B5() => Vao("ch1.map1838");
 
         [MenuItem(M2 + Ca, false, 13)] static void C() => Vao("ch2");
         [MenuItem(M2 + "1. Dựng trạm và khảo sát", false, 30)] static void C1() => Vao("ch2.station");

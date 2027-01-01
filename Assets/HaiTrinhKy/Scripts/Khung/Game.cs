@@ -103,7 +103,7 @@ namespace HTK
         {
             lopHud.parent.EnableInClassList("tram-48860", td.man == "ch2");
             RoiViec(); lopTrang.Clear(); var m = td.man; if (m != "ch2" || !td.daDocNhatKy.Contains(m)) am.Nen("nen_" + ND.G["audio"]["SCENE_AMBIENCE"][m].S); // chương 2: tiếng nền đi theo trời (TroiSaBan, DaoTram.DoiTroi)
-            var c = td.LamDuoc(); bool truoc = c.Count > 0 && ND.HoatDong(c[0])["truocNhatKy"].B; if (!truoc && !td.daDocNhatKy.Contains(m)) { if (che.resolvedStyle.opacity > .9f) MoNhatKy(m); else dangVao = StartCoroutine(NhatKyCo(m)); return; }
+            var c = td.LamDuoc(); if (!td.daDocNhatKy.Contains(m)) { if (che.resolvedStyle.opacity > .9f) MoNhatKy(m); else dangVao = StartCoroutine(NhatKyCo(m)); return; }
             if (c.Count == 1) { VaoViec(c[0]); return; } if (c.Count > 1 && sanKhau.Dang == San.SaBan) MoChonViec(c); else DoiTrang(() => { if (c.Count > 1) MoChonViec(c); else if (ND.ManKe(m) == null) MoKetGame(); else MoCuoiMan(m); });
         }
         void RoiViec() { if (dangVao != null) { StopCoroutine(dangVao); dangVao = null; che.style.opacity = 0; } BoPhim(); Hd?.Roi(); Hd = null; Thoai.Xoa(); hen.Clear(); choNoi = false; LopViec.Clear(); nghi = 0; mucGoiY = 0; sanKhau.anNhan = false; }
@@ -191,8 +191,8 @@ namespace HTK
                 else yield return ChuyenCanh3(id, Bay);
             }
             else if (saSan || phim) { yield return null; Bay(); } else if (cungNen) { yield return new WaitForSeconds(.32f); Bay(); }
-            else { if (h.TuKyUc || sanKhau.TrenBien != (h.San == San.HaiTrinh)) yield return song.Dang(); yield return DoiEm(Bay); }
-            if (choNoi) Hen(h.LucNoi > 0 ? h.LucNoi : saSan || cungNen ? .6f : 1.4f, () => { choNoi = false; if (Hd == h && !Thoai.Dang) Thoai.Noi(LoiVao(def, dauMan && !def["truocNhatKy"].B || man == "ch1" && id == "ch1.voyage")); });
+            else { if (sanKhau.TrenBien != (h.San == San.HaiTrinh)) yield return song.Dang(); yield return DoiEm(Bay); }
+            if (choNoi) Hen(h.LucNoi > 0 ? h.LucNoi : saSan || cungNen ? .6f : 1.4f, () => { choNoi = false; if (Hd == h && !Thoai.Dang) Thoai.Noi(LoiVao(def, dauMan)); });
         }
         Coroutine dangSang;
         /// <summary>Đổi cảnh giữa chừng một hoạt động: cảnh cũ tan vào cảnh mới</summary>
@@ -208,7 +208,6 @@ namespace HTK
         {
             "intro.flashlight" => new SoiPhong(), "intro.compass" => new LaBanDong(), "intro.sandtable" => new XemSaBan(),
             "ch1.voyage" => new HaiTrinh(), "ch1.reef" => new DoRan(), "ch1.map1838" => new ToanDo1838(),
-            "ch1.thachThuc" => new ThachThuc(), "ch1.lapLuan" => new GhepChungCu(), "ch1.phanDon" => new TraDon(),
             "ch2.station" => new TramKhiTuong(), "ch2.storm" => new DemBao(), "ch2.archiveBox" => new HopHoSo(), "ch2.handover" => new BanGiao(),
             "ch3.conveyor" => new BangChuyen(), "ch3.stele1956" => new DungBia(), "ch3.records" => new HoSo6173(), "ch3.april1975" => new ThangTu1975(),
             "ch4.bulletin" => new BanTinBien(), "ch4.legalChart" => new HaiDoPhapLy(), "ch4.greenIsland" => new DaoXanh(), "ch4.forum" => new DienDan(),

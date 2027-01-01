@@ -35,7 +35,7 @@ IEnumerator Toi(string id) { g.WalkAndDo(id); yield return Cho(() => !g.player.W
 IEnumerator Khac(bool dung)
 {
     foreach (var o in g.Content.blanks) { Bam(o.options.First(x => x.ok == dung).text); yield return null; }
-    Bam("Khắc lên cọc"); yield return new WaitForSeconds(.3f);
+    Bam(g.Content.chu.nutKhac); yield return new WaitForSeconds(.3f);
 }
 
 IEnumerator Bot()
@@ -53,8 +53,8 @@ IEnumerator Bot()
 
     yield return Toi("trai"); yield return Cho(() => ui.HasModal, 3, "bảng khắc chữ");
     yield return Khac(false); Can(g.State.Mistakes == g.Content.blanks.Length, "khắc sai thì bị báo sai");
-    yield return Khac(true); yield return Cho(() => Nut("Mang cọc ra bờ đông") != null, 40, "hai người khắc xong chữ"); Chup("3_khac_chu"); yield return new WaitForSeconds(.3f);
-    Bam("Mang cọc ra bờ đông"); yield return Cho(() => g.State.Inscribed && !g.Busy, 40, "khiêng cọc ra bờ đông"); Can(g.State.Inscribed, "khắc đúng, cọc đã rải dọc bờ");
+    yield return Khac(true); yield return Cho(() => Nut(g.Content.chu.nutMang) != null, 40, "hai người khắc xong chữ"); Chup("3_khac_chu"); yield return new WaitForSeconds(.3f);
+    Bam(g.Content.chu.nutMang); yield return Cho(() => g.State.Inscribed && !g.Busy, 40, "khiêng cọc ra bờ đông"); Can(g.State.Inscribed, "khắc đúng, cọc đã rải dọc bờ");
 
     bool trat = false, ghi = false; yield return DongHet();
     IEnumerator DongHet() { while (g.State.Planted.Count < HTK.IslandState.Stakes)

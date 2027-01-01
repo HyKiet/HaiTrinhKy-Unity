@@ -203,7 +203,7 @@ namespace HTK
             var coc = driving; var c = OnDat(slots.First(q => q.order == n).Pos) + Vector3.up * StakeRaise; doiTruong.DiCung(); if (noiTiep) yield return new WaitForSeconds(.35f); // chờ ông chèn đá xong cây trước
             var (ta, ong) = MayLam(c, .95f, .62f, 4.8f, 2, .5f); if (State.Planted.Count == 0) Noi("nhat_coc"); player.rig.Hold(PlayerRig.Tool.Mallet); player.speed = doiTruong.nhanh = 7.4f;
             yield return HaiNguoiToi(ta, c, ong, c, 3.6f); player.speed = 6; doiTruong.nhanh = 5.6f; if (driving != coc) yield break; yield return DungCoc(coc, c, HuongCoc(n)); giuXong = true; needlePhase = 0; waveAt = Time.time + .5f;
-            ui.Hammer(n, State.Planted.Count, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); StartCoroutine(NgaCoc(driving, n)); EndHammer(); doiTruong.Thoi(); }, Content.waveHold, on => holdButton = on);
+            ui.Hammer(Content.chu, n, State.Planted.Count, hammerZone, Strike, () => { if (striking) return; State.CancelHammer(); StartCoroutine(NgaCoc(driving, n)); EndHammer(); doiTruong.Thoi(); }, Content.waveHold, on => holdButton = on);
         }
         bool giuXong;
         void TickGiu() { if (!driving || !doiTruong.Lam) return; if (doiTruong.DaToi || Flat(doiTruong.transform.position, driving.position) < .9f) Ong.dang.Lam(DangLam.Kieu.Giu, Holding || waveStep == 2 ? 1 : 0); }

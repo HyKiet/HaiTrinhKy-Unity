@@ -25,24 +25,6 @@ namespace HTK
                 Hd = h;
                 return h;
             }
-            var q = (ThachThuc)Open("ch1.thachThuc");
-            sanKhau.phong.DatDen(true);
-            sanKhau.phong.NhayMay();
-            Thoai.Noi(new Cau("intern", "calm", "Từ từ thôi. Cứ rọi đèn vào mặt kính, giữ yên một chút là con số hiện ra."));
-            Thoai.Tiep();
-            yield return Snap("LoiThoai");
-            yield return Layouts("LoiThoai");
-            Thoai.Xoa();
-            q.ReviewHoi();
-            yield return Snap("Chon");
-            yield return Layouts("Chon");
-            q.ReviewSai();
-            yield return Snap("Sai");
-            yield return Layouts("Sai");
-            q.Bot();
-            yield return Snap("Dung");
-            yield return Layouts("Dung");
-
             var sb = Open("intro.sandtable");
             sanKhau.MoLaBan(false);
             sanKhau.LamMoiSaBan(sb.def["focus"].S, false);
@@ -87,11 +69,6 @@ namespace HTK
             yield return Layouts("DoSau");
             RoiViec();
         }
-    }
-    public partial class ThachThuc
-    {
-        internal void ReviewSai() => Chon(D["thachThuc"]["chon"][0], o[0]);
-        internal void ReviewHoi() { P.HienDoiThu(true, true); Hoi(); }
     }
     public partial class GhepO
     {

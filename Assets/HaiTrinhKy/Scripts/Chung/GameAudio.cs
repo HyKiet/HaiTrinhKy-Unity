@@ -6,7 +6,8 @@ namespace HTK
     /// <summary>Tiếng động, tiếng sóng nền và giọng đọc. Tên clip = tên file (giọng: CaiThuyen_order1...).</summary>
     public class GameAudio : MonoBehaviour
     {
-        public AudioClip[] sfx, voices;
+        /// <summary>voices: bản thử không có giọng đọc (góp ý D1) nên để trống; thu giọng xong thì gắn lại ở đây</summary>
+        public AudioClip[] sfx, voices = { };
         public AudioClip sea;
         [Range(0, 1)] public float seaVolume = .35f, sfxVolume = .7f, voiceVolume = 1;
         AudioSource seaSrc, sfxSrc, voiceSrc;

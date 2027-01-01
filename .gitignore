@@ -39,3 +39,9 @@ __pycache__/
 /Assets/Polytope Studio.meta
 /Assets/HaiTrinhKy/Art/Nature/
 /Assets/HaiTrinhKy/Art/Nature.meta
+
+# Nghiệm thu hình 3D: ảnh gốc và file Blender của từng vòng chỉ giữ trên máy
+/ArtSource/NghiemThu/*/vong*/*.png
+/ArtSource/NghiemThu/*/vong*/*.blend
+/ArtSource/NghiemThu/*/xem_ban_moi/*.png
+__pycache__/

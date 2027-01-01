@@ -69,6 +69,15 @@ Hai nguồn mâu thuẫn thì dừng và hỏi, không tự chọn.
 - Dựng lại cảnh: `unity command editor invoke_menu --path "Hải Trình Ký/Dựng lại cảnh/Cả game (nhanh, không nhập lại FBX và ảnh)"` (hoặc tên màn, xem `Editor/CanhMan.cs`). Bản build chỉ dùng `Game` và 1B; cảnh riêng của từng màn để chơi thử và xem bố cục, đổi builder thì dựng lại **cả game lẫn từng màn**, không thì chơi thử từ menu sẽ thiếu đồ và kẹt (có test `CanhRiengTungManDuDoNhuCanhGame`)
 - Tìm lệnh khác: `unity command --query <từ khóa>`; xem tham số: `unity command <lệnh> --help`
 
+## Nghiệm thu hình khi dựng mô hình 3D
+
+Mỗi lần sửa mô hình đều phải qua `Tools/nghiem_thu/` (OpenCV, chạy bằng `../.venv/Scripts/python.exe`, cách gọi ở đầu `nghiem_thu.py`). Kết quả từng vòng và `nhat_ky.md` nằm trong `ArtSource/NghiemThu/<Tên>/`; `Mieu` là mẫu để chép `cau_hinh.json` cho mô hình mới.
+
+1. Mô hình mới: viết `cau_hinh.json` (ảnh tham chiếu, đường bao thô, mốc căn máy, cặp bộ phận được phép chạm nhau), chạy `mat_na.py`, `can_may.py`, xem `kiem_mat_na.jpg`, rồi `moc`. Script dựng phải nhận `--kho=<file.blend>` như `dung-mieu.py`.
+2. Sửa script dựng mô hình, chạy `vong "đã sửa gì"`, xem đúng hai ảnh `chan_doan.jpg` và `goc_truoc_sau.jpg`, rồi `chot "nhận xét"` hoặc `bo "lý do"` (bỏ thì tự trả lại script dựng từ bản `.txt` của vòng đã chốt).
+3. Không đổi máy quay, mặt nạ, vùng xét hay danh sách cặp được phép chạm để lấy điểm: sửa mô hình, không sửa phép đo. Hết `vong_toi_da` thì dừng và báo.
+4. Công cụ không ghi vào `Assets`. Chốt xong, người dùng đồng ý mới xuất FBX.
+
 ## Quy tắc
 
 **Nội dung**

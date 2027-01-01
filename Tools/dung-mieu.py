@@ -16,6 +16,8 @@ r = random.Random(7)
 def moi(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def pha(a, b, k): a, b = hx(a), hx(b); return tuple(x + (y - x) * k for x, y in zip(a, b))
 def xuat(ten, os_):
+    kho = next((x[6:] for x in doi if x.startswith('--kho=')), None)   # nghiệm thu hình: lưu .blend, không đụng tới FBX trong Assets
+    if kho: bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(kho), compress=True); return
     if thu: chup(ten, os_); return
     bpy.ops.object.select_all(action='DESELECT')
     for o in os_: o.select_set(True)
@@ -173,8 +175,8 @@ def mieu():
         for q in (-1, 1):   # kẻ cong đỡ xà
             h.ong([((x + q * .12, -1.95, ZN + 2.1), .05, .05), ((x + q * .2, -1.95, ZN + 2.36), .06, .06), ((x + q * .42, -1.95, ZN + 2.52), .055, .06), ((x + q * .6, -1.95, ZN + 2.55), .02, .04)], GO, GOS, n=6)
         h.hop(.16, 1.3, .2, GO, GOD, T(x, -1.35, ZN + 2.56), vat=.02); h.hop(.2, 1.3, .22, GO, GOD, T(s * HX, -1.35, ZN + 2.62), vat=.02)
-        h.ong([((x, -2.02, ZN + 2.5), .06, .06), ((x, -2.3, ZN + 2.62), .065, .07), ((x, -2.52, ZN + 2.86), .03, .04)], GO, GOS, n=6)
-    h.hop(5.3, .22, .22, GO, GOS, T(0, -1.95, ZN + 2.62), vat=.025); h.hop(5.2, .24, .05, SON, NGOC, T(0, -1.95, ZN + 2.58), vat=.01); h.hop(1.56, .1, .42, GO, GOD, T(0, -2.1, ZN + 2.2, rx=.16), vat=.02); h.hop(1.42, .1, .3, SON, CHU, T(0, -2.13, ZN + 2.255, rx=.16), vat=.012)   # hoành phi để trống
+        h.ong([((x, -2.02, ZN + 2.5), .06, .06), ((x, -2.28, ZN + 2.58), .06, .065), ((x, -2.46, ZN + 2.69), .03, .035)], GO, GOS, n=6)
+    h.hop(4.9, .22, .22, GO, GOS, T(0, -1.95, ZN + 2.62), vat=.025); h.hop(4.84, .24, .05, SON, NGOC, T(0, -1.95, ZN + 2.58), vat=.01); h.hop(1.56, .1, .42, GO, GOD, T(0, -2.1, ZN + 2.2, rx=.16), vat=.02); h.hop(1.42, .1, .3, SON, CHU, T(0, -2.13, ZN + 2.255, rx=.16), vat=.012)   # hoành phi để trống
     for x in (-.71, .71): h.hop(.035, .11, .3, SON, VANG, T(x, -2.135, ZN + 2.255, rx=.16), vat=.006)
     for z in (0, .28): h.hop(1.42, .11, .03, SON, VANG, T(0, -2.135, ZN + 2.25, rx=.16) @ T(0, 0, z), vat=.006)
     dia(h, T(0, -2.21, ZN + 2.41, rx=.16), .1)
@@ -227,7 +229,7 @@ def mieu():
     ph.append(h.xong('Cua'))
 
     # 5. Mái dưới bốn mặt dốc, lợp dần từ diềm lên
-    X, Y, x1, y1, H, hat = 3.2, 2.85, 1.5, .78, 1.12, .46; tam = T(0, y0 - .1, ZM); mat = []
+    X, Y, x1, y1, H, hat = 2.76, 2.85, 1.78, .78, 1.12, .28; tam = T(0, y0 - .1, ZM); mat = []
     for k in range(4): dai, rong = (X, x1), (Y, y1); (W, w), (E, e) = (dai, rong) if k % 2 == 0 else (rong, dai); mat.append(Doc(tam @ T(rz=k * pi / 2) @ T(0, -e, 0), W, w, E - e, H, hat))
     hang = 8
     for m, (a, b) in enumerate(((0, 2), (2, 5), (5, 8))):
@@ -241,39 +243,40 @@ def mieu():
         if m == 2:
             for d in mat:   # bốn bờ quyết, đầu cuộn lên
                 p = [d.P(d.W - (d.W - d.w) * t, t) for t in (1, .8, .6, .4, .22, .08, 0)]; ds = [(q + V((0, 0, .1)), 1 + .18 * i / 6) for i, q in enumerate(p)]; ra = (p[-1] - p[-3]); ra.z = 0; ra.normalize(); g = p[-1]
-                ds += [(g + ra * a + V((0, 0, b)), k) for a, b, k in ((.16, .2, 1.05), (.27, .38, .9), (.27, .6, .74), (.14, .74, .6), (0, .7, .46), (-.03, .58, .34), (.05, .52, .22))]; bo(h, ds, .1, .13, M=d.M)
+                ds += [(g + ra * a + V((0, 0, b)), k) for a, b, k in ((.06, .1, 1.02), (.11, .2, .86), (.11, .32, .7), (.04, .39, .56), (-.04, .36, .43), (-.05, .29, .32), (0, .26, .2))]; bo(h, ds, .1, .13, M=d.M)
                 for q, t in enumerate((.3, .55)): c = d.P(d.W - (d.W - d.w) * t, t) + V((0, 0, .24)); xoan(h, d.M @ T(c.x, c.y, c.z + .06, rz=math.atan2(-ra.y, -ra.x) + pi), .16 - q * .02, .045, NGOC if q else VOI, goc=-pi / 2, vongs=1.1)
         ph.append(h.xong(f'Mai{m}'))
 
     # 6. Cổ diêm và mái trên
-    h = Hinh('MaiTren'); zc = ZM + H - .1; hop_min(h, 3, 1.56, .82, SON, VOI, T(0, y0 - .1, zc), o=.4)
+    h = Hinh('MaiTren'); zc = ZM + H - .1; hop_min(h, 2.4, 1.56, .7, SON, VOI, T(0, y0 - .1, zc), o=.4)
+    for s in (-1, 1): hop_min(h, .64, 1.5, .4, SON, VOI, T(s * 1.5, y0 - .1, zc), o=.4); h.hop(.7, 1.6, .08, SON, DA3, T(s * 1.51, y0 - .1, zc + .38), vat=.02)   # bờ nóc dưới, hai bên cổ diêm
     for s in (-1, 1):
-        Q = T(0, y0 - .1, zc) @ T(rz=0 if s < 0 else pi) @ T(0, -.785, 0); h.hop(3.06, .06, .07, SON, VANG, Q @ T(0, 0, .16), vat=.01); h.hop(3.06, .06, .07, SON, VANG, Q @ T(0, 0, .66), vat=.01)
-        for x in (-1.46, -.52, .52, 1.46): h.hop(.13, .09, .6, SON, VANG, Q @ T(x, 0, .14), vat=.02)
-        for x, w, m in ((-.99, .8, NGOC), (0, .9, CHU), (.99, .8, NGOC)): h.hop(w, .04, .42, SON, m, Q @ T(x, -.005, .23), vat=.01, toi=.3)
-        dia(h, Q @ T(0, -.03, .44), .15)
-        for q in (-1, 1): xoan(h, Q @ T(q * .3, -.03, .44) @ Matrix.Diagonal((q, 1, 1, 1)), .11, .018, VANG, goc=pi); xoan(h, Q @ T(q * 1.08, -.03, .42) @ Matrix.Diagonal((q, 1, 1, 1)), .13, .022, SU, goc=pi * .9); xoan(h, Q @ T(q * .86, -.03, .42) @ Matrix.Diagonal((-q, 1, 1, 1)), .1, .018, SU, goc=pi * .9)
-    zt = zc + .78; tren = [Doc(T(0, y0 - .1, zt) @ T(rz=k * pi), 1.95, 1.95, 1.18, .72, .3) for k in (0, 1)]
+        Q = T(0, y0 - .1, zc) @ T(rz=0 if s < 0 else pi) @ T(0, -.785, 0); h.hop(2.46, .06, .07, SON, VANG, Q @ T(0, 0, .16), vat=.01); h.hop(2.46, .06, .07, SON, VANG, Q @ T(0, 0, .57), vat=.01)
+        for x in (-1.16, -.42, .42, 1.16): h.hop(.11, .09, .5, SON, VANG, Q @ T(x, 0, .14), vat=.02)
+        for x, w, m in ((-.79, .64, NGOC), (0, .74, CHU), (.79, .64, NGOC)): h.hop(w, .04, .34, SON, m, Q @ T(x, -.005, .23), vat=.01, toi=.3)
+        dia(h, Q @ T(0, -.03, .4), .13)
+        for q in (-1, 1): xoan(h, Q @ T(q * .25, -.03, .4) @ Matrix.Diagonal((q, 1, 1, 1)), .09, .016, VANG, goc=pi); xoan(h, Q @ T(q * .88, -.03, .39) @ Matrix.Diagonal((q, 1, 1, 1)), .13, .022, SU, goc=pi * .9); xoan(h, Q @ T(q * .69, -.03, .39) @ Matrix.Diagonal((-q, 1, 1, 1)), .1, .018, SU, goc=pi * .9)
+    zt = zc + .66; tren = [Doc(T(0, y0 - .1, zt) @ T(rz=k * pi), 1.5, 1.5, 1.08, .52, .24) for k in (0, 1)]
     for d in tren:
         lop_ngoi(h, d, 0, 5, 5); diem(h, d, 16)
-        for i in range(6): u = (i - 2.5) * .66; p = d.P(u, .01); h.hop(.22, .09, .23, SON, VOI2, d.M @ T(p.x, p.y - .01, p.z - .02), vat=.03); dia(h, d.M @ T(p.x, p.y - .055, p.z + .095), .088, NGOC if i % 2 else LAM)
+        for i in range(6): u = (i - 2.5) * .5; p = d.P(u, .01); h.hop(.22, .09, .23, SON, VOI2, d.M @ T(p.x, p.y - .01, p.z - .02), vat=.03); dia(h, d.M @ T(p.x, p.y - .055, p.z + .095), .088, NGOC if i % 2 else LAM)
         for s in (-1, 1):
-            p = [d.P(s * 1.9, t) + V((0, 0, .1)) for t in (1, .75, .5, .25, 0)]; g = p[-1]; ds = [(q, 1) for q in p] + [(g + V((s * a, -b, c)), k) for a, b, c, k in ((.05, .15, .12, .95), (.09, .24, .28, .8), (.08, .2, .46, .62), (.05, .08, .52, .45), (.04, .03, .44, .3))]; bo(h, ds, .085, .11, M=d.M)
+            p = [d.P(s * 1.45, t) + V((0, 0, .1)) for t in (1, .75, .5, .25, 0)]; g = p[-1]; ds = [(q, 1) for q in p] + [(g + V((s * a, -b, c)), k) for a, b, c, k in ((.03, .1, .09, .95), (.05, .17, .2, .8), (.05, .14, .33, .62), (.03, .05, .38, .45), (.02, .01, .31, .3))]; bo(h, ds, .085, .11, M=d.M)
     for s in (-1, 1):   # hồi mái
-        b = bmesh.new(); vs = [b.verts.new((s * 1.8, y0 - .1 + y, zt + z)) for y, z in ((-1.0, .06), (1.0, .06), (.5, .42), (0, .74), (-.5, .42))]; b.faces.new(vs if s > 0 else vs[::-1]); b.normal_update(); b.faces.index_update(); h.nhap(b, SON, VOI, toi=.2); dia(h, T(s * 1.82, y0 - .1, zt + .34, rz=s * pi / 2), .14)
+        b = bmesh.new(); vs = [b.verts.new((s * 1.36, y0 - .1 + y, zt + z)) for y, z in ((-.94, .05), (.94, .05), (.46, .26), (0, .53), (-.46, .26))]; b.faces.new(vs if s > 0 else vs[::-1]); b.normal_update(); b.faces.index_update(); h.nhap(b, SON, VOI, toi=.2); dia(h, T(s * 1.38, y0 - .1, zt + .21, rz=s * pi / 2), .11)
     ph.append(h.xong('MaiTren'))
 
     # 7. Bờ nóc: đôi giao lá chầu mặt trời
-    h = Hinh('Noc'); zz = zt + .74; yc = y0 - .1; cong = lambda x: .1 * (abs(x) / 1.9) ** 2.2 * 2.2
-    n = 18
+    h = Hinh('Noc'); zz = zt + .54; yc = y0 - .1; cong = lambda x: .1 * (abs(x) / 1.5) ** 2.2 * 2.2
+    n = 14
     for i in range(n):
-        x0, x1_ = -1.98 + 3.96 * i / n, -1.98 + 3.96 * (i + 1) / n; xm = (x0 + x1_) / 2; a = math.atan2(cong(x1_) - cong(x0), x1_ - x0); Q = T(xm, yc, zz + cong(xm), ry=-a)
-        h.hop(.226, .24, .3, SON, VOI2, Q @ T(0, 0, -.1), vat=.012, toi=.1); h.hop(.226, .3, .07, SON, DA3, Q @ T(0, 0, .19), vat=.02)
+        x0, x1_ = -1.53 + 3.06 * i / n, -1.53 + 3.06 * (i + 1) / n; xm = (x0 + x1_) / 2; a = math.atan2(cong(x1_) - cong(x0), x1_ - x0); Q = T(xm, yc, zz + cong(xm), ry=-a)
+        h.hop(.226, .24, .32 + cong(xm), SON, VOI2, Q @ T(0, 0, -.12 - cong(xm)), vat=.012, toi=.1); h.hop(.226, .3, .07, SON, DA3, Q @ T(0, 0, .19), vat=.02)
         for s in (-1, 1): h.hop(.15, .02, .15, SON, (LAM, SU, NGOC, VANG)[i % 4], Q @ T(0, s * .125, -.02), vat=.02, toi=0)
     for s in (-1, 1):   # đầu kìm cuốn lá
-        g = V((s * 1.98, yc, zz + cong(1.98) + .1)); bo(h, [(g + V((s * a, 0, b)), k) for a, b, k in ((-.15, 0, 1.1), (.12, .06, 1.1), (.3, .24, 1), (.34, .48, .85), (.2, .66, .7), (.04, .62, .55), (0, .48, .42), (.08, .4, .3), (.14, .44, .2))], .13, .12); xoan(h, T(s * 2.02, yc, zz + .46 + cong(2)) @ Matrix.Diagonal((-s, 1, 1, 1)), .13, .04, NGOC, goc=-pi / 2)
+        g = V((s * 1.53, yc, zz + cong(1.53) + .1)); bo(h, [(g + V((s * a, 0, b)), k) for a, b, k in ((-.15, 0, 1.1), (.06, .05, 1.05), (.18, .18, .92), (.2, .37, .78), (.1, .5, .64), (-.03, .47, .5), (-.06, .37, .38), (0, .31, .28), (.05, .34, .18))], .13, .12); xoan(h, T(s * 1.5, yc, zz + .41 + cong(1.5)) @ Matrix.Diagonal((-s, 1, 1, 1)), .09, .032, NGOC, goc=-pi / 2)
         # giao lá: thân uốn sóng, vây lá dọc lưng
-        T0 = lambda t: V((s * (1.62 - 1.02 * t), yc + .03 * math.sin(t * 9), zz + .42 + cong(1.6 - t) + .13 * math.sin(t * 2.4 * pi + .3) + .1 * t)); m = 26
+        T0 = lambda t: V((s * (1.27 - .67 * t), yc + .03 * math.sin(t * 9), zz + .42 + cong(1.25 - .67 * t) + .12 * math.sin(t * 2 * pi + .3) + .1 * t)); m = 26
         h.ong([(T0(i / m), .03 + .075 * math.sin(min(1, .12 + i / m * .95) * pi) ** .7, .03 + .085 * math.sin(min(1, .12 + i / m * .95) * pi) ** .7) for i in range(m + 1)], SON, NGOC, n=8, toi=.25)
         for i in range(3, m, 2): p = T0(i / m); h.cau(.03, .025, .085, SON, VANG if i % 4 == 1 else SU, T(p.x + s * .03, p.y, p.z + .11, ry=s * .6), u=6, v=5, toi=0)
         for t, q in ((.22, -1), (.5, 1), (.72, -1)): p = T0(t); xoan(h, T(p.x, p.y, p.z - .1) @ Matrix.Diagonal((s, 1, 1, 1)), .11, .03, SU, goc=pi / 2, vongs=1.1)

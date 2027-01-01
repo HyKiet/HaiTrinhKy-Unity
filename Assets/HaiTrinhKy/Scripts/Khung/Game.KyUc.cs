@@ -46,6 +46,7 @@ namespace HTK
         /// <summary>Mọi lần đổi cảnh đều đi qua đây. Màn hình đang bị sóng, bóng tối hay ánh loá che kín thì đổi ngay sau lớp che rồi gỡ nó ra; không thì hòa cảnh cũ vào cảnh mới.</summary>
         IEnumerator DoiEm(Action doi, float giay = 1.2f)
         {
+            if (manChuyen3 != null) { doi(); yield break; }
             if (song.Kin) { doi(); StartCoroutine(song.Rut()); } else if (che.resolvedStyle.opacity > .9f) { doi(); SangLai(); } else if (catThang) { catThang = false; doi(); } else { yield return ChupCanh(); doi(); StartCoroutine(TanCanh(giay)); }
         }
         /// <summary>Đổi trang phủ màn hình</summary>

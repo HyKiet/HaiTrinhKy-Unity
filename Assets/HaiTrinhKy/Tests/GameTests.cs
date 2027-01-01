@@ -18,6 +18,256 @@ namespace HTK.Tests
         [TearDown] public void Sau() { PhienChoi.Mo("TEST"); PhienChoi.ThuMucThu = null; Directory.Delete(thu, true); }
         void XongMan(string man) { t.man = man; for (var l = t.LamDuoc(); l.Count > 0; l = t.LamDuoc()) t.Xong(l[0]); }
 
+        [Test] public void CongVanChiNhanKhiThaTrongKhay()
+        {
+            Rect duyet = new(30, 40, 150, 50), loai = new(190, 40, 150, 50);
+            Assert.IsTrue(BanThamDinh.Khay(duyet.center, duyet, loai));
+            Assert.IsFalse(BanThamDinh.Khay(loai.center, duyet, loai));
+            Assert.IsNull(BanThamDinh.Khay(new Vector2(185, 56), duyet, loai));
+            Assert.IsNull(BanThamDinh.Khay(Vector2.zero, duyet, loai));
+        }
+
+        [Test] public void CanDoCanDuViTriGocTiLeVaThoiGian()
+        {
+            foreach (var n in new[] { 1, 2 })
+            {
+                var a = new CanBanDo(n);
+                Assert.IsFalse(a.Soi(true, 1));
+                a.Dich(Vector2.zero, -a.goc, 0);
+                Assert.IsFalse(a.Khop);
+                a.Dich(Vector2.zero, 6, 1 - a.co);
+                Assert.IsFalse(a.Khop);
+                a.Dich(Vector2.right*22, -6, 0);
+                Assert.IsFalse(a.Khop);
+                a.Dich(Vector2.zero, 0, 0);
+                Assert.IsFalse(a.Soi(true, .45f));
+                Assert.IsFalse(a.Soi(false, .1f));
+                Assert.IsFalse(a.Soi(true, .32f));
+                Assert.IsTrue(a.Soi(true, .32f));
+            }
+        }
+
+        [Test] public void DauInTheoLuc()
+        {
+            Assert.IsFalse(BanThamDinh.VuaLuc(.28f, false));
+            Assert.IsTrue(BanThamDinh.VuaLuc(.28f, true));
+            Assert.IsTrue(BanThamDinh.VuaLuc(.59f, false));
+            Assert.IsFalse(BanThamDinh.VuaLuc(.98f, true));
+        }
+
+        [Test] public void CuaBienDuKhop()
+        {
+            var cua = Resources.Load<GameObject>("VanKho/CuaBien");
+            Assert.IsNotNull(cua);
+            foreach (var ten in new[] { "Mai", "CangT", "CangP", "ChanA", "ChanB" })
+                Assert.IsNotNull(cua.transform.Find(ten), ten);
+        }
+
+        [Test] public void VanKhoRutGonVanDuBaMocVaHaiLoaiSai()
+        {
+            var to = new[] { "DOCS_1956_A", "DOCS_1956_B", "DOCS_1961_1973" }
+                .SelectMany(SoVanKho.CongVan).ToArray();
+            Assert.AreEqual(8, to.Length);
+            CollectionAssert.AllItemsAreUnique(to.Select(x => x["id"].S).ToArray());
+            CollectionAssert.AreEquivalent(new SoVanKho().Moc.Select(x => x["year"].I).ToArray(),
+                to.Where(x => !x["fake"].Co).Select(x => x["year"].I).Distinct().ToArray());
+            foreach (var nua in new[] { to.Take(4), to.Skip(4) })
+                CollectionAssert.AreEquivalent(new[] { "province", "decree" },
+                    nua.Where(x => x["fake"].Co).Select(x => x["fake"].S).ToArray());
+        }
+
+        [Test] public void PhimThangTuDuCoTheoThuTu()
+        {
+            var dao = ND.G["ch3"]["APRIL_1975"].ToArray();
+            var co = ND.G["structures"]["STRUCTURES"].Where(x => x["unlock"].S == "ch3.april1975");
+            Assert.AreEqual(5, dao.Length);
+            Assert.AreEqual(5, dao.Select(x => x["island"].S).Distinct().Count());
+            foreach (var d in dao)
+                Assert.AreEqual(1, co.Count(x => x["id"].S == "co-" + d["island"].S));
+            var ngay = dao.Select(x => DateTime.ParseExact(x["date"].S, "d/M/yyyy", System.Globalization.CultureInfo.InvariantCulture));
+            CollectionAssert.IsOrdered(ngay.ToArray());
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void ChuyenCanhDuCacChangChuongBa(bool boQua)
+        {
+            var td = TienDo.NhayToi("ch3");
+            foreach (var ma in new[] { "ch3.conveyor", "ch3.stele1956", "ch3.records",
+                "ch3.april1975", "ch3.memorial1974" })
+            {
+                CollectionAssert.AreEqual(new[] { ma }, td.LamDuoc());
+                td.BatDau(ma);
+                if (ma == "ch3.memorial1974") td.XongTuyChon(ma, "memorial-1974", boQua);
+                else td.Xong(ma);
+            }
+            Assert.IsEmpty(td.LamDuoc());
+            Assert.Contains("ch3", td.manXong);
+        }
+
+        [Test] public void VatLieuHoangHonChuongBa()
+        {
+            var shader=Resources.Load<Shader>("HTKHoangHon3");
+            Assert.IsNotNull(shader);
+            Assert.IsTrue(shader.isSupported);
+            Assert.IsFalse(ShaderUtil.ShaderHasError(shader));
+        }
+
+        [Test] public void DaoDungBiaDuDaoCu()
+        {
+            foreach (var ten in new[] { "TuVanKho", "NganKeo", "TapHoSo", "BanTraCuu", "PhongVanKho", "KinhLup", "BeDa", "DoNghe", "VoGo", "DayCoc", "DaCat", "BuiHoa", "DuaBien", "Soi", "MaiBat", "Bia1956", "ChuBia", "DucDa", "BanMai", "BanDuc", "XuongGo", "PhaoCo", "RanNgam", "DaiThu", "NumDai",
+                "MayChu3", "Quat3", "CanhQuat3", "DongHo3", "MuongBien3", "PhongBa3", "SaoBien3",
+                "ChoiDa3", "MaiCheo3", "BanChungCu3", "Ghim3", "TepGiay3", "SanHo3", "CotCo3", "VuKe3", "KhiaNum3" })
+            {
+                var mau = Resources.Load<GameObject>("VanKho/" + ten);
+                Assert.IsNotNull(mau, ten);
+                var mesh = mau.GetComponentInChildren<MeshFilter>().sharedMesh;
+                Assert.IsTrue(mesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color), ten);
+            }
+        }
+
+        [TestCase(.016f)]
+        [TestCase(.1f)]
+        public void XuongQuaRanPhaiDungBen(float dt)
+        {
+            var l = new LuongXuong();
+            for (float t=0; t<24 && !l.Toi; t+=dt)
+                Assert.IsFalse(l.Di(dt,(l.DichLai-l.Ngang)*.6f,1));
+            Assert.IsTrue(l.Toi);
+            Assert.LessOrEqual(Mathf.Abs(l.Ngang),LuongXuong.Cua);
+            var lan = new LuongXuong();
+            Assert.IsTrue(Enumerable.Range(0,60).Any(_=>lan.Di(.1f,0,1)));
+            Assert.IsFalse(lan.Toi);
+        }
+
+        [Test] public void DayPhaiQuaDungMocVaNoiLaiSauKhiTha()
+        {
+            var d = new DayBia();
+            Assert.IsFalse(d.Keo(d.Moc[1],true));
+            Assert.IsTrue(d.Keo(d.Moc[0],true));
+            Assert.IsFalse(d.Keo(d.Moc[2],true));
+            Assert.IsTrue(d.Keo(d.Moc[1],true));
+            d.Keo(d.Moc[1],false);
+            Assert.IsFalse(d.Keo(d.Moc[2],true));
+            Assert.IsFalse(d.Keo(d.Moc[1],true));
+            Assert.IsTrue(d.Keo(d.Moc[2],true));
+            Assert.IsTrue(d.Keo(d.Moc[3],true));
+            Assert.IsFalse(d.Xong);
+            Assert.IsTrue(d.Keo(d.Moc[0],true));
+            Assert.IsTrue(d.Xong);
+            Assert.IsFalse(d.Keo(d.Moc[0],true));
+        }
+
+        [Test] public void CanBiaPhaiOnDinhLienTuc()
+        {
+            var c = new CanMuc();
+            Assert.IsFalse(c.Chinh(Vector2.zero,1));
+            Assert.IsFalse(c.Chinh(-c.Lech,.76f));
+            Assert.IsFalse(c.Chinh(Vector2.up*.15f,.08f));
+            Assert.AreEqual(0,c.Vung);
+            Assert.IsFalse(c.Chinh(-c.Lech,.4f));
+            Assert.IsTrue(c.Chinh(Vector2.zero,.4f));
+        }
+
+        [Test] public void CheoDungNhipTangTocNhungVanPhanhDuoc()
+        {
+            var a = new LuongXuong();
+            var b = new LuongXuong();
+            for(int i=0;i<18;i++)
+            {
+                a.Di(.1f,0,1);
+                b.Di(.1f,0,1,true);
+            }
+            Assert.Greater(b.Toc,a.Toc);
+            float cu=b.Toc;
+            b.Di(.1f,0,-1,true);
+            Assert.Less(b.Toc,cu);
+        }
+
+        [Test] public void DaiCanDungHaiNumVaLienTucMotGiay()
+        {
+            var dai=new TinHieu();
+            dai.Chinh(TinHieu.TanDung-dai.Tan,0,2);
+            Assert.AreEqual(0,dai.On);
+            dai.Chinh(0,TinHieu.PhaDung-dai.Pha,.7f);
+            Assert.Less(dai.On,1);
+            dai.Chinh(.2f,0,.5f);
+            Assert.AreEqual(0,dai.On);
+            dai.Chinh(-.2f,0,1);
+            Assert.AreEqual(1,dai.On);
+        }
+
+        [Test] public void BiaPhaiGotMaiKhacTheoThuTu()
+        {
+            var da = new PhoiDa();
+            var q = da.Canh(0);
+            Assert.IsFalse(da.Keo(q,q));
+            Assert.IsFalse(da.Keo(new(-.2f,.9f),new(.2f,.9f))); // Đường kéo cách xa cả hai mép.
+            Assert.AreEqual(0,da.TiLe);
+            da.Keo(da.Net.First(),da.Net.Last()); // Sát mép trái, chỉ có thể làm vỡ đá thừa.
+            Assert.IsTrue(da.TiLe > 0 && da.TiLe < 1);
+            Assert.IsFalse(da.Khac.Any(x => x));
+            Assert.IsTrue(da.Min.All(x => x == 0));
+            foreach (var v in da.Vien.Select((_,i) => da.Canh(i)))
+                if (da.Buoc == PhoiDa.CongDoan.Got) da.Keo(v,v+Vector2.right*.02f);
+            Assert.AreEqual(PhoiDa.CongDoan.Mai,da.Buoc);
+            Assert.IsTrue(da.Tach.All(x => x));
+            Assert.AreEqual(0,da.TiLe);
+            for (int i = 0; i < 10 && da.Buoc == PhoiDa.CongDoan.Mai; i++)
+                da.Keo(new(-.72f,-.24f+i*.24f),new(.72f,-.24f+i*.24f));
+            Assert.AreEqual(PhoiDa.CongDoan.Khac,da.Buoc);
+            Assert.IsTrue(da.Min.All(x => x == 1));
+            Assert.IsFalse(da.Khac.Any(x => x));
+            foreach (var v in da.Net) da.Keo(v,v+Vector2.up*.006f);
+            Assert.AreEqual(PhoiDa.CongDoan.Xong,da.Buoc);
+            Assert.IsTrue(da.Khac.All(x => x));
+            Assert.IsFalse(da.Keo(q,q+Vector2.right));
+        }
+
+        [Test] public void RaSoatPhaiSuaHetVaGiuLichSu()
+        {
+            var d = ND.G["ch3"];
+            var gia = d["DOCS_1956_A"].Concat(d["DOCS_1956_B"]).Where(x => x["fake"].Co).ToArray();
+            var ma = gia.Select(x => x["id"].S).ToList();
+            var so = new RaSoat(ma.Concat(new[] { ma[0], "ma-cu" }));
+            Assert.Greater(so.Con, 1);
+            Assert.IsFalse(so.Sua("sai"));
+            Assert.AreEqual(ma.Count, so.Con);
+            foreach (var x in gia) Assert.IsTrue(so.Sua(x["fake"].S));
+            Assert.AreEqual(0, so.Con);
+            Assert.IsFalse(so.Sua("province"));
+            Assert.AreEqual(gia.Length, ma.Count);
+        }
+
+        [Test] public void GhepHoSoCanDungCaNamVaDiaBan()
+        {
+            var so = new SoVanKho();
+            Assert.AreEqual(3, so.Moc.Length);
+            Assert.IsFalse(so.Ghep(null, null));
+            Assert.IsFalse(so.Ghep(so.Moc[1], so.Moc[0]));
+            Assert.IsFalse(so.Ghep(so.Moc[0], so.Moc[1]));
+            Assert.AreEqual(0, so.So);
+            foreach (var m in so.Moc) Assert.IsTrue(so.Ghep(m, m));
+            Assert.IsTrue(so.Xong);
+            Assert.IsFalse(so.Ghep(so.Moc[0], so.Moc[0]));
+        }
+
+        [Test] public void DauVanKhoCoMauDinhVaDungTiLe()
+        {
+            var mau = Resources.Load<GameObject>("VanKho/DauVanKho");
+            Assert.IsNotNull(mau);
+            var luoi = mau.GetComponentInChildren<MeshFilter>().sharedMesh;
+            Assert.IsTrue(luoi.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.Color));
+            var o = UnityEngine.Object.Instantiate(mau);
+            try
+            {
+                var hop = o.GetComponentInChildren<Renderer>().bounds;
+                Assert.That(hop.size.y, Is.InRange(1.35f, 1.45f));
+                Assert.That(hop.min.y, Is.EqualTo(0).Within(.01f));
+            }
+            finally { UnityEngine.Object.DestroyImmediate(o); }
+        }
+
         [Test] public void Chuong1SangHaiSoVaBonThe()
         {
             XongMan("ch1"); CollectionAssert.Contains(t.manXong, "ch1"); CollectionAssert.AreEqual(new[] { 1, 2, 3, 4 }, t.the); Assert.AreEqual(2, t.soKhoa.Count); CollectionAssert.Contains(t.huyHieu, "nguoi-ve-hai-do");

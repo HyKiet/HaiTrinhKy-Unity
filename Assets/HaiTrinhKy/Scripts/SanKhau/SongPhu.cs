@@ -16,12 +16,14 @@ namespace HTK
         /// <summary>Màn hình đang bị nước che kín</summary>
         public bool Kin => dangMo && phu >= 1 && rut <= 0;
         public bool CoSong => dangMo;
+        // Cùng mức nước với shader HTK/SongPhu, từ màn trống đến phủ kín.
+        public float Muc => rut > 0 ? 1 - rut : phu;
         /// <summary>1: con sóng đêm bão, nước sẫm và không có nắng. Tự về 0 khi sóng rút hết.</summary>
         public float toi;
 
         public IEnumerator Dang(float giay = 1.05f)
         {
-            if (Kin) yield break; int d = ++dot; Mo(); float dau = rut > 0 ? 1 - rut : phu; rut = 0; for (float t = dau; t < 1; t += Buoc(giay)) { phu = Mathf.Lerp(t, t * t * (3 - 2 * t), .6f); yield return null; if (d != dot) yield break; } phu = 1; yield return null;
+            if (Kin) yield break; int d = ++dot; Mo(); float dau = Muc; rut = 0; for (float t = dau; t < 1; t += Buoc(giay)) { phu = Mathf.Lerp(t, t * t * (3 - 2 * t), .6f); yield return null; if (d != dot) yield break; } phu = 1; yield return null;
         }
         public IEnumerator Rut(float giay = 1.7f)
         {

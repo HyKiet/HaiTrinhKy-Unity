@@ -722,7 +722,7 @@
 /* Dữ liệu giả lập (C2.10): thông báo trước, sau và con dấu lên từng tin đồn */
 .gia-lap { padding: 26px 20px 10px 20px; align-items: center; }
 .gia-lap-chu { font-size: 28px; margin: 6px 0 22px 0; }
-.trien-gia { position: absolute; right: 0; top: -14px; font-size: 26px; background-color: rgba(255,253,246,0.85); rotate: 6deg; }
+.trien-gia { position: absolute; right: 0; top: -58px; font-size: 26px; background-color: rgba(255,253,246,0.85); rotate: 6deg; }
 .trien-gia-to { align-self: center; font-size: 34px; margin-bottom: 18px; }
 /* Tỉnh quản lý quần đảo trên bản đồ ghim năm (C2.4) */
 .ban-do-sang-tinh { position: absolute; translate: -100% -130%; font-size: 24px; color: #6b2a17; opacity: 0; transition-property: opacity; transition-duration: 0.5s; white-space: nowrap; }

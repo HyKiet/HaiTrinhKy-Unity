@@ -14,14 +14,14 @@ namespace HTK
     {
         readonly HoatDong h; readonly VisualElement o; readonly List<VongDap> vong; readonly string nguoi; readonly int giay; readonly Action<int, TheDap> sai, traLoi; readonly Action<int> hetGio; readonly Action xong; int i; float conLai; Label dongHo; bool daXong; readonly List<(TheDap t, VisualElement e)> nut = new(); VisualElement ket; bool sang;
         public int Vong => i; public Action<int> VaoVong; /// <summary>Chữ đóng dấu lên luận điệu khi đã trả lời xong; null thì không đóng</summary>
-        public string DauGia; Label loiGia;
+        public string DauGia; VisualElement loiGia;
         public bool Sang { get => sang; set { sang = value; foreach (var (t, e) in nut) e.EnableInClassList("ghep-sang", sang && t.dung && !daXong); } }
         public DoiDap(HoatDong h, VisualElement cha, List<VongDap> vong, string nguoi, int giay, Action<int, TheDap> traLoi, Action<int, TheDap> sai, Action<int> hetGio, Action xong)
         { this.h = h; this.vong = vong; this.nguoi = nguoi; this.giay = giay; this.traLoi = traLoi; this.sai = sai; this.hetGio = hetGio; this.xong = xong; o = U.O(cha, "doi-dap"); }
         public void BatDau() => Ve();
         void Ve()
         {
-            o.Clear(); nut.Clear(); daXong = false; conLai = giay; var v = vong[i]; var d = U.O(o, "hang gian"); U.L(d, "b son", $"Vòng {i + 1}/{vong.Count}"); dongHo = U.L(d, "b", ""); U.L(o, "nho mo", nguoi); loiGia = U.L(o, "luan-dieu lora", $"“{v.luanDieu}”"); var hg = U.O(o, "hang chia");
+            o.Clear(); nut.Clear(); daXong = false; conLai = giay; var v = vong[i]; var d = U.O(o, "hang gian"); U.L(d, "b son", $"Vòng {i + 1}/{vong.Count}"); dongHo = U.L(d, "b", ""); U.L(o, "nho mo", nguoi); loiGia = U.O(o, ""); U.L(loiGia, "luan-dieu lora", $"“{v.luanDieu}”"); var hg = U.O(o, "hang chia");
             foreach (var t in v.the) { var e = U.O(hg, "the-dap"); U.L(e, "the-dap-nhan b", t.nhan); U.L(e, "the-dap-chu", t.chu); e.RegisterCallback<ClickEvent>(_ => Chon(t, e)); nut.Add((t, e)); } ket = U.O(o, "ket-dap"); Sang = sang; VaoVong?.Invoke(i);
         }
         void Chon(TheDap t, VisualElement e)

@@ -88,7 +88,7 @@ namespace HTK.Tests
         [Test] public void DoiTruongCoTayKhongDeLam()
         {
             var tay = AssetDatabase.LoadAssetAtPath<Mesh>("Assets/HaiTrinhKy/Art/Models/PhamHuuNhat_TayKhong.asset"); Assert.IsNotNull(tay);
-            foreach (var ten in new[] { "Mieu", "BinhPhong", "BiaDa", "CocGo", "CayCon", "DoXay" }) Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HaiTrinhKy/Art/Models/{ten}.fbx"), ten);
+            foreach (var ten in new[] { "Mieu", "BinhPhong", "BiaDa", "CocGo", "CayCon", "DoXay", "GiengDa", "MieuCo" }) Assert.IsNotNull(AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/HaiTrinhKy/Art/Models/{ten}.fbx"), ten);
         }
         [Test] public void CarveReportsWrongBlanks()
         {

@@ -143,7 +143,9 @@
     }
   },
   "saBanBuoc": ["Xoay sa bàn", "Phóng to, thu nhỏ", "Tìm Hoàng Sa", "Tìm Trường Sa"],
+  "structures": { "BUILD_GROUPS": { "tram-48860": ["tram-48860", "hai-dang"] } },
   "ch2": {
+    "STATION_BUILDS": { "y1933": "" },
     "_ghiChu": "Tin đồn và lời phản bác chép nguyên văn mục 3.1, lời dẫn San Francisco theo C2.8, C2.9 bản thẩm định.",
     "BOX_ITEMS": [{ "id": "nghi-dinh", "label": "Nghị định 1933 và Dụ 1938" }, { "id": "so-truc", "label": "Sổ trực trạm khí tượng" }, { "id": "toan-do", "w": 3, "label": "Bản sao Đại Nam nhất thống toàn đồ" }],
     "STATION_BUILDS": { "y1933": "nghi-dinh-1933" },
@@ -483,6 +485,26 @@
     }
   },
   "loiChoi": { "phim": "Space" },
+  "memorials": {
+    "_ghiChu": "Mục 5 bản thẩm định. quanDao và dao: ghi rõ vị trí trên bản đồ sa bàn vì người trẻ hay nhầm Gạc Ma với Hoàng Sa. Lời trang 1974 thuộc Chương 3, bạn phụ trách sửa (C3.6).",
+    "MEMORIALS": {
+      "0": { "quanDao": "Quần đảo Hoàng Sa", "nhom": "hoang-sa" },
+      "1": { "quanDao": "Quần đảo Trường Sa", "nhom": "truong-sa", "dao": "gac-ma", "text": "Ngày 14/3/1988, 64 cán bộ, chiến sĩ Hải quân nhân dân Việt Nam đã hy sinh khi bảo vệ chủ quyền tại khu vực đảo Gạc Ma, quần đảo Trường Sa." }
+    }
+  },
+  "nhan": {
+    "_ghiChu": "Hai nhãn cố định ở góc trái dưới (thẩm định sử 1.2). hoatDong: mã hoạt động, hoặc mã:bước, hoặc trang:tên trang -> that | mo-phong; thêm dấu + thì hiện thêm dòng phongDung (gộp nhiều năm, phóng to đảo). Mã nào không có ở đây thì không hiện nhãn. TODO Chương 3: bạn phụ trách Chương 3 thêm các mã ch3.* vào đây.",
+    "that": "Tư liệu thật", "mo-phong": "Tình huống mô phỏng", "phongDung": "Tỉ lệ/mốc thời gian phỏng dựng",
+    "saBan": "Các đảo được phóng to để dễ nhìn. Tỉ lệ/mốc thời gian phỏng dựng.",
+    "hoatDong": {
+      "trang:the": "that", "trang:tuong-niem": "that", "trang:nhat-ky": "mo-phong",
+      "intro.flashlight": "that", "intro.compass": "mo-phong", "intro.sandtable": "that+",
+      "ch1.voyage": "mo-phong", "ch1.voyage:ghiChep": "that", "ch1.reef": "mo-phong", "ch1.map1838": "mo-phong",
+      "ch2.station": "mo-phong+", "ch2.station:hoSo": "that", "ch2.storm": "mo-phong", "ch2.archiveBox": "mo-phong", "ch2.handover": "that",
+      "ch4.bulletin": "that", "ch4.legalChart": "mo-phong+", "ch4.legalChart:moc": "that", "ch4.greenIsland": "mo-phong", "ch4.greenIsland:thamKhao": "that", "ch4.forum": "mo-phong",
+      "outro.timeline": "that+"
+    }
+  },
   "giaLap": {
     "_ghiChu": "C2.10: hiện trước và sau bốn tin đồn năm 1951, trả lời xong thì đóng dấu lên từng tin. Chương 3 dùng lại được cho giấy tờ giả (C3.4).",
     "chu": "Đây là dữ liệu giả lập để luyện phản biện.", "dau": "GIẢ LẬP", "tuaTruoc": "Bốn tin đồn năm 1951", "tuaSau": "Đã trả lời đủ bốn tin đồn", "vao": "Bắt đầu", "ra": "Tiếp tục"

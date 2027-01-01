@@ -316,6 +316,7 @@
   "mieu": "Dựng miếu trước đã.",
   "bia": "Lập bia trước đã."
  },
+ "nhan": { "that": "Tư liệu thật", "moPhong": "Tình huống mô phỏng", "phongDung": "Tỉ lệ/mốc thời gian phỏng dựng" },
  "chu": {
   "khac": "Khắc chữ lên bài gỗ",
   "nhanMoc": "Mốc {0}",

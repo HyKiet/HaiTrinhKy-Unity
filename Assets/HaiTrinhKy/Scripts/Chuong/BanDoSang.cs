@@ -46,12 +46,27 @@ namespace HTK
         }
         public void Bot() { var r = bien.contentRect; var d = dam.First(x => x.id == nhom); Tha(new(Ti(d.tam.x) * r.width, Ti(d.tam.y) * r.height)); }
         public void Bo() => o.RemoveFromHierarchy();
+        /// <summary>Bản đồ đứng yên, chỉ đánh dấu một quần đảo và (nếu có) một đảo; dùng ở trang tưởng niệm</summary>
+        public static VisualElement Tinh(VisualElement cha, string nhom, string dao)
+        {
+            var D = ND.G["archipelago"]; var e = U.O(cha, "ban-do-tinh"); e.pickingMode = PickingMode.Ignore; e.generateVisualContent += c =>
+            {
+                var p = c.painter2D; var r = e.contentRect; if (r.width <= 0) return; DatLien(p, r, D, "#3a3f45", "#7d8288"); foreach (var d in D["ISLANDS"]) { bool chon = dao == "" ? d["group"].S == nhom : d["id"].S == dao; var tam = Diem(r, d["x"].F, d["z"].F); if (chon && dao != "") { p.strokeColor = Web.Mau("#C9A66B"); p.lineWidth = 2; p.BeginPath(); p.Arc(tam, 11, 0, 360); p.Stroke(); } Tron(p, tam, chon ? 4.5f : d["group"].S == nhom ? 3 : 2, Web.Mau(chon ? "#F3EAD6" : d["group"].S == nhom ? "#C9A66B" : "#7d8288")); }
+            };
+            foreach (var n in D["GROUP_LABELS"]) { var ds = D["ISLANDS"].Where(x => x["group"].S == n["id"].S).ToList(); var l = U.L(e, "ban-do-tinh-ten lora" + (n["id"].S == nhom ? " ban-do-tinh-chon" : ""), n["name"].S); l.style.left = Length.Percent(Ti(Mathf.Max(.9f, ds.Average(x => x["x"].F))) * 100); l.style.top = Length.Percent(Ti(ds.Max(x => x["z"].F) + .35f) * 100); }
+            return e;
+        }
+        static Vector2 Diem(Rect r, float x, float z) => new(r.x + Ti(x) * r.width, r.y + Ti(z) * r.height);
+        static void DatLien(Painter2D p, Rect r, J D, string dat, string bo, float net = 1.5f)
+        {
+            p.lineJoin = LineJoin.Round; p.BeginPath(); var ds = D["COAST"].Select(c => Diem(r, c[0].F, c[1].F)).ToList(); p.MoveTo(ds[0]); foreach (var c in ds.Skip(1)) p.LineTo(c); p.LineTo(Diem(r, -Ria, -Ria)); p.LineTo(ds[0]); p.fillColor = Web.Mau(dat); p.Fill();
+            p.BeginPath(); p.MoveTo(ds[0]); foreach (var c in ds.Skip(1)) p.LineTo(c); p.strokeColor = Web.Mau(bo); p.lineWidth = net; p.Stroke();
+        }
         static float Ti(float v) => (v + Ria) / (2 * Ria);
         void Ve(Painter2D p, Rect r)
         {
-            Vector2 X(float x, float z) => new(r.x + Ti(x) * r.width, r.y + Ti(z) * r.height); float k = r.width / 640, t = DaGhim ? Time.time - luc : Time.time;
-            p.lineJoin = LineJoin.Round; p.BeginPath(); var bo = D["COAST"].Select(c => X(c[0].F, c[1].F)).ToList(); p.MoveTo(bo[0]); foreach (var c in bo.Skip(1)) p.LineTo(c); p.LineTo(X(-Ria, -Ria)); p.LineTo(bo[0]); p.fillColor = Web.Mau("#d9c48f"); p.Fill();
-            p.BeginPath(); p.MoveTo(bo[0]); foreach (var c in bo.Skip(1)) p.LineTo(c); p.strokeColor = Web.Mau("#6b4a2b"); p.lineWidth = 2.5f * k; p.Stroke();
+            Vector2 X(float x, float z) => Diem(r, x, z); float k = r.width / 640, t = DaGhim ? Time.time - luc : Time.time;
+            DatLien(p, r, D, "#d9c48f", "#6b4a2b", 2.5f * k);
             foreach (var d in D["ISLANDS"])
             {
                 bool chon = d["group"].S == nhom; var tam = X(d["x"].F, d["z"].F); float len = !chon ? 0 : DaGhim ? Mathf.SmoothStep(0, 1, t / .5f) : nhoGiup ? .6f : 0;

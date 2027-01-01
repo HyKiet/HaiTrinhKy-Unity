@@ -71,7 +71,7 @@
 .thuong-exp { color: #91291b; margin-left: 14px; }
 .viec-can { position: absolute; right: 22px; top: 158px; width: 350px; padding: 20px 26px; }
 .bao { position: absolute; bottom: 100px; align-self: center; background-image: url("Web/khung/giay-tron.png"); padding: 14px 28px; max-width: 760px; -unity-text-align: middle-center; }
-.hai-au { position: absolute; left: 24px; bottom: 28px; max-width: 600px; flex-direction: row; align-items: flex-end; }
+.hai-au { position: absolute; left: 24px; bottom: 98px; max-width: 600px; flex-direction: row; align-items: flex-end; }
 .hai-au-anh { width: 104px; height: 104px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
 .hai-au-hop { flex-shrink: 1; align-items: flex-start; padding: 18px 26px; }
 
@@ -727,3 +727,9 @@
 /* Tỉnh quản lý quần đảo trên bản đồ ghim năm (C2.4) */
 .ban-do-sang-tinh { position: absolute; translate: -100% -130%; font-size: 24px; color: #6b2a17; opacity: 0; transition-property: opacity; transition-duration: 0.5s; white-space: nowrap; }
 .ban-do-sang-tinh-hien { opacity: 1; }
+/* Ghi chú sa bàn (K3) và bản đồ ở trang tưởng niệm (mục 5) */
+.sa-ban-ghi { position: absolute; right: 30px; bottom: 96px; font-size: 20px; color: #f3e6c0; background-color: rgba(9,28,42,0.66); border-radius: 8px; padding: 8px 16px; }
+.ban-do-tinh { width: 380px; height: 380px; overflow: hidden; }
+.ban-do-tinh-ten { position: absolute; translate: -50% 0; font-size: 17px; color: #7d8288; white-space: nowrap; }
+.ban-do-tinh-chon { font-size: 20px; color: #F3EAD6; }
+.niem-ban-do { margin: 14px 0 22px 0; background-color: #14181d; }

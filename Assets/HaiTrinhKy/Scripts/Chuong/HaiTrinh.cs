@@ -17,7 +17,7 @@ namespace HTK
         static J D => ND.G["ch1Voyage"]; static J C => ND.G["haiTrinh"]; static J T => C["chu"]; enum B { HaiDo, Lai, GhiChep }
         B b; GhepO ghep; public LaiGhe lai; CanhThuyen canh; float luong = 100, matCu, zoom = 1, vetKe, tuVao; LaiGhe.Pha phaCu; bool sanSang, daNghe, dangMoBang, gioCu; Transform day, goc; Vector2 mayCho; bool mayMoi;
         VisualElement lopLai, dichLai, tuyen, banNuoc, nutNho, the, hangPhim; Label nuoc, tin; float tinHet, phan; readonly Label[] nhanLuong = new Label[3]; readonly List<Vector3> vet = new(); readonly List<Transform> chim = new(), noi = new();
-        public override San San => San.HaiTrinh; public override string Khi => "haiTrinh"; public override bool HudBien => true; public override string PhimNho => null;
+        public override San San => San.HaiTrinh; public override string Khi => "haiTrinh"; public override bool HudBien => true; public override string PhimNho => null; public override string NhanBuoc => b == B.GhiChep && ghep != null ? "ghiChep" : null;
         /// <summary>Đang xem phim trên sàn ghe thì chỉ còn khung thoại</summary>
         public override bool AnHud => b == B.Lai ? !sanSang || lai.pha == LaiGhe.Pha.Cap || HoiNay : ghep == null;
         public override bool NenMo => ghep != null || HoiNay; bool HoiNay => banNuoc != null && !banNuoc.ClassListContains("hide");

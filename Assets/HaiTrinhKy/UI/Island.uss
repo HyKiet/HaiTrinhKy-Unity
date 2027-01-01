@@ -76,7 +76,7 @@
 .aground { position: absolute; bottom: 36px; align-self: center; width: 1120px; flex-direction: row; align-items: center; }
 .night { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background-color: #222733; align-items: center; justify-content: center; }
 .night-line { color: #FCF4E4; font-size: 36px; margin-bottom: 14px; }
-.gull { position: absolute; left: 36px; bottom: 34px; flex-direction: row; align-items: flex-end; max-width: 660px; }
+.gull { position: absolute; left: 36px; bottom: 104px; flex-direction: row; align-items: flex-end; max-width: 660px; }
 .gull-img { width: 116px; height: 116px; flex-shrink: 0; }
 .gull-text { font-size: 22px; padding: 18px 28px; flex-shrink: 1; }
 

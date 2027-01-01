@@ -39,7 +39,7 @@ namespace HTK
         public override void Vao()
         {
             sk.nhanBamDuoc = true; Lop.Clear(); var b = U.O(Lop, "sa-ban-buoc"); b.pickingMode = PickingMode.Ignore; U.Vao(b, "duoi");
-            buoc = ND.G["saBanBuoc"].Select(x => { var o = U.O(b, "hang giua sb-buoc"); U.O(o, "cham"); U.L(o, "b", x.S); return o; }).ToArray();
+            buoc = ND.G["saBanBuoc"].Select(x => { var o = U.O(b, "hang giua sb-buoc"); U.O(o, "cham"); U.L(o, "b", x.S); return o; }).ToArray(); var gc = U.L(Lop, "sa-ban-ghi lora", ND.G["nhan"]["saBan"].S); gc.pickingMode = PickingMode.Ignore;
         }
         public override void Khung(float dt)
         {

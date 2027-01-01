@@ -86,7 +86,7 @@ namespace HTK
         class To { public string ma; public Transform t; public Vector3[] cho; public Vector3 tu, toi, mat; public float luc, dai; public int chang; public bool nhat; }
         enum P { Vao, Nhat, Ghep, Soi, Gap, Dung, Hoi, Ghim, Xong } P p; static J D => T["dung"]; public override string Khi => "ngayTram"; public override (string, string, string)? TroiSaBan => ("ch2", "ch2nang", T["troi"]["tan"].S); static J Buoc1(string id) => D["buoc"].First(x => x["id"].S == id);
         GhepManh ghep; SoiMau soi; BanDoSang banDo; readonly List<To> to = new(); To dich; J dang; bool sang; VisualElement b; readonly List<(string ma, VisualElement e)> the = new(); readonly HashSet<string> daDung = new(); readonly Dictionary<string, GameObject> coc = new(); Action tiep; readonly List<(Transform t, Vector3 dich, float tu, float luc)> moc = new(); readonly List<(MeshRenderer r, float luc, float to)> bui = new();
-        public override bool DungGoiY => p != P.Hoi; public override string KhoaBuoc => p == P.Hoi ? dang["id"].S : p == P.Ghim ? "ghim:" + dang["id"].S : "";
+        public override string NhanBuoc => p is P.Hoi ? "hoSo" : null; public override bool DungGoiY => p != P.Hoi; public override string KhoaBuoc => p == P.Hoi ? dang["id"].S : p == P.Ghim ? "ghim:" + dang["id"].S : "";
 
         public override void Vao()
         {

@@ -20,6 +20,8 @@ namespace HTK
         /// <summary>Câu báo khi tới một chỗ chưa đến lượt</summary>
         [Serializable] public class ChuaToi { public string mieu, bia; }
         [Serializable] public class TamDung { public string tua, nut, tiep, veDau, nhac; }
+        /// <summary>Hai nhãn góc trái dưới, cùng chữ với "nhan" trong loi-choi-moi.json</summary>
+        [Serializable] public class Nhan { public string that, moPhong, phongDung; }
         /// <summary>Chữ trên nhãn, nút và bảng khắc</summary>
         [Serializable] public class Chu { public string khac, nhanMoc, len, du, viecKhac, viecDong, viecVe, chon, khacXong, nutKhac, nguon, yNghia, nutMang, dong, phongDung; }
         [Serializable] public class Mark { public string id, role; public int order; public float[] p; public Vector3 Pos => new(p[0], p[1], p[2]); }
@@ -33,7 +35,7 @@ namespace HTK
         public string[] leaveLines;
         /// <summary>lam: chữ trên phím làm việc; bang: bảng phím ở góc màn hình</summary>
         [Serializable] public class Phim { public string lam, bang; }
-        public Phim phim; public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung; public Chu chu;
+        public Phim phim; public Hints hints; public Moc moc; public ChuaToi chuaToi; public TamDung tamDung; public Chu chu; public Nhan nhan;
         public int trees;
         public float tideSeconds;
         public Mark[] marks;

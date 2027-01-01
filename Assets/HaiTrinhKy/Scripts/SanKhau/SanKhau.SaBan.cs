@@ -31,6 +31,7 @@ namespace HTK
         {
             foreach (var v in saBan.vat.Where(v => v.name.EndsWith("__canh"))) { v.SetParent(saBan[v.name[..^6]], true); canhQuat.Add(v); }
             int i = 0; foreach (var j in ND.G["structures"]["STRUCTURES"]) { var t = saBan["CT_" + j["id"].S]; if (!t) continue; ct.Add(new CongTrinh { id = j["id"].S, mo = j["unlock"].S, nam = j["year"].I, thu = i++, t = t, co = t.localScale }); t.gameObject.SetActive(false); }
+            foreach (var v in saBan.vat.Where(v => v.name.StartsWith("CT_") && !ct.Exists(c => c.t == v))) v.gameObject.SetActive(false); // vật đã bỏ khỏi danh sách mà còn trong FBX: hai tấm bia 1933, 1938 không có tư liệu
             for (int k = 0; k < 3; k++) hacAu.Add(Hinh.Tao("HaiAu", Hinh.HaiAu, vatSang, Web.Mau("#fbf6ea"), saBan.transform).transform);
             var den = ND.G["structures"]["STRUCTURES"].First(x => x["id"].S == "hai-dang"); tiaDen = new GameObject("TiaDen").transform; tiaDen.SetParent(saBan.transform, false); tiaDen.localPosition = Web.T3(den["x"].F, den["y"].F + .125f * den["s"].F, den["z"].F);
             var tiaR = Hinh.Tao("Tia", Hinh.Non(.02f), vatMo, Web.Mau("#fff1b8", .03f), tiaDen); tiaR.material.SetFloat("_Dst", 1); var tia = tiaR.transform; tia.localScale = new(.18f, 1.8f, .18f); tia.SetLocalPositionAndRotation(Vector3.right * 1.8f, Quaternion.Euler(0, 0, 90));

@@ -12,7 +12,7 @@ namespace HTK
     /// </summary>
     public partial class IslandGame
     {
-        const int Hang = 14; const float DayCoc = .11f, GiuaCoc = .4f;   // số chữ mỗi hàng; bề dày một lớp cọc xếp chồng; điểm giữa thân cọc tính từ mặt đất
+        const int Hang = 14; const float DayCoc = .05f, GiuaCoc = .4f;   // số chữ mỗi hàng; bề dày một lớp cọc xếp chồng; điểm giữa thân cọc tính từ mặt đất
         static readonly Vector3 ChoKhac = new(-17.4f, 0, 16.4f);
         Transform cocKhac; readonly List<Transform> cocCho = new(); readonly Dictionary<int, Transform> cocNam = new(); Material goTrong, goDangKhac, goChu, veKhac; RenderTexture anhKhac; Vector3 doc, ngang, mat3; bool noiTiep;
 
@@ -22,9 +22,9 @@ namespace HTK
             doc = Bang(sun.transform.forward).normalized; ngang = Vector3.Cross(Vector3.up, doc); trai = OnDat(ChoKhac); dongCoc = new GameObject("CocChoKhac").transform; dongCoc.SetParent(transform); dongCoc.position = trai;
             goChu = stakePrefab.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).First(m => m && m.name.StartsWith("M_CocGo1836")); goTrong = new Material(goChu) { mainTexture = gocCocTrong }; goDangKhac = new Material(goTrong);
             Vector3 a = OnDat(trai - doc * .62f), b = OnDat(trai + doc * .62f); foreach (var p in new[] { a, b }) Do("GiaKe", p, Quaternion.LookRotation(doc)).SetParent(dongCoc, true);
-            var truc = (b - a).normalized; mat3 = Vector3.Cross(truc, ngang).normalized; cocKhac = Coc(dongCoc, goDangKhac); cocKhac.SetPositionAndRotation((a + b) / 2 + mat3 * (.42f + .055f) - truc * GiuaCoc, Quaternion.LookRotation(mat3, truc));
+            var truc = (b - a).normalized; mat3 = Vector3.Cross(truc, ngang).normalized; cocKhac = Coc(dongCoc, goDangKhac); cocKhac.SetPositionAndRotation((a + b) / 2 + mat3 * (.42f + .026f) - truc * GiuaCoc, Quaternion.LookRotation(mat3, truc));
             var dong = OnDat(trai + ngang * 1.95f - doc * .1f); Vector3 c = OnDat(dong - doc), d = OnDat(dong + doc), t2 = (d - c).normalized, m2 = Vector3.Cross(t2, ngang).normalized;
-            for (int i = 0; i < IslandState.Stakes - 1; i++) { var x = Coc(dongCoc, goTrong); cocCho.Add(x); x.SetPositionAndRotation((c + d) / 2 + m2 * (.06f + i / 3 * DayCoc) + ngang * ((i % 3 - 1) * .335f + (i / 3 % 2) * .03f) - t2 * (GiuaCoc + .05f * Mathf.Sin(i * 2.3f)), Quaternion.LookRotation(m2, t2) * Quaternion.Euler(0, 0, 2.2f * Mathf.Sin(i * 4.1f))); }
+            for (int i = 0; i < IslandState.Stakes - 1; i++) { var x = Coc(dongCoc, goTrong); cocCho.Add(x); x.SetPositionAndRotation((c + d) / 2 + m2 * (.03f + i / 3 * DayCoc) + ngang * ((i % 3 - 1) * .24f + (i / 3 % 2) * .03f) - t2 * (GiuaCoc + .05f * Mathf.Sin(i * 2.3f)), Quaternion.LookRotation(m2, t2) * Quaternion.Euler(0, 0, 2.2f * Mathf.Sin(i * 4.1f))); }
             void Chan(Vector3 p, Vector3 to) { var g = new GameObject("Chan").transform; g.SetParent(dongCoc); g.SetPositionAndRotation(p + Vector3.up * to.y / 2, Quaternion.LookRotation(doc)); g.gameObject.AddComponent<BoxCollider>().size = to; } Chan(trai, new(.6f, 1.1f, 2)); Chan(dong, new(1.1f, .9f, 2));
         }
         /// <summary>Một cây cọc chưa cắm xuống đất: không đá kê, không vật cản</summary>
@@ -36,7 +36,7 @@ namespace HTK
 
         // ---------- Khắc chữ ----------
         /// <summary>Tâm của một chữ trên mặt cọc đang khắc (cột 0 bên phải người chơi, cột 1 bên trái); hàng tính từ đầu cọc xuống</summary>
-        Vector3 Chu(int cot, float hang) => cocKhac.TransformPoint(new((cot == 0 ? -1 : 1) * .0485f, .13f + (1 - (145 + hang * 132.3f) / 2048) * 1.16f, .054f));
+        Vector3 Chu(int cot, float hang) => cocKhac.TransformPoint(new((cot == 0 ? -1 : 1) * .0355f, .13f + (1 - (145 + hang * 132.3f) / 2048) * 1.16f, .025f));
         IEnumerator KhacCoc(Action xong)
         {
             Busy = true; ui.HudVisible(false); player.Cancel(); doiTruong.DiCung(); foreach (var c in dongCoc.GetComponentsInChildren<Collider>()) c.enabled = false;
@@ -53,7 +53,7 @@ namespace HTK
             void Tay(Rig r, int i)
             {
                 var ben = i == 0 ? ngang : -ngang; float h = tien[i], s = Time.time - go[i], nhac = s < 0 ? Em(Mathf.Clamp01(-s / .11f)) : Em(Mathf.Clamp01(s / .17f)); var truc = (mat3 * .84f + ben * .46f - doc * .12f).normalized;
-                var p = Chu(i, Mathf.Clamp(h - .5f, 0, Hang - 1)) + ngang * (.026f * Mathf.Sin(h * 7.1f)) - doc * (.03f * Mathf.Sin(h * 9.7f)) + truc * (.004f + .03f * (1 - w)); duc[i].SetPositionAndRotation(p, Quaternion.FromToRotation(Vector3.up, truc));
+                var p = Chu(i, Mathf.Clamp(h - .5f, 0, Hang - 1)) + ngang * (.016f * Mathf.Sin(h * 7.1f)) - doc * (.03f * Mathf.Sin(h * 9.7f)) + truc * (.004f + .03f * (1 - w)); duc[i].SetPositionAndRotation(p, Quaternion.FromToRotation(Vector3.up, truc));
                 var dinh = p + truc * .355f; float goc = nhac * 1.0f; var d = -ben * Mathf.Cos(goc) + truc * Mathf.Sin(goc); var tayVo = dinh + ben * .26f + truc * (.05f * nhac); vo[i].SetPositionAndRotation(tayVo, Quaternion.LookRotation(Vector3.ProjectOnPlane(truc, d), d));
                 r.Voi("L", p + truc * .17f + ben * .05f, ben + Vector3.down * .6f - doc * (i == 0 ? .5f : -.5f), w); r.Voi("R", tayVo + ben * .05f, ben + Vector3.down * .3f + doc * (i == 0 ? .6f : -.6f), w);
             }
@@ -93,7 +93,7 @@ namespace HTK
             var ca = cocCho.AsEnumerable().Reverse().Prepend(cocKhac).ToArray(); int vao = 0;
             IEnumerator Nhay(Transform c, int i)
             {
-                c.SetParent(don, true); var p0 = c.localPosition; var q0 = c.localRotation; var q1 = Quaternion.LookRotation(Vector3.up, Vector3.forward); var p1 = new Vector3((i % 2 - .5f) * .33f, -1.055f + .075f + i / 2 * (DayCoc + .012f), -GiuaCoc);
+                c.SetParent(don, true); var p0 = c.localPosition; var q0 = c.localRotation; var q1 = Quaternion.LookRotation(Vector3.up, Vector3.forward); var p1 = new Vector3((i % 2 - .5f) * .24f, -1.055f + .045f + i / 2 * (DayCoc + .012f), -GiuaCoc);
                 yield return Chay(.42f, t => { float e = Em(t); c.localPosition = Vector3.Lerp(p0, p1, e) + Vector3.up * (.75f * Mathf.Sin(e * Mathf.PI)); c.localRotation = Quaternion.Slerp(q0, q1, e); }); nang = .05f; sound.Sfx("thud", .45f, .9f + .05f * i); vao++;
             }
             for (int i = 0; i < ca.Length; i++) { StartCoroutine(Nhay(ca[i], i)); yield return new WaitForSeconds(.085f); } while (vao < ca.Length) yield return null; Destroy(dongCoc.gameObject, .1f); foreach (Transform c in dongCoc) c.gameObject.SetActive(false);

@@ -59,8 +59,11 @@ namespace HTK
             gullBox = El<VisualElement>(root, "gull hide"); Img(gullBox, "gull-img", gull); hint = L(gullBox, "paper gull-text", "");
             nhip = El<VisualElement>(root, "nhip hide"); var np = El<VisualElement>(nhip, "nhip-hang"); L(np, "nhip-phim b", ""); L(np, "nhip-chu lora", ""); nhipThanh = El<VisualElement>(El<VisualElement>(nhip, "nhip-ray"), "nhip-thanh"); foreach (var e in nhip.Query<VisualElement>().ToList()) e.pickingMode = PickingMode.Ignore;
             cau = El<VisualElement>(root, "cau hide"); cauTen = L(cau, "cau-ten lora", ""); cauChu = L(cau, "cau-chu", ""); foreach (var e in cau.Query<VisualElement>().ToList()) e.pickingMode = PickingMode.Ignore;
-            modal = El<VisualElement>(root, "tags"); modal.pickingMode = PickingMode.Ignore; lopDung = El<VisualElement>(root, "tags"); lopDung.pickingMode = PickingMode.Ignore;
+            modal = El<VisualElement>(root, "tags"); modal.pickingMode = PickingMode.Ignore; lopDung = El<VisualElement>(root, "tags"); lopDung.pickingMode = PickingMode.Ignore; root.Add(nhanThat = new NhanThat());
         }
+        /// <summary>Nhãn góc trái dưới: cả chuyến đi là mô phỏng và gộp nhiều năm; lúc hiện câu ghi năm hay trang có nguồn (tên "tu-lieu") thì là tư liệu thật</summary>
+        public void DatNhan(IslandContent.Nhan n) => nhanThat.schedule.Execute(() => { bool that = !nam.ClassListContains("hide") || modal.Q("tu-lieu") != null; nhanThat.Dat(that ? NhanThat.That : NhanThat.MoPhong, that ? n.that : n.moPhong, that ? null : n.phongDung); nhanThat.EnableInClassList("nhan-that-tren", Talking); }).Every(150);
+        NhanThat nhanThat;
         public void ApCoChu() => U.CoGiaoDien(panel, root, CaiDat.CoChu);
 
         // ---------- Tạm dừng ----------
@@ -167,7 +170,7 @@ namespace HTK
         public void Note(IslandContent.Note n, Action record)
         {
             ClearModal();
-            var p = El<VisualElement>(modal, "sheet note"); L(p, "kicker b", "Ghi chép"); L(p, "title lora", n.title); L(p, "source", n.source); L(p, "note-text", n.text);
+            var p = El<VisualElement>(modal, "sheet note"); p.name = "tu-lieu"; L(p, "kicker b", "Ghi chép"); L(p, "title lora", n.title); L(p, "source", n.source); L(p, "note-text", n.text);
             Btn(El<VisualElement>(p, "end"), "btn b", "Ghi vào Sổ Hải Trình", () => { ClearModal(); record(); });
         }
 
@@ -209,7 +212,7 @@ namespace HTK
             }
             void Finished(VisualElement p)
             {
-                L(p, "source", c.chu.nguon).style.marginTop = 16;
+                p.name = "tu-lieu"; L(p, "source", c.chu.nguon).style.marginTop = 16;
                 var row = El<VisualElement>(p, "row"); row.style.marginTop = 14; row.style.flexWrap = Wrap.NoWrap; row.style.alignItems = Align.Stretch;
                 for (int b = 0; b < picked.Length; b++) L(row, "proof", $"<b>{c.blanks[b].options[picked[b]].text}</b>\nchứng minh {c.blanks[b].meaning}");
                 L(p, "note-text", c.chu.yNghia).style.marginTop = 14; L(p, "source", c.chu.phongDung).style.marginTop = 10;

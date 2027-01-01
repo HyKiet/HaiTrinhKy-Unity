@@ -55,6 +55,8 @@ namespace HTK
         /// <summary>Có bảng mở đè lên cảnh sống: làm mờ cảnh phía sau</summary>
         public virtual bool NenMo => false;
 
+        /// <summary>Bước đang làm mang nhãn khác nhãn chung của hoạt động (khóa "mã:bước" trong "nhan"); null thì theo nhãn chung</summary>
+        public virtual string NhanBuoc => null;
         /// <summary>Chú thích phím ở góc trái (khóa trong "phimNho" của loi-choi-moi.json); null thì không hiện</summary>
         public virtual string PhimNho => ND.G["phimNho"].Has(id) ? id : CanCanh ? "canCanh" : null;
 

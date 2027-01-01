@@ -78,7 +78,7 @@ namespace HTK
             cam.PlayIntro(new Vector3(-62, 34, 66), new Vector3(-8, 0, 2));
             song = CauNoi.Song; CauNoi.Song = null; if (song is { CoSong: true }) StartCoroutine(SongRut());
             NoiGhi(); State.Changed += Refresh; Refresh();
-            Busy = true; player.locked = true; ui.NutDung(Content.tamDung.nut, TamDung); ui.BangPhim(Content.phim.bang, Content.phim.lam);
+            Busy = true; player.locked = true; ui.NutDung(Content.tamDung.nut, TamDung); ui.DatNhan(Content.nhan); ui.BangPhim(Content.phim.bang, Content.phim.lam);
             yield return new WaitForSeconds(2.6f);
             player.locked = false; Busy = false;
             Say(null, "open");

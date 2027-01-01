@@ -12,7 +12,7 @@ namespace HTK
     /// <summary>4B: thả phao cho năm vùng biển (dải thứ k trên sa bàn là vùng thứ k trong dữ liệu), xử lý giông, rồi gắn các mốc lên hải đồ</summary>
     public class HaiDoPhapLy : HoatDong
     {
-        static J Vung => ND.G["ch4"]["SEA_ZONES"]; static J Chu4 => ND.G["ch4"]["VUNG"]; static int So => Vung.Count; int k, truot; bool giong, choGiong; GhepO ghep; VisualElement b; public override bool DungGoiY => giong;
+        static J Vung => ND.G["ch4"]["SEA_ZONES"]; static J Chu4 => ND.G["ch4"]["VUNG"]; static int So => Vung.Count; int k, truot; bool giong, choGiong; GhepO ghep; VisualElement b; public override string NhanBuoc => ghep != null ? "moc" : null; public override bool DungGoiY => giong;
         public override void Vao() { sk.hienVung = true; sk.BamBien = Tha; Ve(); }
         void Ve() { sk.vungSang = k; sk.vungNhay = k < So ? k : -1; b = Bang(); if (k >= So) { U.L(b, "b xanh", Chu4["du"].S); return; } U.L(b, "", string.Format(Chu4["viec"].S, Vung[k]["label"].S, Vung[k]["note"].S)); U.L(b, "nho", Chu4["dan"].S + (nhoGiup ? " " + Chu4["giup"].S : "")); U.Thanh(b, string.Format(Chu4["dem"].S, k, So), (float)k / So); }
         void Tha(float x, float z)
@@ -35,7 +35,7 @@ namespace HTK
     {
         class Cho3 { public string id, viec, vat; public Vector3 p; public float r, cao, hien; public bool co; }
         protected override float Phuong => .45f; public override San San => San.DaoXanh; public override string Khi => "ngay"; static J D => ND.G["ch4"]; readonly List<Cho3> cho = new(); bool nhinXa, ban, hoi, quetXong, het, vaoXong; int sac; Vector3 nBan, nNgam; const string Gian = "DX_-92_52"; readonly List<Renderer> an = new(); static J Them4 => D["THAM_KHAO"]; bool daNgam; VisualElement b; QuetTau quet; Label tien; VisualElement ruot; readonly List<(MeshRenderer r, float luc)> song = new();
-        public override bool DungGoiY => het || nhinXa || hoi || !vaoXong;
+        public override string NhanBuoc => quetXong && !het ? "thamKhao" : null; public override bool DungGoiY => het || nhinXa || hoi || !vaoXong;
         public override void Vao()
         {
             var c = sk.daoXanh; void Them(string id, string viec, string vat, float r, float cao) { var t = c[vat]; cho.Add(new Cho3 { id = id, viec = viec, vat = vat, p = Cho(t), r = r, cao = cao }); t.localScale = Vector3.one * 1e-4f; t.gameObject.SetActive(false); }

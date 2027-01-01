@@ -23,7 +23,7 @@ namespace HTK
 
         [NonSerialized] public TienDo td; public HoatDong Hd { get; private set; } public HopThoai Thoai { get; private set; }
         public VisualElement LopViec { get; private set; }
-        VisualElement goc, lopSan, lopHud, lopThoai, lopTrang, lopPhim, lopSo, che; NhatKy nk; readonly Dictionary<string, Texture2D> kho = new(); PanelSettings bang;
+        VisualElement goc, lopSan, lopHud, lopThoai, lopTrang, lopPhim, lopSo, lopNhan, che; NhanThat nhan; NhatKy nk; readonly Dictionary<string, Texture2D> kho = new(); PanelSettings bang;
         readonly List<(float luc, Action a)> hen = new(); float gio, guiLuc = 20; Coroutine dangVao; bool choi; float moLuc;
         /// <summary>Cuốn sổ hoặc cài đặt đang mở: game đứng yên</summary>
         public bool Dung => lopSo.childCount > 0;
@@ -59,7 +59,7 @@ namespace HTK
             var doc = GetComponent<UIDocument>(); bang = Instantiate(doc.panelSettings); doc.panelSettings = bang;
             goc = doc.rootVisualElement; goc.Clear(); goc.styleSheets.Add(kieu); goc.pickingMode = PickingMode.Ignore; var r = U.O(goc, "root"); r.pickingMode = PickingMode.Ignore;
             VisualElement Lop(string lop) { var e = U.O(r, "lop " + lop); e.pickingMode = PickingMode.Ignore; return e; }
-            lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopPhim = Lop("lop-phim"); lopSo = Lop("lop-so"); anhCu = Lop("anh-cu hide"); che = Lop("che");
+            lopSan = Lop("lop-san"); LopViec = Lop("lop-viec"); lopHud = Lop("lop-hud"); lopThoai = Lop("lop-thoai"); lopTrang = Lop("lop-trang"); lopPhim = Lop("lop-phim"); lopSo = Lop("lop-so"); anhCu = Lop("anh-cu hide"); lopNhan = Lop("lop-nhan"); lopNhan.Add(nhan = new NhanThat()); che = Lop("che");
             Thoai = new HopThoai(this, lopThoai); sanKhau.DungNhan(lopSan); sanKhau.may.TrenGiaoDien = p => Dung || goc.panel.Pick(RuntimePanelUtils.ScreenToPanel(goc.panel, new Vector2(p.x, Screen.height - p.y))) != null;
             DungHud(); CaiDat.Doi += ApDungCaiDat; ApDungCaiDat(); NoiTienDo(); dungHinh = new DungHinh(sanKhau.may.Cam, r); sanKhau.DaGanLaBan = () => td.xong.Contains("intro.compass"); sanKhau.Mo(San.Ban, "intro");
             if (CauNoi.HetGio) { CauNoi.HetGio = false; td.dangLam = Dao1B; HetGio(); }

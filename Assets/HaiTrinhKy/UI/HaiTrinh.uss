@@ -224,3 +224,12 @@
 
 /* Nút của đoạn phim, tách hẳn khỏi dấu triện */
 .nut-phim { position: absolute; right: 48px; bottom: 48px; margin: 0; }
+
+/* Nhãn Tư liệu thật / Tình huống mô phỏng (thẩm định sử 1.2), viền và hình vẽ trong NhanThat.cs */
+.nhan-that { position: absolute; left: 24px; bottom: 20px; flex-direction: row; align-items: center; padding: 8px 18px 8px 12px; background-color: #f6e6c2; }
+.nhan-that-tren { bottom: 236px; }
+.nhan-that-mo-phong { background-color: rgba(246,243,233,0.94); }
+.nhan-that-hinh { width: 30px; height: 30px; margin-right: 12px; flex-shrink: 0; }
+.nhan-that-chu { font-size: 20px; color: #91291b; -unity-font-definition: url("../Fonts/BeVietnamPro-Bold.ttf"); margin: 0; padding: 0; }
+.nhan-that-mo-phong .nhan-that-chu { color: #27505c; }
+.nhan-that-phu { font-size: 17px; color: #4a3a2c; margin: 2px 0 0 0; padding: 0; }

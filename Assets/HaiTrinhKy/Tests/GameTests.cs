@@ -412,6 +412,20 @@ namespace HTK.Tests
             var s = string.Join("\n", new[] { ND.G["outro"], ND.G["cards"], ND.G["scenes"], ND.G["ch4Forum"], ND.G["loiChoi"], ND.G["progression"] }.SelectMany(MoiChu)); StringAssert.DoesNotContain("1490", s); StringAssert.DoesNotContain("48860 năm 1938", s);
             Assert.AreEqual(1686, ND.G["outro"]["TIMELINE_START"].I); foreach (var b in TramDung()["buoc"]) if (b["sang"].S != "") CollectionAssert.Contains(ND.G["archipelago"]["GROUP_LABELS"].Select(x => x["id"].S), b["sang"].S); Assert.IsNotEmpty(TramDung()["huCau"].S);
         }
+        /// <summary>Mỗi hoạt động (trừ Chương 3 do người khác làm) có nhãn Tư liệu thật hay Tình huống mô phỏng; mã trong bảng nhãn phải có thật (thẩm định sử 1.2)</summary>
+        [Test] public void HoatDongNaoCungCoNhan()
+        {
+            var n = ND.G["nhan"]; var ds = n["hoatDong"]; foreach (var a in ND.G["scenes"]["SCENES"].SelectMany(m => m["activities"]).Select(a => a["id"].S).Where(x => !x.StartsWith("ch3") && !x.Contains("memorial") && x is not (Game.Dao1B or "outro.summary" or "outro.pledge"))) Assert.IsTrue(ds.Has(a), a);
+            foreach (var k in ds.Khoa) { Assert.IsNotEmpty(n[ds[k].S.TrimEnd('+')].S, k); if (!k.StartsWith("trang:")) Assert.IsNotEmpty(ND.HoatDong(k.Split(':')[0])["title"].S, k); }
+            var dao = IslandContent.Load(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/HaiTrinhKy/Data/Ch1B/ch1b.json")).nhan; Assert.AreEqual(n["that"].S, dao.that); Assert.AreEqual(n["mo-phong"].S, dao.moPhong); Assert.AreEqual(n["phongDung"].S, dao.phongDung);
+        }
+        /// <summary>Trang tưởng niệm 1988: đúng câu đã duyệt, chỉ đúng đảo, không tính điểm hay thẻ (thẩm định sử mục 5)</summary>
+        [Test] public void SaBanKhongConBiaKhongCoTuLieu() { var ds = ND.G["structures"]["STRUCTURES"].Select(x => x["id"].S).ToArray(); CollectionAssert.DoesNotContain(ds, "bia-truong-sa"); CollectionAssert.DoesNotContain(ds, "bia-hoang-sa"); CollectionAssert.Contains(ds, "bia-1956"); foreach (var id in SanKhau.MoNhom("tram-48860")) CollectionAssert.Contains(ds, id); }
+        [Test] public void TrangTuongNiemKhongTinhDiem()
+        {
+            var c = ND.G["memorials"]["MEMORIALS"][1]; StringAssert.Contains("64 cán bộ, chiến sĩ", c["text"].S); StringAssert.DoesNotContain("vòng tròn", c["text"].S); var dao = ND.G["archipelago"]["ISLANDS"].First(x => x["id"].S == c["dao"].S); Assert.AreEqual("truong-sa", dao["group"].S);
+            t.man = "ch4"; int exp = t.exp, the = t.the.Count; t.XongTuyChon("ch4.memorial1988", c["item"].S, true); Assert.AreEqual(exp, t.exp); Assert.AreEqual(the, t.the.Count);
+        }
         /// <summary>Chữ đã bỏ theo bản thẩm định sử ngày 31/12/2026 không được lọt lại vào dữ liệu. Chương 3 (cả overlayDone và chu/records) có người khác sửa nên chưa xét; ch1Island là dữ liệu bản web, game không dùng.</summary>
         [Test] public void KhongConChuDaBoTheoThamDinh()
         {

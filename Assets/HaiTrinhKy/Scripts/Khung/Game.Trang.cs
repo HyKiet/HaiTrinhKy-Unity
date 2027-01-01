@@ -126,10 +126,11 @@ namespace HTK
             var hai = U.O(b, "hang giua hai-nut"); U.Nut(hai, "nut nut-nhe", "Nghỉ, về màn hình đầu", () => CatTrang(() => { Lat(); VeTieuDe(); })); U.Nut(hai, "nut lora", "Lật sang trang tiếp", () => CatTrang(() => { Lat(); SangMan(); }));
         }
 
+        /// <summary>Trang tưởng niệm: đứng yên, lúc nào cũng bỏ qua được, không điểm, không thẻ, không huy hiệu, không âm báo; nhạc nền chuyển dần sang bản lặng (thẩm định sử mục 5)</summary>
         void MoTuongNiem(string id)
         {
-            var c = ND.G["memorials"]["MEMORIALS"].First(x => x["activityId"].S == id); am.Nen(null); var t = Trang("tuong-niem"); U.Vao(t, "truoc-cham"); void Ra(bool bo) { if (manChuyen3 != null) return; td.XongTuyChon(id, c["item"].S, bo); Luu(); if (td.man == "ch3") SangSau3(); else SangMan(); }
-            U.L(t, "niem-ngay lora", c["date"].S); U.L(t, "niem-ten lora", c["title"].S); foreach (var d in c["text"].LaDay ? c["text"].Select(x => x.S) : c["text"].S.Split('\n')) U.L(t, "niem-chu serif", d);
+            var c = ND.G["memorials"]["MEMORIALS"].First(x => x["activityId"].S == id); am.Nen("nen_archive"); var t = Trang("tuong-niem"); U.Vao(t, "truoc-cham"); void Ra(bool bo) { if (manChuyen3 != null) return; td.XongTuyChon(id, c["item"].S, bo); Luu(); if (td.man == "ch3") SangSau3(); else SangMan(); }
+            U.L(t, "niem-ngay lora", c["date"].S); U.L(t, "niem-ten lora", c["title"].S); if (c["nhom"].S != "") { U.L(t, "niem-ngay lora", c["quanDao"].S); BanDoSang.Tinh(t, c["nhom"].S, c["dao"].S).AddToClassList("niem-ban-do"); } foreach (var d in c["text"].LaDay ? c["text"].Select(x => x.S) : c["text"].S.Split('\n')) U.L(t, "niem-chu serif", d);
             U.Nut(t, "nut nut-sang", "Tiếp tục hải trình", () => Ra(false)); U.Nut(t, "nut-chu niem-bo", "Bỏ qua", () => Ra(true));
         }
 

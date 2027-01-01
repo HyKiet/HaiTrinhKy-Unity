@@ -43,6 +43,12 @@ namespace HTK
             if (the > 0) am.Sfx("card"); while (thuong.childCount >= 4) thuong.RemoveAt(0);
             var t = U.O(thuong, "thuong-o"); U.L(t, "b", the > 0 ? $"✦ Mở Thẻ Di Sản {the}" : "✦ Hoàn thành"); U.L(t, "thuong-exp b", $"+{them} EXP"); U.Vao(t, "ngang"); t.RegisterCallback<ClickEvent>(_ => MoSo(the)); t.schedule.Execute(() => t.RemoveFromHierarchy()).StartingIn(4200);
         }
+        /// <summary>Nhãn góc trái dưới: thẻ đang mở, rồi trang đang mở, rồi hoạt động đang làm</summary>
+        void KhungNhan()
+        {
+            var n = ND.G["nhan"]; var ds = n["hoatDong"]; string k = null; if (lopSo.Q(className: "the-phu") != null) k = ds["trang:the"].S; else if (Dung) { } else if (lopTrang.childCount > 0) { foreach (var c in lopTrang[0].GetClasses()) if (ds.Has("trang:" + c)) k = ds["trang:" + c].S; } else if (Hd != null && !song.CoSong) k = Hd.NhanBuoc is { } b && ds.Has(Hd.id + ":" + b) ? ds[Hd.id + ":" + b].S : ds[Hd.id].S;
+            bool them = k != null && k.EndsWith("+"); if (them) k = k[..^1]; nhan.Dat(k, n[k ?? ""].S, them ? n["phongDung"].S : null); nhan.EnableInClassList("nhan-that-tren", lopThoai.Q(className: "thoai") != null);
+        }
         string LoiNhac()
         {
             if (Hd != null) { if (Hd.Buoc != null) return Hd.Buoc; var q = ND.G["quests"]["ACTIVITY_QUEST"][Hd.id].S; return q != "" ? q : Hd.def["title"].S; }
@@ -50,6 +56,7 @@ namespace HTK
         }
         void KhungHud()
         {
+            KhungNhan();
             U.Hien(lopHud, !(dangPhim && td?.man == "ch3"));
             bool co = choi && (lopTrang.childCount == 0 || chonMan == td.man) && !(Hd?.AnHud ?? false) && che.resolvedStyle.opacity < .99f && !DangVao;
             U.Hien(hudTrai, co && !(Hd?.HudBien ?? false)); U.Hien(hudGiua, co); U.Hien(hudPhai, choi && (lopTrang.childCount == 0 || chonMan == td.man) && che.resolvedStyle.opacity < .99f && !DangVao && !dangPhim && !song.CoSong); // nút Sổ luôn ở góc, kể cả lúc thu gọn phần còn lại U.Hien(haiAu, false);

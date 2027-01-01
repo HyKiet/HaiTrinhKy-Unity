@@ -2,6 +2,7 @@
 # Chạy: blender -b --factory-startup -P Tools/xuat-phong.py [-- DenPin TuKinh ...]   (ghi tên thì chỉ xuất mấy món đó)   rồi trong Unity: Hải Trình Ký > Dựng lại cảnh > Cả game
 import json, os, sys
 import bpy, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import vet_khac
 from mathutils import Matrix
 
 GOC = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); NGUON = os.path.join(GOC, 'ArtSource'); ART = os.path.join(GOC, 'Assets', 'HaiTrinhKy', 'Art')
@@ -22,6 +23,7 @@ def luu_anh(im, ten, doi=None, canh=2048):
     if k > 1: a = a[:h // k * k, :w // k * k].reshape(h // k, k, w // k, k, 4).mean((1, 3))
     if doi: a = doi(a)
     a[..., 3] = 1; h, w = a.shape[:2]; o = bpy.data.images.new(ten, w, h); o.pixels.foreach_set(np.clip(a, 0, 1).astype(np.float32).ravel()); o.file_format = 'PNG'; o.filepath_raw = os.path.join(ART, 'Textures', ten + '.png'); o.save(); anh[ten] = 1
+def bo_han(a): return np.concatenate([vet_khac.bo_chu(a[::-1, :, :3].astype(float))[::-1], a[..., 3:]], 2)   # bài gỗ trong tủ: bỏ chữ Hán, chỉ để vết đục (bản thẩm định sử, mục 6)
 def vat_lieu(m):
     n = ten_goc(m.name)
     if n in vl: return n
@@ -38,7 +40,7 @@ def vat_lieu(m):
             t = 'T_' + ten_goc(im.name.rsplit('.jpg', 1)[0]).replace('HTK_', '').replace('Map_of_Vietnam_1834-1838', 'BanDo1838'); mau = nhan
             if ramp and 'BanDo' in t:   # bản đồ quét: nét mực trên giấy ngả vàng
                 g = [round(e.position, 3) for e in ramp.color_ramp.elements]; c = np.array([srgb(list(e.color)[:3]) for e in ramp.color_ramp.elements]); luu_anh(im, t, lambda a: np.concatenate([np.stack([np.interp(a[..., :3].mean(2), g, c[:, i]) for i in range(3)], 2), a[..., 3:]], 2)); mau = [1, 1, 1]
-            else: luu_anh(im, t)
+            else: luu_anh(im, t, bo_han if t == 'T_HS_BaseColor' else None)
         elif ramp: mau = np.mean([list(e.color)[:3] for e in ramp.color_ramp.elements], 0).tolist()
     print('   ', n, 'x' if t else ' ', [round(c, 2) for c in mau], t or '')
     vl[n] = {'mau': srgb([max(0, c) for c in mau]), 'kim': round(p.inputs['Metallic'].default_value, 2), 'nham': round(p.inputs['Roughness'].default_value, 2), 'anh': t, 'trong': any(x.type == 'BSDF_TRANSPARENT' for x in nut)}

@@ -124,12 +124,14 @@ namespace HTK.EditorTools
                 case "DiaHinh": foreach (var f in g.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>(); break;
                 case "Mieu": Box(.86f); break;
                 case "BinhPhong": case "BiaDa": case "LeuTiepTe": case "LeuChiDu": case "DongGo": case "BepDa": case "ThungGo": Box(.9f); break;
+                case "GiengDa": Pole(.95f); break;
+                case "MieuCo": Box(.8f); break;
                 case "ThuyenThung": Box(.8f); break;
                 case "ChumNuoc": Pole(b.extents.x * .9f); break;
                 case "CayTan1": case "CayTan2": case "CayTan3": case "CayTron1": case "CayTron2": case "CayTron3": Pole(.42f); break;
                 case "DaReu1": case "DaReu2": case "DaReu3": foreach (var f in g.GetComponentsInChildren<MeshFilter>()) f.gameObject.AddComponent<MeshCollider>(); break;
                 case "CayPhongBa": case "CayPhongBa2": case "CayBangVuong": Pole(.35f); break;
-                case "CocGo": Pole(.16f); break;
+                case "CocGo": Pole(.11f); break;
                 case "HaiAu": g.AddComponent<HaiAu>(); break;
                 case "CaiThuyen": case "PhamHuuNhat": Pole(.32f); break;
             }
@@ -228,7 +230,7 @@ namespace HTK.EditorTools
             Transform Boc(string n) { var o = made[n][0].transform; var b = new GameObject(n).transform; b.SetParent(people); b.SetPositionAndRotation(o.position, o.rotation); o.SetParent(b, true); return b; }
             NpcPose Npc(string n, float ph, bool g) { var o = Boc(n); var x = o.gameObject.AddComponent<NpcPose>(); x.model = made[n][0].transform; x.player = pl.transform; x.phaseOffset = ph; x.gestures = g; return x; }
             var cai = Npc("CaiThuyen", 1.9f, true); var nhat = Npc("PhamHuuNhat", 0, false);
-            var dt = nhat.gameObject.AddComponent<DoiTruong>(); var rn = nhat.gameObject.AddComponent<PlayerRig>(); rn.model = nhat.model; rn.mallet = Tool("VoGo", nhat.transform, true); rn.hoe = Tool("Cuoc", nhat.transform, false); dt.rig = rn; dt.npc = nhat; dt.nguoi = pl.transform; dt.da = nhat.GetComponentInChildren<SkinnedMeshRenderer>(); dt.tayKhong = BoCuon(dt.da.sharedMesh, dt.da);
+            var dt = nhat.gameObject.AddComponent<DoiTruong>(); var rn = nhat.gameObject.AddComponent<PlayerRig>(); rn.model = nhat.model; rn.mallet = Tool("VoGo", nhat.transform, true); rn.hoe = Tool("Cuoc", nhat.transform, false); dt.rig = rn; dt.npc = nhat; dt.nguoi = pl.transform; dt.da = nhat.GetComponentInChildren<SkinnedMeshRenderer>(); dt.da.sharedMesh = KhuatMat(dt.da.sharedMesh, dt.da); dt.tayKhong = BoCuon(dt.da.sharedMesh, dt.da);
             var boats = made["GheBau"].Select((b, i) => { var x = b.AddComponent<BoatBob>(); x.phase = i * 2.1f; return x; }).ToArray();
 
             // Cát bắn: mảnh low-poly
@@ -264,6 +266,22 @@ namespace HTK.EditorTools
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx"); var ci = new List<CombineInstance>(); var col = new List<Color>();
             foreach (var x in parts) { ci.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(x.p, x.r, x.s) }); col.AddRange(Enumerable.Repeat(x.c, cube.vertexCount)); }
             var m = old ? old : new Mesh { name = file }; if (old) m.Clear(); m.CombineMeshes(ci.ToArray(), true, true); m.SetColors(col); if (old) EditorUtility.SetDirty(m); else AssetDatabase.CreateAsset(m, path); return m;
+        }
+        /// <summary>Phạm Hữu Nhật là người có thật mà không có ảnh để đối chiếu (bản thẩm định sử): bỏ mắt, mày, mũi, ria, miệng, chỉ để khuôn mặt sẫm dưới vành khăn. Nét mặt = các mảnh rời nhỏ gắn xương Head nằm ở phía trước.</summary>
+        static Mesh KhuatMat(Mesh goc, SkinnedMeshRenderer da)
+        {
+            var path = Root + "Art/Models/PhamHuuNhat_KhuatMat.asset"; var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old) return old;
+            var m = UnityEngine.Object.Instantiate(goc); m.name = "PhamHuuNhat_KhuatMat"; var v = m.vertices; var w = m.boneWeights; int dau = Array.FindIndex(da.bones, b => b.name == "Head"); var cha = Enumerable.Range(0, v.Length).ToArray(); int Tim(int i) { while (cha[i] != i) i = cha[i] = cha[cha[i]]; return i; }
+            var cho = new Dictionary<Vector3Int, int>(); for (int i = 0; i < v.Length; i++) { var k = Vector3Int.RoundToInt(v[i] * (.5f / goc.bounds.size.magnitude * 40000)); if (cho.TryGetValue(k, out var j)) cha[Tim(i)] = Tim(j); else cho[k] = i; }
+            var tg = m.triangles; for (int i = 0; i < tg.Length; i += 3) { cha[Tim(tg[i])] = Tim(tg[i + 1]); cha[Tim(tg[i + 1])] = Tim(tg[i + 2]); }
+            // Trục của lưới: lên = trục dài nhất của cả người; trước = từ giữa đầu tới tâm các mảnh nhỏ (chúng đều nằm trên mặt)
+            var manh = Enumerable.Range(0, v.Length).Where(i => w[i].boneIndex0 == dau).GroupBy(Tim).Select(g => { var b = new Bounds(v[g.First()], Vector3.zero); foreach (int i in g) b.Encapsulate(v[i]); return (id: g.Key, b, n: g.Select(i => Vector3Int.RoundToInt(v[i] / goc.bounds.size.magnitude * 20000)).Distinct().Count(), pts: g.ToArray()); }).ToList();
+            var s = goc.bounds.size; var len = s.x > s.y && s.x > s.z ? Vector3.right : s.y > s.z ? Vector3.up : Vector3.forward; float cao = Vector3.Dot(s, len); var so = manh.OrderByDescending(x => x.b.size.sqrMagnitude).First(x => x.n > 150); if (Vector3.Dot(so.b.center - goc.bounds.center, len) < 0) len = -len;
+            var nho = manh.Where(x => x.b.size.magnitude < cao * .055f).ToList(); var tr = Vector3.ProjectOnPlane(nho.Aggregate(Vector3.zero, (a, x) => a + x.b.center) / nho.Count - so.b.center, len).normalized; float Truoc(Vector3 p) => Vector3.Dot(p - so.b.center, tr) / cao;
+            float mat = so.pts.Max(i => Truoc(v[i])); var bo = manh.Where(x => x.id != so.id && x.b.size.magnitude < cao * .075f && Truoc(x.b.center) > mat * .66f).Select(x => x.id).ToHashSet(); Debug.Log($"[HTK] khuất mặt: bỏ {bo.Count} mảnh trên {manh.Count}, trước {tr}, mặt {mat:F3}");
+            var mau = m.colors.Length == v.Length ? m.colors : Enumerable.Repeat(Color.white, v.Length).ToArray(); foreach (var x in manh) if (x.id == so.id) foreach (int i in x.pts) { float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.1f, .8f, Truoc(v[i]) / mat)); var c = Color.Lerp(Color.white, new Color(.68f, .6f, .6f), k); mau[i] = new(mau[i].r * c.r, mau[i].g * c.g, mau[i].b * c.b, mau[i].a); } m.colors = mau;
+            for (int k = 0; k < m.subMeshCount; k++) { var t = m.GetTriangles(k); var con = new List<int>(); for (int i = 0; i < t.Length; i += 3) if (!bo.Contains(Tim(t[i]))) { con.Add(t[i]); con.Add(t[i + 1]); con.Add(t[i + 2]); } m.SetTriangles(con, k); }
+            AssetDatabase.CreateAsset(m, path); return m;
         }
         /// <summary>Lưới Chánh đội trưởng bỏ cuộn chỉ dụ ở tay trái, để hai tay rảnh mà làm việc. Cuộn = các mảnh rời gắn xương HandL nằm quanh trục của mảnh dài nhất.</summary>
         static Mesh BoCuon(Mesh goc, SkinnedMeshRenderer da)

@@ -75,13 +75,6 @@ def phong_den(h):
 
 
 def mat_tien(h):
-    # Biển men cũ của bảo tàng, số và viền nổi. Tránh chìm sau mái hiên.
-    q=T(0,-6.63,2.76)
-    h.chu('48860',.39,SON,'#fff6d9',q@T(0,0,0,rx=pi/2),day=.009)
-    for s in (-1,1):
-        hop(h,q@T(0,0,.302*s-.014),2.13,.022,.028,DONG_VANG)
-        hop(h,q@T(s*1.048,0,-.31),.03,.022,.62,DONG_VANG)
-        hop(h,q@T(s*.87,0,0,ry=pi/4)@T(0,0,-.069),.138,.032,.138,DONG_VANG)
     cols=(-6.9,-3.95,-1.35,1.35,3.95,6.9)
     for x in cols:
         for z,r,c in [(.57,.27,DAM),(.66,.24,NGOC),(2.54,.208,NGOC),(2.63,.227,DONG_VANG)]:

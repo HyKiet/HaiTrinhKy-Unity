@@ -9,7 +9,7 @@ _pb = open(os.path.join(D_, 'dung-phan-bien.py'), encoding='utf-8').read(); exec
 V_ = {   # file trong game, da, thân, mũ, tóc, tuổi (0 trẻ, 1 đứng tuổi), màu áo, cổ tay, khăn, gấu áo, tóc mai, ria
     'hoc-viec':   dict(file='ThuyThuHocViec', da='#e2a877', than='xua', mu='non', gia=0, ao='#b09478', vien='#5a4032', khan='#5b3b2b', gau=.72, toc='#2a1c16', ria=0),
     'cai-thuyen': dict(file='CaiThuyen', da='#cf9263', than='xua', mu='non', gia=1, ao='#9a5a26', vien='#54371f', khan='#27518c', gau=.6, toc='#8d8a86', ria=0),
-    'pham-huu-nhat': dict(file=None, da='#d59a6a', than='xua', mu='khan', gia=.45, ao='#2f3f63', vien='#1f2a45', khan='#b23428', gau=.66, toc='#211714', ria=1),
+    'pham-huu-nhat': dict(file=None, da='#d59a6a', than='xua', mu='khan', gia=.45, ao='#2f3f63', vien='#1f2a45', khan='#b23428', gau=.66, toc='#211714', ria=0, khuat=True),   # không vẽ rõ khuôn mặt, không có ảnh thật để đối chiếu (bản thẩm định sử): chân dung nhìn từ phía sau vai
     'khi-tuong':  dict(file='KyThuatVienKhiTuong', da='#e2a877', than='nay', mu='mu-cat', gia=0, ao='#d9c79c', vien='#c6b183', quan='#a58f66', toc='#2a1c16', ria=0),
     'van-kho':    dict(file=None, da='#e2a877', than='nay', mu='chai', gia=0, ao='#e9e4d4', vien='#d8d0ba', quan='#5b5348', toc='#2a1c16', ria=0, kinh=True, cavat=True),
     'phan-bien':  dict(file='DaiDienPhanBien', da='#d6a57d', than='vest', mu='chai', gia=.3, toc='#1b1514', ria=0),
@@ -41,7 +41,7 @@ def mau_da(v, n):
     return c
 N.them(dau, (-.135, -.15, 1.33), (.135, .15, 1.73), .0034, mau_da, chuyen('Head', 'Neck', 1.405, 1.45), 5200, ao=.02, toi=.08)
 MAY = '#2a1a12' if GIA < .8 else '#3b332e'
-for s in (-1, 1):
+for s in (-1, 1) if not P.get('khuat') else ():
     M = lambda x, y, z: H(s * x, y, z); K = lambda c, r: (tuple(A(*c) - r), tuple(A(*c) + r)); mx, mz = .041, .001; e = A(.0242 - .003 * GIA, .0185, .0245 - .0085 * GIA - ho * .5); y0 = mat_y(mx, mz) - .0035; cy = y0 + e[1]
     N.them(lambda p: bau(p, M(mx, cy, mz), e), *K(M(mx, cy, mz), e.max() + .003), .0019, '#fdf8ee', 'Head', 520, toi=0)
     for r, day_, m in ((.0158 - .0035 * GIA, .0012, '#5b351d'), (.0098 - .0025 * GIA, .0026, '#170d08')): c = M(mx - .003, y0 + .004 - day_, mz); N.them(lambda p: bau(p, c, (r, .0045, min(r * 1.16, e[2] * .95))), *K(c, r * 1.16 + .003), .0013, m, 'Head', 260, toi=0)
@@ -52,7 +52,7 @@ for s in (-1, 1):
     if GIA > .8: net([(s * .066, .004, .0008), (s * .076, .009, .0014), (s * .083, .012, .0006)], '#8f5d3e', noi=-.0004); net([(s * .018, .066, .0006), (s * .035, .069, .0013), (s * .05, .066, .0006)], '#a06a45', noi=-.0004)
     net([(s * .0225, -.031, .0006), (s * .0335, -.047, .0012 * (.5 + GIA)), (s * .0385, -.06 + cuoi * .5, .0006)], '#a5653f', noi=-.0004) if GIA > .3 or VE == 'proud' else None
     if P['ria']: net([(s * .002, -.05, .0016), (s * .013, -.0505, .0028), (s * .025, -.055 + cuoi * .3, .002), (s * .031, -.0605 + cuoi * .3, .0007)], '#2a1d18')
-net([(-.0265, -.0655 + cuoi, .0008), (-.0145, -.0668 + cuoi * .2, .0016), (0, -.0672 - cuoi * .22, .0018), (.0145, -.0668 + cuoi * .2, .0016), (.0265, -.0655 + cuoi, .0008)], '#7a3527', noi=.0002)
+if not P.get('khuat'): net([(-.0265, -.0655 + cuoi, .0008), (-.0145, -.0668 + cuoi * .2, .0016), (0, -.0672 - cuoi * .22, .0018), (.0145, -.0668 + cuoi * .2, .0016), (.0265, -.0655 + cuoi, .0008)], '#7a3527', noi=.0002)
 
 # ───────── Tóc, khăn, mũ ─────────
 def toc_ngan(p):
@@ -161,8 +161,8 @@ if '--anh' in AR:
 elif '--lop' in AR:
     # Chân dung: đầu quay nửa mặt về phía phải khung, nắng từ phải trên như chân dung cũ của Cai thuyền. Ba lớp: màu gốc, pháp tuyến, bóng nắng
     VE = AR[1]; ra = AR[AR.index('--lop') + 1]; s.render.engine = 'CYCLES'; s.cycles.samples = 24; s.cycles.use_denoising = False; s.cycles.max_bounces = 1; s.render.film_transparent = True; s.render.threads_mode = 'FIXED'; s.render.threads = 6
-    may(-33, .0, (.0, 0, 1.565 if P['mu'] in ('non', 'mu-cat') else 1.55), .62 if P['mu'] in ('non', 'mu-cat') else .58, 768, 768); vl = o.data.materials[:]
-    sun = bpy.data.objects.new('n', bpy.data.lights.new('n', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.1416; sun.data.angle = .02; g = math.radians(-33); phai_, trc = V((math.cos(g), math.sin(g), 0)), V((math.sin(g), -math.cos(g), 0)); sun.rotation_euler = (-(trc * .75 + phai_ * .62 + V((0, 0, .3)))).to_track_quat('-Z', 'Y').to_euler()
+    GOC_ = -33 - 112 * bool(P.get('khuat')); may(GOC_, .0, (.0, 0, 1.565 if P['mu'] in ('non', 'mu-cat') else 1.55), .62 if P['mu'] in ('non', 'mu-cat') else .58, 768, 768); vl = o.data.materials[:]
+    sun = bpy.data.objects.new('n', bpy.data.lights.new('n', 'SUN')); s.collection.objects.link(sun); sun.data.energy = 3.1416; sun.data.angle = .02; g = math.radians(GOC_); phai_, trc = V((math.cos(g), math.sin(g), 0)), V((math.sin(g), -math.cos(g), 0)); sun.rotation_euler = (-(trc * .75 + phai_ * .62 + V((0, 0, .3)))).to_track_quat('-Z', 'Y').to_euler()
     for ten in ('mau', 'phap', 'nang'):
         for m in vl:
             m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); ra_ = nt.nodes.new('ShaderNodeOutputMaterial')

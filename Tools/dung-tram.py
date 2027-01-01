@@ -142,8 +142,7 @@ def tuong_truoc():
     for a, b in ((-6.9, -3.95), (-3.95, -1.35), (1.35, 3.95), (3.95, 6.9)):   # lan can con tiện, vòm mảnh trên cao
         h.hop(b - a - .3, .16, .1, SON, KEM, T((a + b) / 2, -6.25, F + .8), vat=.03); n = int((b - a) / .36)
         for i in range(n): x = a + .3 + (b - a - .6) * i / (n - 1); h.tien([(.06, .02), (.035, .16), (.075, .38), (.04, .62), (.06, .8)], SON, TRANG, T(x, -6.25, F), n=5)
-    h.hop(2.3, .16, .76, GO, '#562f21', T(0, -6.53, 2.38), vat=.03)   # biển tên trạm
-    x, z = 1.09, .33; h.tam([(-x, -6.618, 2.76 - z), (x, -6.618, 2.76 - z), (x, -6.618, 2.76 + z), (-x, -6.618, 2.76 + z)], 'T_Enamel_48860', uv=[(0, 0), (1, 0), (1, 1), (0, 1)])
+    # Không treo biển số trên nhà trạm: số 48860 có về sau, không gắn vào thập niên 1930 (bản thẩm định sử C2.1)
     for x in (-1.21,1.21):
         L = T(x,-4.02,F+1.81)
         h.hop(.142,.074,.31,SON,'#243a40',L@T(0,0,.135),vat=0)

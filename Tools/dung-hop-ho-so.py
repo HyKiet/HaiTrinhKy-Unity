@@ -57,7 +57,7 @@ def than():
         h.hop(tr, t, C - .062, SON, VAI, T(0, s * (sa / 2 - t / 2), .049), vat=.002, toi=.25); h.hop(t, sa - 2 * t, C - .062, SON, '#e5cf9e', T(s * (tr / 2 - t / 2), 0, .049), vat=.002, toi=.25)
         for x in (-.3, 0, .3): h.hop(.012, .004, C - .075, SON, '#c9a869', T(x, s * (sa / 2 - t - .001), .055), vat=0, toi=0)
     # Biển tên trạm ở mặt trước
-    h.hop(.3, .012, .1, DONG, THAU2, T(0, -D / 2 - .004, .15), vat=.005); h.hop(.27, .012, .074, SON, '#f6e7c2', T(0, -D / 2 - .008, .163), vat=.003, toi=0); h.chu('48860', .052, SON, '#7c2a1f', T(0, -D / 2 - .0155, .2, rx=pi / 2), day=.0015)
+    h.hop(.3, .012, .1, DONG, THAU2, T(0, -D / 2 - .004, .15), vat=.005); h.hop(.27, .012, .074, SON, '#f6e7c2', T(0, -D / 2 - .008, .163), vat=.003, toi=0); [h.hop(w_, .003, .007, SON, '#7c2a1f', T(0, -D / 2 - .0155, z_), vat=0) for w_, z_ in ((.19, .208), (.12, .188))]
     for x in (-.139, .139): dinh(h, x, -D / 2 - .012, .2, .006)
     return h
 def nap():

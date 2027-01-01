@@ -263,6 +263,7 @@ print('[vanh]', b.min().round(3), b.max().round(3), 'có rạn', len(co), '/120 
 ct = []; goc = {'hoang-sa': np.array([.3, -2.7]), 'truong-sa-lon': np.array([.65, 2.95])}
 for s in web['structures']['STRUCTURES']:
     p = np.array([s['x'], s['z']]); id = s['id']; m = next((k for k in goc if np.linalg.norm(p - goc[k]) < .24), None)
+    if id in ('bia-truong-sa', 'bia-hoang-sa'): ct.append({'id': id, '_bo': True}); continue   # không có tư liệu về tấm bia năm 1933 và 1938 (góp ý F6): bỏ khỏi sa bàn
     if id == 'dk1': ct.append(dict(id=id, s=.8)); continue
     if id == 'tau-de-lanessan': q = D['hoang-sa']['c'] + [.1, -.26]; ct.append(dict(id=id, x=f(q[0]), z=f(q[1]), s=.6)); continue
     if m:
